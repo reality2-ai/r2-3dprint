@@ -1,0 +1,105 @@
+{
+  "status": "digital geometry checked; physical fit requires a print trial",
+  "parts": {
+    "adapter": {
+      "triangles": 3920,
+      "components": 1,
+      "manifold": true,
+      "bounds_mm": [
+        [
+          0.0,
+          46.0
+        ],
+        [
+          0.0,
+          74.0
+        ],
+        [
+          0.0,
+          15.0
+        ]
+      ],
+      "volume_mm3": 7760.07
+    },
+    "lid": {
+      "triangles": 19652,
+      "components": 1,
+      "manifold": true,
+      "bounds_mm": [
+        [
+          0.0,
+          140.0
+        ],
+        [
+          0.0,
+          144.0
+        ],
+        [
+          0.0,
+          2.4
+        ]
+      ],
+      "volume_mm3": 42239.47
+    }
+  },
+  "fit-interference_mm3": 0,
+  "board-interference_mm3": 0,
+  "cable-interference_mm3": 0.0,
+  "screw-access_mm3": 0,
+  "lid-window-void_mm3": 0,
+  "case_mounts_xy_mm": [
+    [
+      71.155,
+      122.9
+    ],
+    [
+      71.155,
+      86.5
+    ]
+  ],
+  "board_screw_centres_xy_mm": [
+    [
+      81.5,
+      68.5
+    ],
+    [
+      43.5,
+      68.5
+    ],
+    [
+      81.5,
+      134.5
+    ],
+    [
+      43.5,
+      134.5
+    ]
+  ],
+  "mounting_pattern_mm": [
+    66,
+    38
+  ],
+  "pcb_underside_z_mm": 20.4,
+  "header_lid_clearance_mm": 1.5,
+  "usb_straight_run_before_bend_mm": 40,
+  "modelled_cable_bend_radius_mm": 8,
+  "modelled_cable_diameter_mm": 4,
+  "estimated_plug_body_lwh_mm": [
+    20,
+    12,
+    8
+  ],
+  "cable_centreline_length_outside_plugs_mm": 91.9,
+  "board_pilot_diameter_depth_mm": [
+    2.1,
+    7
+  ],
+  "case_clearance_hole_diameter_mm": 2.8,
+  "screws": "Four M2.5 x 6 mm for PCB, two M2.5 x 6 mm for holder",
+  "limits": [
+    "Manufacturer PCB outline and hole pattern; simplified component envelopes",
+    "User measured about 40 mm from board to cable bend; 20 mm body + 20 mm cable is provisional",
+    "8.5 mm header height, 3 mm underside tails, plug width/height and bend radius need physical fit checks",
+    "Keep the original Heltec base; remove Heltec/GPS holders; use the no-window lid or existing lid with screen blank"
+  ]
+}

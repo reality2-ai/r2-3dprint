@@ -132,6 +132,15 @@ module heltec_frame(z=0) {
 }
 module gps_frame(z=0) { translate([gps_origin[0],gps_origin[1],z]) children(); }
 
+// Mechanical interface for optional replacement holders; no enclosure geometry
+// changes. Read through `use` so an adapter shares the actual mount/window data.
+function router_holder_interface() = [cradle_z,cradle_case_holes,
+    gps_case_holes,gps_z,screen_xy,screen_size,base_h,lid_h,board_pilot];
+function router_screen_cover_interface() = [screen_xy,screen_size,base_h,
+    lid_h,cover_face,hdmi_clip_preload,hdmi_clip_hook,wall];
+function router_antenna_blank_interface() = [wifi_antenna_x,outer_d,antenna_z,
+    wifi_antenna_hole,antenna_panel];
+
 module port_cuts() {
     // Ethernet: open above and below socket for boot and latch access.
     // Socket at x~97; case wall at x106 leaves 9 mm for plug insertion.
@@ -344,14 +353,14 @@ module base() {
 function lid_logo_spec() = [logo_width,logo_depth,logo_xy,lid_h,base_h];
 function lid_logo_grip_points() = vector_logo_grip_points(logo_width);
 module lid_logo_profile() { mariko_logo_vector(logo_width); }
-module lid() {
+module lid(window=display_window) {
     // Flat underside on the bed, recessed tree on top. No text or other marks.
     difference() {
         linear_extrude(lid_h) outline();
         if(lid_logo) translate([logo_xy[0],logo_xy[1],lid_h-logo_depth])
             linear_extrude(logo_depth+eps) lid_logo_profile();
         for(p=lid_screws) translate([p[0],p[1],-1]) cylinder(d=3.4,h=lid_h+3);
-        if(display_window) screen_aperture();
+        if(window) screen_aperture();
         // A shallow underside pocket clears the moulded USB-C plug. Its
         // roof stays at least 1.05 mm thick; the board height adapts to the plug.
         translate([0,0,-base_h]) usb_c_lid_pocket();

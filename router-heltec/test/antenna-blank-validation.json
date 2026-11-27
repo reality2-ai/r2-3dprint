@@ -1,0 +1,54 @@
+{
+  "status": "digital geometry checked; fit in the actual oval print remains a trial",
+  "mesh": {
+    "triangles": 1052,
+    "components": 1,
+    "manifold": true,
+    "bounds_mm": [
+      [
+        -6.0,
+        6.0
+      ],
+      [
+        -6.0,
+        6.0
+      ],
+      [
+        0.0,
+        7.6
+      ]
+    ],
+    "volume_mm3": 242.57
+  },
+  "minimum_downward_surface_angle_degrees": 51.37,
+  "interference_mm3": 0.0,
+  "four_hook_retention_volumes_mm3": [
+    0.119735,
+    0.119735,
+    0.119735,
+    0.119735
+  ],
+  "retention_mm3": 0.478939,
+  "oval-x_mm3": 0.0,
+  "oval-y_mm3": 0.0,
+  "coverage_mm3": 0.0,
+  "nominal_hole_diameter_mm": 6.5,
+  "panel_thickness_mm": 4,
+  "cap_diameter_mm": 12,
+  "face_thickness_mm": 1.6,
+  "stem_diameter_mm": 6,
+  "tip_diameter_mm": 4.8,
+  "hook_diameter_mm": 6.8,
+  "slots_mm": 1.2,
+  "oval_proxy_axes_mm": [
+    7,
+    5.8
+  ],
+  "quadrant_inward_shift_proxy_mm": 0.15,
+  "print": "PETG; broad outside face flat on bed, fingers upward; no supports",
+  "limits": [
+    "Actual printed oval dimensions are unknown",
+    "Four quadrant shifts test available space, not spring strain, insertion force or fatigue",
+    "Cap covers the hole; no weatherproof seal is claimed"
+  ]
+}

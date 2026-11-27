@@ -162,6 +162,58 @@ and underside USB-C relief identical. The full build also runs
 `scripts/build_plain_lid.py`, checking its watertight mesh and matching overall
 dimensions, and exports `stl/router-heltec-lid-plain.stl` separately.
 
+### DFR1195 conversion for the Heltec router case
+
+The user chose a DFR1195 holder plus a **lid without a display opening**, after
+reporting about **40 mm from the connected board edge to the USB-C cable bend**.
+They then requested a **clip-in screen blank** as an alternative that reuses
+the existing lid. Deliver both lid options, with the blank as the smaller print.
+Do not restore the earlier screen-alignment proposal. Preserve the existing
+Heltec base, lids, port covers, logo inlay and original `router/` variant.
+`router-heltec/src/dfr1195_adapter.scad` rotates the DFR1195 90 degrees, putting
+its PCB at X=40..85, Y=65..138, underside Z=20.4. USB-C faces the right cable bay.
+It uses the existing cradle bosses [71.155,86.5] and [71.155,122.9], with four
+corner posts on the manufacturer's 66 x 38 mm pattern. Holder print size is
+46 x 74 x 15 mm, with a 3 mm frame, 8 mm rails, 6 mm post seats and 2.1 mm pilots
+7 mm deep. Six M2.5 x 6 mm screws are used: two case and four PCB fasteners.
+Remove the Heltec/GPS holders; their integral base bosses remain untouched.
+The inherited 8.5 mm header envelope leaves 1.5 mm lid clearance. USB routing
+reserves the measured 40 mm straight run before an 8 mm centreline-radius bend;
+the assumed split into 20 mm plug + 20 mm wire, 12 x 8 mm plug cross-section,
+4 mm wire and 3 mm underside tails still need physical checks.
+The matching `src/no_window_lid.scad` calls the shared `lid(window=false)`;
+it retains the tree recess, inlay fit, screw holes and shallow underside relief.
+It is NOT the existing logo-free `plain_lid.scad`, which retains a screen hole.
+Run `scripts/build_dfr1195_adapter.py` for focused changes; the full build calls
+it too. It exports `router-heltec-dfr1195-holder.stl` and
+`router-heltec-lid-no-window.stl`, after checking meshes, actual screw-hole
+geometry, bearing heights, board/case/cable collisions, driver access and the
+filled window. Physical fit/thermal performance remain unverified.
+
+`src/screen_blank.scad` reuses `service_cover()` for the existing 33.6 x 19.2 mm
+lid opening, preserving reinforced roots, four preloaded fingers and two hooked
+side fingers. Print size is 36 x 21.6 x 6 mm, outside face down, clips upward,
+in PETG. Installed face is 1.2 mm proud, with 4.8 mm inward depth from lid top.
+Use `scripts/build_screen_blank.py` to validate/export
+`router-heltec-screen-blank.stl`: check four separate spring contacts, each hook
+beyond preload at 0.6 mm pull, full coverage, no other lid interference and
+clearance to the DFR1195 assembly. The full build includes this too. Remove it
+by releasing the hooked fingers from inside with the lid off; print-fit and
+holding force remain unverified. The window-cover interface reads live lid
+dimensions and requires the lid thickness to match the side-cover wall profile.
+
+The DFR1195 has no external Wi-Fi antenna connection. The user also requests
+`router-heltec-wifi-antenna-blank.stl` for the unused left rear opening, which
+printed slightly oval. `src/antenna_blank.scad` uses a 12 mm solid cap, 1.6 mm
+thick, a 6 mm stem with 4 mm internal bore and four 1.2 mm slots, a 6.8 mm
+retaining lip behind the 4 mm panel and a 4.8 mm tapered tip. Overall height is
+7.6 mm. Print PETG face-down/fingers-up; release from inside for removal.
+`scripts/build_antenna_blank.py` checks the mesh, print slopes, four hook
+contacts, nominal 6.5 mm bore clearance and 7 x 5.8 mm oval proxies in both
+orientations with 0.15 mm inward quadrant shifts. Actual oval dimensions,
+spring force and strain are not measured; do not describe this as qualified
+elastic simulation or a weatherproof seal. The full build includes this export.
+
 ### Compact radar battery holders
 
 **Wired-contact alternative:** copper tape proved fragile, so the user requests

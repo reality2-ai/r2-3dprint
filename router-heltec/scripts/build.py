@@ -347,6 +347,12 @@ def main():
     build_inlay()
     from build_plain_lid import main as build_plain_lid
     build_plain_lid()
+    from build_dfr1195_adapter import main as build_dfr1195_adapter
+    build_dfr1195_adapter()
+    from build_screen_blank import main as build_screen_blank
+    build_screen_blank()
+    from build_antenna_blank import main as build_antenna_blank
+    build_antenna_blank()
 
 
 if __name__ == "__main__":

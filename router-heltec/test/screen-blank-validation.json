@@ -1,0 +1,48 @@
+{
+  "status": "digital geometry checked; PETG clip fit needs a print trial",
+  "mesh": {
+    "triangles": 516,
+    "components": 1,
+    "manifold": true,
+    "bounds_mm": [
+      [
+        -18.0,
+        18.0
+      ],
+      [
+        -10.8,
+        10.8
+      ],
+      [
+        0.0,
+        6.0
+      ]
+    ],
+    "volume_mm3": 1158.03
+  },
+  "interference_mm3": 0.000936,
+  "four_spring_contact_volumes_mm3": [
+    1.032,
+    1.032,
+    2.451,
+    2.451
+  ],
+  "contact_mm3": 6.966,
+  "retention-left_mm3": 2.081754,
+  "retention-right_mm3": 2.081754,
+  "coverage_mm3": 0.0,
+  "aperture_mm": [
+    33.6,
+    19.2
+  ],
+  "lid_thickness_mm": 2.4,
+  "face_thickness_mm": 1.2,
+  "flange_per_side_mm": 1.2,
+  "clip_depth_below_lid_top_mm": 4.8,
+  "print": "Outer face on bed, spring fingers upward; PETG, same profile as side covers",
+  "limits": [
+    "Relaxed spring contact is masked only at four wall faces",
+    "Both hooks checked beyond preload at 0.6 mm pull; holding force is unmeasured",
+    "Clearance uses the DFR1195 conversion component/cable envelopes"
+  ]
+}
