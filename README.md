@@ -13,6 +13,9 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 | Device | Description | Status |
 |--------|-------------|--------|
 | [Xiao + LoRa](xiao/) | Phone-mount case for Seeed Xiao + LoRa board | ✅ Production |
+| [Heltec router](router-heltec/) | Pi 3 + Heltec V4R8, GPS holder and two antenna mounts; optional DFR1195 holder with a clip-in screen blank or lid without a screen opening | Digital prototype; physical fit pending |
+| [Home router](router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |
+| [Compact battery holders](battery-holder/) | Reinforced curved holders; single protected-cell versions with copper tape or recessed wired contacts | Short-cell version user-tested; 69 mm protected-cell STLs available for fit trials; wired contacts experimental |
 
 ## Project Structure
 
@@ -20,6 +23,8 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 mariko-xiao-case/
 ├── branding/           # Shared branding assets (logos, images)
 ├── xiao/              # Xiao + LoRa device case
+├── router/            # Pi + DFR1195 home router enclosure
+├── router-heltec/     # Pi 3 + Heltec V4R8 + GPS variant
 ├── CLAUDE.md          # Project context and invariants
 └── README.md          # This file
 ```
@@ -62,3 +67,13 @@ When adding a new device:
 ## License
 
 Device-specific licensing is at the discretion of Mariko Earthgrids.
+
+## AI-assisted work
+
+Run `./start-ai.sh` from this repository to select Codex or Claude Code, or
+use `./start-ai.sh codex --new`. The launcher starts in this repository and keeps
+its local session state separate from the PCB and core projects. It requires Bash,
+tmux, Python 3, a systemd user manager and the selected agent CLI. It uses the
+existing workspace convention of automatic tool permissions. Read the project
+instructions before changing designs; geometry validation requirements still apply.
+Use `./start-ai.sh --help` for recovery and session options.
