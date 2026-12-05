@@ -1,5 +1,53 @@
 # Compact Radar Sensor Box battery holders
 
+## Two protected 18650s with copper-tape ends on side arms
+
+The cell terminals would not take solder, so end contacts return for the
+**69 mm protected cells**. The cells overhang the allotted space but fit above
+the electronics there, so the end walls cannot come up from the board. Instead,
+arms leave the clip ends beside the cells and carry a bar across each end.
+
+- [Printable tray](stl/battery-2-protected-end-arm-tray.stl) ·
+  [parametric source](src/end_arm_cradle.scad)
+- The **60 × 43.4 mm foot, clips and thermistor groove are unchanged** from the
+  open-ended clip. Only the foot touches the board.
+- Plastic envelope **71.8 × 43.4 × 18.2 mm**. Width is unchanged. The end bars
+  top out at 18.2 mm, 3 mm below the cell tops (21.2 mm), so installed height
+  is unchanged too.
+- Front, back and centre arms run beside the cells, never under them. Beyond
+  the foot, nothing is lower than the cell bottoms (3.2 mm above the underside)
+  and the arm undersides rise at 45° from there, so it prints without supports.
+  The flat undersides of the end bars bridge about 18.6 mm between arms.
+- Each end bar is 1 mm thick with a rounded top. Use **one narrow copper-tape
+  strip per end, laid across both terminal centres** (12.2 mm above the
+  underside); it also joins the cells in parallel. It passes through **0.6 mm
+  notches between the bar and the centre and left arms**, then leaves the
+  **left side** (+Y, viewed from above with the minus end down) where the wires
+  are soldered, away from the cells. The notches are open underneath and reach
+  2.5 mm above the terminal centre, so tape up to about 4.5 mm wide fits.
+  Slide the tape up into them from below. The right arm stays solid.
+- The **negative end (minus mark) has a 5 mm-wide, 1 mm-high dimple behind the
+  tape for each cell**; the positive end is flat because the cap's button stands
+  proud. Raised − and + marks are on top of the centre arms, clear of the tape.
+- With 0.1 mm tape, the taped contact gap is 68.6 mm: **0.4 mm nominal preload**
+  on the 69 mm cells, as on the single protected holder. The bars must flex to
+  allow it; insertion and contact force are unverified.
+
+Install the cells as before: press one end against its tape, then press the
+cell down into the clips. Solder the wires to the tape before fitting the cells,
+or quickly, to avoid softening the plastic. Tape durability, contact force and
+fit in the box are physical checks still to do.
+
+Rebuild with `python3 battery-holder/scripts/build_end_arm_cradle.py`. It
+checks a single watertight mesh, that only the 60 mm foot touches the board,
+nothing beneath the overhanging cells, the 45° limit beyond the foot, arm and
+bar positions, dimples, preload (relaxed overlap only at the terminals, none
+after moving each end out by half the preload), clips, groove and lip retention.
+
+![Two protected cells with taped end bars](images/end-arm-double-assembly.png)
+![Empty holder showing arms, dimples and tape](images/end-arm-double-empty.png)
+![Left side, where the tape leaves through the arm notches](images/end-arm-double-tape-exit.png)
+
 ## Open-ended two-cell holder — for soldered cells
 
 The ended two-cell holder does not fit as it is, so this separate variant keeps

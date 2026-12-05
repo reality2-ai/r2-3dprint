@@ -216,6 +216,25 @@ elastic simulation or a weatherproof seal. The full build includes this export.
 
 ### Compact radar battery holders
 
+**Two protected cells, taped end bars on arms:** the terminals would not take
+solder, so the user wants end walls back for two 69 mm protected 18650s, but
+not coming up from the board: the cells overhang the allotted space and fit only
+above the electronics there. Keep the 60 × 43.4 mm foot. The user proposed
+either arms from the clips along front and back or a clip over the top, with
+copper tape and negative-side dimples; side arms were chosen because they add
+no height. `battery-holder/src/end_arm_cradle.scad` and
+`scripts/build_end_arm_cradle.py` produce
+`stl/battery-2-protected-end-arm-tray.stl`, 71.8 × 43.4 × 18.2 mm. Only the foot
+touches the board; beyond it nothing goes below the cell bottoms (3.2 mm) or a
+45° line from there, nothing sits under the cells, and nothing exceeds the
+width or cell-top height. Front/back/centre arms carry 1 mm round-topped bars;
+1 mm dimples at the minus end; 0.4 mm nominal taped preload. The user's tape is
+narrow: one strip per end across both terminal centres, through open-bottomed
+0.6 mm notches in the centre and left arms, exiting the left side (+Y with the
+minus end down) for soldering. The right arm stays solid. The user wondered
+about moving the thermistor groove to the middle; it is unchanged pending their
+answer. Tape, force and fit remain physical checks.
+
 **Open-ended two-cell holder:** the user reports the ended two-cell holder will
 not fit as it is, and requests the raised platform and holding clips with no
 ends; they will solder the cells in. This supersedes the earlier one-cell-only
