@@ -111,18 +111,18 @@ def main():
                 openings.append(round(opening, 4))
         report["lip_opening_mm"] = sorted(set(openings))
 
-        # Thermistor groove as on the wired holder: 3 mm along X at midlength,
+        # Thermistor groove as on the wired holder: 3.6 mm along X at midlength,
         # from the -Y edge to the first cell's centreline, 2 mm deep, 1.2 mm floor.
-        expect_hits(faces, CY[0]-5, 1.7, [0, SLOT_X-1.5, SLOT_X+1.5, LENGTH])
+        expect_hits(faces, CY[0]-5, 1.7, [0, SLOT_X-1.8, SLOT_X+1.8, LENGTH])
         expect_hits(swapped, SLOT_X, 1.7, [CY[0], WIDTH])
         expect_hits(vertical, SLOT_X, CY[0]-5, [0, 1.2])
         expect_hits(vertical, SLOT_X, CY[0]+0.05, [0, 3.2])
-        expect_hits(vertical, SLOT_X-1.55, CY[0]-5, [0, 3.2])
-        expect_hits(vertical, SLOT_X+1.55, CY[0]-5, [0, 3.2])
+        expect_hits(vertical, SLOT_X-1.85, CY[0]-5, [0, 3.2])
+        expect_hits(vertical, SLOT_X+1.85, CY[0]-5, [0, 3.2])
         expect_hits(vertical, SLOT_X, CY[1], [0, 3.2])      # second lane keeps a full floor
         report["thermistor_slot_x_mm"] = SLOT_X
         report["thermistor_slot_y_extent_mm"] = [0, CY[0]]
-        report["thermistor_slot_w_l_depth_mm"] = [3, CY[0], 2]
+        report["thermistor_slot_w_l_depth_mm"] = [3.6, CY[0], 2]
         report["thermistor_floor_mm"] = 1.2
 
         for name, _, _ in jobs:
