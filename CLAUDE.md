@@ -229,7 +229,12 @@ Rails pass over the clip lips (≥16.9 mm); edge rails become legs between the
 clip sections (X=24.2..35.8) bearing on the clip ends, with windows that snap
 onto the lugs; beyond the foot nothing is below 9.6 mm. User tape is 5–6 mm:
 band 10.2..16.2 mm, 1.5 mm open slots to 16.5 mm in the centre and left rails,
-right rail solid. Keep length 71.8 mm (tight fit). Build the frame from exact
+right rail solid. Keep length 71.8 mm (tight fit). The print part must be
+a rotation (`rotate([180,0,0])`), never `mirror`: the first print was
+mirrored, which put the slots on the right once installed; the build checks
+this. The user found the first frame too flimsy for good contact: a roof now
+fills the space above the cell shoulders, from the rail level (16.9 mm) to the
+top, full length, with arcs 0.4 mm outside each cell. Build the frame from exact
 polyhedra (`box`, `prism_y`): mixing quantised 2D extrusions with cubes left
 slivers. Drop strength, snap force and tape fit are physical checks.
 

@@ -62,6 +62,9 @@ mark_depth = 0.4; // polarity marks recessed into the frame top
 mark_size = 3;
 mark_stroke = 0.6;
 mark_offset = 3.2; // inboard of the bar's inner face
+roof_clearance = 0.4; // roof arcs outside the cells
+roof_edge = 0.6; // vertical edge where each arc meets the top, instead of a feather edge
+roof_steps = 24;
 $fn = 128;
 
 cells = 2;
@@ -99,6 +102,7 @@ rail_ys = [[0,cy(0)-cell_d/2-rail_clearance], // right, solid to the bar
            [cy(0)+cell_d/2+rail_clearance,cy(1)-cell_d/2-rail_clearance], // centre
            [cy(1)+cell_d/2+rail_clearance,base_w]]; // left, tape exit
 leg_x = [clip_ends[0]+fit,clip_ends[1]-fit];
+roof_edge_z = frame_top-roof_edge;
 assert(occupied_cells>=0 && occupied_cells<=cells && probe_cell<cells);
 assert(min([for(a=rail_ys) a[1]-a[0]])>=1.2, "Rails need at least three 0.4 mm lines");
 assert(frame_top<axis_z+cell_d/2, "Stay below the cell tops");
@@ -106,6 +110,9 @@ assert(rail_z<frame_top-3, "Keep the rails over the clips at least 3 mm deep");
 assert(frame_top-slot_top>=4, "Keep at least 4 mm joining the rails to each bar");
 assert(axis_z-dimple_d/2>=under_z && tape_z<axis_z-1.5);
 assert(slot_d>=1.2 && mark_offset-mark_size/2>slot_d);
+assert(roof_clearance>=rail_clearance && roof_edge>=0.45 && roof_edge_z>rail_z+1);
+assert(cy(0)-roof_w(rail_z)>rail_ys[0][1] && cy(0)+roof_w(rail_z)<rail_ys[1][0],
+       "Roof must cover the rails it joins");
 assert(window[0]<lug_x[0]-0.1 && window[1]>lug_x[1]+0.1 &&
        window[2]<hook_bottom && window[3]>hook_top);
 assert(lug_x[0]>leg_x[0] && lug_x[1]<leg_x[1]);
@@ -179,6 +186,32 @@ module prism_y(profile,y0,y1) {
                [for(i=[0:n-1]) [i,n+i,n+(i+1)%n,(i+1)%n]]));
 }
 
+// Prism along X from a YZ profile (listed anticlockwise in Y-Z).
+module prism_x(profile,x0,x1) {
+    n = len(profile);
+    polyhedron(concat([for(p=profile) [x0,p[0],p[1]]],[for(p=profile) [x1,p[0],p[1]]]),
+        concat([[for(i=[n-1:-1:0]) i]],[[for(i=[0:n-1]) n+i]],
+               [for(i=[0:n-1]) [i,(i+1)%n,n+(i+1)%n,n+i]]));
+}
+
+// Roof: fills the space above the cell shoulders from rail_z to the frame top,
+// leaving an arc roof_clearance outside each cell (user: the first frame was
+// too flimsy to hold a good contact). It stiffens the rails and joins each
+// bar across most of its width instead of only at the three rails.
+function roof_w(z) = sqrt(pow(cell_d/2+roof_clearance,2)-pow(z-axis_z,2));
+function roof_arc(c,side) = [for(j=[0:roof_steps]) let(z=rail_z+(roof_edge_z-rail_z)*j/roof_steps)
+                             [c+side*roof_w(z),z]];
+module roof(x0,x1) {
+    zt = roof_edge_z; s = roof_steps;
+    right = roof_arc(cy(0),-1); centre0 = roof_arc(cy(0),1);
+    centre1 = roof_arc(cy(1),-1); left = roof_arc(cy(1),1);
+    prism_x(concat([[0,rail_z]],right,[[right[s][0],frame_top],[0,frame_top]]),x0,x1);
+    prism_x(concat([for(j=[s:-1:0]) centre0[j]],centre1,
+                   [[centre1[s][0],frame_top],[centre0[s][0],frame_top]]),x0,x1);
+    prism_x(concat([for(j=[s:-1:0]) left[j]],[[base_w,rail_z],[base_w,frame_top],
+                   [left[s][0],frame_top]]),x0,x1);
+}
+
 module bars(spread=0) {
     no = neg_out-spread; ni = neg_face-spread;
     pi = pos_face+spread; po = pos_out+spread;
@@ -195,13 +228,14 @@ module rails(spread=0) {
     x1 = pos_out+spread-0.3;
     ni = neg_face-spread; pi = pos_face+spread;
     difference() {
-        union() for(k=[0:2]) let(a=rail_ys[k], low=k==1 ? mid_rail_z : deck_top+0.1) {
+        union() { for(k=[0:2]) let(a=rail_ys[k], low=k==1 ? mid_rail_z : deck_top+0.1) {
             box(x0,x1,a[0],a[1],rail_z,frame_top); // full length, above the clip lips
             box(x0,-fit,a[0],a[1],under_z,frame_top); // beyond the foot, to the bar bottoms
             box(foot_l+fit,x1,a[0],a[1],under_z,frame_top);
             // Between the clip sections: edge legs to the deck, centre over the bead.
             box(leg_x[0],leg_x[1],a[0],a[1],low,frame_top);
         }
+        roof(x0,x1); }
         // Open tape slots beside the bars in the centre and left rails.
         for(k=[1,2]) {
             box(ni-0.5,ni+slot_d,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
@@ -284,7 +318,8 @@ module below_ends() {
 
 if(part=="base") base();
 else if(part=="frame") frame();
-else if(part=="frame-print") translate([0,0,frame_top]) mirror([0,0,1]) frame();
+// Turned over (a rotation, not a mirror, so the slots stay on the left after installing).
+else if(part=="frame-print") translate([0,base_w,frame_top]) rotate([180,0,0]) frame();
 else if(part=="frame-taped") {
     // The frame as taped on the bench, with the strips in place.
     color("Goldenrod") render() frame();

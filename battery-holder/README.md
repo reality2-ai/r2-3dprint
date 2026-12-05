@@ -14,7 +14,19 @@ notches was very difficult. As the user suggested, it is now two parts.
   sections. Only the base touches the board. Prints flat, no supports.
 - **Contact frame:** both end bars joined by front, centre and back rails,
   71.8 × 43.4 mm as before, top 20.7 mm (0.5 mm below the cell tops). The STL
-  is already upside down: **print it flat-top-down; no supports needed.**
+  is already turned over: **print it flat-top-down; no supports needed.**
+- **Second revision, after the first print:**
+  - The first frame STL was *mirrored* rather than turned over, so once
+    installed its tape slots were on the right. The print part is now a
+    rotation, and the build checks the slots are on the left after installation.
+  - The user found the first frame too flimsy to hold a good contact. A
+    **roof** now fills the space above the cell shoulders, from 16.9 mm up to
+    the frame top along the whole length. Its arcs stay 0.4 mm outside each
+    cell, leaving a 10.2 mm gap over each cell at the top.
+  - The roof joins each bar across most of its width, instead of only at the
+    three narrow rails. It nearly doubles the frame's plastic (6.3 cm³).
+  - Envelope and the base are unchanged. The bars are still 1 mm, because the
+    length is unchanged.
 - **Tape on the bench:** with the frame off the holder, lay one 5–6 mm strip
   across each bar's inside face (over the two dimples at the minus end), push
   it into the **1.5 mm-wide open slots** beside the bar at the centre and left
@@ -28,14 +40,15 @@ notches was very difficult. As the user suggested, it is now two parts.
 - **Drop strength:** in an end-on knock, the side legs bear directly on the
   clip-section ends, so the base takes the load instead of a short joint at
   the foot edge. Each bar joins the rails over 4.2 mm of height above the tape
-  slots (3 mm before) and full height at the right rail. The 1 mm bars cannot
+  slots (3 mm before), full height at the right rail, and along the roof. The 1 mm bars cannot
   be thicker without making it longer. Not drop-tested.
 - Unchanged: nothing beyond the foot below 9.6 mm, 1 mm dimples at the minus
   end, 68.6 mm taped gap (0.4 mm nominal preload), clip lips, thermistor bead.
 
 Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py`. It
 checks both meshes, footprint, frame-to-base clearance (none overlapping), both
-snap hooks catching with the frame lifted 0.3 mm, bars, dimples, slots, legs,
+snap hooks catching with the frame lifted 0.3 mm, bars, dimples, roof, slots
+(including their side in the turned-over print STL), legs,
 the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
 
 ![Exploded: base, cells and contact frame](images/two-part-exploded.png)
