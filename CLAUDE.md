@@ -221,11 +221,15 @@ not fit as it is, and requests the raised platform and holding clips with no
 ends; they will solder the cells in. This supersedes the earlier one-cell-only
 scope for this variant alone. `battery-holder/src/open_end_snap_cradle.scad`
 and `scripts/build_open_end_cradle.py` produce `stl/battery-2-open-end-tray.stl`,
-71.8 × 43.4 × 16.6 mm. It reuses the wired holder's 67 mm foot, 1.4 mm step,
-71.8 mm deck, clip positions, 25-degree lips and −Y thermistor groove (under the
-first lane only), at 22.1 mm lane pitch. Do not add end walls, bumps, holes or
-marks. Deck length, groove side and whether the groove is wanted are
-assumptions the user has not confirmed. Nothing restrains the cells axially;
+60 × 43.4 × 16.6 mm. The user rejected the first 71.8 mm version: it is now just
+a clip, so it must be no longer than the batteries, may be shorter, but not too
+short. 60 mm is below the 64 mm short cell and the 69 mm protected cell. The
+raised platform runs the full length (flat foot, no overhang, no supports),
+keeping the wired holder's 3.2 mm platform-plus-floor height. It keeps 24 mm
+clips reaching both ends (X=0..24, 36..60), 25-degree lips and the −Y thermistor
+groove at midlength (under the first lane only), at 22.1 mm lane pitch. Do not
+add end walls, bumps, holes or marks. The exact length, groove side and whether
+the groove is wanted are unconfirmed. Nothing restrains the cells axially;
 do not claim otherwise. Keep every other holder and STL unchanged.
 
 **Wired-contact alternative:** copper tape proved fragile, so the user requests

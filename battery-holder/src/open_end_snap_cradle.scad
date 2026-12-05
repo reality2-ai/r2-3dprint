@@ -4,6 +4,10 @@
 // two-cell holder does not fit as it is.
 // There are no end walls, contacts, bumps, wire holes or polarity marks, and
 // nothing here limits cell length: cells may protrude past either end.
+// User revision: it is now just a clip, so it should be no longer than the
+// batteries and may be shorter, but not too short. 60 mm is 4 mm below the
+// shortest reported cell (64 mm) and 9 mm below the 69 mm protected cell.
+// The raised platform now runs the full length, so there is no overhang.
 // Nothing but clip friction and the user's soldered wiring restrains a cell
 // along its axis. Diameter remains the previous 18 mm assumption.
 cells = 2;
@@ -12,10 +16,10 @@ part = "assembly"; // tray, empty, assembly, section, thermistor-section and bui
 probe_cell = -1; // build probes: -1 checks every lane, otherwise one lane index
 cell_d = 18;
 cell_l = 69; // preview only; the open ends accept shorter or longer cells
-mount_lift = 1.4; // same pedestal step as the wired single holder
-base_l = 67; // mounting footprint, flush at X=0
-upper_l = 71.8; // deck length, as the wired holder body; overhang only at +X
-clip_inset = 2.2; // clip positions carried over from the ended holders
+mount_lift = 1.4; // platform height below the floor, as the wired single holder
+upper_l = 60; // overall length: shorter than every reported cell
+base_l = upper_l; // mounting footprint; set shorter to restore a +X overhang
+clip_inset = 0; // no end walls to clear: the clips run to both ends
 floor_t = 1.8;
 thermistor_slot = true;
 thermistor_slot_w = 3;
@@ -71,7 +75,7 @@ module thermistor_groove(inset=0) {
 module cradle() {
     difference() {
         union() {
-            // 67 mm mounting face, flush at X=0; the deck overhangs only at +X.
+            // Full-length mounting face by default; any overhang is only at +X.
             cube([base_l,base_w,mount_lift+floor_t]);
             translate([0,0,mount_lift]) {
                 cube([upper_l,base_w,floor_t]);
