@@ -277,7 +277,8 @@ bump, both pocket floors, hole/pocket centring in both axes and both head peaks.
 Keep 67 mm footprint, 71.8 mm body, 72.8 mm marked envelope, 25-degree lips and
 1.4 mm step. The step was lowered by 0.6 mm, rather than the initial suggested
 1 mm reduction, to leave a 1.2 mm floor below a new 2 mm-deep thermistor groove.
-The battery-facing groove is 3 mm wide along X, positioned at X=33.5 (base
+The battery-facing groove is 3.6 mm wide along X (widened from 3 mm, which the
+user found always a little tight; same in the open-ended holder), at X=33.5 (base
 midlength), opening from the **−Y / Y=0 edge** to Y=10.65: length 10.65 mm,
 half the width. The user corrected the original +Y opening to this opposite side.
 Mirror only the slot, not the holder, end contacts or polarity marks.

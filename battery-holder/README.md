@@ -81,7 +81,8 @@ their STLs are unchanged.
   remains between the sections.
 - No end walls, contact bumps, wire holes or polarity marks. **Nothing limits
   cell length**: cells can protrude past either end. Mark polarity yourself.
-- The same **3 × 2 mm thermistor groove** as the wired holder: midway along the
+- The same **3.6 × 2 mm thermistor groove** as the wired holder (widened from
+  3 mm, which was always a little tight): midway along the
   foot (X=30), from the −Y edge to the first cell's centreline (10.65 mm),
   leaving a 1.2 mm floor. Mirror the STL in the slicer to move it to the other
   edge; set `thermistor_slot=false` to omit it.
@@ -138,7 +139,8 @@ of material under the new thermistor groove while lowering the battery. The 25°
 curved lips and 1.6 mm shells are preserved. The plastic envelope including
 marks is **72.8 × 21.3 × 16.6 mm**. External wire routing needs additional space.
 
-The **3 mm-wide × 2 mm-deep thermistor groove** opens towards the battery from
+The **3.6 mm-wide × 2 mm-deep thermistor groove** (widened from 3 mm, which the
+user found always a little tight) opens towards the battery from
 the **−Y (Y=0) side**, corrected to the opposite side after the user's review.
 It runs **10.65 mm**, exactly half the holder's width,
 to its width centreline. It lies midway along the 67 mm mounting base (X=33.5),
