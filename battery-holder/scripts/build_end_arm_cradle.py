@@ -2,9 +2,10 @@
 """Export the two-cell protected-18650 clip whose taped end bars hang from side arms.
 
 The 60 x 43.4 mm foot is the open-ended clip's. Checks the mesh, that only the
-foot touches the board, that nothing outside it drops below a 45-degree line
-from the cell bottoms, end-bar and dimple geometry, preload, clips, groove and
-retention. Geometry only: tape, contact force and bar flex are unverified.
+foot touches the board, that nothing outside it is lower than the flat arm and
+bar undersides, end-bar and dimple geometry, preload, clips, the centre
+thermistor post and retention. Geometry only: tape, contact force, bar flex and
+thermistor contact are unverified.
 """
 import math
 import os
@@ -24,7 +25,8 @@ CELL_L, PRELOAD, TAPE, DIMPLE, END_T = 69, 0.4, 0.1, 1, 1
 FOOT, WIDTH = 60, 43.4
 CY = [10.65, 32.75]
 AXIS, DECK, BAR_TOP, ARM_TOP, MARK_TOP = 12.2, 3.2, 18.2, 17.7, 18.1
-LIFT = 0.05  # arm undersides sit this far above the 45-degree limit
+UNDER = 9.6  # flat arm and bar undersides; clear space below beyond the foot
+BEAD_D, POST = 4, [27.5, 32.5, 20.7, 22.7, 11.4]  # x0, x1, y0, y1, top
 ARMS = [[0.02, 1.35], [19.95, 23.45], [42.05, 43.38]]
 CLIPS = [[0, 24], [36, 60]]
 MANIFOLD_WARNINGS = (
@@ -48,7 +50,7 @@ def main():
     neg_out, pos_out = neg_face-END_T, pos_face+END_T
     jobs = [(p, p, ()) for p in (
         "tray", "interference", "unexpected-interference", "relieved-interference",
-        "footprint", "unsupported", "thermistor-clearance")]
+        "footprint", "below-ends", "thermistor-clearance", "bead-cells")]
     jobs += [(f"retention-{i}", "retention", ("-D", f"probe_cell={i}")) for i in range(2)]
     with tempfile.TemporaryDirectory(prefix="end-arm-cradle-") as temp:
         def export(job):
@@ -83,20 +85,20 @@ def main():
         foot = [p[0] for face in triangles(paths["footprint"]) for p in face]
         assert abs(min(foot))<0.001 and abs(max(foot)-FOOT)<0.001
         report["footprint_mm"] = [FOOT, WIDTH]
-        # Nothing beneath the overhanging cells; arms start at the cell-bottom height.
+        # Nothing beneath the overhanging cells. Arms are flat underneath at the
+        # bar bottom, right up to the foot edge: no sloping supports below it.
         for cy in CY:
             expect_hits(vertical, -1, cy, [])
             expect_hits(vertical, FOOT+1, cy, [])
         for a, b in ARMS:
             # 0.3 mm beyond the foot, clear of the plus mark on the centre arm.
-            expect_hits(vertical, -0.3, (a+b)/2, [DECK+0.3+LIFT, ARM_TOP])
-            expect_hits(vertical, FOOT+0.3, (a+b)/2, [DECK+0.3+LIFT, ARM_TOP])
-        bottoms = [max(AXIS-4, DECK-neg_out), max(AXIS-4, DECK+pos_out-FOOT)]
-        for x, bottom in ((neg_out+0.5, bottoms[0]), (pos_out-0.5, bottoms[1])):
+            for x in (-0.01, -0.3, FOOT+0.01, FOOT+0.3):
+                expect_hits(vertical, x, (a+b)/2, [UNDER, ARM_TOP])
+        for x in (neg_out+0.5, pos_out-0.5):
             for cy in CY:
-                expect_hits(vertical, x, cy+3, [bottom, BAR_TOP])
-        report["end_bar_z_mm"] = [[round(b, 4), BAR_TOP] for b in bottoms]
-        report["lowest_point_beyond_foot_mm"] = DECK
+                expect_hits(vertical, x, cy+3, [UNDER, BAR_TOP])
+        report["end_bar_z_mm"] = [UNDER, BAR_TOP]
+        report["lowest_point_beyond_foot_mm"] = UNDER
 
         # Full-width bars: flat positive face, rounded dimple on each negative lane.
         boss_r = (2.5**2+DIMPLE**2)/(2*DIMPLE)
@@ -117,8 +119,7 @@ def main():
         for x, sign in ((neg_face+0.3, -1), (pos_face-0.3, 1)):
             for a, b in ARMS[1:]:
                 expect_hits(vertical, x, (a+b)/2, [AXIS+2.5, ARM_TOP])
-            under = DECK+(x-FOOT if sign>0 else -x)+LIFT
-            expect_hits(vertical, x, sum(ARMS[0])/2, [under, ARM_TOP])
+            expect_hits(vertical, x, sum(ARMS[0])/2, [UNDER, ARM_TOP])
         report["arms_y_mm"] = ARMS
         report["tape_notch_mm"] = {"depth": 0.6, "top_above_underside": AXIS+2.5,
                                    "arms": "centre and left (+Y)"}
@@ -129,10 +130,10 @@ def main():
         # Raised polarity marks on the centre arms: minus at -X, plus at +X.
         mid = sum(CY)/2
         neg_mark, pos_mark = neg_face+2.5, pos_face-2.5
-        expect_hits(vertical, neg_mark, mid, [DECK-neg_mark+LIFT, MARK_TOP])
-        expect_hits(vertical, pos_mark, mid, [DECK+pos_mark-FOOT+LIFT, MARK_TOP])
-        expect_hits(vertical, neg_mark+1, mid, [DECK-neg_mark-1+LIFT, ARM_TOP])
-        expect_hits(vertical, pos_mark+1, mid, [DECK+pos_mark+1-FOOT+LIFT, MARK_TOP])
+        expect_hits(vertical, neg_mark, mid, [UNDER, MARK_TOP])
+        expect_hits(vertical, pos_mark, mid, [UNDER, MARK_TOP])
+        expect_hits(vertical, neg_mark+1, mid, [UNDER, ARM_TOP])
+        expect_hits(vertical, pos_mark+1, mid, [UNDER, MARK_TOP])
 
         # Clips unchanged; arms join the clip ends at both outer and centre shells.
         shells = [0, 1.6, 19.7, 21.3, 22.1, 23.7, 41.8, 43.4]
@@ -152,12 +153,28 @@ def main():
                 openings.append(round(opening, 4))
         report["lip_opening_mm"] = sorted(set(openings))
 
-        # Thermistor groove as on the open-ended clip.
-        slot = FOOT/2
-        expect_hits(faces, CY[0]-5, 1.7, [0, slot-1.5, slot+1.5, FOOT])
-        expect_hits(swapped, slot, 1.7, [CY[0], WIDTH])
-        expect_hits(vertical, slot, CY[0]-5, [0, 1.2])
-        expect_hits(vertical, slot, CY[1], [0, DECK])
+        # Thermistor: no side groove; a post between the cells at midlength holds
+        # the bead in a 90-degree cone with its centre at the cell axes' height.
+        x0, x1, y0, y1, top = POST
+        mid_x, apex = (x0+x1)/2, AXIS-BEAD_D/2*math.sqrt(2)
+        for x, cy in ((mid_x, CY[0]-5), (mid_x, CY[0]), (mid_x, CY[1])):
+            expect_hits(vertical, x, cy, [0, DECK])
+        expect_hits(faces, CY[0]-5, 1.7, [0, FOOT])
+        expect_hits(vertical, mid_x, mid, [0, apex])
+        expect_hits(vertical, x0+0.2, mid, [0, top])
+        expect_hits(vertical, mid_x+1, mid, [0, apex+1])
+        expect_hits(swapped, mid_x, 8, [y0, y1])
+        # At 11 mm the centre arms are crossed too; compare only the post.
+        cone = [x0, mid_x-(11-apex), mid_x+(11-apex), x1]
+        hits = [h for h in axial_crossings(faces, mid, 11) if 20 < h < 40]
+        assert len(hits) == 4 and all(abs(h-e) < 0.005 for h, e in zip(hits, cone)), hits
+        expect_hits(faces, mid, 9, [x0, x1])
+        gap = math.hypot(CY[1]-mid, 0)-9-BEAD_D/2
+        post_gap = min(mid-y0, y1-mid)
+        post_clear = (mid-CY[0])-post_gap-math.sqrt(81-(AXIS-top)**2)
+        report["thermistor"] = {"bead_d": BEAD_D, "centre_xyz": [mid_x, mid, AXIS],
+                                "nominal_gap_to_each_cell": round(gap, 4),
+                                "post_xyz_mm": POST, "post_to_cell_min": round(post_clear, 4)}
 
         for name, _, _ in jobs:
             if name in ("tray", "footprint"):
