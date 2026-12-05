@@ -1,0 +1,337 @@
+// Two-part holder for two protected 18650s (69 mm including cap).
+// User: the one-piece end-arm holder worked, but a drop with the cells in tore
+// an end bar off its arms, and threading sticky copper tape through its 0.6 mm
+// notches was very difficult. The user proposed two parts: the bottom clips,
+// and a separate upper part carrying the electrical contacts.
+//
+// Part 1, base: the unchanged 60 x 43.4 mm clip foot (the only part touching
+// the board), the centre thermistor post and two snap lugs.
+// Part 2, contact frame: both taped end bars joined by front, centre and back
+// rails, printed upside down without supports. Tape is laid on the frame off
+// the holder; the rails meet each bar only above the tape band, through 1.5 mm
+// open slots instead of 0.6 mm notches. The frame drops over the clipped-in
+// cells: the edge rails become legs between the clip sections that bear on
+// the clip ends (the drop load path) and snap onto the lugs.
+//
+// Kept from the one-piece: 71.8 mm length, 43.4 mm width, nothing beyond the
+// foot below 9.6 mm, everything below the cell tops (21.2 mm), 1 mm bars,
+// 1 mm negative dimples, 0.4 mm nominal taped preload, tape exits on the left
+// (+Y with the minus end down) and the 4 mm bead between the cells.
+// Diameter remains the previous 18 mm assumption; tape thickness is unmeasured.
+part = "assembly"; // base, frame, frame-print, assembly, exploded, section and build probes
+occupied_cells = 2;
+probe_cell = -1; // build probes: -1 checks every lane, otherwise one lane index
+cell_d = 18;
+cell_fit_l = 69;
+preload = 0.4; // total, shared by the ends
+tape_t = 0.1; // illustrative only
+tape_w = 6; // user: tape about 5-6 mm wide
+tape_bottom_gap = 0.3; // tape starts above the bars' lead-in chamfer
+slot_d = 1.5; // open slot between bar and rail, for laying the tape
+slot_clear = 0.3; // above the tape's top edge
+mount_lift = 1.4;
+floor_t = 1.8;
+foot_l = 60;
+shell_t = 1.6;
+radial_clearance = 0.05;
+rib_w = 24;
+lip_angle = 25;
+tip_round = 0.3;
+between_shells = 0.8;
+end_t = 1; // bar thickness: fixed by the 71.8 mm length
+under_z = 9.6; // nothing beyond the foot is lower (components below)
+top_below_cells = 0.5; // frame top this far below the cell tops
+fit = 0.2; // frame-to-base clearance
+rail_clearance = 0.3; // rails stay this far outside the cells' widest points
+chamfer = 0.3; // lead-in on the bars' inner bottom edges
+dimple_h = 1;
+dimple_d = 5;
+thermistor_d = 4; // user: bead about 4 mm
+post_w = 2;
+post_l = 5;
+post_below_axis = 0.8;
+lug_x = [27,33]; // snap lugs between the clip sections, at both edges
+lug_t = 1.55;
+lug_top = 6.8;
+hook_depth = 0.5; // from the lug face; 0.4 mm beyond the leg face
+hook_bottom = 5.05;
+hook_top = 6.5;
+window = [26.8,33.2,5.0,6.8]; // leg window x0, x1, z0, z1
+leg_chamfer = 0.4;
+mark_depth = 0.4; // polarity marks recessed into the frame top
+mark_size = 3;
+mark_stroke = 0.6;
+mark_offset = 3.2; // inboard of the bar's inner face
+$fn = 128;
+
+cells = 2;
+inside_r = cell_d/2+radial_clearance;
+outside_r = inside_r+shell_t;
+pitch = 2*outside_r+between_shells;
+base_w = 2*outside_r+(cells-1)*pitch;
+cell_z = floor_t+cell_d/2;
+deck_top = mount_lift+floor_t; // cell bottoms
+axis_z = deck_top+cell_d/2;
+function cy(i) = outside_r+i*pitch;
+mid_y = (cy(0)+cy(1))/2;
+stations = [rib_w/2,foot_l-rib_w/2];
+clip_ends = [rib_w,foot_l-rib_w]; // facing ends of the two clip sections
+lip_top = mount_lift+cell_z+outside_r*sin(lip_angle);
+frame_top = axis_z+cell_d/2-top_below_cells;
+rail_z = lip_top+fit; // rail undersides over the clip sections
+thermistor_x = foot_l/2;
+post_top = axis_z-post_below_axis;
+bead_z = axis_z;
+cone_apex = bead_z-thermistor_d/2*sqrt(2);
+mid_rail_z = bead_z+thermistor_d/2+fit; // centre rail underside over the bead
+gap = cell_fit_l-preload;
+neg_plane = foot_l/2-gap/2;
+pos_plane = foot_l/2+gap/2;
+neg_face = neg_plane-tape_t-dimple_h;
+pos_face = pos_plane+tape_t;
+neg_out = neg_face-end_t;
+pos_out = pos_face+end_t;
+cell_start = foot_l/2-cell_fit_l/2;
+cell_end = cell_start+cell_fit_l;
+tape_z = under_z+chamfer+tape_bottom_gap; // tape band bottom
+slot_top = tape_z+tape_w+slot_clear;
+rail_ys = [[0,cy(0)-cell_d/2-rail_clearance], // right, solid to the bar
+           [cy(0)+cell_d/2+rail_clearance,cy(1)-cell_d/2-rail_clearance], // centre
+           [cy(1)+cell_d/2+rail_clearance,base_w]]; // left, tape exit
+leg_x = [clip_ends[0]+fit,clip_ends[1]-fit];
+assert(occupied_cells>=0 && occupied_cells<=cells && probe_cell<cells);
+assert(min([for(a=rail_ys) a[1]-a[0]])>=1.2, "Rails need at least three 0.4 mm lines");
+assert(frame_top<axis_z+cell_d/2, "Stay below the cell tops");
+assert(rail_z<frame_top-3, "Keep the rails over the clips at least 3 mm deep");
+assert(frame_top-slot_top>=4, "Keep at least 4 mm joining the rails to each bar");
+assert(axis_z-dimple_d/2>=under_z && tape_z<axis_z-1.5);
+assert(slot_d>=1.2 && mark_offset-mark_size/2>slot_d);
+assert(window[0]<lug_x[0]-0.1 && window[1]>lug_x[1]+0.1 &&
+       window[2]<hook_bottom && window[3]>hook_top);
+assert(lug_x[0]>leg_x[0] && lug_x[1]<leg_x[1]);
+assert(thermistor_x-post_l/2>clip_ends[0] && thermistor_x+post_l/2<clip_ends[1]);
+assert(post_top<bead_z && post_top>bead_z-thermistor_d/2/sqrt(2)+0.2);
+assert(thermistor_d<=pitch-cell_d+0.2, "Bead must fit between the cells");
+
+module section_profile() {
+    offset(r=tip_round) offset(delta=-tip_round)
+        polygon(concat(
+            [for(a=[180-lip_angle:1:360+lip_angle])
+                [outside_r*cos(a),cell_z+outside_r*sin(a)]],
+            [for(a=[360+lip_angle:-1:180-lip_angle])
+                [inside_r*cos(a),cell_z+inside_r*sin(a)]]));
+}
+
+module rounded_cap(d,h) {
+    r = (pow(d/2,2)+pow(h,2))/(2*h);
+    rotate([0,90,0]) rotate_extrude($fn=96) polygon(concat(
+        [[0,-0.1],[d/2,-0.1]],
+        [for(j=[0:24]) let(rad=d/2*(1-j/24))
+            [rad,h-r+sqrt(r*r-rad*rad)]]));
+}
+
+// ---------- Part 1: base ----------
+module thermistor_post() {
+    difference() {
+        translate([thermistor_x-post_l/2,mid_y-post_w/2,deck_top-0.01])
+            cube([post_l,post_w,post_top-deck_top+0.01]);
+        translate([thermistor_x,mid_y,cone_apex])
+            cylinder(r1=0,r2=thermistor_d,h=thermistor_d,$fn=64);
+    }
+}
+
+module lug() {
+    // Right-hand (-Y) lug; the hook faces the frame leg outside it.
+    face = rail_ys[0][1]+0.1;
+    translate([lug_x[0],face,deck_top-0.01])
+        cube([lug_x[1]-lug_x[0],lug_t,lug_top-deck_top+0.01]);
+    translate([lug_x[1],0,0]) rotate([0,-90,0]) linear_extrude(lug_x[1]-lug_x[0])
+        // (z, y) after the rotation: flat catch underneath, sloped cam on top.
+        polygon([[hook_bottom,face+0.05],[hook_bottom,face-hook_depth],
+                 [hook_bottom+0.3,face-hook_depth],[hook_top,face+0.05]]);
+}
+
+module base() {
+    cube([foot_l,base_w,deck_top]);
+    translate([0,0,mount_lift])
+        for(i=[0:cells-1]) for(x=stations)
+            translate([x-rib_w/2,cy(i),0]) rotate([90,0,90])
+                linear_extrude(rib_w) section_profile();
+    thermistor_post();
+    lug();
+    translate([0,base_w,0]) mirror([0,1,0]) lug();
+}
+
+// ---------- Part 2: contact frame ----------
+// Built as polyhedra from explicit coordinates: 2D polygons are quantised by
+// OpenSCAD, and faces meant to coincide then miss by microns, leaving slivers.
+module box(x0,x1,y0,y1,z0,z1) {
+    polyhedron([[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
+                [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],
+               [[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]]);
+}
+
+// Prism along Y from an XZ profile (listed anticlockwise in X-Z).
+module prism_y(profile,y0,y1) {
+    n = len(profile);
+    polyhedron(concat([for(p=profile) [p[0],y0,p[1]]],[for(p=profile) [p[0],y1,p[1]]]),
+        concat([[for(i=[0:n-1]) i]],[[for(i=[n-1:-1:0]) n+i]],
+               [for(i=[0:n-1]) [i,n+i,n+(i+1)%n,(i+1)%n]]));
+}
+
+module bars(spread=0) {
+    no = neg_out-spread; ni = neg_face-spread;
+    pi = pos_face+spread; po = pos_out+spread;
+    // XZ profiles with a lead-in chamfer on the inner bottom edge, extruded along Y.
+    for(profile=[[[no,under_z],[ni-chamfer,under_z],[ni,under_z+chamfer],[ni,frame_top],[no,frame_top]],
+                 [[pi,under_z+chamfer],[pi+chamfer,under_z],[po,under_z],[po,frame_top],[pi,frame_top]]])
+        prism_y(profile,0,base_w);
+    for(i=[0:cells-1]) translate([ni,cy(i),axis_z]) rounded_cap(dimple_d,dimple_h);
+}
+
+module rails(spread=0) {
+    // Start inside the bars, so no rail corner lands on a bar's outer edge.
+    x0 = neg_out-spread+0.3;
+    x1 = pos_out+spread-0.3;
+    ni = neg_face-spread; pi = pos_face+spread;
+    difference() {
+        union() for(k=[0:2]) let(a=rail_ys[k], low=k==1 ? mid_rail_z : deck_top+0.1) {
+            box(x0,x1,a[0],a[1],rail_z,frame_top); // full length, above the clip lips
+            box(x0,-fit,a[0],a[1],under_z,frame_top); // beyond the foot, to the bar bottoms
+            box(foot_l+fit,x1,a[0],a[1],under_z,frame_top);
+            // Between the clip sections: edge legs to the deck, centre over the bead.
+            box(leg_x[0],leg_x[1],a[0],a[1],low,frame_top);
+        }
+        // Open tape slots beside the bars in the centre and left rails.
+        for(k=[1,2]) {
+            box(ni-0.5,ni+slot_d,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
+            box(pi-slot_d,pi+0.5,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
+        }
+        // Snap windows and lead-in chamfers on the edge legs.
+        for(k=[0,2]) box(window[0],window[1],rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,
+                         window[2],window[3]);
+        for(m=[0,1]) translate([0,m*base_w,0]) mirror([0,m,0])
+            translate([leg_x[0]-1,rail_ys[0][1],deck_top+0.1]) rotate([0,90,0])
+                linear_extrude(leg_x[1]-leg_x[0]+2)
+                    polygon([[0.01,0.01],[0.01,-leg_chamfer],[-leg_chamfer,0.01]]);
+        // Polarity recessed into the centre rail's top: minus at -X, plus at +X.
+        for(x=[ni+mark_offset,pi-mark_offset]) {
+            box(x-mark_stroke/2,x+mark_stroke/2,mid_y-mark_size/2,mid_y+mark_size/2,
+                frame_top-mark_depth,frame_top+1);
+            if(x>foot_l/2) box(x-mark_size/2,x+mark_size/2,mid_y-mark_stroke/2,
+                               mid_y+mark_stroke/2,frame_top-mark_depth,frame_top+1);
+        }
+    }
+}
+
+module frame(spread=0) {
+    rails(spread);
+    bars(spread);
+}
+
+// ---------- Previews and probes ----------
+module at_end(positive=false) {
+    // Preview helper: local x with the bar's outer face at 0.
+    if(positive) translate([pos_out,0,0]) mirror([1,0,0]) children();
+    else translate([neg_out,0,0]) children();
+}
+
+module tape_preview() {
+    // Illustrative: one strip per end across both terminals, through the
+    // centre and left slots and out along the left side for the wires.
+    for(positive=[false,true]) at_end(positive) {
+        translate([end_t,cy(0)-dimple_d,tape_z])
+            cube([tape_t,base_w-cy(0)+dimple_d,tape_w]);
+        translate([end_t,base_w,tape_z]) cube([8,tape_t,tape_w]);
+        if(!positive) for(i=[0:cells-1]) intersection() {
+            difference() {
+                translate([end_t+tape_t,cy(i),axis_z]) rounded_cap(dimple_d,dimple_h);
+                translate([end_t,cy(i),axis_z]) rounded_cap(dimple_d,dimple_h);
+            }
+            translate([0,0,tape_z]) cube([end_t+dimple_h+1,base_w,tape_w]);
+        }
+    }
+}
+
+module bead(inset=0) {
+    translate([thermistor_x,mid_y,bead_z]) sphere(r=thermistor_d/2-inset,$fn=96);
+}
+
+module cell(i,lift=0) {
+    translate([cell_start,cy(i),axis_z+lift]) rotate([0,90,0])
+        cylinder(d=cell_d,h=cell_fit_l);
+}
+
+module probe_cells(lift=0) {
+    for(i=[0:cells-1]) if(probe_cell<0 || probe_cell==i) cell(i,lift);
+}
+
+module preview_cells() {
+    if(occupied_cells>0) for(i=[0:occupied_cells-1]) cell(i);
+}
+
+module contact_masks() {
+    translate([cell_start-0.001,-1,deck_top-0.001])
+        cube([neg_plane-tape_t-cell_start+0.002,base_w+2,cell_d+0.002]);
+    translate([pos_face-0.001,-1,deck_top-0.001])
+        cube([cell_end-pos_face+0.002,base_w+2,cell_d+0.002]);
+}
+
+module below_ends() {
+    for(m=[0,1]) translate([m*foot_l,0,0]) mirror([m,0,0])
+        translate([-40,-1,-1]) cube([40-0.01,base_w+2,under_z-0.01+1]);
+}
+
+if(part=="base") base();
+else if(part=="frame") frame();
+else if(part=="frame-print") translate([0,0,frame_top]) mirror([0,0,1]) frame();
+else if(part=="frame-taped") {
+    // The frame as taped on the bench, with the strips in place.
+    color("Goldenrod") render() frame();
+    color([0.72,0.38,0.18]) tape_preview();
+}
+else if(part=="base-frame") intersection() { base(); frame(); }
+else if(part=="snap-retention") intersection() { base(); translate([0,0,0.3]) frame(); }
+else if(part=="interference") intersection() { union() { base(); frame(); } probe_cells(); }
+else if(part=="unexpected-interference") difference() {
+    intersection() { union() { base(); frame(); } probe_cells(); }
+    contact_masks();
+}
+else if(part=="relieved-interference") intersection() {
+    // Geometric proxy only: bars moved out by half the preload plus tape.
+    union() { base(); frame(preload/2+tape_t); } probe_cells();
+}
+else if(part=="retention") intersection() {
+    base(); probe_cells(0.8);
+}
+else if(part=="footprint") intersection() {
+    union() { base(); frame(); } translate([-50,-1,0]) cube([foot_l+100,base_w+2,0.01]);
+}
+else if(part=="below-ends") intersection() { union() { base(); frame(); } below_ends(); }
+else if(part=="thermistor-clearance") intersection() { union() { base(); frame(); } bead(0.01); }
+else if(part=="bead-cells") intersection() { bead(); probe_cells(); }
+else if(part=="section") {
+    // Along the right-hand cell's axis.
+    color("SteelBlue") render() intersection() {
+        base(); translate([neg_out-2,cy(0)-0.2,0]) cube([pos_out-neg_out+4,0.4,30]);
+    }
+    color("Goldenrod") render() intersection() {
+        frame(); translate([neg_out-2,cy(0)-0.2,0]) cube([pos_out-neg_out+4,0.4,30]);
+    }
+    color([0.72,0.38,0.18]) intersection() {
+        tape_preview(); translate([neg_out-2,cy(0)-0.2,0]) cube([pos_out-neg_out+4,0.4,30]);
+    }
+    color([0.3,0.32,0.35]) intersection() {
+        preview_cells(); translate([neg_out-2,cy(0)-0.2,0]) cube([pos_out-neg_out+4,0.4,30]);
+    }
+}
+else {
+    lift = part=="exploded" ? 25 : 0;
+    color("SteelBlue") render() base();
+    translate([0,0,lift]) {
+        color("Goldenrod") render() frame();
+        color([0.72,0.38,0.18]) tape_preview();
+    }
+    color("Firebrick") bead();
+    if(part=="assembly" || part=="exploded") color([0.3,0.32,0.35]) preview_cells();
+}

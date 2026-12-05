@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Export the two-part protected-18650 holder: clip base and taped contact frame.
+
+Checks both meshes, that only the base touches the board, that nothing beyond
+the foot is below 9.6 mm, frame/base clearance and snap engagement, bars,
+dimples, tape slots, legs, preload, clips, thermistor post and retention.
+Geometry only: tape, contact force, snap force and drop strength are unverified.
+"""
+import math
+import os
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from build import inspect, triangles, volume
+from build_protected_cradle import axial_crossings
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "src/two_part_cradle.scad"
+BASE_STL = ROOT / "stl/battery-2-protected-two-part-base.stl"
+FRAME_STL = ROOT / "stl/battery-2-protected-two-part-frame.stl"
+CELL_L, PRELOAD, TAPE, DIMPLE, END_T = 69, 0.4, 0.1, 1, 1
+FOOT, WIDTH, CY, AXIS, DECK = 60, 43.4, [10.65, 32.75], 12.2, 3.2
+UNDER, TOP, FIT = 9.6, 20.7, 0.2
+RAIL_Z = 1.4+10.8+10.65*math.sin(math.radians(25))+FIT  # over the clip lips
+SLOT_TOP = UNDER+0.3+0.3+6+0.3  # chamfer, gap, 6 mm tape, clearance
+RAILS = [[0, 1.35], [19.95, 23.45], [42.05, 43.4]]
+LEG_X, WINDOW = [24.2, 35.8], [26.8, 33.2, 5.0, 6.8]
+MANIFOLD_WARNINGS = (
+    "WARNING: Object may not be a valid 2-manifold and may need repair!",
+    "EXPORT-WARNING: Exported object may not be a valid 2-manifold and may need repair")
+TANGENT_PROBES = ("interference", "unexpected-interference", "relieved-interference")
+
+
+def expect_hits(faces, y, z, expected):
+    hits = axial_crossings(faces, y, z)
+    assert len(hits) == len(expected) and all(abs(a-b)<0.005 for a,b in zip(hits, expected)), (hits, expected)
+    return hits
+
+
+def views(faces):
+    swapped = [tuple((p[1],p[0],p[2]) for p in face) for face in faces]
+    vertical = [tuple((p[2],p[0],p[1]) for p in face) for face in faces]
+    return swapped, vertical
+
+
+def main():
+    env = os.environ.copy()
+    env.setdefault("QT_QPA_PLATFORM", "offscreen")
+    gap = CELL_L-PRELOAD
+    neg_plane, pos_plane = FOOT/2-gap/2, FOOT/2+gap/2
+    neg_face, pos_face = neg_plane-TAPE-DIMPLE, pos_plane+TAPE
+    neg_out, pos_out = neg_face-END_T, pos_face+END_T
+    jobs = [(p, p, ()) for p in (
+        "base", "frame", "frame-print", "base-frame", "snap-retention", "interference",
+        "unexpected-interference", "relieved-interference", "footprint", "below-ends",
+        "thermistor-clearance", "bead-cells")]
+    jobs += [(f"retention-{i}", "retention", ("-D", f"probe_cell={i}")) for i in range(2)]
+    with tempfile.TemporaryDirectory(prefix="two-part-cradle-") as temp:
+        def export(job):
+            name, part, extra = job
+            path = Path(temp) / f"{name}.stl"
+            result = subprocess.run(
+                [os.environ.get("OPENSCAD", "openscad"), "-o", str(path),
+                 "-D", f'part="{part}"', *extra, str(SOURCE)],
+                capture_output=True, text=True, env=env)
+            log = result.stdout+result.stderr
+            empty = "Current top level object is empty" in log
+            if part in TANGENT_PROBES:
+                for warning in MANIFOLD_WARNINGS:
+                    log = log.replace(warning, "")
+            if "ERROR:" in log or "WARNING:" in log or (result.returncode and not empty):
+                raise RuntimeError(f"{name}:\n{log}")
+            return name, path
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            paths = dict(pool.map(export, jobs))
+
+        # ---- Base: the unchanged 60 mm clip foot, post and lugs.
+        base = triangles(paths["base"])
+        report = {"base": inspect(paths["base"], [FOOT, WIDTH, 16.6002])}
+        b_swapped, b_vertical = views(base)
+        inspect(paths["footprint"], [FOOT, WIDTH, 0.01])  # only the base touches the board
+        report["footprint_mm"] = [FOOT, WIDTH]
+        openings = []
+        for cy in CY:
+            for x in (24, 36):
+                profile = [p for face in base for p in face
+                           if abs(p[0]-x)<0.001 and p[2]>AXIS and abs(p[1]-cy)<11]
+                opening = (min(p[1] for p in profile if p[1]>cy)
+                           -max(p[1] for p in profile if p[1]<cy))
+                assert abs(opening-16.5925)<0.005, (cy, x, opening)
+                openings.append(round(opening, 4))
+        report["lip_opening_mm"] = sorted(set(openings))
+        for x in (12, 48):
+            expect_hits(b_swapped, x, AXIS, [0, 1.6, 19.7, 21.3, 22.1, 23.7, 41.8, 43.4])
+        # Thermistor post with its 90-degree cone; lugs with outward hooks.
+        mid, apex = sum(CY)/2, AXIS-2*math.sqrt(2)
+        expect_hits(b_vertical, 30, mid, [0, apex])
+        expect_hits(b_vertical, 27.7, mid, [0, AXIS-0.8])
+        post = [mid-1, mid+1]
+        expect_hits(b_swapped, 30, 4.5, [1.45, 3.0, *post, 40.4, 41.95])
+        expect_hits(b_swapped, 30, 5.2, [0.95, 3.0, *post, 40.4, 42.45])
+        cam = 5.35+(1.2-0.95)/(1.5-0.95)*(6.5-5.35)  # sloped top of the hook at y=1.2
+        expect_hits(b_vertical, 30, 1.2, [0, DECK, 5.05, cam])
+        report["snap_hook_mm"] = {"x": [27, 33], "catch_z": 5.05, "depth_beyond_leg": 0.4}
+
+        # ---- Frame: printed upside down, flat top on the bed.
+        report["frame_print"] = inspect(paths["frame-print"], [pos_out-neg_out, WIDTH, TOP-DECK-0.1])
+        frame = triangles(paths["frame"])
+        f_swapped, f_vertical = views(frame)
+        xs = [p[0] for face in frame for p in face]
+        zs = [p[2] for face in frame for p in face]
+        assert abs(min(xs)-neg_out)<0.001 and abs(max(xs)-pos_out)<0.001
+        assert abs(min(zs)-DECK-0.1)<0.001 and abs(max(zs)-TOP)<0.001
+        report["assembled_mm"] = {"x": [neg_out, pos_out], "width": WIDTH, "top": TOP,
+                                  "below_cell_tops": round(AXIS+9-TOP, 4)}
+        # Bars, full width; dimples on the negative bar only.
+        for cy in CY:
+            expect_hits(f_vertical, neg_out+0.5, cy+3, [UNDER, TOP])
+            expect_hits(f_vertical, pos_out-0.5, cy+3, [UNDER, TOP])
+            expect_hits(frame, cy, AXIS, [neg_out, neg_face+DIMPLE, pos_face, pos_out])
+            expect_hits(frame, cy+3, AXIS, [neg_out, neg_face, pos_face, pos_out])
+        for x in (neg_out+0.5, pos_out-0.5):
+            expect_hits(f_swapped, x, AXIS, [0, WIDTH])
+        # Rails: deep beyond the foot, over the lips along the clips, legs between.
+        for a, b in RAILS:
+            y = (a+b)/2
+            for x in (-0.5, FOOT+0.5):  # off-centre: clear of the recessed marks
+                expect_hits(f_vertical, x, a+0.3, [UNDER, TOP])
+            for x in (12, 48):
+                expect_hits(f_vertical, x, y, [RAIL_Z, TOP])
+        for a, b in (RAILS[0], RAILS[2]):
+            y = (a+b)/2
+            expect_hits(f_vertical, 25, y, [DECK+0.1, TOP])
+            expect_hits(f_vertical, 30, y, [DECK+0.1, WINDOW[2], WINDOW[3], TOP])
+            expect_hits(frame, y, 4, [LEG_X[0], LEG_X[1]])
+        expect_hits(f_vertical, 30, mid, [AXIS+2+FIT, TOP])
+        # Tape slots: centre and left rails open from below to SLOT_TOP; right rail solid.
+        for x in (neg_face+0.75, pos_face-0.75):
+            expect_hits(f_vertical, x, sum(RAILS[0])/2, [UNDER, TOP])
+            for a, b in RAILS[1:]:
+                expect_hits(f_vertical, x, (a+b)/2, [SLOT_TOP, TOP])
+        expect_hits(f_swapped, neg_face+0.75, 15.5, [*RAILS[0]])  # above the dimples
+        report["tape_slots_mm"] = {"width_from_bar": 1.5, "open_below_to_z": round(SLOT_TOP, 4),
+                                   "bar_join_height": round(TOP-SLOT_TOP, 4),
+                                   "tape_band_z": [UNDER+0.6, UNDER+6.6]}
+        report["taped_contact_gap_mm"] = round(pos_plane-neg_plane, 4)
+        report["nominal_taped_preload_mm"] = round(CELL_L-(pos_plane-neg_plane), 4)
+
+        for name, _, _ in jobs:
+            if name in ("base", "frame", "frame-print", "footprint"):
+                continue
+            path = paths[name]
+            measured = volume(triangles(path)) if path.exists() else 0
+            if name.startswith("retention"):
+                assert measured > 1, (name, measured)
+            elif name == "snap-retention":
+                assert measured > 0.5, measured  # both hooks catch with the frame lifted 0.3 mm
+            elif name == "interference":
+                assert 0 < measured < 2*0.2*math.pi*9**2, measured
+            else:
+                assert measured < 0.001, (name, measured)
+            report[name+"_mm3"] = round(measured, 6)
+        shutil.copyfile(paths["base"], BASE_STL)
+        shutil.copyfile(paths["frame-print"], FRAME_STL)
+        print(BASE_STL.name, FRAME_STL.name, report, flush=True)
+
+
+if __name__ == "__main__":
+    main()

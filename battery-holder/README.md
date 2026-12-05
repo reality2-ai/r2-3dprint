@@ -1,6 +1,49 @@
 # Compact Radar Sensor Box battery holders
 
-## Two protected 18650s with copper-tape ends on side arms
+## Two protected 18650s, two parts: clip base and taped contact frame
+
+The one-piece end-arm holder below worked, but dropped with the cells in, an end
+bar tore off its arms, and threading sticky copper tape through its 0.6 mm
+notches was very difficult. As the user suggested, it is now two parts.
+
+- [Base](stl/battery-2-protected-two-part-base.stl) ·
+  [contact frame](stl/battery-2-protected-two-part-frame.stl) ·
+  [parametric source](src/two_part_cradle.scad)
+- **Base:** the same 60 × 43.4 mm foot and clips, the centre thermistor post
+  (4 mm bead between the cells), and a snap lug at each side between the clip
+  sections. Only the base touches the board. Prints flat, no supports.
+- **Contact frame:** both end bars joined by front, centre and back rails,
+  71.8 × 43.4 mm as before, top 20.7 mm (0.5 mm below the cell tops). The STL
+  is already upside down: **print it flat-top-down; no supports needed.**
+- **Tape on the bench:** with the frame off the holder, lay one 5–6 mm strip
+  across each bar's inside face (over the two dimples at the minus end), push
+  it into the **1.5 mm-wide open slots** beside the bar at the centre and left
+  rails, and out along the left side (+Y, minus end down) for the wires. The
+  right rail stays solid. Keep the tape about 0.5 mm above the bars' bottom
+  edges, clear of the small lead-in chamfer.
+- **Fitting:** clip the cells into the base, drop the bead between them, then
+  press the frame straight down over the cell ends until both side legs click
+  onto their lugs. The legs flex outward about 0.4 mm as they pass the hooks.
+  To remove, pull both legs outward and lift.
+- **Drop strength:** in an end-on knock, the side legs bear directly on the
+  clip-section ends, so the base takes the load instead of a short joint at
+  the foot edge. Each bar joins the rails over 4.2 mm of height above the tape
+  slots (3 mm before) and full height at the right rail. The 1 mm bars cannot
+  be thicker without making it longer. Not drop-tested.
+- Unchanged: nothing beyond the foot below 9.6 mm, 1 mm dimples at the minus
+  end, 68.6 mm taped gap (0.4 mm nominal preload), clip lips, thermistor bead.
+
+Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py`. It
+checks both meshes, footprint, frame-to-base clearance (none overlapping), both
+snap hooks catching with the frame lifted 0.3 mm, bars, dimples, slots, legs,
+the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
+
+![Exploded: base, cells and contact frame](images/two-part-exploded.png)
+![Assembled](images/two-part-assembly.png)
+![Empty holder with frame fitted](images/two-part-empty.png)
+![Frame with tape laid in, before fitting](images/two-part-frame-taped.png)
+
+## Two protected 18650s with copper-tape ends on side arms (one piece, earlier)
 
 The cell terminals would not take solder, so end contacts return for the
 **69 mm protected cells**. The cells overhang the allotted space but fit above
