@@ -1,5 +1,48 @@
 # Compact Radar Sensor Box battery holders
 
+## Open-ended two-cell holder — for soldered cells
+
+The ended two-cell holder does not fit as it is, so this separate variant keeps
+the curved clips and puts them on the wired holder's raised platform, with
+**no ends at all**. The cells are soldered to their wiring instead. All earlier
+holders and their STLs are unchanged.
+
+- [Printable open-ended two-cell tray](stl/battery-2-open-end-tray.stl)
+- [Parametric source](src/open_end_snap_cradle.scad)
+- Plastic envelope **71.8 × 43.4 × 16.6 mm**. The flat mounting foot is
+  **67 × 43.4 mm**, flush at one end; the deck overhangs **4.8 mm** at the other,
+  above a **1.4 mm step**. These match the single wired holder.
+- Two lanes at 22.1 mm pitch, each with two independent **24 mm-long** curved
+  sections (X=2.2..26.2 and 45.6..69.6), 1.6 mm shells and 25° lips with a
+  16.59 mm throat. Adjacent lanes are separated by 0.8 mm.
+- No end walls, contact bumps, wire holes or polarity marks. **Nothing limits
+  cell length**: cells can protrude past either end. Mark polarity yourself.
+- The same **3 × 2 mm thermistor groove** as the wired holder: midway along the
+  foot (X=33.5), from the −Y edge to the first cell's centreline (10.65 mm),
+  leaving a 1.2 mm floor. Mirror the STL in the slicer to move it to the other
+  edge; set `thermistor_slot=false` to omit it.
+- Cell axis 12.2 mm and cell top 21.2 mm above the printed underside (18 mm
+  cells). With 0.5 mm mounting tape: holder about 17.1 mm and cell top 21.7 mm
+  above the board, before tape compression.
+
+Set `upper_l=67` to remove the overhanging deck; the cells then overhang the
+foot on their own, with 3.2 mm beneath them. Print flat, clips up, in PETG,
+with supports under the 4.8 mm overhang.
+
+**Nothing restrains the cells along their length** except clip friction and
+the wiring. The nominal radial clearance is 0.05 mm, so friction may be slight;
+do not let solder joints carry the load. Solder with the cells out of the
+holder, or keep heat away from the clips. Grip, removal force, fit in the box
+and lid clearance are unverified.
+
+Rebuild with `python3 battery-holder/scripts/build_open_end_cradle.py`. It
+checks a single watertight mesh, the foot, step and overhang, that no plastic
+crosses either lane's bore from end to end, each lane's clips and throat, the
+groove, seated clearance and lip retention of each cell at 0.8 mm lift.
+
+![Open-ended holder with two cells](images/open-end-double-assembly.png)
+![Empty open-ended holder](images/open-end-double-empty.png)
+
 ## Wired-contact alternative — experimental
 
 The copper tape was too fragile in the user's trial. This separate variant
