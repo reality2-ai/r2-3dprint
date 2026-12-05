@@ -9,15 +9,23 @@ arms leave the clip ends beside the cells and carry a bar across each end.
 
 - [Printable tray](stl/battery-2-protected-end-arm-tray.stl) ·
   [parametric source](src/end_arm_cradle.scad)
-- The **60 × 43.4 mm foot, clips and thermistor groove are unchanged** from the
-  open-ended clip. Only the foot touches the board.
+- The **60 × 43.4 mm foot and clips are unchanged** from the open-ended clip.
+  Only the foot touches the board.
 - Plastic envelope **71.8 × 43.4 × 18.2 mm**. Width is unchanged. The end bars
   top out at 18.2 mm, 3 mm below the cell tops (21.2 mm), so installed height
   is unchanged too.
-- Front, back and centre arms run beside the cells, never under them. Beyond
-  the foot, nothing is lower than the cell bottoms (3.2 mm above the underside)
-  and the arm undersides rise at 45° from there, so it prints without supports.
-  The flat undersides of the end bars bridge about 18.6 mm between arms.
+- Front, back and centre arms run beside the cells, never under them. The
+  earlier 45° sloping arm undersides fouled components beyond the foot, so the
+  **arms and end bars are now flat underneath, 9.6 mm above the holder
+  underside** (10.1 mm above the board with 0.5 mm tape). Beyond the foot,
+  everything below that is clear, right up to the foot edge. Print with
+  **supports touching the build plate only**, under the arms and bars.
+- **Thermistor in the middle:** the side groove is gone. A 2 × 5 mm post
+  between the clip sections holds the **4 mm bead** in a 90° cone, centred at
+  the cell-axis height between the cells, where they are 4.1 mm apart: about
+  0.05 mm from each cell nominally, so it touches both in practice. Fit the
+  cells, then press the bead down between them onto the post. The leads can
+  run along the valley between the cells, under the centre arms, to either end.
 - Each end bar is 1 mm thick with a rounded top. Use **one narrow copper-tape
   strip per end, laid across both terminal centres** (12.2 mm above the
   underside); it also joins the cells in parallel. It passes through **0.6 mm
@@ -40,13 +48,16 @@ fit in the box are physical checks still to do.
 
 Rebuild with `python3 battery-holder/scripts/build_end_arm_cradle.py`. It
 checks a single watertight mesh, that only the 60 mm foot touches the board,
-nothing beneath the overhanging cells, the 45° limit beyond the foot, arm and
-bar positions, dimples, preload (relaxed overlap only at the terminals, none
-after moving each end out by half the preload), clips, groove and lip retention.
+nothing beneath the overhanging cells, nothing below 9.6 mm beyond the foot,
+arm and bar positions, dimples, preload (relaxed overlap only at the terminals,
+none after moving each end out by half the preload), clips, the thermistor post
+and cone, bead clearance and lip retention.
 
 ![Two protected cells with taped end bars](images/end-arm-double-assembly.png)
 ![Empty holder showing arms, dimples and tape](images/end-arm-double-empty.png)
 ![Left side, where the tape leaves through the arm notches](images/end-arm-double-tape-exit.png)
+![From below: flat arm and bar undersides beyond the foot](images/end-arm-double-underside.png)
+![Section across the cells at the thermistor post](images/end-arm-double-thermistor-section.png)
 
 ## Open-ended two-cell holder — for soldered cells
 
