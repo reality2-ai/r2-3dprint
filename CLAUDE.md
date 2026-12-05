@@ -216,6 +216,18 @@ elastic simulation or a weatherproof seal. The full build includes this export.
 
 ### Compact radar battery holders
 
+**Open-ended two-cell holder:** the user reports the ended two-cell holder will
+not fit as it is, and requests the raised platform and holding clips with no
+ends; they will solder the cells in. This supersedes the earlier one-cell-only
+scope for this variant alone. `battery-holder/src/open_end_snap_cradle.scad`
+and `scripts/build_open_end_cradle.py` produce `stl/battery-2-open-end-tray.stl`,
+71.8 × 43.4 × 16.6 mm. It reuses the wired holder's 67 mm foot, 1.4 mm step,
+71.8 mm deck, clip positions, 25-degree lips and −Y thermistor groove (under the
+first lane only), at 22.1 mm lane pitch. Do not add end walls, bumps, holes or
+marks. Deck length, groove side and whether the groove is wanted are
+assumptions the user has not confirmed. Nothing restrains the cells axially;
+do not claim otherwise. Keep every other holder and STL unchanged.
+
 **Wired-contact alternative:** copper tape proved fragile, so the user requests
 holes and solder-head seats instead. Keep the copper-tape holder unchanged.
 `battery-holder/src/wired_snap_cradle.scad` and `scripts/build_wired_cradle.py`
