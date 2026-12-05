@@ -23,7 +23,7 @@ BASE_STL = ROOT / "stl/battery-2-protected-two-part-base.stl"
 FRAME_STL = ROOT / "stl/battery-2-protected-two-part-frame.stl"
 CELL_L, PRELOAD, TAPE, DIMPLE, END_T = 69, 0.4, 0.1, 1, 1
 FOOT, WIDTH, CY, AXIS, DECK = 60, 43.4, [10.65, 32.75], 12.2, 3.2
-UNDER, TOP, FIT = 9.6, 20.7, 0.2
+UNDER, TOP, FIT, ROOF_CLEAR = 9.6, 20.7, 0.2, 0.4
 RAIL_Z = 1.4+10.8+10.65*math.sin(math.radians(25))+FIT  # over the clip lips
 SLOT_TOP = UNDER+0.3+0.3+6+0.3  # chamfer, gap, 6 mm tape, clearance
 RAILS = [[0, 1.35], [19.95, 23.45], [42.05, 43.4]]
@@ -138,12 +138,34 @@ def main():
             expect_hits(f_vertical, 30, y, [DECK+0.1, WINDOW[2], WINDOW[3], TOP])
             expect_hits(frame, y, 4, [LEG_X[0], LEG_X[1]])
         expect_hits(f_vertical, 30, mid, [AXIS+2+FIT, TOP])
+        # Roof over the cell shoulders, 0.4 mm outside each cell, full length.
+        r = 9+ROOF_CLEAR
+        for z in (RAIL_Z+0.05, 18.5, TOP-0.65):
+            w = math.sqrt(r*r-(z-AXIS)**2)
+            for x in (neg_out+0.5, -3, 12, 30, 48, FOOT+3, pos_out-0.5):
+                hits = [0, WIDTH] if x in (neg_out+0.5, pos_out-0.5) else \
+                    [0, CY[0]-w, CY[0]+w, CY[1]-w, CY[1]+w, WIDTH]
+                expect_hits(f_swapped, x, z, hits)
+        w_top = math.sqrt(r*r-(TOP-0.6-AXIS)**2)
+        expect_hits(f_swapped, 12, TOP-0.3, [0, CY[0]-w_top, CY[0]+w_top, CY[1]-w_top, CY[1]+w_top, WIDTH])
+        report["roof_mm"] = {"from_z": round(RAIL_Z, 4), "clearance_to_cells": ROOF_CLEAR,
+                             "gap_over_each_cell_at_top": round(2*w_top, 3),
+                             "centre_width_at_rail_z": round(CY[1]-CY[0]-2*math.sqrt(r*r-(RAIL_Z-AXIS)**2), 3)}
         # Tape slots: centre and left rails open from below to SLOT_TOP; right rail solid.
         for x in (neg_face+0.75, pos_face-0.75):
             expect_hits(f_vertical, x, sum(RAILS[0])/2, [UNDER, TOP])
             for a, b in RAILS[1:]:
                 expect_hits(f_vertical, x, (a+b)/2, [SLOT_TOP, TOP])
         expect_hits(f_swapped, neg_face+0.75, 15.5, [*RAILS[0]])  # above the dimples
+        # The print part must be the frame turned over, not mirrored: (x, y, z) -> (x, W-y, TOP-z).
+        # A mirror would move the slots to the right rail once the frame is installed.
+        printed = triangles(paths["frame-print"])
+        _, p_vertical = views(printed)
+        for x in (neg_face+0.75, pos_face-0.75):
+            expect_hits(p_vertical, x, WIDTH-sum(RAILS[0])/2, [0, TOP-UNDER])
+            for a, b in RAILS[1:]:
+                expect_hits(p_vertical, x, WIDTH-(a+b)/2, [0, TOP-SLOT_TOP])
+        assert abs(volume(printed)-volume(frame)) < 0.01
         report["tape_slots_mm"] = {"width_from_bar": 1.5, "open_below_to_z": round(SLOT_TOP, 4),
                                    "bar_join_height": round(TOP-SLOT_TOP, 4),
                                    "tape_band_z": [UNDER+0.6, UNDER+6.6]}
