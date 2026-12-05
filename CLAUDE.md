@@ -216,7 +216,24 @@ elastic simulation or a weatherproof seal. The full build includes this export.
 
 ### Compact radar battery holders
 
-**Two protected cells, taped end bars on arms:** the terminals would not take
+**Two protected cells, two parts (current):** dropped with cells in, the
+one-piece end-arm holder's bar tore off its arms (user: "bar off the arms"),
+and sticky tape was very hard to thread through its 0.6 mm notches. The user
+proposed two parts: bottom clips plus a separate upper contact part.
+`battery-holder/src/two_part_cradle.scad` and `scripts/build_two_part_cradle.py`
+produce `stl/battery-2-protected-two-part-base.stl` (60 × 43.4 × 16.6 mm: the
+clip foot, centre thermistor post, snap lugs at X=27..33 on both edges) and
+`stl/battery-2-protected-two-part-frame.stl` (printed upside down, no
+supports): end bars + front/centre/back rails, 71.8 × 43.4 mm, top 20.7 mm.
+Rails pass over the clip lips (≥16.9 mm); edge rails become legs between the
+clip sections (X=24.2..35.8) bearing on the clip ends, with windows that snap
+onto the lugs; beyond the foot nothing is below 9.6 mm. User tape is 5–6 mm:
+band 10.2..16.2 mm, 1.5 mm open slots to 16.5 mm in the centre and left rails,
+right rail solid. Keep length 71.8 mm (tight fit). Build the frame from exact
+polyhedra (`box`, `prism_y`): mixing quantised 2D extrusions with cubes left
+slivers. Drop strength, snap force and tape fit are physical checks.
+
+**Two protected cells, taped end bars on arms (one piece, superseded):** the terminals would not take
 solder, so the user wants end walls back for two 69 mm protected 18650s, but
 not coming up from the board: the cells overhang the allotted space and fit only
 above the electronics there. Keep the 60 × 43.4 mm foot. The user proposed
