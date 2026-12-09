@@ -56,6 +56,33 @@ the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
 ![Empty holder with frame fitted](images/two-part-empty.png)
 ![Frame with tape laid in, before fitting](images/two-part-frame-taped.png)
 
+### Three-cell version
+
+The same two-part design with a third cell side by side, at the same 22.1 mm
+pitch.
+
+- [Base](stl/battery-3-protected-two-part-base.stl) ·
+  [contact frame](stl/battery-3-protected-two-part-frame.stl) · same source,
+  built with `cells=3`
+- **65.5 × 71.8 mm** (the two-cell version is 43.4 × 71.8 mm). Base foot
+  60 × 65.5 mm; height and every other dimension unchanged.
+- The two-cell holder's earlier notes said three cells would not fit the box.
+  Check the 65.5 mm width against the space before printing.
+- One more lane of clips, one more centre rail and one more roof section.
+- Tape: one strip per end across all three terminals, through open slots in
+  both centre rails and the left rail. The right rail stays solid.
+- Thermistor bead between the two cells on the −Y (right) side, as in the
+  earlier holders. Set `thermistor_gap=1` for the other pair.
+- Snap legs and lugs only at the two outer edges, as before. The wider bars
+  span the same distance between rails, so each lane is supported as in the
+  two-cell frame.
+
+Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py --cells 3`;
+it runs the same checks for every lane.
+
+![Three cells, exploded](images/three-cell-two-part-exploded.png)
+![Three cells, assembled](images/three-cell-two-part-assembly.png)
+
 ## Two protected 18650s with copper-tape ends on side arms (one piece, earlier)
 
 The cell terminals would not take solder, so end contacts return for the

@@ -234,7 +234,14 @@ a rotation (`rotate([180,0,0])`), never `mirror`: the first print was
 mirrored, which put the slots on the right once installed; the build checks
 this. The user found the first frame too flimsy for good contact: a roof now
 fills the space above the cell shoulders, from the rail level (16.9 mm) to the
-top, full length, with arcs 0.4 mm outside each cell. Build the frame from exact
+top, full length, with arcs 0.4 mm outside each cell. The user then requested a
+three-cell version: the same source with `cells=3` (65.5 mm wide, same pitch,
+extra centre rail and roof section, slots in every rail but the right, bead
+between cells 0 and 1 via `thermistor_gap`). Build with
+`scripts/build_two_part_cradle.py --cells 3`, exporting
+`battery-3-protected-two-part-{base,frame}.stl`; the default stays two cells
+and its STLs must not change. Earlier notes said three cells could not fit the
+box; the user has not confirmed the 65.5 mm width. Build the frame from exact
 polyhedra (`box`, `prism_y`): mixing quantised 2D extrusions with cubes left
 slivers. Drop strength, snap force and tape fit are physical checks.
 
