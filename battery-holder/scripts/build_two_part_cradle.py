@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 from build import inspect, triangles, volume
@@ -19,14 +20,18 @@ from build_protected_cradle import axial_crossings
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/two_part_cradle.scad"
-BASE_STL = ROOT / "stl/battery-2-protected-two-part-base.stl"
-FRAME_STL = ROOT / "stl/battery-2-protected-two-part-frame.stl"
+CELLS = int(sys.argv[sys.argv.index("--cells")+1]) if "--cells" in sys.argv else 2
+BASE_STL = ROOT / f"stl/battery-{CELLS}-protected-two-part-base.stl"
+FRAME_STL = ROOT / f"stl/battery-{CELLS}-protected-two-part-frame.stl"
 CELL_L, PRELOAD, TAPE, DIMPLE, END_T = 69, 0.4, 0.1, 1, 1
-FOOT, WIDTH, CY, AXIS, DECK = 60, 43.4, [10.65, 32.75], 12.2, 3.2
+PITCH, OUT_R = 22.1, 10.65
+FOOT, AXIS, DECK = 60, 12.2, 3.2
+CY = [OUT_R+i*PITCH for i in range(CELLS)]
+WIDTH = 2*OUT_R+(CELLS-1)*PITCH
 UNDER, TOP, FIT, ROOF_CLEAR = 9.6, 20.7, 0.2, 0.4
 RAIL_Z = 1.4+10.8+10.65*math.sin(math.radians(25))+FIT  # over the clip lips
 SLOT_TOP = UNDER+0.3+0.3+6+0.3  # chamfer, gap, 6 mm tape, clearance
-RAILS = [[0, 1.35], [19.95, 23.45], [42.05, 43.4]]
+RAILS = [[0, CY[0]-9.3]]+[[CY[i]+9.3, CY[i+1]-9.3] for i in range(CELLS-1)]+[[CY[-1]+9.3, WIDTH]]
 LEG_X, WINDOW = [24.2, 35.8], [26.8, 33.2, 5.0, 6.8]
 MANIFOLD_WARNINGS = (
     "WARNING: Object may not be a valid 2-manifold and may need repair!",
@@ -57,14 +62,14 @@ def main():
         "base", "frame", "frame-print", "base-frame", "snap-retention", "interference",
         "unexpected-interference", "relieved-interference", "footprint", "below-ends",
         "thermistor-clearance", "bead-cells")]
-    jobs += [(f"retention-{i}", "retention", ("-D", f"probe_cell={i}")) for i in range(2)]
+    jobs += [(f"retention-{i}", "retention", ("-D", f"probe_cell={i}")) for i in range(CELLS)]
     with tempfile.TemporaryDirectory(prefix="two-part-cradle-") as temp:
         def export(job):
             name, part, extra = job
             path = Path(temp) / f"{name}.stl"
             result = subprocess.run(
                 [os.environ.get("OPENSCAD", "openscad"), "-o", str(path),
-                 "-D", f'part="{part}"', *extra, str(SOURCE)],
+                 "-D", f'part="{part}"', "-D", f"cells={CELLS}", *extra, str(SOURCE)],
                 capture_output=True, text=True, env=env)
             log = result.stdout+result.stderr
             empty = "Current top level object is empty" in log
@@ -80,7 +85,7 @@ def main():
 
         # ---- Base: the unchanged 60 mm clip foot, post and lugs.
         base = triangles(paths["base"])
-        report = {"base": inspect(paths["base"], [FOOT, WIDTH, 16.6002])}
+        report = {"cells": CELLS, "base": inspect(paths["base"], [FOOT, WIDTH, 16.6002])}
         b_swapped, b_vertical = views(base)
         inspect(paths["footprint"], [FOOT, WIDTH, 0.01])  # only the base touches the board
         report["footprint_mm"] = [FOOT, WIDTH]
@@ -95,14 +100,14 @@ def main():
                 openings.append(round(opening, 4))
         report["lip_opening_mm"] = sorted(set(openings))
         for x in (12, 48):
-            expect_hits(b_swapped, x, AXIS, [0, 1.6, 19.7, 21.3, 22.1, 23.7, 41.8, 43.4])
+            expect_hits(b_swapped, x, AXIS, [y for cy in CY for y in (cy-OUT_R, cy-9.05, cy+9.05, cy+OUT_R)])
         # Thermistor post with its 90-degree cone; lugs with outward hooks.
-        mid, apex = sum(CY)/2, AXIS-2*math.sqrt(2)
+        mid, apex = (CY[0]+CY[1])/2, AXIS-2*math.sqrt(2)  # bead between the first two cells
         expect_hits(b_vertical, 30, mid, [0, apex])
         expect_hits(b_vertical, 27.7, mid, [0, AXIS-0.8])
         post = [mid-1, mid+1]
-        expect_hits(b_swapped, 30, 4.5, [1.45, 3.0, *post, 40.4, 41.95])
-        expect_hits(b_swapped, 30, 5.2, [0.95, 3.0, *post, 40.4, 42.45])
+        expect_hits(b_swapped, 30, 4.5, [1.45, 3.0, *post, WIDTH-3.0, WIDTH-1.45])
+        expect_hits(b_swapped, 30, 5.2, [0.95, 3.0, *post, WIDTH-3.0, WIDTH-0.95])
         cam = 5.35+(1.2-0.95)/(1.5-0.95)*(6.5-5.35)  # sloped top of the hook at y=1.2
         expect_hits(b_vertical, 30, 1.2, [0, DECK, 5.05, cam])
         report["snap_hook_mm"] = {"x": [27, 33], "catch_z": 5.05, "depth_beyond_leg": 0.4}
@@ -132,7 +137,7 @@ def main():
                 expect_hits(f_vertical, x, a+0.3, [UNDER, TOP])
             for x in (12, 48):
                 expect_hits(f_vertical, x, y, [RAIL_Z, TOP])
-        for a, b in (RAILS[0], RAILS[2]):
+        for a, b in (RAILS[0], RAILS[-1]):
             y = (a+b)/2
             expect_hits(f_vertical, 25, y, [DECK+0.1, TOP])
             expect_hits(f_vertical, 30, y, [DECK+0.1, WINDOW[2], WINDOW[3], TOP])
@@ -144,10 +149,10 @@ def main():
             w = math.sqrt(r*r-(z-AXIS)**2)
             for x in (neg_out+0.5, -3, 12, 30, 48, FOOT+3, pos_out-0.5):
                 hits = [0, WIDTH] if x in (neg_out+0.5, pos_out-0.5) else \
-                    [0, CY[0]-w, CY[0]+w, CY[1]-w, CY[1]+w, WIDTH]
+                    [0, *[y for cy in CY for y in (cy-w, cy+w)], WIDTH]
                 expect_hits(f_swapped, x, z, hits)
         w_top = math.sqrt(r*r-(TOP-0.6-AXIS)**2)
-        expect_hits(f_swapped, 12, TOP-0.3, [0, CY[0]-w_top, CY[0]+w_top, CY[1]-w_top, CY[1]+w_top, WIDTH])
+        expect_hits(f_swapped, 12, TOP-0.3, [0, *[y for cy in CY for y in (cy-w_top, cy+w_top)], WIDTH])
         report["roof_mm"] = {"from_z": round(RAIL_Z, 4), "clearance_to_cells": ROOF_CLEAR,
                              "gap_over_each_cell_at_top": round(2*w_top, 3),
                              "centre_width_at_rail_z": round(CY[1]-CY[0]-2*math.sqrt(r*r-(RAIL_Z-AXIS)**2), 3)}
@@ -165,7 +170,7 @@ def main():
             expect_hits(p_vertical, x, WIDTH-sum(RAILS[0])/2, [0, TOP-UNDER])
             for a, b in RAILS[1:]:
                 expect_hits(p_vertical, x, WIDTH-(a+b)/2, [0, TOP-SLOT_TOP])
-        assert abs(volume(printed)-volume(frame)) < 0.01
+        assert abs(volume(printed)-volume(frame)) < 1e-5*volume(frame)  # STL rounding only
         report["tape_slots_mm"] = {"width_from_bar": 1.5, "open_below_to_z": round(SLOT_TOP, 4),
                                    "bar_join_height": round(TOP-SLOT_TOP, 4),
                                    "tape_band_z": [UNDER+0.6, UNDER+6.6]}
@@ -182,7 +187,7 @@ def main():
             elif name == "snap-retention":
                 assert measured > 0.5, measured  # both hooks catch with the frame lifted 0.3 mm
             elif name == "interference":
-                assert 0 < measured < 2*0.2*math.pi*9**2, measured
+                assert 0 < measured < CELLS*0.2*math.pi*9**2, measured
             else:
                 assert measured < 0.001, (name, measured)
             report[name+"_mm3"] = round(measured, 6)

@@ -18,8 +18,12 @@
 // 1 mm negative dimples, 0.4 mm nominal taped preload, tape exits on the left
 // (+Y with the minus end down) and the 4 mm bead between the cells.
 // Diameter remains the previous 18 mm assumption; tape thickness is unmeasured.
+// cells=3 (user request) widens everything to 65.5 mm at the same pitch: one
+// more lane, centre rail and roof section; tape slots in every rail but the right.
 part = "assembly"; // base, frame, frame-print, assembly, exploded, section and build probes
-occupied_cells = 2;
+cells = 2; // cells side by side: 2, or 3 (user: three-cell version, 65.5 mm wide)
+occupied_cells = -1; // preview: -1 fills every lane
+thermistor_gap = 0; // bead between cells thermistor_gap and thermistor_gap+1 (0: -Y side)
 probe_cell = -1; // build probes: -1 checks every lane, otherwise one lane index
 cell_d = 18;
 cell_fit_l = 69;
@@ -67,7 +71,6 @@ roof_edge = 0.6; // vertical edge where each arc meets the top, instead of a fea
 roof_steps = 24;
 $fn = 128;
 
-cells = 2;
 inside_r = cell_d/2+radial_clearance;
 outside_r = inside_r+shell_t;
 pitch = 2*outside_r+between_shells;
@@ -76,7 +79,7 @@ cell_z = floor_t+cell_d/2;
 deck_top = mount_lift+floor_t; // cell bottoms
 axis_z = deck_top+cell_d/2;
 function cy(i) = outside_r+i*pitch;
-mid_y = (cy(0)+cy(1))/2;
+mid_y = (cy(thermistor_gap)+cy(thermistor_gap+1))/2; // bead, post and marks
 stations = [rib_w/2,foot_l-rib_w/2];
 clip_ends = [rib_w,foot_l-rib_w]; // facing ends of the two clip sections
 lip_top = mount_lift+cell_z+outside_r*sin(lip_angle);
@@ -98,12 +101,14 @@ cell_start = foot_l/2-cell_fit_l/2;
 cell_end = cell_start+cell_fit_l;
 tape_z = under_z+chamfer+tape_bottom_gap; // tape band bottom
 slot_top = tape_z+tape_w+slot_clear;
-rail_ys = [[0,cy(0)-cell_d/2-rail_clearance], // right, solid to the bar
-           [cy(0)+cell_d/2+rail_clearance,cy(1)-cell_d/2-rail_clearance], // centre
-           [cy(1)+cell_d/2+rail_clearance,base_w]]; // left, tape exit
+rail_ys = concat([[0,cy(0)-cell_d/2-rail_clearance]], // right, solid to the bar
+           [for(i=[0:cells-2]) [cy(i)+cell_d/2+rail_clearance,cy(i+1)-cell_d/2-rail_clearance]],
+           [[cy(cells-1)+cell_d/2+rail_clearance,base_w]]); // left, tape exit
+filled = occupied_cells<0 ? cells : occupied_cells;
 leg_x = [clip_ends[0]+fit,clip_ends[1]-fit];
 roof_edge_z = frame_top-roof_edge;
-assert(occupied_cells>=0 && occupied_cells<=cells && probe_cell<cells);
+assert(cells>=2 && filled<=cells && probe_cell<cells);
+assert(thermistor_gap>=0 && thermistor_gap<=cells-2);
 assert(min([for(a=rail_ys) a[1]-a[0]])>=1.2, "Rails need at least three 0.4 mm lines");
 assert(frame_top<axis_z+cell_d/2, "Stay below the cell tops");
 assert(rail_z<frame_top-3, "Keep the rails over the clips at least 3 mm deep");
@@ -203,11 +208,11 @@ function roof_arc(c,side) = [for(j=[0:roof_steps]) let(z=rail_z+(roof_edge_z-rai
                              [c+side*roof_w(z),z]];
 module roof(x0,x1) {
     zt = roof_edge_z; s = roof_steps;
-    right = roof_arc(cy(0),-1); centre0 = roof_arc(cy(0),1);
-    centre1 = roof_arc(cy(1),-1); left = roof_arc(cy(1),1);
+    right = roof_arc(cy(0),-1); left = roof_arc(cy(cells-1),1);
     prism_x(concat([[0,rail_z]],right,[[right[s][0],frame_top],[0,frame_top]]),x0,x1);
-    prism_x(concat([for(j=[s:-1:0]) centre0[j]],centre1,
-                   [[centre1[s][0],frame_top],[centre0[s][0],frame_top]]),x0,x1);
+    for(i=[0:cells-2]) let(centre0=roof_arc(cy(i),1), centre1=roof_arc(cy(i+1),-1))
+        prism_x(concat([for(j=[s:-1:0]) centre0[j]],centre1,
+                       [[centre1[s][0],frame_top],[centre0[s][0],frame_top]]),x0,x1);
     prism_x(concat([for(j=[s:-1:0]) left[j]],[[base_w,rail_z],[base_w,frame_top],
                    [left[s][0],frame_top]]),x0,x1);
 }
@@ -228,7 +233,7 @@ module rails(spread=0) {
     x1 = pos_out+spread-0.3;
     ni = neg_face-spread; pi = pos_face+spread;
     difference() {
-        union() { for(k=[0:2]) let(a=rail_ys[k], low=k==1 ? mid_rail_z : deck_top+0.1) {
+        union() { for(k=[0:cells]) let(a=rail_ys[k], low=(k==0 || k==cells) ? deck_top+0.1 : mid_rail_z) {
             box(x0,x1,a[0],a[1],rail_z,frame_top); // full length, above the clip lips
             box(x0,-fit,a[0],a[1],under_z,frame_top); // beyond the foot, to the bar bottoms
             box(foot_l+fit,x1,a[0],a[1],under_z,frame_top);
@@ -237,12 +242,12 @@ module rails(spread=0) {
         }
         roof(x0,x1); }
         // Open tape slots beside the bars in the centre and left rails.
-        for(k=[1,2]) {
+        for(k=[1:cells]) {
             box(ni-0.5,ni+slot_d,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
             box(pi-slot_d,pi+0.5,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
         }
         // Snap windows and lead-in chamfers on the edge legs.
-        for(k=[0,2]) box(window[0],window[1],rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,
+        for(k=[0,cells]) box(window[0],window[1],rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,
                          window[2],window[3]);
         for(m=[0,1]) translate([0,m*base_w,0]) mirror([0,m,0])
             translate([leg_x[0]-1,rail_ys[0][1],deck_top+0.1]) rotate([0,90,0])
@@ -301,7 +306,7 @@ module probe_cells(lift=0) {
 }
 
 module preview_cells() {
-    if(occupied_cells>0) for(i=[0:occupied_cells-1]) cell(i);
+    if(filled>0) for(i=[0:filled-1]) cell(i);
 }
 
 module contact_masks() {

@@ -15,7 +15,7 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 | [Xiao + LoRa](xiao/) | Phone-mount case for Seeed Xiao + LoRa board | ✅ Production |
 | [Heltec router](router-heltec/) | Pi 3 + Heltec V4R8, GPS holder and two antenna mounts; optional DFR1195 holder with a clip-in screen blank or lid without a screen opening | Digital prototype; physical fit pending |
 | [Home router](router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |
-| [Compact battery holders](battery-holder/) | Reinforced curved holders; single protected-cell versions with copper tape or recessed wired contacts; two-cell clip, open-ended, with copper-tape end bars on side arms, or as a clip base plus separate taped contact frame for protected cells | Short-cell version user-tested; 69 mm protected-cell STLs available for fit trials; wired contacts experimental; open-ended version untested |
+| [Compact battery holders](battery-holder/) | Reinforced curved holders; single protected-cell versions with copper tape or recessed wired contacts; two-cell clip, open-ended, with copper-tape end bars on side arms, or as a clip base plus separate taped contact frame for protected cells (two- and three-cell) | Short-cell version user-tested; 69 mm protected-cell STLs available for fit trials; wired contacts experimental; open-ended version untested |
 
 ## Project Structure
 
