@@ -18,12 +18,31 @@
 // 1 mm negative dimples, 0.4 mm nominal taped preload, tape exits on the left
 // (+Y with the minus end down) and the 4 mm bead between the cells.
 // Diameter remains the previous 18 mm assumption; tape thickness is unmeasured.
-// cells=3 (user request) widens everything to 65.5 mm at the same pitch: one
-// more lane, centre rail and roof section; tape slots in every rail but the right.
+// cells=3 (user request) must be at most 60 mm wide (user), so it is "slim":
+// 54 mm of cells leave 1.5 mm at each edge and between neighbours. Each cell
+// no longer has its own shell. The base is one cradle block per clip section:
+// outer walls with 25-degree lips over the outer cells, and dividers between
+// cells with small 15-degree lips on both faces (user: shape the dividers to
+// hold the cells, but not so much that they will not go in). The dividers
+// cannot flex towards a fitted neighbour, so a cell going in pushes the row
+// sideways against the outer walls: the divider lips stay much smaller (0.31 mm)
+// than the outer ones (0.85 mm). The frame roof also covers every cell's shoulders.
+// No centre rails (they would be under 1 mm thick): the roof joins the bars,
+// and the tape only passes through the left rail's slot. The thermistor bead
+// drops into the notch between two cells and their bottoms, on a lower post.
 part = "assembly"; // base, frame, frame-print, assembly, exploded, section and build probes
-cells = 2; // cells side by side: 2, or 3 (user: three-cell version, 65.5 mm wide)
+cells = 2; // cells side by side: 2, or 3 (user: three-cell version, at most 60 mm wide)
+slim = cells>=3; // dividers instead of separate shells (see above)
+slim_gap = 1.5; // slim: cell-to-cell and cell-to-edge (wall + 0.05 clearance)
+// Thermistor leads (user: how do the wires reach the bead?): an open groove in
+// the deck from the post to the -Y edge, under the cell and the right leg, and
+// a slot down the post's -Y side from the cup into the groove.
+wire_channel = slim;
+wire_w = 1.5;
+wire_depth = 1.5; // below the cell bottoms (deck top), leaving 1.7 mm under it
 occupied_cells = -1; // preview: -1 fills every lane
 thermistor_gap = 0; // bead between cells thermistor_gap and thermistor_gap+1 (0: -Y side)
+section_x = 12; // cross-section view only
 probe_cell = -1; // build probes: -1 checks every lane, otherwise one lane index
 cell_d = 18;
 cell_fit_l = 69;
@@ -36,10 +55,11 @@ slot_clear = 0.3; // above the tape's top edge
 mount_lift = 1.4;
 floor_t = 1.8;
 foot_l = 60;
-shell_t = 1.6;
+shell_t = slim ? slim_gap-0.05 : 1.6; // slim: outer walls 1.45 mm at the equator
 radial_clearance = 0.05;
 rib_w = 24;
 lip_angle = 25;
+divider_lip_angle = 15; // slim dividers: 0.31 mm over each cell (0 = straight dividers)
 tip_round = 0.3;
 between_shells = 0.8;
 end_t = 1; // bar thickness: fixed by the 71.8 mm length
@@ -73,7 +93,7 @@ $fn = 128;
 
 inside_r = cell_d/2+radial_clearance;
 outside_r = inside_r+shell_t;
-pitch = 2*outside_r+between_shells;
+pitch = slim ? cell_d+slim_gap : 2*outside_r+between_shells;
 base_w = 2*outside_r+(cells-1)*pitch;
 cell_z = floor_t+cell_d/2;
 deck_top = mount_lift+floor_t; // cell bottoms
@@ -86,8 +106,11 @@ lip_top = mount_lift+cell_z+outside_r*sin(lip_angle);
 frame_top = axis_z+cell_d/2-top_below_cells;
 rail_z = lip_top+fit; // rail undersides over the clip sections
 thermistor_x = foot_l/2;
-post_top = axis_z-post_below_axis;
-bead_z = axis_z;
+// Bead 0.05 mm from both neighbouring cells: at axis height when the cells are
+// 4.1 mm apart, lower (towards the cell bottoms) when they are closer.
+bead_drop = let(d2=pow(cell_d/2+thermistor_d/2+0.05,2)-pow(pitch/2,2)) d2>1e-9 ? sqrt(d2) : 0;
+bead_z = axis_z-bead_drop;
+post_top = bead_z-post_below_axis;
 cone_apex = bead_z-thermistor_d/2*sqrt(2);
 mid_rail_z = bead_z+thermistor_d/2+fit; // centre rail underside over the bead
 gap = cell_fit_l-preload;
@@ -101,29 +124,36 @@ cell_start = foot_l/2-cell_fit_l/2;
 cell_end = cell_start+cell_fit_l;
 tape_z = under_z+chamfer+tape_bottom_gap; // tape band bottom
 slot_top = tape_z+tape_w+slot_clear;
+centre_rails = pitch-cell_d-2*rail_clearance>=1.2;
 rail_ys = concat([[0,cy(0)-cell_d/2-rail_clearance]], // right, solid to the bar
-           [for(i=[0:cells-2]) [cy(i)+cell_d/2+rail_clearance,cy(i+1)-cell_d/2-rail_clearance]],
+           centre_rails ? [for(i=[0:cells-2])
+               [cy(i)+cell_d/2+rail_clearance,cy(i+1)-cell_d/2-rail_clearance]] : [],
            [[cy(cells-1)+cell_d/2+rail_clearance,base_w]]); // left, tape exit
+n_rails = len(rail_ys);
 filled = occupied_cells<0 ? cells : occupied_cells;
 leg_x = [clip_ends[0]+fit,clip_ends[1]-fit];
 roof_edge_z = frame_top-roof_edge;
 assert(cells>=2 && filled<=cells && probe_cell<cells);
+assert(divider_lip_angle>=0 && divider_lip_angle<lip_angle, "Divider lips smaller than the outer lips");
 assert(thermistor_gap>=0 && thermistor_gap<=cells-2);
-assert(min([for(a=rail_ys) a[1]-a[0]])>=1.2, "Rails need at least three 0.4 mm lines");
+assert(min([for(a=rail_ys) a[1]-a[0]])>=1.2-1e-9, "Rails need at least three 0.4 mm lines");
 assert(frame_top<axis_z+cell_d/2, "Stay below the cell tops");
 assert(rail_z<frame_top-3, "Keep the rails over the clips at least 3 mm deep");
 assert(frame_top-slot_top>=4, "Keep at least 4 mm joining the rails to each bar");
 assert(axis_z-dimple_d/2>=under_z && tape_z<axis_z-1.5);
 assert(slot_d>=1.2 && mark_offset-mark_size/2>slot_d);
 assert(roof_clearance>=rail_clearance && roof_edge>=0.45 && roof_edge_z>rail_z+1);
-assert(cy(0)-roof_w(rail_z)>rail_ys[0][1] && cy(0)+roof_w(rail_z)<rail_ys[1][0],
+assert(cy(0)-roof_w(rail_z)>rail_ys[0][1] && (!centre_rails || cy(0)+roof_w(rail_z)<rail_ys[1][0]),
        "Roof must cover the rails it joins");
+assert(!slim || cy(1)-cy(0)-2*roof_w(rail_z)>=1.2, "Roof between cells too thin");
 assert(window[0]<lug_x[0]-0.1 && window[1]>lug_x[1]+0.1 &&
        window[2]<hook_bottom && window[3]>hook_top);
 assert(lug_x[0]>leg_x[0] && lug_x[1]<leg_x[1]);
 assert(thermistor_x-post_l/2>clip_ends[0] && thermistor_x+post_l/2<clip_ends[1]);
 assert(post_top<bead_z && post_top>bead_z-thermistor_d/2/sqrt(2)+0.2);
-assert(thermistor_d<=pitch-cell_d+0.2, "Bead must fit between the cells");
+assert(cone_apex>deck_top+0.6, "Keep a floor under the bead cup");
+assert(!wire_channel || (deck_top-wire_depth>=1.2 && abs(thermistor_x-lug_x[0])>wire_w/2+0.5
+       && wire_w<post_l-2), "Wire channel");
 
 module section_profile() {
     offset(r=tip_round) offset(delta=-tip_round)
@@ -132,6 +162,19 @@ module section_profile() {
                 [outside_r*cos(a),cell_z+outside_r*sin(a)]],
             [for(a=[360+lip_angle:-1:180-lip_angle])
                 [inside_r*cos(a),cell_z+inside_r*sin(a)]]));
+}
+
+// Slim: one cradle block per clip section, across all cells (YZ, global coordinates).
+module slim_profile() {
+    offset(r=tip_round) offset(delta=-tip_round) difference() {
+        translate([0,mount_lift]) square([base_w,lip_top-mount_lift]);
+        for(i=[0:cells-1]) let(d=inside_r*cos(divider_lip_angle),
+                               l=i==0 ? inside_r*cos(lip_angle) : d,
+                               r=i==cells-1 ? inside_r*cos(lip_angle) : d) {
+            translate([cy(i),axis_z]) circle(r=inside_r);
+            translate([cy(i)-l,axis_z]) square([l+r,lip_top]); // vertical above each lip
+        }
+    }
 }
 
 module rounded_cap(d,h) {
@@ -164,14 +207,34 @@ module lug() {
 }
 
 module base() {
-    cube([foot_l,base_w,deck_top]);
-    translate([0,0,mount_lift])
+    difference() {
+        cube([foot_l,base_w,deck_top]);
+        if(wire_channel) wire_cut();
+    }
+    if(slim) for(x=stations) translate([x-rib_w/2,0,0]) rotate([90,0,90])
+        linear_extrude(rib_w) slim_profile();
+    else translate([0,0,mount_lift])
         for(i=[0:cells-1]) for(x=stations)
             translate([x-rib_w/2,cy(i),0]) rotate([90,0,90])
                 linear_extrude(rib_w) section_profile();
-    thermistor_post();
-    lug();
-    translate([0,base_w,0]) mirror([0,1,0]) lug();
+    difference() {
+        union() {
+            difference() {
+                thermistor_post();
+                if(wire_channel) // slot down the post's -Y half, from the cup to the groove
+                    translate([thermistor_x-wire_w/2,mid_y-post_w/2-0.01,deck_top-wire_depth])
+                        cube([wire_w,post_w/2+0.01,post_top-deck_top+wire_depth+1]);
+            }
+            lug();
+            translate([0,base_w,0]) mirror([0,1,0]) lug();
+        }
+        if(wire_channel) wire_cut();
+    }
+}
+
+module wire_cut() {
+    // Open groove in the deck only: the lug above it simply bridges it.
+    translate([thermistor_x-wire_w/2,-1,deck_top-wire_depth]) cube([wire_w,mid_y+1,wire_depth]);
 }
 
 // ---------- Part 2: contact frame ----------
@@ -233,7 +296,7 @@ module rails(spread=0) {
     x1 = pos_out+spread-0.3;
     ni = neg_face-spread; pi = pos_face+spread;
     difference() {
-        union() { for(k=[0:cells]) let(a=rail_ys[k], low=(k==0 || k==cells) ? deck_top+0.1 : mid_rail_z) {
+        union() { for(k=[0:n_rails-1]) let(a=rail_ys[k], low=(k==0 || k==n_rails-1) ? deck_top+0.1 : mid_rail_z) {
             box(x0,x1,a[0],a[1],rail_z,frame_top); // full length, above the clip lips
             box(x0,-fit,a[0],a[1],under_z,frame_top); // beyond the foot, to the bar bottoms
             box(foot_l+fit,x1,a[0],a[1],under_z,frame_top);
@@ -242,12 +305,12 @@ module rails(spread=0) {
         }
         roof(x0,x1); }
         // Open tape slots beside the bars in the centre and left rails.
-        for(k=[1:cells]) {
+        for(k=[1:n_rails-1]) {
             box(ni-0.5,ni+slot_d,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
             box(pi-slot_d,pi+0.5,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
         }
         // Snap windows and lead-in chamfers on the edge legs.
-        for(k=[0,cells]) box(window[0],window[1],rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,
+        for(k=[0,n_rails-1]) box(window[0],window[1],rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,
                          window[2],window[3]);
         for(m=[0,1]) translate([0,m*base_w,0]) mirror([0,m,0])
             translate([leg_x[0]-1,rail_ys[0][1],deck_top+0.1]) rotate([0,90,0])
@@ -321,6 +384,8 @@ module below_ends() {
         translate([-40,-1,-1]) cube([40-0.01,base_w+2,under_z-0.01+1]);
 }
 
+module slab() translate([section_x-0.2,-1,-1]) cube([0.4,base_w+2,30]);
+
 if(part=="base") base();
 else if(part=="frame") frame();
 // Turned over (a rotation, not a mirror, so the slots stay on the left after installing).
@@ -344,12 +409,20 @@ else if(part=="relieved-interference") intersection() {
 else if(part=="retention") intersection() {
     base(); probe_cells(0.8);
 }
+else if(part=="frame-retention") intersection() { frame(); probe_cells(0.8); }
 else if(part=="footprint") intersection() {
     union() { base(); frame(); } translate([-50,-1,0]) cube([foot_l+100,base_w+2,0.01]);
 }
 else if(part=="below-ends") intersection() { union() { base(); frame(); } below_ends(); }
 else if(part=="thermistor-clearance") intersection() { union() { base(); frame(); } bead(0.01); }
 else if(part=="bead-cells") intersection() { bead(); probe_cells(); }
+else if(part=="cross-section") {
+    // Across the cells at section_x (12: through a clip section; 30: through the bead).
+    color("SteelBlue") render() intersection() { base(); slab(); }
+    color("Goldenrod") render() intersection() { frame(); slab(); }
+    color([0.3,0.32,0.35]) render() intersection() { preview_cells(); slab(); }
+    color("Firebrick") render() intersection() { bead(); slab(); }
+}
 else if(part=="section") {
     // Along the right-hand cell's axis.
     color("SteelBlue") render() intersection() {
