@@ -18,8 +18,9 @@
 // 1 mm negative dimples, 0.4 mm nominal taped preload, tape exits on the left
 // (+Y with the minus end down) and the 4 mm bead between the cells.
 // Diameter remains the previous 18 mm assumption; tape thickness is unmeasured.
-// cells=3 (user request) must be at most 60 mm wide (user), so it is "slim":
-// 54 mm of cells leave 1.5 mm at each edge and between neighbours. Each cell
+// cells=3 (user request) must be narrow (user: 60 mm, then about 2 mm more was
+// spare), so it is "slim": three 18.5 mm lanes (see fit_d) leave 1.5 mm at each
+// edge and between neighbours, 61.5 mm in all. Each cell
 // no longer has its own shell. The base is one cradle block per clip section:
 // outer walls with 25-degree lips over the outer cells, and dividers between
 // cells with small 15-degree lips on both faces (user: shape the dividers to
@@ -45,6 +46,12 @@ thermistor_gap = 0; // bead between cells thermistor_gap and thermistor_gap+1 (0
 section_x = 12; // cross-section view only
 probe_cell = -1; // build probes: -1 checks every lane, otherwise one lane index
 cell_d = 18;
+// Slim: the lanes, lips, roof and bead are drawn for fatter cells than 18 mm.
+// User: the 60 mm print bowed at the bottom with the cells in, and about 2 mm
+// of width was spare. Protected cells are often over 18 mm (the protection
+// strip runs down the side), and in one block the excess adds up across the
+// row. 18.5 mm lanes use 1.5 mm of the spare width (61.5 mm).
+fit_d = slim ? 18.5 : cell_d;
 cell_fit_l = 69;
 preload = 0.4; // total, shared by the ends
 tape_t = 0.1; // illustrative only
@@ -91,24 +98,24 @@ roof_edge = 0.6; // vertical edge where each arc meets the top, instead of a fea
 roof_steps = 24;
 $fn = 128;
 
-inside_r = cell_d/2+radial_clearance;
+inside_r = fit_d/2+radial_clearance;
 outside_r = inside_r+shell_t;
-pitch = slim ? cell_d+slim_gap : 2*outside_r+between_shells;
+pitch = slim ? fit_d+slim_gap : 2*outside_r+between_shells;
 base_w = 2*outside_r+(cells-1)*pitch;
-cell_z = floor_t+cell_d/2;
+cell_z = floor_t+fit_d/2;
 deck_top = mount_lift+floor_t; // cell bottoms
-axis_z = deck_top+cell_d/2;
+axis_z = deck_top+fit_d/2; // cells rest on the deck
 function cy(i) = outside_r+i*pitch;
 mid_y = (cy(thermistor_gap)+cy(thermistor_gap+1))/2; // bead, post and marks
 stations = [rib_w/2,foot_l-rib_w/2];
 clip_ends = [rib_w,foot_l-rib_w]; // facing ends of the two clip sections
 lip_top = mount_lift+cell_z+outside_r*sin(lip_angle);
-frame_top = axis_z+cell_d/2-top_below_cells;
+frame_top = deck_top+cell_d-top_below_cells; // below even an 18 mm cell's top
 rail_z = lip_top+fit; // rail undersides over the clip sections
 thermistor_x = foot_l/2;
 // Bead 0.05 mm from both neighbouring cells: at axis height when the cells are
 // 4.1 mm apart, lower (towards the cell bottoms) when they are closer.
-bead_drop = let(d2=pow(cell_d/2+thermistor_d/2+0.05,2)-pow(pitch/2,2)) d2>1e-9 ? sqrt(d2) : 0;
+bead_drop = let(d2=pow(fit_d/2+thermistor_d/2+0.05,2)-pow(pitch/2,2)) d2>1e-9 ? sqrt(d2) : 0;
 bead_z = axis_z-bead_drop;
 post_top = bead_z-post_below_axis;
 cone_apex = bead_z-thermistor_d/2*sqrt(2);
@@ -124,11 +131,11 @@ cell_start = foot_l/2-cell_fit_l/2;
 cell_end = cell_start+cell_fit_l;
 tape_z = under_z+chamfer+tape_bottom_gap; // tape band bottom
 slot_top = tape_z+tape_w+slot_clear;
-centre_rails = pitch-cell_d-2*rail_clearance>=1.2;
-rail_ys = concat([[0,cy(0)-cell_d/2-rail_clearance]], // right, solid to the bar
+centre_rails = pitch-fit_d-2*rail_clearance>=1.2;
+rail_ys = concat([[0,cy(0)-fit_d/2-rail_clearance]], // right, solid to the bar
            centre_rails ? [for(i=[0:cells-2])
-               [cy(i)+cell_d/2+rail_clearance,cy(i+1)-cell_d/2-rail_clearance]] : [],
-           [[cy(cells-1)+cell_d/2+rail_clearance,base_w]]); // left, tape exit
+               [cy(i)+fit_d/2+rail_clearance,cy(i+1)-fit_d/2-rail_clearance]] : [],
+           [[cy(cells-1)+fit_d/2+rail_clearance,base_w]]); // left, tape exit
 n_rails = len(rail_ys);
 filled = occupied_cells<0 ? cells : occupied_cells;
 leg_x = [clip_ends[0]+fit,clip_ends[1]-fit];
@@ -137,7 +144,7 @@ assert(cells>=2 && filled<=cells && probe_cell<cells);
 assert(divider_lip_angle>=0 && divider_lip_angle<lip_angle, "Divider lips smaller than the outer lips");
 assert(thermistor_gap>=0 && thermistor_gap<=cells-2);
 assert(min([for(a=rail_ys) a[1]-a[0]])>=1.2-1e-9, "Rails need at least three 0.4 mm lines");
-assert(frame_top<axis_z+cell_d/2, "Stay below the cell tops");
+assert(frame_top<deck_top+cell_d, "Stay below the cell tops");
 assert(rail_z<frame_top-3, "Keep the rails over the clips at least 3 mm deep");
 assert(frame_top-slot_top>=4, "Keep at least 4 mm joining the rails to each bar");
 assert(axis_z-dimple_d/2>=under_z && tape_z<axis_z-1.5);
@@ -266,7 +273,7 @@ module prism_x(profile,x0,x1) {
 // leaving an arc roof_clearance outside each cell (user: the first frame was
 // too flimsy to hold a good contact). It stiffens the rails and joins each
 // bar across most of its width instead of only at the three rails.
-function roof_w(z) = sqrt(pow(cell_d/2+roof_clearance,2)-pow(z-axis_z,2));
+function roof_w(z) = sqrt(pow(fit_d/2+roof_clearance,2)-pow(z-axis_z,2));
 function roof_arc(c,side) = [for(j=[0:roof_steps]) let(z=rail_z+(roof_edge_z-rail_z)*j/roof_steps)
                              [c+side*roof_w(z),z]];
 module roof(x0,x1) {
@@ -361,7 +368,7 @@ module bead(inset=0) {
 
 module cell(i,lift=0) {
     translate([cell_start,cy(i),axis_z+lift]) rotate([0,90,0])
-        cylinder(d=cell_d,h=cell_fit_l);
+        cylinder(d=fit_d,h=cell_fit_l); // probes: the drawn-for cells
 }
 
 module probe_cells(lift=0) {
@@ -374,9 +381,9 @@ module preview_cells() {
 
 module contact_masks() {
     translate([cell_start-0.001,-1,deck_top-0.001])
-        cube([neg_plane-tape_t-cell_start+0.002,base_w+2,cell_d+0.002]);
+        cube([neg_plane-tape_t-cell_start+0.002,base_w+2,fit_d+0.002]);
     translate([pos_face-0.001,-1,deck_top-0.001])
-        cube([cell_end-pos_face+0.002,base_w+2,cell_d+0.002]);
+        cube([cell_end-pos_face+0.002,base_w+2,fit_d+0.002]);
 }
 
 module below_ends() {

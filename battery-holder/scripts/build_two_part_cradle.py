@@ -25,16 +25,19 @@ BASE_STL = ROOT / f"stl/battery-{CELLS}-protected-two-part-base.stl"
 FRAME_STL = ROOT / f"stl/battery-{CELLS}-protected-two-part-frame.stl"
 CELL_L, PRELOAD, TAPE, DIMPLE, END_T = 69, 0.4, 0.1, 1, 1
 SLIM = CELLS >= 3  # user: three cells at most 60 mm wide: dividers instead of shells
-PITCH, OUT_R = (19.5, 10.5) if SLIM else (22.1, 10.65)
-FOOT, AXIS, DECK = 60, 12.2, 3.2
+FIT_D = 18.5 if SLIM else 18  # slim: lanes drawn for 18.5 mm cells (the 18.1 mm ones bowed the base)
+R, LANE = FIT_D/2, FIT_D/2+0.05  # cell and lane radii
+PITCH, OUT_R = (FIT_D+1.5, LANE+1.45) if SLIM else (22.1, 10.65)
+FOOT, DECK = 60, 3.2
+AXIS = DECK+R  # cells rest on the deck
 CY = [OUT_R+i*PITCH for i in range(CELLS)]
 WIDTH = 2*OUT_R+(CELLS-1)*PITCH
 UNDER, TOP, FIT, ROOF_CLEAR = 9.6, 20.7, 0.2, 0.4
-LIP_TOP = 1.4+10.8+OUT_R*math.sin(math.radians(25))
+LIP_TOP = 1.4+1.8+R+OUT_R*math.sin(math.radians(25))
 RAIL_Z = LIP_TOP+FIT  # over the clip lips
-BEAD_Z = AXIS-math.sqrt(max(0, 11.05**2-(PITCH/2)**2))  # 0.05 mm from both cells
+BEAD_Z = AXIS-math.sqrt(max(0, (LANE+2)**2-(PITCH/2)**2))  # 0.05 mm from both cells
 SLOT_TOP = UNDER+0.3+0.3+6+0.3  # chamfer, gap, 6 mm tape, clearance
-RAILS = [[0, CY[0]-9.3]]+([] if SLIM else [[CY[i]+9.3, CY[i+1]-9.3] for i in range(CELLS-1)])+[[CY[-1]+9.3, WIDTH]]
+RAILS = [[0, CY[0]-R-0.3]]+([] if SLIM else [[CY[i]+R+0.3, CY[i+1]-R-0.3] for i in range(CELLS-1)])+[[CY[-1]+R+0.3, WIDTH]]
 LEG_X, WINDOW = [24.2, 35.8], [26.8, 33.2, 5.0, 6.8]
 MANIFOLD_WARNINGS = (
     "WARNING: Object may not be a valid 2-manifold and may need repair!",
@@ -106,17 +109,20 @@ def main():
         report["lip_opening_mm"] = sorted(set(openings))
         for x in (12, 48):
             if SLIM:  # one block: outer walls and dividers 1.45 mm at the equator
-                expect_hits(b_swapped, x, AXIS, [0, *[y for cy in CY for y in (cy-9.05, cy+9.05)], WIDTH])
+                expect_hits(b_swapped, x, AXIS, [0, *[y for cy in CY for y in (cy-LANE, cy+LANE)], WIDTH])
                 # Still on the cell arcs 1 mm above the axis, below every lip.
-                arc = math.sqrt(9.05**2-1)
+                arc = math.sqrt(LANE**2-1)
                 expect_hits(b_swapped, x, AXIS+1.0, [0, *[y for cy in CY for y in (cy-arc, cy+arc)], WIDTH])
                 # Outer lips at 25 degrees (inner face 8.2 mm from the axis), divider lips at 15.
-                lip, div = (9.05*math.cos(math.radians(a)) for a in (25, 15))
+                lip, div = (LANE*math.cos(math.radians(a)) for a in (25, 15))
                 inner = [y for cy in CY for y in (cy-div, cy+div)][1:-1]
                 expect_hits(b_swapped, x, AXIS+4.0, [0, CY[0]-lip, *inner, CY[-1]+lip, WIDTH])
-                report["lip_opening_mm"] = {"outer_cells_lip_to_divider": round(lip+div, 4),
+                report["lip_opening_mm"] = {"lanes": FIT_D+0.1,
+                                            "outer_cells_lip_to_divider": round(lip+div, 4),
                                             "middle_cell_between_dividers": round(2*div, 4),
-                                            "divider_lip_over_cell": round(9.05-div, 4),
+                                            "outer_lip_over_drawn_cell": round(R-lip, 4),
+                                            "divider_lip_over_drawn_cell": round(R-div, 4),
+                                            "divider_lip_over_18mm_cell": round(9-div, 4),
                                             "divider_top_width": round(PITCH-2*div, 4)}
             else:
                 expect_hits(b_swapped, x, AXIS, [y for cy in CY for y in (cy-OUT_R, cy-9.05, cy+9.05, cy+OUT_R)])
@@ -151,7 +157,7 @@ def main():
         assert abs(min(xs)-neg_out)<0.001 and abs(max(xs)-pos_out)<0.001
         assert abs(min(zs)-DECK-0.1)<0.001 and abs(max(zs)-TOP)<0.001
         report["assembled_mm"] = {"x": [neg_out, pos_out], "width": WIDTH, "top": TOP,
-                                  "below_cell_tops": round(AXIS+9-TOP, 4)}
+                                  "below_18mm_cell_tops": round(DECK+18-TOP, 4)}
         # Bars, full width; dimples on the negative bar only.
         for cy in CY:
             expect_hits(f_vertical, neg_out+0.5, cy+3, [UNDER, TOP])
@@ -174,7 +180,7 @@ def main():
             expect_hits(frame, y, 4, [LEG_X[0], LEG_X[1]])
         expect_hits(f_vertical, 30, mid, [RAIL_Z if SLIM else BEAD_Z+2+FIT, TOP])
         # Roof over the cell shoulders, 0.4 mm outside each cell, full length.
-        r = 9+ROOF_CLEAR
+        r = R+ROOF_CLEAR
         for z in (RAIL_Z+0.05, 18.5, TOP-0.65):
             w = math.sqrt(r*r-(z-AXIS)**2)
             for x in (neg_out+0.5, -3, 12, 30, 48, FOOT+3, pos_out-0.5):
