@@ -220,44 +220,47 @@ elastic simulation or a weatherproof seal. The full build includes this export.
 one-piece end-arm holder's bar tore off its arms (user: "bar off the arms"),
 and sticky tape was very hard to thread through its 0.6 mm notches. The user
 proposed two parts: bottom clips plus a separate upper contact part.
-`battery-holder/src/two_part_cradle.scad` and `scripts/build_two_part_cradle.py`
-produce `stl/battery-2-protected-two-part-base.stl` (60 × 43.4 × 16.6 mm: the
-clip foot, centre thermistor post, snap lugs at X=27..33 on both edges) and
-`stl/battery-2-protected-two-part-frame.stl` (printed upside down, no
-supports): end bars + front/centre/back rails, 71.8 × 43.4 mm, top 20.7 mm.
-Rails pass over the clip lips (≥16.9 mm); edge rails become legs between the
-clip sections (X=24.2..35.8) bearing on the clip ends, with windows that snap
-onto the lugs; beyond the foot nothing is below 9.6 mm. User tape is 5–6 mm:
-band 10.2..16.2 mm, 1.5 mm open slots to 16.5 mm in the centre and left rails,
-right rail solid. Keep length 71.8 mm (tight fit). The print part must be
-a rotation (`rotate([180,0,0])`), never `mirror`: the first print was
-mirrored, which put the slots on the right once installed; the build checks
-this. The user found the first frame too flimsy for good contact: a roof now
-fills the space above the cell shoulders, from the rail level (16.9 mm) to the
-top, full length, with arcs 0.4 mm outside each cell. The user then requested a
-three-cell version, **at most 60 mm wide** (the first 65.5 mm version was too
-wide). The 60 mm print **bowed at the bottom** with the cells in; the user
-said about 2 mm of width was spare. `cells=3` sets `slim`: lanes, lips, roof
-and bead are drawn for **18.5 mm cells** (`fit_d`; cells rest on the deck, so
-the axis is 12.45 mm), 1.5 mm between lanes and at each edge: **61.5 mm**.
-Frame top stays 20.7 mm. Do not go back to 18 mm lanes in one rigid block:
-the excess diameter adds up across the row.
-one cradle block per clip section with 1.45 mm outer walls carrying 25° lips
-over the outer cells, dividers with small 15° lips on both faces (user: shape them to hold the
-cells, "not too much or you won't be able to get them in"; 0.27 mm over an 18.5 mm
-cell, about none over an 18 mm one; `divider_lip_angle`), no centre rails, tape slot in the left rail only.
-A divider cannot bend towards a fitted neighbour, so keep divider lips well
-below the outer lips; fit the middle cell first. The build checks base
-retention of every cell and that the roof holds every cell lifted 0.8 mm. The thermistor bead drops into the notch between the bottoms of cells 0
-and 1 (centre 7.19 mm up, ~0.05 mm from 18.5 mm cells; `thermistor_gap` selects the
-pair). Its leads (user asked how the wires reach it) run down a 1.5 mm slot
-on the post's −Y side into an open 1.5 × 1.5 mm deck groove at X=30 to the
-−Y edge, under cell 0 and the right leg; the lug bridges it (`wire_channel`,
-slim only for now). Build with `scripts/build_two_part_cradle.py --cells 3`, exporting
-`battery-3-protected-two-part-{base,frame}.stl`; the default stays two cells
-and its STLs must not change. Build the frame from exact
-polyhedra (`box`, `prism_y`): mixing quantised 2D extrusions with cubes left
-slivers. Drop strength, snap force and tape fit are physical checks.
+`battery-holder/src/two_part_cradle.scad` and `scripts/build_two_part_cradle.py
+[--cells 2|3]` produce `stl/battery-{2,3}-protected-two-part-{base,frame}.stl`:
+a clip base (thermistor post, snap lugs at X=27..33 on both edges) and a
+contact frame printed upside down without supports (end bars, edge rails,
+roof), 71.8 mm long, top 20.7 mm. Edge rails become legs between the clip
+sections (X=24.2..35.8) bearing on the clip ends, with windows that snap onto
+the lugs; beyond the foot nothing is below 9.6 mm. User tape is 5–6 mm: band
+10.2..16.2 mm, 1.5 mm open slot to 16.5 mm in the left rail, right rail solid.
+Keep length 71.8 mm (tight fit). The print part must be a rotation
+(`rotate([180,0,0])`), never `mirror`: the first print was mirrored, which put
+the slots on the right once installed; the build checks this. The user found
+the first frame too flimsy for good contact: a roof fills the space above the
+cell shoulders from the rail level to the top, full length, with arcs 0.4 mm
+outside each cell.
+
+The user then requested a three-cell version, **at most 60 mm wide** (65.5 mm
+was too wide). The 60 mm print **bowed at the bottom** with the cells in; about
+2 mm of width was spare. Both cell counts now use the **slim** design (the
+user asked for the two-cell version to match): one cradle block per clip
+section, drawn for **18.5 mm cells** (`fit_d`; cells rest on the deck, axis
+12.45 mm), 1.5 mm between lanes and at each edge (two cells 41.5 mm, three
+61.5 mm). Do not go back to 18 mm lanes in one rigid block: the excess
+diameter adds up across the row. Outer walls 1.45 mm with 25° lips; dividers
+with small 15° lips on both faces (user: shape them to hold the cells, "not
+too much or you won't be able to get them in"; 0.27 mm over an 18.5 mm cell,
+about none over 18 mm; `divider_lip_angle`). A divider cannot bend towards a
+fitted neighbour, so keep divider lips well below the outer lips; fit the
+middle cell first. No centre rails. The build checks base retention of every
+cell and that the roof holds every cell lifted 0.8 mm. The bead drops into the
+notch between the bottoms of cells 0 and 1 (centre 7.19 mm up, ~0.05 mm from
+18.5 mm cells; `thermistor_gap`). Its leads run down a 1.5 mm slot on the
+post's −Y side into an open 1.5 × 1.5 mm deck groove. The user found the
+first groove (X=30) ran under the snap lug, so leads had to be threaded and
+soldered in place, "which is not ideal". It now jogs along the post's −Y face
+to X=25.5 (`wire_exit_x`, between clip end and lug) and out to the −Y edge;
+nothing may cover it from above (the build probes this). `slim=false` /
+`--shells` still builds the earlier 60 × 43.4 mm separate-shell two-cell design
+(exports `*-shells-*.stl`; do not commit them), which must stay geometrically
+identical to its last committed STLs. Build the frame from exact polyhedra
+(`box`, `prism_y`): mixing quantised 2D extrusions with cubes left slivers.
+Drop strength, snap force and tape fit are physical checks.
 
 **Two protected cells, taped end bars on arms (one piece, superseded):** the terminals would not take
 solder, so the user wants end walls back for two 69 mm protected 18650s, but

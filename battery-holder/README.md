@@ -9,32 +9,40 @@ notches was very difficult. As the user suggested, it is now two parts.
 - [Base](stl/battery-2-protected-two-part-base.stl) ·
   [contact frame](stl/battery-2-protected-two-part-frame.stl) ·
   [parametric source](src/two_part_cradle.scad)
-- **Base:** the same 60 × 43.4 mm foot and clips, the centre thermistor post
-  (4 mm bead between the cells), and a snap lug at each side between the clip
-  sections. Only the base touches the board. Prints flat, no supports.
-- **Contact frame:** both end bars joined by front, centre and back rails,
-  71.8 × 43.4 mm as before, top 20.7 mm (0.5 mm below the cell tops). The STL
-  is already turned over: **print it flat-top-down; no supports needed.**
+- **Third revision: the same design as the three-cell version** (user request).
+  Base 60 × 41.5 × 17.0 mm; frame 71.8 × 41.5 mm, top 20.7 mm.
+  - One cradle block per clip section, drawn for 18.5 mm cells (`fit_d`).
+    The outer walls have 25° lips and the divider has small 15° lips on both
+    faces. See the three-cell section below for why.
+  - No centre rail: the roof joins the bars, and the tape runs through the
+    left rail's slot only.
+  - The thermistor bead sits in the notch between the bottoms of the two
+    cells, 7.2 mm above the board, on a shorter post.
+  - **Thermistor wires:** open from above all the way, so a ready-wired
+    thermistor can be pressed in; no threading or soldering in place. The
+    leads go down a 1.5 mm slot on the post's −Y side, then along an open
+    1.5 × 1.5 mm groove in the floor. The groove jogs beside the snap lug
+    (between the lug and the clip section), not under it, and runs out to the
+    −Y edge. Fit the thermistor before the cells.
+  - The earlier separate-shell design (60 × 43.4 mm, user-printed) still
+    builds with `slim=false`, or `build_two_part_cradle.py --shells` (written
+    to `*-shells-*.stl`); its STLs are in git history before this revision.
 - **Second revision, after the first print:**
   - The first frame STL was *mirrored* rather than turned over, so once
     installed its tape slots were on the right. The print part is now a
     rotation, and the build checks the slots are on the left after installation.
   - The user found the first frame too flimsy to hold a good contact. A
-    **roof** now fills the space above the cell shoulders, from 16.9 mm up to
-    the frame top along the whole length. Its arcs stay 0.4 mm outside each
-    cell, leaving a 10.2 mm gap over each cell at the top.
-  - The roof joins each bar across most of its width, instead of only at the
-    three narrow rails. It nearly doubles the frame's plastic (6.3 cm³).
-  - Envelope and the base are unchanged. The bars are still 1 mm, because the
-    length is unchanged.
+    **roof** now fills the space above the cell shoulders, from the rail level
+    up to the frame top along the whole length. Its arcs stay 0.4 mm outside
+    each cell.
 - **Tape on the bench:** with the frame off the holder, lay one 5–6 mm strip
   across each bar's inside face (over the two dimples at the minus end), push
-  it into the **1.5 mm-wide open slots** beside the bar at the centre and left
-  rails, and out along the left side (+Y, minus end down) for the wires. The
+  it into the **1.5 mm-wide open slot** beside the bar at the left
+  rail, and out along the left side (+Y, minus end down) for the wires. The
   right rail stays solid. Keep the tape about 0.5 mm above the bars' bottom
   edges, clear of the small lead-in chamfer.
-- **Fitting:** clip the cells into the base, drop the bead between them, then
-  press the frame straight down over the cell ends until both side legs click
+- **Fitting:** press the thermistor leads into the groove and the bead into
+  its cup, clip the cells in (they drop past the bead), then press the frame straight down over the cell ends until both side legs click
   onto their lugs. The legs flex outward about 0.4 mm as they pass the hooks.
   To remove, pull both legs outward and lift.
 - **Drop strength:** in an end-on knock, the side legs bear directly on the
@@ -43,7 +51,7 @@ notches was very difficult. As the user suggested, it is now two parts.
   slots (3 mm before), full height at the right rail, and along the roof. The 1 mm bars cannot
   be thicker without making it longer. Not drop-tested.
 - Unchanged: nothing beyond the foot below 9.6 mm, 1 mm dimples at the minus
-  end, 68.6 mm taped gap (0.4 mm nominal preload), clip lips, thermistor bead.
+  end, 68.6 mm taped gap (0.4 mm nominal preload).
 
 Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py`. It
 checks both meshes, footprint, frame-to-base clearance (none overlapping), both
@@ -55,6 +63,7 @@ the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
 ![Assembled](images/two-part-assembly.png)
 ![Empty holder with frame fitted](images/two-part-empty.png)
 ![Frame with tape laid in, before fitting](images/two-part-frame-taped.png)
+![Base from above: thermistor cup, post slot and the open wire groove beside the lug](images/two-part-base-wires.png)
 
 ### Three-cell version (61.5 mm wide)
 
@@ -91,13 +100,13 @@ cradle is now drawn for **18.5 mm cells**, using 1.5 mm of the spare width.
   −Y cells, at midlength. Its centre is 7.2 mm above the board, on a shorter
   post with the same 90° cup, about 0.05 mm from 18.5 mm cells. Set
   `thermistor_gap=1` for the other pair.
-- **Thermistor wires:** a 1.5 mm slot runs down the post's −Y side from the
-  cup. It joins an open groove, 1.5 × 1.5 mm, in the base floor at midlength,
-  which runs out to the −Y edge. The groove passes under the right-hand cell
-  and under the frame's right leg; the snap lug simply bridges it. Lay the
-  leads in the groove and the bead in its cup before clipping in the cells.
-  The cells drop past the bead without touching it. The floor under the
-  groove is 1.7 mm.
+- **Thermistor wires:** as in the two-cell version: a slot down the post's
+  −Y side, then an open 1.5 × 1.5 mm floor groove that jogs beside the snap
+  lug and runs out to the −Y edge, under the right-hand cell and the frame's
+  right leg. The user found the first groove passed *under* the lug, so the
+  leads had to be threaded through and soldered in place; now nothing covers
+  it. Press the leads in and the bead into its cup before clipping in the
+  cells, which drop past the bead. The floor under the groove is 1.7 mm.
 - Snap legs and lugs only at the two outer edges, as before.
 - **Measured cells:** `fit_d` in the source (18.5 mm) sets the lanes, lips,
   roof and bead together. If you measure your cells, set it to the largest
