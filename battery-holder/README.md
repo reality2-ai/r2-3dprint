@@ -56,32 +56,53 @@ the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
 ![Empty holder with frame fitted](images/two-part-empty.png)
 ![Frame with tape laid in, before fitting](images/two-part-frame-taped.png)
 
-### Three-cell version
+### Three-cell version (60 mm wide)
 
-The same two-part design with a third cell side by side, at the same 22.1 mm
-pitch.
+Three cells side by side, within the user's **60 mm maximum width**.
 
 - [Base](stl/battery-3-protected-two-part-base.stl) ·
   [contact frame](stl/battery-3-protected-two-part-frame.stl) · same source,
   built with `cells=3`
-- **65.5 × 71.8 mm** (the two-cell version is 43.4 × 71.8 mm). Base foot
-  60 × 65.5 mm; height and every other dimension unchanged.
-- The two-cell holder's earlier notes said three cells would not fit the box.
-  Check the 65.5 mm width against the space before printing.
-- One more lane of clips, one more centre rail and one more roof section.
-- Tape: one strip per end across all three terminals, through open slots in
-  both centre rails and the left rail. The right rail stays solid.
-- Thermistor bead between the two cells on the −Y (right) side, as in the
-  earlier holders. Set `thermistor_gap=1` for the other pair.
-- Snap legs and lugs only at the two outer edges, as before. The wider bars
-  span the same distance between rails, so each lane is supported as in the
-  two-cell frame.
+- **60 × 71.8 mm**. Base 60 × 60 × 16.6 mm; frame top 20.7 mm, as before.
+- 54 mm of cells leave 1.5 mm at each edge and between neighbours, so each cell
+  no longer has its own shell:
+  - **Outer walls:** 1.45 mm at the equator, with 25° lips over the two outer
+    cells. These two cells snap in as before; each outer wall flexes alone.
+  - **Dividers:** 1.45 mm at the equator, with small 15° lips on both faces
+    (0.31 mm over each cell, against 0.85 mm for the outer lips). They are
+    shaped to hold the cells, but kept small so the cells still go in: a
+    divider cannot bend towards a fitted neighbour, so a cell going in pushes
+    the row sideways against the outer walls. Fit the **middle cell first**,
+    while the dividers can still bend into the empty outer lanes.
+    `divider_lip_angle` sets the size (0 restores straight dividers).
+  - **All three cells now clip in.** The frame's roof, 0.4 mm above every
+    cell's shoulders, also holds all three down.
+- **Frame:** no centre rails, which would be under 1 mm thick. The roof joins
+  the bars, and the tape runs flat across all three terminals, through the left
+  rail's slot only.
+- **Thermistor:** the gap between cells is too narrow for the 4 mm bead at
+  mid-height. The bead drops into the notch between the bottoms of the two
+  −Y cells, at midlength. Its centre is 7 mm above the board, on a shorter
+  post with the same 90° cup, about 0.05 mm from each cell. Set
+  `thermistor_gap=1` for the other pair.
+- **Thermistor wires:** a 1.5 mm slot runs down the post's −Y side from the
+  cup. It joins an open groove, 1.5 × 1.5 mm, in the base floor at midlength,
+  which runs out to the −Y edge. The groove passes under the right-hand cell
+  and under the frame's right leg; the snap lug simply bridges it. Lay the
+  leads in the groove and the bead in its cup before clipping in the cells.
+  The cells drop past the bead without touching it. The floor under the
+  groove is 1.7 mm.
+- Snap legs and lugs only at the two outer edges, as before.
 
-Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py --cells 3`;
-it runs the same checks for every lane.
+Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py --cells 3`.
+It runs the same checks as the two-cell version, plus the outer and
+divider lips. It also checks that the roof holds each cell lifted 0.8 mm,
+and that the base clips every cell.
 
 ![Three cells, exploded](images/three-cell-two-part-exploded.png)
 ![Three cells, assembled](images/three-cell-two-part-assembly.png)
+![Section through a clip: outer lips, small divider lips, roof](images/three-cell-two-part-section-clip.png)
+![Section at midlength: bead in its cup, wire slot and groove to the −Y edge](images/three-cell-two-part-section-bead.png)
 
 ## Two protected 18650s with copper-tape ends on side arms (one piece, earlier)
 

@@ -235,13 +235,22 @@ mirrored, which put the slots on the right once installed; the build checks
 this. The user found the first frame too flimsy for good contact: a roof now
 fills the space above the cell shoulders, from the rail level (16.9 mm) to the
 top, full length, with arcs 0.4 mm outside each cell. The user then requested a
-three-cell version: the same source with `cells=3` (65.5 mm wide, same pitch,
-extra centre rail and roof section, slots in every rail but the right, bead
-between cells 0 and 1 via `thermistor_gap`). Build with
-`scripts/build_two_part_cradle.py --cells 3`, exporting
+three-cell version, **at most 60 mm wide** (the first 65.5 mm version was too
+wide). `cells=3` sets `slim`: 1.5 mm between cells and at each edge (60 mm),
+one cradle block per clip section with 1.45 mm outer walls carrying 25° lips
+over the outer cells, dividers with small 15° lips on both faces (user: shape them to hold the
+cells, "not too much or you won't be able to get them in"; 0.31 mm per side,
+`divider_lip_angle`), no centre rails, tape slot in the left rail only.
+A divider cannot bend towards a fitted neighbour, so keep divider lips well
+below the outer lips; fit the middle cell first. The build checks base
+retention of every cell and that the roof holds every cell lifted 0.8 mm. The thermistor bead drops into the notch between the bottoms of cells 0
+and 1 (centre 7 mm up, ~0.05 mm from each cell; `thermistor_gap` selects the
+pair). Its leads (user asked how the wires reach it) run down a 1.5 mm slot
+on the post's −Y side into an open 1.5 × 1.5 mm deck groove at X=30 to the
+−Y edge, under cell 0 and the right leg; the lug bridges it (`wire_channel`,
+slim only for now). Build with `scripts/build_two_part_cradle.py --cells 3`, exporting
 `battery-3-protected-two-part-{base,frame}.stl`; the default stays two cells
-and its STLs must not change. Earlier notes said three cells could not fit the
-box; the user has not confirmed the 65.5 mm width. Build the frame from exact
+and its STLs must not change. Build the frame from exact
 polyhedra (`box`, `prism_y`): mixing quantised 2D extrusions with cubes left
 slivers. Drop strength, snap force and tape fit are physical checks.
 

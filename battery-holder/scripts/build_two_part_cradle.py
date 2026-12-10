@@ -24,14 +24,17 @@ CELLS = int(sys.argv[sys.argv.index("--cells")+1]) if "--cells" in sys.argv else
 BASE_STL = ROOT / f"stl/battery-{CELLS}-protected-two-part-base.stl"
 FRAME_STL = ROOT / f"stl/battery-{CELLS}-protected-two-part-frame.stl"
 CELL_L, PRELOAD, TAPE, DIMPLE, END_T = 69, 0.4, 0.1, 1, 1
-PITCH, OUT_R = 22.1, 10.65
+SLIM = CELLS >= 3  # user: three cells at most 60 mm wide: dividers instead of shells
+PITCH, OUT_R = (19.5, 10.5) if SLIM else (22.1, 10.65)
 FOOT, AXIS, DECK = 60, 12.2, 3.2
 CY = [OUT_R+i*PITCH for i in range(CELLS)]
 WIDTH = 2*OUT_R+(CELLS-1)*PITCH
 UNDER, TOP, FIT, ROOF_CLEAR = 9.6, 20.7, 0.2, 0.4
-RAIL_Z = 1.4+10.8+10.65*math.sin(math.radians(25))+FIT  # over the clip lips
+LIP_TOP = 1.4+10.8+OUT_R*math.sin(math.radians(25))
+RAIL_Z = LIP_TOP+FIT  # over the clip lips
+BEAD_Z = AXIS-math.sqrt(max(0, 11.05**2-(PITCH/2)**2))  # 0.05 mm from both cells
 SLOT_TOP = UNDER+0.3+0.3+6+0.3  # chamfer, gap, 6 mm tape, clearance
-RAILS = [[0, CY[0]-9.3]]+[[CY[i]+9.3, CY[i+1]-9.3] for i in range(CELLS-1)]+[[CY[-1]+9.3, WIDTH]]
+RAILS = [[0, CY[0]-9.3]]+([] if SLIM else [[CY[i]+9.3, CY[i+1]-9.3] for i in range(CELLS-1)])+[[CY[-1]+9.3, WIDTH]]
 LEG_X, WINDOW = [24.2, 35.8], [26.8, 33.2, 5.0, 6.8]
 MANIFOLD_WARNINGS = (
     "WARNING: Object may not be a valid 2-manifold and may need repair!",
@@ -63,6 +66,7 @@ def main():
         "unexpected-interference", "relieved-interference", "footprint", "below-ends",
         "thermistor-clearance", "bead-cells")]
     jobs += [(f"retention-{i}", "retention", ("-D", f"probe_cell={i}")) for i in range(CELLS)]
+    jobs += [(f"frame-retention-{i}", "frame-retention", ("-D", f"probe_cell={i}")) for i in range(CELLS)]
     with tempfile.TemporaryDirectory(prefix="two-part-cradle-") as temp:
         def export(job):
             name, part, extra = job
@@ -85,12 +89,13 @@ def main():
 
         # ---- Base: the unchanged 60 mm clip foot, post and lugs.
         base = triangles(paths["base"])
-        report = {"cells": CELLS, "base": inspect(paths["base"], [FOOT, WIDTH, 16.6002])}
+        report = {"cells": CELLS, "slim": SLIM,
+                  "base": inspect(paths["base"], [FOOT, WIDTH, LIP_TOP if SLIM else 16.6002])}
         b_swapped, b_vertical = views(base)
         inspect(paths["footprint"], [FOOT, WIDTH, 0.01])  # only the base touches the board
         report["footprint_mm"] = [FOOT, WIDTH]
         openings = []
-        for cy in CY:
+        for cy in ([] if SLIM else CY):
             for x in (24, 36):
                 profile = [p for face in base for p in face
                            if abs(p[0]-x)<0.001 and p[2]>AXIS and abs(p[1]-cy)<11]
@@ -100,16 +105,41 @@ def main():
                 openings.append(round(opening, 4))
         report["lip_opening_mm"] = sorted(set(openings))
         for x in (12, 48):
-            expect_hits(b_swapped, x, AXIS, [y for cy in CY for y in (cy-OUT_R, cy-9.05, cy+9.05, cy+OUT_R)])
+            if SLIM:  # one block: outer walls and dividers 1.45 mm at the equator
+                expect_hits(b_swapped, x, AXIS, [0, *[y for cy in CY for y in (cy-9.05, cy+9.05)], WIDTH])
+                # Still on the cell arcs 1 mm above the axis, below every lip.
+                arc = math.sqrt(9.05**2-1)
+                expect_hits(b_swapped, x, AXIS+1.0, [0, *[y for cy in CY for y in (cy-arc, cy+arc)], WIDTH])
+                # Outer lips at 25 degrees (inner face 8.2 mm from the axis), divider lips at 15.
+                lip, div = (9.05*math.cos(math.radians(a)) for a in (25, 15))
+                inner = [y for cy in CY for y in (cy-div, cy+div)][1:-1]
+                expect_hits(b_swapped, x, AXIS+4.0, [0, CY[0]-lip, *inner, CY[-1]+lip, WIDTH])
+                report["lip_opening_mm"] = {"outer_cells_lip_to_divider": round(lip+div, 4),
+                                            "middle_cell_between_dividers": round(2*div, 4),
+                                            "divider_lip_over_cell": round(9.05-div, 4),
+                                            "divider_top_width": round(PITCH-2*div, 4)}
+            else:
+                expect_hits(b_swapped, x, AXIS, [y for cy in CY for y in (cy-OUT_R, cy-9.05, cy+9.05, cy+OUT_R)])
         # Thermistor post with its 90-degree cone; lugs with outward hooks.
-        mid, apex = (CY[0]+CY[1])/2, AXIS-2*math.sqrt(2)  # bead between the first two cells
-        expect_hits(b_vertical, 30, mid, [0, apex])
-        expect_hits(b_vertical, 27.7, mid, [0, AXIS-0.8])
-        post = [mid-1, mid+1]
-        expect_hits(b_swapped, 30, 4.5, [1.45, 3.0, *post, WIDTH-3.0, WIDTH-1.45])
-        expect_hits(b_swapped, 30, 5.2, [0.95, 3.0, *post, WIDTH-3.0, WIDTH-0.95])
-        cam = 5.35+(1.2-0.95)/(1.5-0.95)*(6.5-5.35)  # sloped top of the hook at y=1.2
-        expect_hits(b_vertical, 30, 1.2, [0, DECK, 5.05, cam])
+        mid, apex = (CY[0]+CY[1])/2, BEAD_Z-2*math.sqrt(2)  # bead between the first two cells
+        expect_hits(b_vertical, 30, mid+0.5, [0, apex+0.5])  # 90-degree cone
+        expect_hits(b_vertical, 27.7, mid, [0, BEAD_Z-0.8])
+        post, face = [mid-1, mid+1], RAILS[0][1]+0.1
+        expect_hits(b_swapped, 28, 4.5, [face, face+1.55, *post, WIDTH-face-1.55, WIDTH-face])
+        expect_hits(b_swapped, 28, 5.2, [face-0.5, face+1.55, *post, WIDTH-face-1.55, WIDTH-face+0.5])
+        cam = 5.35+0.25/0.55*(6.5-5.35)  # sloped top of the hook, 0.25 mm in from its tip
+        floor = DECK-1.5 if SLIM else DECK  # slim: thermistor wire groove under the hook
+        expect_hits(b_vertical, 30, face-0.25, [0, floor, 5.05, cam])
+        if SLIM:  # open groove from the post's slot to the -Y edge, under cell 0 and the leg
+            for y in (0.3, 5, CY[0], mid-0.5):
+                expect_hits(b_vertical, 30, y, [0, floor])
+            expect_hits(b_swapped, 30, 2.5, [mid, WIDTH])  # groove in the deck, up to the post
+            expect_hits(b_swapped, 30, 1.0, [0, WIDTH])  # 1.7 mm floor under it
+            # Above the deck: lugs intact over the groove; only the post's +Y half remains.
+            expect_hits(b_swapped, 30, 4.0, [face, face+1.55, mid, mid+1, WIDTH-face-1.55, WIDTH-face])
+            report["thermistor_wire_groove_mm"] = {"x": [29.25, 30.75], "floor_z": floor,
+                                                   "from_y": 0, "to_y": round(mid, 3)}
+        report["thermistor_bead_centre_z"] = round(BEAD_Z, 3)
         report["snap_hook_mm"] = {"x": [27, 33], "catch_z": 5.05, "depth_beyond_leg": 0.4}
 
         # ---- Frame: printed upside down, flat top on the bed.
@@ -142,7 +172,7 @@ def main():
             expect_hits(f_vertical, 25, y, [DECK+0.1, TOP])
             expect_hits(f_vertical, 30, y, [DECK+0.1, WINDOW[2], WINDOW[3], TOP])
             expect_hits(frame, y, 4, [LEG_X[0], LEG_X[1]])
-        expect_hits(f_vertical, 30, mid, [AXIS+2+FIT, TOP])
+        expect_hits(f_vertical, 30, mid, [RAIL_Z if SLIM else BEAD_Z+2+FIT, TOP])
         # Roof over the cell shoulders, 0.4 mm outside each cell, full length.
         r = 9+ROOF_CLEAR
         for z in (RAIL_Z+0.05, 18.5, TOP-0.65):
@@ -182,8 +212,10 @@ def main():
                 continue
             path = paths[name]
             measured = volume(triangles(path)) if path.exists() else 0
-            if name.startswith("retention"):
-                assert measured > 1, (name, measured)
+            if name.startswith("frame-retention"):
+                assert measured > 1, (name, measured)  # the roof holds every cell down
+            elif name.startswith("retention"):
+                assert measured > 1, (name, measured)  # slim: the divider lips hold the middle cell too
             elif name == "snap-retention":
                 assert measured > 0.5, measured  # both hooks catch with the frame lifted 0.3 mm
             elif name == "interference":
