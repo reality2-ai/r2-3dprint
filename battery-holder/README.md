@@ -56,20 +56,26 @@ the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
 ![Empty holder with frame fitted](images/two-part-empty.png)
 ![Frame with tape laid in, before fitting](images/two-part-frame-taped.png)
 
-### Three-cell version (60 mm wide)
+### Three-cell version (61.5 mm wide)
 
-Three cells side by side, within the user's **60 mm maximum width**.
+Three cells side by side. The user first set a **60 mm maximum width**; the
+60 mm print bowed at the bottom once the cells were in, and about 2 mm of width
+turned out to be spare. The lanes were 18.1 mm for 18 mm cells, but protected
+cells are often fatter (the protection strip runs down the side). In one solid
+block the excess adds up across three cells and spreads the outer walls. The
+cradle is now drawn for **18.5 mm cells**, using 1.5 mm of the spare width.
 
 - [Base](stl/battery-3-protected-two-part-base.stl) ·
   [contact frame](stl/battery-3-protected-two-part-frame.stl) · same source,
   built with `cells=3`
-- **60 × 71.8 mm**. Base 60 × 60 × 16.6 mm; frame top 20.7 mm, as before.
-- 54 mm of cells leave 1.5 mm at each edge and between neighbours, so each cell
+- **61.5 × 71.8 mm**. Base 60 × 61.5 × 17.0 mm; frame top 20.7 mm, as before.
+- Three 18.6 mm lanes leave 1.5 mm at each edge and between neighbours, so each cell
   no longer has its own shell:
   - **Outer walls:** 1.45 mm at the equator, with 25° lips over the two outer
     cells. These two cells snap in as before; each outer wall flexes alone.
   - **Dividers:** 1.45 mm at the equator, with small 15° lips on both faces
-    (0.31 mm over each cell, against 0.85 mm for the outer lips). They are
+    (0.27 mm over an 18.5 mm cell, against 0.82 mm for the outer lips; over a
+    true 18.0 mm cell they barely overlap, and the roof holds it instead). They are
     shaped to hold the cells, but kept small so the cells still go in: a
     divider cannot bend towards a fitted neighbour, so a cell going in pushes
     the row sideways against the outer walls. Fit the **middle cell first**,
@@ -82,8 +88,8 @@ Three cells side by side, within the user's **60 mm maximum width**.
   rail's slot only.
 - **Thermistor:** the gap between cells is too narrow for the 4 mm bead at
   mid-height. The bead drops into the notch between the bottoms of the two
-  −Y cells, at midlength. Its centre is 7 mm above the board, on a shorter
-  post with the same 90° cup, about 0.05 mm from each cell. Set
+  −Y cells, at midlength. Its centre is 7.2 mm above the board, on a shorter
+  post with the same 90° cup, about 0.05 mm from 18.5 mm cells. Set
   `thermistor_gap=1` for the other pair.
 - **Thermistor wires:** a 1.5 mm slot runs down the post's −Y side from the
   cup. It joins an open groove, 1.5 × 1.5 mm, in the base floor at midlength,
@@ -93,6 +99,9 @@ Three cells side by side, within the user's **60 mm maximum width**.
   The cells drop past the bead without touching it. The floor under the
   groove is 1.7 mm.
 - Snap legs and lugs only at the two outer edges, as before.
+- **Measured cells:** `fit_d` in the source (18.5 mm) sets the lanes, lips,
+  roof and bead together. If you measure your cells, set it to the largest
+  diameter (across the protection strip) plus about 0.2 mm for the print.
 
 Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py --cells 3`.
 It runs the same checks as the two-cell version, plus the outer and
