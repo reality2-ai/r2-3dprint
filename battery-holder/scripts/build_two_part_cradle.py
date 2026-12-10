@@ -21,10 +21,11 @@ from build_protected_cradle import axial_crossings
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/two_part_cradle.scad"
 CELLS = int(sys.argv[sys.argv.index("--cells")+1]) if "--cells" in sys.argv else 2
-BASE_STL = ROOT / f"stl/battery-{CELLS}-protected-two-part-base.stl"
-FRAME_STL = ROOT / f"stl/battery-{CELLS}-protected-two-part-frame.stl"
+SLIM = "--shells" not in sys.argv  # user: same slim design for two cells; --shells: earlier two-cell
+NAME = f"battery-{CELLS}-protected-two-part" + ("" if SLIM else "-shells")
+BASE_STL = ROOT / f"stl/{NAME}-base.stl"
+FRAME_STL = ROOT / f"stl/{NAME}-frame.stl"
 CELL_L, PRELOAD, TAPE, DIMPLE, END_T = 69, 0.4, 0.1, 1, 1
-SLIM = CELLS >= 3  # user: three cells at most 60 mm wide: dividers instead of shells
 FIT_D = 18.5 if SLIM else 18  # slim: lanes drawn for 18.5 mm cells (the 18.1 mm ones bowed the base)
 R, LANE = FIT_D/2, FIT_D/2+0.05  # cell and lane radii
 PITCH, OUT_R = (FIT_D+1.5, LANE+1.45) if SLIM else (22.1, 10.65)
@@ -76,7 +77,7 @@ def main():
             path = Path(temp) / f"{name}.stl"
             result = subprocess.run(
                 [os.environ.get("OPENSCAD", "openscad"), "-o", str(path),
-                 "-D", f'part="{part}"', "-D", f"cells={CELLS}", *extra, str(SOURCE)],
+                 "-D", f'part="{part}"', "-D", f"cells={CELLS}", "-D", f"slim={str(SLIM).lower()}", *extra, str(SOURCE)],
                 capture_output=True, text=True, env=env)
             log = result.stdout+result.stderr
             empty = "Current top level object is empty" in log
@@ -135,16 +136,23 @@ def main():
         expect_hits(b_swapped, 28, 5.2, [face-0.5, face+1.55, *post, WIDTH-face-1.55, WIDTH-face+0.5])
         cam = 5.35+0.25/0.55*(6.5-5.35)  # sloped top of the hook, 0.25 mm in from its tip
         floor = DECK-1.5 if SLIM else DECK  # slim: thermistor wire groove under the hook
-        expect_hits(b_vertical, 30, face-0.25, [0, floor, 5.05, cam])
-        if SLIM:  # open groove from the post's slot to the -Y edge, under cell 0 and the leg
-            for y in (0.3, 5, CY[0], mid-0.5):
-                expect_hits(b_vertical, 30, y, [0, floor])
-            expect_hits(b_swapped, 30, 2.5, [mid, WIDTH])  # groove in the deck, up to the post
+        expect_hits(b_vertical, 30, face-0.25, [0, DECK, 5.05, cam])  # hook, no groove under it
+        if SLIM:  # open groove from the post's slot to the -Y edge, nothing above it anywhere
+            exit_x, jog = 25.5, mid-1-1.5
+            for y in (0.3, face+0.7, 5, CY[0], jog+0.75):
+                expect_hits(b_vertical, exit_x, y, [0, floor])
+            for x in (exit_x, 28, 30):
+                expect_hits(b_vertical, x, jog+0.75, [0, floor])
+            expect_hits(b_vertical, 30, mid-0.5, [0, floor])  # slot down the post
+            expect_hits(b_swapped, exit_x, 2.5, [jog+1.5, WIDTH])  # straight out to the edge
+            expect_hits(b_swapped, 30, 2.5, [0, jog, mid, WIDTH])  # under the post's slot
             expect_hits(b_swapped, 30, 1.0, [0, WIDTH])  # 1.7 mm floor under it
             # Above the deck: lugs intact over the groove; only the post's +Y half remains.
             expect_hits(b_swapped, 30, 4.0, [face, face+1.55, mid, mid+1, WIDTH-face-1.55, WIDTH-face])
-            report["thermistor_wire_groove_mm"] = {"x": [29.25, 30.75], "floor_z": floor,
-                                                   "from_y": 0, "to_y": round(mid, 3)}
+            report["thermistor_wire_groove_mm"] = {"width": 1.5, "floor_z": round(floor, 3),
+                                                   "path_xy": [[30, round(mid, 3)], [30, round(jog+0.75, 3)],
+                                                               [exit_x, round(jog+0.75, 3)], [exit_x, 0]],
+                                                   "open_from_above": True}
         report["thermistor_bead_centre_z"] = round(BEAD_Z, 3)
         report["snap_hook_mm"] = {"x": [27, 33], "catch_z": 5.05, "depth_beyond_leg": 0.4}
 

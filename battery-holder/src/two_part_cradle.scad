@@ -18,9 +18,11 @@
 // 1 mm negative dimples, 0.4 mm nominal taped preload, tape exits on the left
 // (+Y with the minus end down) and the 4 mm bead between the cells.
 // Diameter remains the previous 18 mm assumption; tape thickness is unmeasured.
-// cells=3 (user request) must be narrow (user: 60 mm, then about 2 mm more was
-// spare), so it is "slim": three 18.5 mm lanes (see fit_d) leave 1.5 mm at each
-// edge and between neighbours, 61.5 mm in all. Each cell
+// The three-cell version (user request) must be narrow (user: 60 mm, then
+// about 2 mm more was spare), so it is "slim": three 18.5 mm lanes (see fit_d)
+// leave 1.5 mm at each edge and between neighbours, 61.5 mm in all. The user
+// then asked for the same design with two cells (41.5 mm wide); slim=false
+// still builds the earlier two-cell design with separate shells. Each cell
 // no longer has its own shell. The base is one cradle block per clip section:
 // outer walls with 25-degree lips over the outer cells, and dividers between
 // cells with small 15-degree lips on both faces (user: shape the dividers to
@@ -33,14 +35,19 @@
 // drops into the notch between two cells and their bottoms, on a lower post.
 part = "assembly"; // base, frame, frame-print, assembly, exploded, section and build probes
 cells = 2; // cells side by side: 2, or 3 (user: three-cell version, at most 60 mm wide)
-slim = cells>=3; // dividers instead of separate shells (see above)
+slim = true; // dividers instead of separate shells (see above); false: earlier two-cell design
 slim_gap = 1.5; // slim: cell-to-cell and cell-to-edge (wall + 0.05 clearance)
-// Thermistor leads (user: how do the wires reach the bead?): an open groove in
-// the deck from the post to the -Y edge, under the cell and the right leg, and
-// a slot down the post's -Y side from the cup into the groove.
+// Thermistor leads (user: how do the wires reach the bead?): a slot down the
+// post's -Y side from the cup, and an open groove in the deck from there to the
+// -Y edge, under the cell and the right leg. The user found the first groove,
+// at X=30, passed under the snap lug, so the leads had to be threaded through
+// and soldered afterwards. The groove now jogs to X=25.5, between the clip
+// section and the lug: open from above all the way, so a ready-wired
+// thermistor can be pressed in (before the cells).
 wire_channel = slim;
 wire_w = 1.5;
 wire_depth = 1.5; // below the cell bottoms (deck top), leaving 1.7 mm under it
+wire_exit_x = 25.5; // groove to the edge here: between clip end (24) and lug (27)
 occupied_cells = -1; // preview: -1 fills every lane
 thermistor_gap = 0; // bead between cells thermistor_gap and thermistor_gap+1 (0: -Y side)
 section_x = 12; // cross-section view only
@@ -159,8 +166,9 @@ assert(lug_x[0]>leg_x[0] && lug_x[1]<leg_x[1]);
 assert(thermistor_x-post_l/2>clip_ends[0] && thermistor_x+post_l/2<clip_ends[1]);
 assert(post_top<bead_z && post_top>bead_z-thermistor_d/2/sqrt(2)+0.2);
 assert(cone_apex>deck_top+0.6, "Keep a floor under the bead cup");
-assert(!wire_channel || (deck_top-wire_depth>=1.2 && abs(thermistor_x-lug_x[0])>wire_w/2+0.5
-       && wire_w<post_l-2), "Wire channel");
+assert(!wire_channel || (deck_top-wire_depth>=1.2 && wire_w<post_l-2
+       && wire_exit_x-wire_w/2>=clip_ends[0]+0.5 && wire_exit_x+wire_w/2<=lug_x[0]-0.5),
+       "Wire channel: open from above, clear of the clip section and the lug");
 
 module section_profile() {
     offset(r=tip_round) offset(delta=-tip_round)
@@ -240,8 +248,13 @@ module base() {
 }
 
 module wire_cut() {
-    // Open groove in the deck only: the lug above it simply bridges it.
-    translate([thermistor_x-wire_w/2,-1,deck_top-wire_depth]) cube([wire_w,mid_y+1,wire_depth]);
+    // Open groove in the deck, nothing above it: under the post's slot, along
+    // the post's -Y face to wire_exit_x, then straight out to the -Y edge.
+    jog = mid_y-post_w/2-wire_w; // the run along X, just outside the post
+    translate([thermistor_x-wire_w/2,jog,deck_top-wire_depth]) cube([wire_w,mid_y-jog,wire_depth]);
+    translate([wire_exit_x-wire_w/2,jog,deck_top-wire_depth])
+        cube([thermistor_x-wire_exit_x+wire_w/2,wire_w,wire_depth]);
+    translate([wire_exit_x-wire_w/2,-1,deck_top-wire_depth]) cube([wire_w,jog+1+wire_w,wire_depth]);
 }
 
 // ---------- Part 2: contact frame ----------
