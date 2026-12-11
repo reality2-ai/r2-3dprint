@@ -74,6 +74,10 @@ cells are often fatter (the protection strip runs down the side). In one solid
 block the excess adds up across three cells and spreads the outer walls. The
 cradle is now drawn for **18.5 mm cells**, using 1.5 mm of the spare width.
 
+**Printed (2026-12-12):** the user printed this revision (61.5 mm, divider lips,
+open wire groove) and reports it good. Keep this geometry as the working
+three-cell holder.
+
 - [Base](stl/battery-3-protected-two-part-base.stl) ·
   [contact frame](stl/battery-3-protected-two-part-frame.stl) · same source,
   built with `cells=3`
