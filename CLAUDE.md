@@ -260,7 +260,9 @@ nothing may cover it from above (the build probes this). `slim=false` /
 (exports `*-shells-*.stl`; do not commit them), which must stay geometrically
 identical to its last committed STLs. Build the frame from exact polyhedra
 (`box`, `prism_y`): mixing quantised 2D extrusions with cubes left slivers.
-Drop strength, snap force and tape fit are physical checks.
+The user printed the 61.5 mm three-cell holder with the open groove and
+reports it good (2026-12-12): treat it as the working geometry. Drop
+strength, snap force and tape fit are physical checks.
 
 **Two protected cells, taped end bars on arms (one piece, superseded):** the terminals would not take
 solder, so the user wants end walls back for two 69 mm protected 18650s, but
