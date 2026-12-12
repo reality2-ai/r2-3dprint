@@ -19,11 +19,42 @@ assert(rim_depth-groove_d>=1 && rim_inset-groove_w/2>=1);
 assert(tube_od>groove_d && groove_d>tube_od-tube_id);
 
 // One dedicated clamp at each edge midpoint. Rotate the local X axis outwards.
-// Short bosses clear the old metal rail tops at Z=66.
+// All eight screws sit inside the continuous rounded outline.
 module clamps() {
     for (a=[0,180]) rotate([0,0,a]) {
-        translate([56.5,0,0]) children();
-        translate([0,81,0]) rotate([0,0,90]) children();
+        translate([57,0,0]) children();
+        translate([0,81.5,0]) rotate([0,0,90]) children();
+    }
+}
+
+// M3 x 10 from underneath. The shank clears a 3 mm web, crosses
+// the 0.3 mm gap and engages the blind lid pilot for 6.7 mm.
+clamp_drop = 5.7;
+head_seat = height-9;
+module clamp_cut() {
+    translate([0,0,height-6]) cylinder(d=6.8,h=6+eps);
+    translate([0,0,head_seat-eps]) cylinder(d=3.6,h=4);
+    // Two short bridges step from the head recess into the smaller bore.
+    translate([0,0,head_seat-21]) cylinder(d=6.6,h=21);
+    intersection() {
+        translate([0,0,head_seat-eps]) cylinder(d=6.6,h=.2+eps);
+        block(-4,4,-1.8,1.8,head_seat-eps,head_seat+.2);
+    }
+    block(-1.8,1.8,-1.8,1.8,head_seat-eps,head_seat+.4);
+}
+
+module lid_pilot() {
+    translate([0,0,-clamp_drop]) rotate([180,0,0]) blind_pilot(0,clamp_pilot);
+}
+
+module clamp_screw() {
+    color("SlateGray") translate([0,0,head_seat]) {
+        difference() {
+            translate([0,0,-3]) cylinder(d=5.5,h=3);
+            translate([0,0,-3-eps]) cylinder(d=2.5/cos(30),h=1.5+eps,$fn=6);
+        }
+        cylinder(d=3,h=3.3);
+        translate([0,0,3.3]) cylinder(d=2.6,h=6.7);
     }
 }
 
@@ -41,18 +72,16 @@ module cap_screw(foot=0) {
     }
 }
 
-module ears() {
-    clamps() hull() {
-        circle(r=4.5);
-        translate([-4.5,0]) square([1,15],center=true);
-    }
-}
+// Keep the solar screw centres and the same footprint on the print bed.
+rim_size = [122,171];
+rim_radius = 17.5;
+flare_z = 71.5; // flare starts above collars and clears the Ø24 plug
+flare_top = height-8.6;
+assert(flare_top-flare_z >= max((rim_size-body)/2)+(height-flare_z)*draft);
+assert(lid_t+clamp_drop-clamp_pilot >= 1.3);
 
 module outline(extra=0) {
-    offset(r=extra) union() {
-        offset(r=corner) square(body-[2*corner,2*corner],center=true);
-        ears();
-    }
+    offset(r=rim_radius+extra) square(rim_size-[2*rim_radius,2*rim_radius],center=true);
 }
 
 module seal_path(delta) {
@@ -60,12 +89,25 @@ module seal_path(delta) {
 }
 
 module seal_rim() {
-    // Support the groove through all four corners, including between posts.
-    translate([0,0,height-rim_depth]) linear_extrude(rim_depth) difference() {
-        offset(r=corner-.2) square(body-[2*corner,2*corner],center=true);
-        seal_path(-rim_inset);
+    // Grow both sides of the flange from the wall. The inner opening
+    // shrinks along the normal of the seal path, including at the bends.
+    ledge = height-rim_depth;
+    run = 13;  // large enough to start inside the wall even on the diagonals
+    difference() {
+        union() {
+            hull() {
+                inset = (height-flare_z)*draft + eps;
+                translate([0,0,flare_z]) rounded(body-[2*inset,2*inset],corner-inset,eps);
+                translate([0,0,flare_top-eps]) linear_extrude(eps) outline();
+            }
+            translate([0,0,flare_top-eps]) linear_extrude(height-flare_top+eps) outline();
+        }
+        hull() {
+            translate([0,0,ledge-run-eps]) linear_extrude(eps) seal_path(run-rim_inset);
+            translate([0,0,ledge]) linear_extrude(eps) seal_path(-rim_inset);
+        }
+        translate([0,0,ledge]) linear_extrude(rim_depth+eps) seal_path(-rim_inset);
     }
-    translate([0,0,height-9]) linear_extrude(9) ears();
 }
 
 module runnel() {
@@ -77,6 +119,7 @@ module runnel() {
 
 module lid_blank() {
     // Flat underside contacts both rim lands, limiting tube compression.
+    clamps() translate([0,0,-clamp_drop]) cylinder(d=6.2,h=clamp_drop+eps);
     linear_extrude(lid_t) outline(skirt_gap+skirt_wall);
     translate([0,0,-skirt_depth]) linear_extrude(skirt_depth+eps) difference() {
         outline(skirt_gap+skirt_wall);

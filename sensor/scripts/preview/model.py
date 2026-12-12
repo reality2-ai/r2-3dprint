@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import track_sections, router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, box,cylinder,installed_lid,bracket_mesh,beam_mesh,inclined,main_pcb,load,radar_pcb,padlock
+from build import ENTRIES, membrane, harness, panel_lead, track_sections, router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, box,cylinder,installed_lid,bracket_mesh,beam_mesh,inclined,main_pcb,load,radar_pcb,padlock
 import numpy as np, trimesh as tm
 from math import radians, sin,cos
 from trimesh.visual.material import PBRMaterial
@@ -23,6 +23,17 @@ def add(name,mesh,color,cut=False,metal=0.04,target=scene):
     if name=='Radar_BarePCB': put(socket,m.copy())
     put(socket if name=='Body_Socket' else target,m)
 
+entries=tm.Scene()
+add('Body_Shell',parts['base-three'],'397888',target=entries)
+add('Lid_Cover',installed_lid(parts['lid']),'e9ece6',target=entries)
+add('Lid_Clamps',fasteners(),'455869',target=entries)
+add('Inlay_RouterTree',router_inlay(),'10783e',target=entries)
+for i,y in enumerate(ENTRIES):
+    add('Entry_Seal'+str(i),membrane(y),'efad40' if i==0 else 'c2cfce',target=entries)
+add('Entry_SolarSeal',membrane(ENTRIES[0]),'efad40')
+plug,wire=harness()
+add('Lead_J1',plug,'fff6dd')
+add('Lead_Solar',wire,'dd7136')
 add('Body_Shell',parts['base'],'397888',True)
 add('Lid_Cover',installed_lid(parts['lid']),'e9ece6',True)
 add('Inlay_RouterTree',router_inlay(),'10783e',True)
@@ -69,6 +80,7 @@ def seal(closed):
 
 def assembly(angle):
     model = scene.copy()
+    add('Solar_Lead',panel_lead(angle),'dd7136',target=model)
     for i,y in enumerate([-70.5,70.5]):
         add('Solar_Support'+str(i),beam_mesh(parts,y,angle),'337781',target=model)
     add('Solar_Frame',inclined(box([180,200,6],[0,0,3]),angle),'bbc8ce',metal=.42,target=model)
@@ -80,7 +92,7 @@ def assembly(angle):
 
 for sc,name in [(assembly(25),'MarikoNode.glb'),(sections,'cut.glb'),(socket,'socket.glb'),
                 (assembly(15),'15.glb'),(assembly(35),'35.glb'),
-                (seal(True),'seal.glb'),(seal(False),'raised.glb'),(free,'free.glb'),(tracks,'tracks.glb')]:
+                (seal(True),'seal.glb'),(seal(False),'raised.glb'),(free,'free.glb'),(tracks,'tracks.glb'),(entries,'entries.glb')]:
     sc.export(name,include_normals=False)
     g=tm.load_scene(name)
     print(name,len(g.geometry),g.bounds)

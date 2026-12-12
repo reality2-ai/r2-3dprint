@@ -4,28 +4,32 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 const el=s=>document.querySelector(s), canvas=el('canvas'), scene=new T.Scene(), camera=new T.OrthographicCamera(-200,200,200,-200,1,4000);
 const bytes=s=>Uint8Array.from(atob(s), c=>c.charCodeAt(0)).buffer;
 const glbs=data.map(bytes);
+const entryUrl=URL.createObjectURL(new Blob([glbs[9]],{type:'model/gltf-binary'}));
 const assemblies={15:3,25:0,35:4};
 const urls=Object.fromEntries(Object.entries(assemblies).map(([a,i])=>[a,URL.createObjectURL(new Blob([glbs[i]],{type:'model/gltf-binary'}))]));
 let angle=25,raised=false,radioEnd=false;
-const labels={Solar:'Panel & supports',Lid:'Lid',Inlay:'Router tree insert',Gasket:'Tube gasket',Battery:'Battery pack',Board:'PCB',Radar:'Bare radar PCB',Body:'Shell & lens',Bracket:'Side bracket',Lock:'Padlock',Pin:'Keeper pin',LoRa:'LoRa antenna',WiFi:'Wi-Fi antenna',M8:'M8 service connector'};
+const labels={Entry:'Cable membranes',Lead:'Solar lead to J1',Solar:'Panel & supports',Lid:'Lid',Inlay:'Router tree insert',Gasket:'Tube gasket',Battery:'Battery pack',Board:'PCB',Radar:'Bare radar PCB',Body:'Shell & lens',Bracket:'Side bracket',Lock:'Padlock',Pin:'Keeper pin',LoRa:'LoRa antenna',WiFi:'Wi-Fi antenna',M8:'M8 service connector'};
 const presets={
  Assembled:[[475,155,-290],98,410,0,'High edge along the bridge · Level radar'],
- Lid:[[0,600,55],61,222,0,'Four M3 × 10 lid clamps · Corner holes take four M3 × 16 solar screws'],
- Seal:[[110,80,490],0,23,5,'6 mm outer skirt · 3 mm inner lip · 20% nominal squeeze'],
+ Rim:[[440,185,310],47,218,0,'One solar membrane · Two solid drill pads · Four lid screws from below'],
+ Lid:[[0,600,55],80,222,0,'Four M3 × 10 clamps from below · Corner holes take four M3 × 16 solar screws'],
+ Seal:[[110,80,490],0,33,5,'6 mm outer skirt · 3 mm inner lip · 20% nominal squeeze'],
+ Entries:[[510,70,45],48,178,9,'Three openings · Solar in gold · Two spare membranes · Hide cable membranes to inspect the holes'],
+ Wiring:[[145,560,95],48,256,0,'Solar cable through the outward wall to J1 · Trial route above the board'],
  Ports:[[90,32,460],61.5,69,0,'M8 · Ø8.4 mm trial bore · 11 mm fitting across corners'],
  Antennas:[[90,150,-530],96,325,0,'LoRa 150 mm · Wi-Fi 110 mm · Trial antenna sizes'],
  Solar:[[0,0,480],96,337,0,'Bridge on the left · Two matching spacers · Level radar'],
  Socket:[[140,275,270],26,115,2,'Test piece · Bare radar PCB lifted above the clips and integral lens'],
- Section:[[0,0,480],39,110,1,'Flat inside face · 22.4 mm board gap · Lens tip flush with the floor'],
- Lens:[[165,-395,190],24,277,0,'Underside · Recessed dome · Tip and base touch the print bed'],
- Open:[[170,500,165],37,265,0,'PCB and pack removed · Hide the bare radar PCB to see the lens'],
- Exploded:[[250,142,550],233,715,0,'Lens stays in the shell · Bare radar, main board, battery pack and lid lift out'],
+ Section:[[0,0,480],45,121,1,'Flat inside face · 22.4 mm board gap · Lens tip flush with the floor'],
+ Lens:[[165,-395,190],42,277,0,'Underside · Four recessed clamp heads · Lens tip flush with the base'],
+ Open:[[170,500,165],44,277,0,'PCB and pack removed · Hide the bare radar PCB to see the lens'],
+ Exploded:[[250,142,550],239,730,0,'Lens stays in the shell · Bare radar, main board, battery pack and lid lift out'],
  Lift:[[245,148,485],134,411,0,'Unlocked · Box lifted 90 mm from the bridge bracket'],
  Tracks:[[0,0,460],0,53,8,'Left · 10 mm stop on upper flat     /     Right · 20 mm head channel and 13 mm throat'],
  Bracket:[[285,140,120],32,260,0,'Flat plate · Four welded M10 × 40 bolts · Upper flats support the tracks']
 };
-const hidden={Tracks:[],Ports:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Radar','Board'],Assembled:[],Antennas:[],Lid:['LoRa','WiFi','Solar','Bracket','Pin','Lock'],Seal:[],Solar:[],Lens:['M8','Gasket','LoRa','WiFi','Radar','Board','Battery','Solar','Pin','Bracket','Lock'],Open:['Pin','Lid','Solar','Bracket','Lock','Battery','Board'],Exploded:['Pin','Lock','Bracket'],Section:[],Socket:[],Lift:['Pin','Lock'],Bracket:['M8','Gasket','LoRa','WiFi','Lid','Solar','Battery','Board','Radar','Body','Lock']};
-const offsets={M8:0,Inlay:303,Gasket:246,LoRa:0,WiFi:0,Solar:340,Lid:275,Battery:195,Board:144,Pin:0,Radar:102,Body:0,Bracket:0,Lock:0};
+const hidden={Entries:[],Wiring:['Lid','Solar','Bracket','Pin','Lock','M8','LoRa','WiFi'],Rim:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Board','Radar'],Tracks:[],Ports:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Radar','Board'],Assembled:[],Antennas:[],Lid:['LoRa','WiFi','Solar','Bracket','Pin','Lock'],Seal:[],Solar:[],Lens:['M8','Gasket','LoRa','WiFi','Radar','Board','Battery','Solar','Pin','Bracket','Lock'],Open:['Pin','Lid','Solar','Bracket','Lock','Battery','Board'],Exploded:['Pin','Lock','Bracket'],Section:[],Socket:[],Lift:['Pin','Lock'],Bracket:['M8','Gasket','LoRa','WiFi','Lid','Solar','Battery','Board','Radar','Body','Lock']};
+const offsets={Entry:0,Lead:0,M8:0,Inlay:303,Gasket:246,LoRa:0,WiFi:0,Solar:340,Lid:275,Battery:195,Board:144,Pin:0,Radar:102,Body:0,Bracket:0,Lock:0};
 const portLight=new T.DirectionalLight(0xfff9ee,2.5);
 const inputs={},buttons={};let renderer,controls,models,view='Assembled';
 function paint(){renderer.render(scene,camera)}
@@ -33,7 +37,7 @@ function resize(){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  if(!h||!w)return;
  renderer.setSize(w,h,false);
- let v=view==='Seal'&&raised?30:presets[view][2],width=view==='Tracks'?86:view==='Exploded'?290:view==='Section'?112:v;
+ let v=view==='Seal'&&raised?40:presets[view][2],width=view==='Entries'?215:view==='Tracks'?86:view==='Exploded'?290:view==='Section'?112:v;
  const half=Math.max(v,width*h/w)*.5;
  camera.top=half;camera.bottom=-half;camera.right=half*w/h;camera.left=-camera.right;
  camera.updateProjectionMatrix();paint();
@@ -68,8 +72,8 @@ function apply(){
  el('#caption').textContent=joint&&raised?'4 mm hollow tube · 5.4 × 3.2 mm groove · 0.8 mm proud':(solar?angle+'° · ':'')+presets[view][4];
  if(view==='Ports'&&radioEnd)el('#caption').textContent='LoRa & Wi-Fi · Ø6.5 mm trial bores · 13 mm fittings across corners';
  for(const b of el('#tilt').querySelectorAll('button'))b.setAttribute('aria-pressed',String(parseInt(b.textContent)===angle));
- el('#download').href=urls[angle];
- el('#download').download='MarikoNode-'+angle+'.glb';
+ el('#download').href=view==='Entries'?entryUrl:urls[angle];
+ el('#download').download=view==='Entries'?'MarikoNode-entries.glb':'MarikoNode-'+angle+'.glb';
  models.forEach((m,i)=>{m.visible=i===section || (free && i===7);if(!m.visible)return;
  m.traverse(p=>{if(!p.isMesh)return;const id=p.name.split('_')[0];
  p.visible=inputs[id].checked && (id!=='Inlay'||inputs.Lid.checked) && !(free && p.name==='Gasket_Closed');p.position.y=p.userData.y+(view==='Exploded'?offsets[id]/1000:view==='Socket'&&id==='Radar'?.032:view==='Lift'&&id!=='Bracket'?.09:0);
@@ -78,7 +82,7 @@ function apply(){
 function select(k){
  view=k;
  for(const [id,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(id===k));
- Object.keys(labels).forEach(key=>{inputs[key].checked=!hidden[k].includes(key); inputs[key].parentNode.style.display=((k==='Tracks'&&!['Body','Bracket'].includes(key))||(k==='Seal'&&!['Body','Lid','Gasket'].includes(key))||(k==='Section'&&['M8','Pin','Lock','Solar','Bracket','LoRa','WiFi'].includes(key))||(['Socket','Lens'].includes(k)&&!['Body','Radar'].includes(key)))?'none':'';});
+ Object.keys(labels).forEach(key=>{inputs[key].checked=!hidden[k].includes(key) && (key!=='Lead'||!['Open','Exploded','Rim'].includes(k)); inputs[key].parentNode.style.display=((k==='Entries'&&!['Body','Entry','Lid','Inlay'].includes(key))||(k==='Tracks'&&!['Body','Bracket'].includes(key))||(k==='Seal'&&!['Body','Lid','Gasket'].includes(key))||(k==='Section'&&['M8','Pin','Lock','Solar','Bracket','LoRa','WiFi'].includes(key))||(['Socket','Lens'].includes(k)&&!['Body','Radar'].includes(key)))?'none':'';});
  apply();pose();
 }
 async function init(){

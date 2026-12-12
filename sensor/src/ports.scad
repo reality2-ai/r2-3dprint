@@ -10,6 +10,11 @@ radio_corners = 13;           // measured across opposite points
 radio_hex = radio_corners*cos(30) + 2*flat_clearance;
 radio_depth = 1.6;
 m8_x = -20;
+// WISKA EMT 16 LG (10062559). The TPE membrane is a bought part.
+entry_bore = 16.6;
+entry_z = 59;
+solar_y = 26.25; // opposite J1 on both B14 and B16
+pad_y = [-47,-17];
 port_z = 61.5;  // shared centre height above the print bed
 port_rim = 16;
 assert(port_z + port_rim/2 < height - skirt_depth, "Keep collars below the lid skirt");
@@ -27,13 +32,43 @@ module port(service, cut=false) {
             // Point up, so the upper two flats slope towards the crown.
             rotate([0,0,30]) cylinder(d=af/cos(30),h=depth+eps,$fn=6);
         } else {
+            // Roll the lower edges into the wall, keeping both seating
+            // faces flat. Local +Y is down in the assembled case.
             translate([0,0,-4]) cylinder(d=20,h=4);
-            translate([0,0,-eps]) cylinder(d=port_rim,h=depth+eps);
+            hull() {
+                translate([0,0,-4]) cylinder(d=20,h=eps);
+                translate([0,1.3,-2.8]) cylinder(d=20,h=eps);
+            }
+            hull() {
+                translate([0,0,-eps]) cylinder(d=port_rim,h=eps);
+                translate([0,0,depth-eps]) cylinder(d=port_rim,h=eps);
+                translate([0,depth+.7,-.6]) cylinder(d=port_rim,h=eps);
+            }
         }
     }
 }
 
-module end_ports(radios, cut=false) {
+// Flatten the drafted wall around the membrane. Relieve the inside
+// for the snap lip and leave the specified 2 mm clamping thickness.
+module membrane_seat(cut=false, open=true) {
+    rotate([-90,0,0]) {
+        if (cut) {
+            if (open) translate([0,0,-6]) cylinder(d=entry_bore,h=7);
+            else translate([0,0,-.35]) cylinder(d1=0,d2=.7+2*eps,h=.35+eps);
+            translate([0,0,-6]) cylinder(d=25,h=4);
+        } else hull() {
+            translate([0,0,-2.5]) cylinder(d=24,h=2.5);
+            translate([0,1.2,-2.5]) cylinder(d=24,h=1.5);
+        }
+    }
+}
+
+// The +X wall faces away from the bridge. Leave the spare seats
+// undrilled by default, with a shallow centre mark outside.
+module wall_ports(radios, cut=false, spares=false) {
+    for (y=concat([solar_y],pad_y))
+        translate([body.x/2,y,entry_z]) rotate([0,0,-90])
+            membrane_seat(cut, y==solar_y || spares);
     translate([m8_x,-body.y/2,port_z]) rotate([0,0,180]) port(true,cut);
     for (x=radios) translate([x,body.y/2,port_z]) port(false,cut);
 }
@@ -43,11 +78,13 @@ module end_ports(radios, cut=false) {
 module port_test() {
     difference() {
         union() {
-            block(-28,28,-4,0,0,28);
-            block(-28,28,-8,4,0,2.4);
-            for (x=[-13,13]) translate([x,0,15]) port(x<0);
+            block(-41,41,-4,0,0,28);
+            block(-41,41,-8,4,0,2.4);
+            for (x=[-26,0]) translate([x,0,15]) port(x<0);
+            translate([26,0,15]) membrane_seat();
         }
-        for (x=[-13,13]) translate([x,0,15]) port(x<0,true);
+        for (x=[-26,0]) translate([x,0,15]) port(x<0,true);
+        translate([26,0,15]) membrane_seat(true);
     }
 }
 

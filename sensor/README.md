@@ -1,6 +1,8 @@
 # MarikoNode · Bare radar board and bridge mount
 
 [Open the offline 3D viewer](view/MarikoNode.html) or [download the 25° assembly](view/MarikoNode.glb).
+**Entries** shows three fitted membranes. **Wiring** shows the route to J1.
+**Rim** shows the sloped flange and the lid without the solar panel.
 **Lid** switches between **Recess only** and **With insert** for the Mariko tree.
 **Ports** switches between the M8 and antenna pockets on opposite ends.
 **Antennas** shows the radio fittings installed.
@@ -97,6 +99,13 @@ and compare angular response with a factory unit.
 
 ![Lid raised on the left and closed on the right. The orange hollow tube sits in a groove between the two lips.](images/seal.png)
 
+Print the **new base and new lid as a pair**. The four midpoint clamps
+now sit inside one rounded rectangle. The wall flares out above the ports
+to carry the screws, while the inside slopes in to carry the gasket.
+The new rim adds 12 mm in height. The four lid clamps move out by 0.5 mm.
+The solar screw centres,
+gasket length, PCB seats, end port height and mounting plate stay the same.
+
 The exposed joint is on the side, 6 mm below the rim. The lid's outer
 skirt overlaps the wall with 0.5 mm nominal clearance and opens downwards.
 A continuous inner lip drops 3 mm into the case. Between them, the flat lid
@@ -110,24 +119,28 @@ The two lips guide the lid and shield the gasket. The tube provides the seal.
 | Centreline | 100 × 148 overall, R25 corners, 453.1 perimeter |
 | Free height above rim | 0.8 |
 | Closed height | 3.2, nominal 20% compression |
-| Long sides | Two M3 × 10 at X = ±56.5, Y = 0 |
-| Short ends | Two M3 × 10 at X = 0, Y = ±81 |
-| Clamp pilots | Ø2.65 × 7.5 blind, nominal 6.8 engagement |
+| Long sides | Two M3 × 10 at X = ±57, Y = 0 |
+| Short ends | Two M3 × 10 at X = 0, Y = ±81.5 |
+| Clamp pilots | Ø2.65 × 7.5 blind, nominal 6.7 engagement |
 
-![Four installed perimeter screws and four vacant solar screw holes](images/lid.png)
+![Unbroken lid above the four midpoint clamps, with four vacant solar screw holes](images/lid.png)
 
 For this test print, tap the eight Ø2.65 mm blind pilots in the plastic
-for M3 screws. The four midpoint pilots are 7.5 mm deep and the four corner
-pilots are 10 mm deep. No heat-set inserts are required. Keep the bores
+for M3 screws. The four midpoint pilots are in the **underside of the lid**.
+They are 7.5 mm deep and leave 1.4 mm of solid lid above them. The four
+10 mm corner pilots are in the base outside the gasket. No heat-set inserts are required. Keep the bores
 blind and clear of the gasket groove.
 
-One M3 × 10 screw at the midpoint of each edge holds the lid in place
-during service. Four M3 × 16 corner screws through the solar feet supply
+Insert four **M3 × 10 socket caps from below** through the flange with a
+slim straight hex key. The 5.7 mm lid bosses sit in 6 mm deep pockets.
+Two short bridges reduce the opening above each head. Check for sag and
+make sure the heads sit flat. The four clamps hold the lid during service.
+Four M3 × 16 corner screws through the solar feet supply
 additional clamping in use. Check gasket contact with all eight installed
 and again with the solar supports off. The two screw lengths appear in [Mainland Fasteners'
 NZ metric range](https://www.mainlandfasteners.co.nz/2005/black/metric).
 Choose a finish suitable for the site. Check actual thread depth before
-tightening. The clamp screws have only 0.7 mm nominal bottom clearance.
+tightening. The clamp screws have only 0.8 mm nominal bottom clearance.
 
 Use an endless loop or a supplier-bonded splice on a straight section.
 The length is the finished centreline, before any supplier allowance for
@@ -140,11 +153,12 @@ flattened tube with constant wall area. It does not model pressure or creep.
 
 1. Print the [lid](stl/lid.stl) with the logo down. Inspect the groove floor,
    both lands and the flat mating face for voids, warping and print marks.
-   Allow for support under the inward rim and four external clamp bosses.
+   The sloping rim should print without support. Inspect the underside
+   of the flare and the four corners for sagging.
 2. Clean the groove. Lay in the tube without twist, tension or kinks. The
    lid should touch the tube before the rim. The lands on either side of
    the groove limit travel when fully seated.
-3. Fit the four M3 × 10 perimeter screws before the solar supports.
+3. Fit the four M3 × 10 screws from underneath before the solar supports.
    All eight holes lead to blind pilots outside the gasket. Tighten
    progressively in a cross pattern. Check for consistent contact around
    the entire perimeter, especially between fasteners. Check thread depth
@@ -185,12 +199,55 @@ the backing and tool access with the real panel. Keep fasteners clear of cells.
    Check screw depth and short hex key access before tightening. Both sizes
    appear in [Mainland Fasteners' NZ range](https://www.mainlandfasteners.co.nz/2039/metric/low-head).
 
+## Push-through cable entries
+
+![Three membrane positions on the outward wall, with a trial solar harness to J1 on the right](images/entries.png)
+
+Use **one [WISKA QUIXX EMT 16 LG, part 10062559](https://www.wiska.com/en/30/pde/10062559/emt-16-lg.html)
+per open hole**. The TPE membrane is separate hardware.
+[Electric Automation Network](https://www.electricautomationnetwork.com/en/wiska/emt-16-10062559-wiska-membrane-spout-tpe-ral-7035-m16) lists single units. Confirm NZ shipping. WISKA specifies
+a 2 mm wall, Ø16–17.2 mm drilling, Ø21 mm outside diameter and a 1–9 mm
+cable. The CAD uses a Ø16.6 mm hole. The manufacturer's IP66 rating
+applies to the component. Test the printed enclosure separately.
+
+| +X wall at Z = 59 mm | Y (mm) | Standard print | Three-hole print |
+|---|---:|---|---|
+| Solar, nearest antennas | +26.25 | Open | Open |
+| Extra sensor 1 | −17 | Solid | Open |
+| Extra sensor 2 | −47 | Solid | Open |
+
+Choose the standard [dual-radio](stl/base.stl) or [LoRa](stl/base-lora.stl)
+base to leave two spare positions solid. The small conical marks are only
+0.35 mm deep. With electronics removed, drill at the marks if required,
+support the thin wall and deburr both sides. For three factory-open holes,
+print [dual-radio](stl/base-three.stl) or [LoRa](stl/base-lora-three.stl)
+and fit all three membranes. Leave unused membranes intact. This adds
+cable routes only. Check the board interfaces and available power before
+connecting any additional sensors.
+
+1. Try the plain round hole on the [test strip](stl/port-test.stl).
+   Check the printed bore and both flat faces. Fit a membrane and test
+   with the actual cable before printing a whole case.
+2. Use one round jacketed cable per entry. Feed the unterminated solar
+   cable through the flexible membrane, leave a drip loop outside and
+   secure the cable separately for strain relief. Replace a pierced
+   membrane when removing a cable. Test for leaks before fitting electronics.
+3. Terminate the internal lead in a two-pin JST ZH housing (ZHR-2) for J1.
+   The submitted B14 and B16 engineering board place J1 at X = −30.5,
+   Y = +26.25 in case coordinates. J1 pin 1 is GND and pin 2 is solar
+   positive. Verify the board revision, harness polarity and panel
+   compatibility before connection. The viewer shows a trial Ø4 mm
+   cable path. Check actual components, bends and slack on the populated PCB.
+4. The panel feet can go on after the lid is sealed. To add power later
+   without reopening the case, pre-wire a short lead with a suitable
+   sealed external disconnect and cap. Otherwise open the lid to reach J1.
+
 ## M8 service connector and antenna pockets
 
 ![M8 recess on the left, LoRa and Wi-Fi recesses on the right](images/ports.png)
 
 Gold highlights the plastic seating faces. The five-pin M8 service
-connector sits at the −Y end, opposite the antennas. All three ports
+connector sits at the −Y end, opposite the antennas. All three end ports
 share a centre height of 61.5 mm above the flat base.
 
 **Seat the main PCB before fitting the bulkheads.** The M8 barrel now
@@ -199,7 +256,7 @@ Install the M8 before the battery holder for access to the inside nut.
 Route the tails to J12 and J15 on B14 or B16. Check the actual wiring
 and bend clearance before closing the lid.
 
-All three base variants include the M8 opening. The [dual-radio shell](stl/base.stl) has both
+All base variants include the M8 opening. The [dual-radio shell](stl/base.stl) has both
 antenna pockets. The [LoRa-only shell](stl/base-lora.stl) omits Wi-Fi,
 and the legacy rail shell has no antenna openings.
 
@@ -211,13 +268,15 @@ and the legacy rail shell has no antenna openings.
 
 The outside hex pockets capture the fittings against rotation. Each pocket
 adds 0.20 mm clearance per flat to the measured hex. Each Ø16 mm collar
-projects 1.6 mm and leaves 4 mm between the flat clamping faces. The top
-of each collar clears the lid skirt by 0.4 mm in CAD. Check this gap on
-the print so the lid can fully compress the gasket.
+projects 1.6 mm and leaves 4 mm between the flat clamping faces. The collars
+have sloped lower edges. Check the cable and nut clearances under the
+flare. The model reserves a Ø24 mm path for the M8 plug from Y = −81 mm
+outwards.
 
 **Print the [connector test piece](stl/port-test.stl) first.** Stand it on
-its foot as supplied to reproduce the horizontal holes. The larger round
-hole with the smaller hex is M8. Try both antennas in the other hole.
+its foot as supplied to reproduce the horizontal holes. Use the smaller
+hex for M8, the larger hex for either antenna, and the plain Ø16.6 hole
+for the cable membrane.
 Confirm the barrel diameter, hex engagement, nut and seal compression,
 thread reach and cap clearance. Use the hardware's panel seal and leak
 test each joint. The hex pocket only prevents rotation. Adjust the
@@ -315,7 +374,7 @@ with ±0.5 mm offsets along and across the bolt axis. Check the actual
 finished heads and spacing, including any coating.
 
 **Print [one track](stl/track-test.stl) before the whole base.** Try each
-bolt pair in turn. Remove support from the channel and check that the
+bolt pair in turn. Check the bridged ceiling for sag and make sure the
 upper flat seats fully, the head slides freely and the lips retain it.
 This sample checks fit only. On the full case, verify both flats bear
 together and check the keeper and lock. The larger stops leave the nominal
@@ -374,9 +433,9 @@ tracks lack the upper stops needed for the flat plate.
 | [Optional tree insert](../router-heltec/stl/router-heltec-logo-inlay.stl) | 1 | Reuse the Heltec router print in a contrasting colour. |
 | [Solar spacers](#interchangeable-solar-spacers) | 2 | Choose a matching pair. Tall ends towards the bridge (−X). |
 
-Trial dimensions are in millimetres. The wall footprint at the rim is 108 × 156.
-The lid spans 127 × 176 including the clamps. The closed case measures
-154.5 × 176 × 79.1 including the lock ear, before screws and fittings. The welded assembly is 54.4 × 208 × 72 before bridge fixings.
+Trial dimensions are in millimetres. The 108 × 156 nominal body widens to
+122 × 171 at the rim. The lid spans 127 × 176. The closed case measures
+154.5 × 176 × 91.1 including the lock ear, before screws and fittings. The welded assembly is 54.4 × 208 × 72 before bridge fixings.
 ### B14 and B16 mounting check
 
 The submitted B14 (`r2-pcbs` commit `d5084df`) and the 13 December 2026
@@ -389,7 +448,7 @@ down from the top left of the board bounds. The antenna end faces +Y.
 | H3, H4 | 6, 81 | 20 | −37.5, +37.5 | +48.5 |
 | H1, H2 | 6, 81 | 117 | −37.5, +37.5 | −48.5 |
 
-All three base STLs have Ø7 mm seats at Z = 46.7 on this 75 × 97 mm
+All base STLs have Ø7 mm seats at Z = 46.7 on this 75 × 97 mm
 pattern. The Ø2.65 mm blind pilots are for tapping M3. Dry-fit the PCB
 and start all four screws loosely before tightening. A nominal Ø3 mm
 shank has only 0.10 mm radial clearance. The radar board sits at Z = 34.05
@@ -402,10 +461,10 @@ checking the populated boards.
 position overlaps the B14 radar connector J6 and other components. The
 two- or three-cell [holder](../battery-holder/) shown at (0, −17.2) uses
 the B16 layout. Its 61.5 × 72 mm pack envelope including 0.8 mm tape
-leaves 5.1 mm overhead.
+leaves 17.1 mm overhead.
 
 **Bench prototype only.** The integrated floor removes the radar joint.
-The lid seal and bulkheads still need physical testing. The solar cable entry remains unfinished.
+The lid seal and bulkheads still need physical testing. Check the membrane grip, cable strain relief and drip loop with the actual panel.
 The inward rim creates an undercut for a straight-pull core. Review split
 or collapsible tooling with the mould maker before committing. Also
 review the 11.65 mm central thickness for shrinkage and voids, the draft,
@@ -414,6 +473,39 @@ Qualify the resulting surface, seal, latch fatigue, solar wind loading, side
 attachment and independent retention before any outdoor deployment.
 
 ## Bambu Lab A1 mini
+
+**Open the matching file as a project in Bambu Studio.**
+
+| Cable seats | Wi-Fi + LoRa | LoRa only |
+|---|---|---|
+| Solar open, two spare pads solid | [Standard](print/base.3mf) | [Standard](print/base-lora.3mf) |
+| Three open | [Three membranes](print/base-three.3mf) | [Three membranes](print/base-lora-three.3mf) |
+
+These unsliced projects include the base and its support painting. Importing
+only the STL loses the painting. Print the [matching lid](stl/lid.stl)
+separately with the logo down.
+
+Use **Normal (manual)** supports. Only the curved underside near the lens
+tip and the two radar catch noses are painted. Leave the sloping rim,
+connector collars and tracks clear. The stop ceilings bridge across the
+13–14 mm slots. Try the [track](stl/track-test.stl) with supports off
+and check for sag against the actual bolt heads. If the flat does not
+seat fully, add local support at both stops before printing the case.
+
+| Dual-radio base | Support PETG | Total PETG | Estimated time |
+|---|---:|---:|---:|
+| Previous projecting bosses, automatic supports | 63.9 g | 330 g | 12 h 46 min |
+| Sloped rim, solar open, painted supports | 1.7 g | 348 g | 13 h 11 min |
+| Sloped rim, three open, painted supports | 1.7 g | 347 g | 13 h 12 min |
+
+The larger rim uses more plastic overall. The painted version removes the
+tall support towers and keeps cleanup away from the gasket and bolt stops.
+Support mass estimates use positive extrusion on support, interface and
+transition paths in the sliced G-code, with Ø1.75 mm PETG at 1.27 g/cm³.
+The LoRa-only base sliced at 348 g in 13 h 09 min with the spares solid
+and 347 g in 13 h 06 min with all three open. The lid sliced at 65 g in
+2 h 21 min with supports off. The connector test strip used 13 g in
+52 minutes. These are estimates before test prints.
 
 The [A1 mini build volume](https://cdn1.bambulab.com/documentation/quick-start-f507128172bdf/Quick%20start%20guide%20-%20A1%20mini-EN.pdf#page=14)
 is 180 × 180 × 180 mm. The following parts sliced individually at 100%
@@ -425,20 +517,20 @@ a bed edge. Auto-arrange failed to place the lid in the CLI trial.
 |---|---|---|
 | Lid | 127 × 176 × 9.2 | Logo face down and lips up. No supports, skirt or brim. Only 2 mm spare at either end. |
 | Router insert | 80.08 × 88.4 × 1.2 | Flat as supplied, separate from the lid. |
-| Base | 152 × 171 × 75.9 | Floor down as supplied, open rim up. Normal supports and 3 mm outer brim. |
-| Track test piece | 17 × 34 × 67 | Open end down. Use the same supports, walls and brim as the base. Check that the stop slices solid. |
-| Connector test piece | 56 × 12 × 28 | Upright on its foot. Normal supports and 3 mm outer brim. |
+| Base | 152 × 171 × 87.9 | Floor down as supplied, open rim up. Painted supports and 3 mm outer brim. |
+| Track test piece | 17 × 34 × 67 | Open end down. Supports off, four walls and 3 mm outer brim. Check that the stop slices solid. |
+| Connector test piece | 82 × 12 × 28 | Upright on its foot. Normal supports and 3 mm outer brim. |
 | Radar test piece | 68 × 68 × 39 | Flat ring down, clips up. Normal supports and 3 mm outer brim. |
 | 15°, 25° or 35° spacer | 108 × 70.76, 96.22 or 122.43 × 12 | Supplied orientation. Print twice at the chosen angle. |
 
 The fit trial used Generic PETG, textured PEI, 0.20 mm layers, four walls,
-no skirt and narrow internal solid infill detection disabled. The bases and the radar and track test pieces used
-rectilinear support interfaces and 60 top shell layers to keep the
-lens and track stops solid. These are slicing checks only. Inspect the
+no skirt and narrow internal solid infill detection disabled. The bases
+and the radar and track test pieces used 60 top shell layers to keep the
+lens and track stops solid. Where supported, use rectilinear interfaces. These are slicing checks only. Inspect the
 layer preview for a fully solid lens, removable supports under the dome
 and catches, and a clear gasket groove. Test the
 small radar piece before committing to the shell. The 208 mm welded plate
-is metal stock. The silicone loop and solar panel are separate hardware.
+is metal stock. The silicone loop, membranes and solar panel are separate hardware.
 
 ## Rebuild
 
@@ -459,7 +551,11 @@ sh sensor/scripts/preview/pack.sh
 
 The independent nominal checks cover solid integrity, lens profile, floor,
 slot insertion with snap noses excluded, catch engagement, the main board,
-battery envelope, both continuous lips, groove floor, gasket contact bands,
-blind screw positions, hex pockets, M8 access, side attachment, swept bolt-head clearance, lock and panel.
+battery envelope, rim slopes, both continuous lips, groove floor, gasket contact bands,
+blind screw positions, underside tool clearance, membrane seats and J1 harness, hex pockets, M8 access, side attachment, swept bolt-head clearance, lock and panel.
 They do not model flexure, loads or RF performance. Review the check targets
 when changing dimensions. Rebuild the offline viewer and GLB after every geometry change.
+The print projects are separate snapshots. If a base changes, replace its mesh
+and repaint the two noses and the underside of the lens (downward faces
+within 35° of horizontal inside the Ø36.6 aperture). Re-slice and inspect
+the support paths before replacing the project.

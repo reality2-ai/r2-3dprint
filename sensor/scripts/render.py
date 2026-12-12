@@ -7,7 +7,7 @@ from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
 import numpy as np
 import trimesh as tm
 
-from build import track_sections, router_inlay, ANTENNAS, PORT_Z, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, main_pcb, radar_pcb, padlock
+from build import ENTRIES, membrane, harness, panel_lead, track_sections, router_inlay, ANTENNAS, PORT_Z, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, main_pcb, radar_pcb, padlock
 
 window = vtk.vtkRenderWindow()
 window.SetOffScreenRendering(1)
@@ -104,6 +104,8 @@ def mounted(scene):
     add(scene, welded_bolts(), "adbdc7")
     add(scene, pin(), "cf932e")
     add(scene, m8_fitting(), "a5acb3")
+    add(scene, membrane(ENTRIES[0]), "efad40")
+    add(scene, panel_lead(25), "dd7136")
     for radio in ANTENNAS:
         fitting, whip = antenna(radio)
         add(scene, fitting, "cf932e")
@@ -179,7 +181,7 @@ save("lens")
 window.GetRenderers().RemoveAllItems()
 window.SetSize(1680, 900)
 for i,closed in enumerate((False,True)):
-    joint = view([i/2,0,(i+1)/2,1], 3 if not closed else 0, [80,-440,90], 14)
+    joint = view([i/2,0,(i+1)/2,1], 3 if not closed else 0, [80,-440,90], 19)
     for (_,mesh),colour in zip(seal_section(parts,closed),(shell,cover,"ed642e")):
         add(joint,mesh,colour)
 save("seal")
@@ -187,7 +189,7 @@ save("seal")
 
 window.GetRenderers().RemoveAllItems()
 window.SetSize(1120, 920)
-clamped = view([0,0,1,1], 73, [0,-90,620], 103)
+clamped = view([0,0,1,1], 85, [0,-90,620], 103)
 add(clamped, parts["base"], shell)
 add(clamped, installed_lid(parts["lid"]), cover)
 add(clamped, router_inlay(), "10783e")
@@ -224,3 +226,21 @@ track, bolt = track_sections(parts)
 add(cuts, track, shell)
 add(cuts, bolt, "e9a238")
 save("tracks")
+
+# Look straight at the three membrane seats, then show the internal route.
+window.GetRenderers().RemoveAllItems()
+window.SetSize(1700, 830)
+wall = view([0,0,.5,1], 45, [450,30,100], 97)
+add(wall,parts["base-three"],shell)
+add(wall,installed_lid(parts["lid"]),cover)
+add(wall,router_inlay(),"10783e")
+for i,y in enumerate(ENTRIES):
+    add(wall,membrane(y),"c2cfce" if i else "efad40")
+top = view([.5,0,1,1], 48, [165,-80,690], 110)
+add(top,parts["base"],shell)
+add(top,main_pcb(),"20846f")
+add(top,membrane(ENTRIES[0]),"efad40")
+plug,wire=harness()
+add(top,plug,"fff6dd")
+add(top,wire,"dd7136")
+save("entries")

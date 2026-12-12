@@ -11,17 +11,20 @@ import numpy as np
 import trimesh as tm
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZES = {"track-test": [17,34,67], "port-test": [56, 12, 28], "radar-test": [68, 68, 39.0], "base": [152, 171, 75.9], "lid": [126.994, 175.994, 9.2],
-         "base-lora": [152,171,75.9],
+RIM = 87.9
+LID_TOP = RIM + 3.2
+GROOVE = RIM - 3.2
+SIZES = {"track-test": [17,34,67], "port-test": [82, 12, 28], "radar-test": [68, 68, 39.0], "base": [152, 171, RIM], "lid": [127, 176, 9.2],
+         "base-lora": [152,171,RIM], "base-three": [152,171,RIM], "base-lora-three": [152,171,RIM],
          "gasket": [104, 152, 4], "gasket-closed": [104.457, 152.457, 3.2],
          "bracket": [53, 208, 79], "metal-bracket": [53, 208, 72], "beam": [108, 96.216, 12],
          "beam-15": [108, 70.763, 12], "beam-35": [108, 122.433, 12],
-         "welded-plate": [72,208,8], "plate": [72,208,8], "rail-base": [152,171,75.9]}
+         "welded-plate": [72,208,8], "plate": [72,208,8], "rail-base": [152,171,RIM]}
 BEAMS = {15: "beam-15", 25: "beam", 35: "beam-35"}
 PLATES = {"welded-plate": -111, "plate": -108}
 CENTRES = {"port-test": (0, -2), "base": (-15, 0), "bracket": (-81.5, 0), "metal-bracket": (-81.5, 0),
-           "base-lora": (-15,0), "rail-base": (-15,0), **{name: (-30,0) for name in PLATES},
-           **{name: (0, -79.1-SIZES[name][1]/2) for name in BEAMS.values()}}
+           "base-lora": (-15,0), "base-three": (-15,0), "base-lora-three": (-15,0), "rail-base": (-15,0), **{name: (-30,0) for name in PLATES},
+           **{name: (0, -LID_TOP-SIZES[name][1]/2) for name in BEAMS.values()}}
 
 
 def cylinder(diameter, z0, z1, x=0, y=0):
@@ -37,7 +40,7 @@ def corners(x, y):
     return product((-x, x), (-y, y))
 
 
-CLAMPS = [(56.5,0),(-56.5,0),(0,81),(0,-81)]
+CLAMPS = [(57,0),(-57,0),(0,81.5),(0,-81.5)]
 SOLAR_SCREWS = list(corners(46.5,70.5))
 # Non-plated drills from the submitted B14 (d5084df) and B16 engineering
 # layout. KiCad Y increases down the board, the shell's +Y faces the antennas.
@@ -47,12 +50,17 @@ PCB_MOUNTS = {ref: (x - 43.5, 68.5 - y) for ref, (x, y) in PCB_DRILLS.items()}
 
 def fasteners(solar=False):
     # Nominal M3 socket cap, simplified thread root inside the pilot.
-    bearing = 85.1 if solar else 79.1
+    bearing = LID_TOP + 6 if solar else RIM - 9
     head = cylinder(5.5,bearing,bearing+3)
     socket = tm.creation.cylinder(radius=1.25/cos(radians(30)),height=2,sections=6)
     socket.apply_translation([0,0,bearing+2.5])
     cap = tm.boolean.difference([head,socket])
-    stud = tm.boolean.union([cap,cylinder(3,75.9,bearing),cylinder(2.6,69.1,75.9)])
+    if solar:
+        stud = tm.boolean.union([cap,cylinder(3,RIM,bearing),cylinder(2.6,RIM-6.8,RIM)])
+    else:
+        cap.apply_transform(tm.transformations.rotation_matrix(np.pi,[1,0,0],[0,0,bearing]))
+        stud = tm.boolean.union([cap,cylinder(3,bearing,bearing+3.3),
+                                 cylinder(2.6,bearing+3.3,bearing+10)])
     return tm.util.concatenate([stud.copy().apply_translation([x,y,0])
                                 for x,y in (SOLAR_SCREWS if solar else CLAMPS)])
 
@@ -95,36 +103,36 @@ def load(directory):
 
 def installed_lid(mesh):
     # Flip the print back to its installed pose. The logo faces the bed.
-    return mesh.copy().apply_transform(np.diag([1,-1,-1,1])).apply_translation([0,0,79.1])
+    return mesh.copy().apply_transform(np.diag([1,-1,-1,1])).apply_translation([0,0,LID_TOP])
 
 
 def router_inlay(piece="inlay"):
     path = ROOT.parent / "router-heltec/stl" / f"router-heltec-logo-{piece}.stl"
-    return tm.load_mesh(path).apply_translation([0,0,78.3])
+    return tm.load_mesh(path).apply_translation([0,0,LID_TOP-.8])
 
 
 def check_logo(parts, lid):
     # Tree silhouette and root cutout measured on the Heltec router lid.
-    floor = np.all(np.isclose(lid.triangles[:,:,2],78.3,atol=.002),axis=1)
+    floor = np.all(np.isclose(lid.triangles[:,:,2],LID_TOP-.8,atol=.002),axis=1)
     mark = lid.submesh([floor],append=True)
     assert mark.body_count == 1 and mark.euler_number == 0, "Expected the tree alone"
     np.testing.assert_allclose(mark.bounds[:,:2],[[-40,-44.16],[40,44.16]],atol=.005)
     np.testing.assert_allclose(mark.area,2589.61,atol=.1)
-    filled(lid,cylinder(92,75.9375,78.25),"continuous lid under tree")
+    filled(lid,cylinder(92,RIM+.0375,LID_TOP-.85),"continuous lid under tree")
     # The six pads deliberately interfere, three of them on the root coupon.
     roots = [(-24.74,-34.75),(0,-44.16),(24.76,-34.79)]
     leaves = [(-40,3),(0,44.15),(40,3)]
     for piece, pads in (("root-fit",roots), ("inlay",roots+leaves)):
         insert = router_inlay(piece)
         assert insert.is_volume and insert.body_count == 1
-        np.testing.assert_allclose(insert.bounds[:,2],[78.3,79.5],atol=.001)
+        np.testing.assert_allclose(insert.bounds[:,2],[LID_TOP-.8,LID_TOP+.4],atol=.001)
         contact = tm.boolean.intersection([insert,lid],engine="manifold")
         spots = contact.split(only_watertight=False)
         assert len(spots) == len(pads), f"Unexpected contact for {piece}"
         for xy in pads:
             spot = next(s for s in spots if np.linalg.norm(s.centroid[:2]-xy)<.5)
             assert .06 < spot.volume < .08
-            np.testing.assert_allclose(spot.bounds[:,2],[78.5,79.1],atol=.002)
+            np.testing.assert_allclose(spot.bounds[:,2],[LID_TOP-.6,LID_TOP],atol=.002)
     for angle in BEAMS:
         for y in (-70.5,70.5):
             clear(insert,beam_mesh(parts,y,angle),"tree and panel supports")
@@ -132,18 +140,18 @@ def check_logo(parts, lid):
 
 
 def installed_gasket(parts, closed=True):
-    return parts["gasket-closed" if closed else "gasket"].copy().apply_translation([0,0,72.7])
+    return parts["gasket-closed" if closed else "gasket"].copy().apply_translation([0,0,GROOVE])
 
 
 def seal_section(parts,closed):
     # Take the same physical section for the viewer and the drawing.
-    region = box([18, 12, 14], [49, 24, 73])
+    region = box([26, 12, 22], [52, 24, RIM-6])
     for name, mesh in (("Body_Wall",parts["base"]),("Lid_Lips",installed_lid(parts["lid"])),
                        ("Gasket_Tube",installed_gasket(parts,closed))):
         piece = tm.boolean.intersection([mesh,region])
         assert piece.is_volume
         lift = 7 if name == "Lid_Lips" and not closed else 0
-        yield name, piece.apply_translation([-49,-24,lift-73])
+        yield name, piece.apply_translation([-52,-24,lift-RIM+5])
 
 
 def ring(inner, outer, bottom, top):
@@ -154,35 +162,65 @@ def ring(inner, outer, bottom, top):
     return tm.boolean.difference([profile(outer),profile(inner)])
 
 
+def check_flare(case, name):
+    # Ignore the port seats below the flare. A 45° slope has a downward
+    # normal component of sqrt(0.5). Allow for the polygonal corner chords.
+    above = case.triangles_center[:, 2] >= 71.5
+    steep = case.face_normals[:, 2] < -.715
+    # The four head seats are short, intentional bridges.
+    x,y,_ = case.triangles_center.T
+    seats = np.logical_or.reduce([np.hypot(x-a,y-b)<3.31 for a,b in CLAMPS])
+    unsupported = case.area_faces[above & steep & ~seats].sum()
+    if unsupported > .1:
+        raise ValueError(f"{name} rim overhang: {unsupported:.3f} mm²")
+    # The boss-free rim must continue out to each straight side even
+    # between screws. Probe just below the pilot floors.
+    for side in (-1, 1):
+        filled(case, box([1,135,.5],[60.4*side,0,80]), "long rim")
+        filled(case, box([86,1,.5],[0,84.9*side,80]), "end rim")
+
+
 def check_seal(parts, lid):
     free, closed = installed_gasket(parts,False), installed_gasket(parts)
     np.testing.assert_allclose(free.volume,closed.volume,rtol=.003)
-    np.testing.assert_allclose([free.bounds[1,2],closed.bounds[1,2]],[76.7,75.9],atol=.001)
+    np.testing.assert_allclose([free.bounds[1,2],closed.bounds[1,2]],[RIM+.8,RIM],atol=.001)
     clear(lid,closed,"compressed tube")
     blocked(lid,free,"tube squeeze")
-    filled(lid,ring(24,26,75.91,76.5),"continuous lid face")
-    filled(lid,ring(19.3,20.7,73,75.95),"continuous inner lip")
-    # Below the inner lip the skirt must still form one unbroken loop,
-    # including all four projecting clamp bosses.
-    skirt = tm.boolean.intersection([lid,box([140,180,2.8],[0,0,71.35])])
-    assert skirt.is_volume and skirt.body_count == 1 and skirt.euler_number == 0
+    filled(lid,ring(24,26,RIM+.01,RIM+.6),"continuous lid face")
+    filled(lid,ring(19.3,20.7,RIM-2.9,RIM+.05),"continuous inner lip")
+    # Below the inner lip the skirt must still form one unbroken loop.
+    skirt = tm.boolean.intersection([lid,box([140,180,2.8],[0,0,RIM-4.55])])
+    loops = skirt.split(only_watertight=False)  # skirt and four hollow lid bosses
+    assert len(loops) == 5 and all(m.is_volume and m.euler_number == 0 for m in loops)
     np.testing.assert_allclose(skirt.extents,[127,176,2.8],atol=.01)
-    for z in (72.71,75.8):
+    for z in (GROOVE+.01,RIM-.1):
         filled(closed,ring(24.5,25.5,z,z+.09),"tube contact band")
-    clear(closed,ring(24.5,25.5,73.8,74.8),"hollow core")
+    clear(closed,ring(24.5,25.5,GROOVE+1.1,GROOVE+2.1),"hollow core")
     for name in ("base","base-lora","rail-base"):
         case = parts[name]
+        check_flare(case,name)
         clear(case,lid,"both lid lips")
         clear(case,free,"loose tube")
         clear(case,closed,"closed tube")
-        clear(case,ring(22.36,27.64,72.71,76),"open runnel")
-        filled(case,ring(22.3,27.7,71.7,72.69),"groove floor")
+        clear(case,ring(22.36,27.64,GROOVE+.01,RIM+.1),"open runnel")
+        filled(case,ring(22.3,27.7,GROOVE-1,GROOVE-.01),"groove floor")
         for a,b in ((21.36,22.24),(27.76,28.35)):
-            filled(case,ring(a,b,72.6,75.89),"unbroken rim land")
-        for x,y in CLAMPS+SOLAR_SCREWS:
-            bottom = 68.4 if (x,y) in CLAMPS else 65.9
-            clear(lid,cylinder(3.55,74,80,x,y),"lid clearance bore")
-            clear(case,cylinder(2.62,bottom+.05,76,x,y),"lid pilot")
+            filled(case,ring(a,b,GROOVE-.1,RIM-.01),"unbroken rim land")
+        for x,y in CLAMPS:
+            # Clear the head and a straight Allen key from below, with the
+            # socket outside the tube. The lid boss stops just short of its seat.
+            clear(case,cylinder(6.1,-25,RIM-9,x,y),"underside driver and head")
+            clear(case,cylinder(3.55,RIM-9,RIM,x,y),"clamp shank")
+            clear(case,cylinder(6.7,RIM-6,RIM,x,y),"boss socket")
+            filled(case,tm.boolean.difference([cylinder(6.6,RIM-8.5,RIM-6,x,y),
+                                              cylinder(3.7,RIM-9,RIM,x,y)]),"clamp web")
+            for sign in (-1,1):
+                centre = [x,y+sign*2.3] if x else [x+sign*2.3,y]
+                filled(case,box([.5,.5,.1],[*centre,RIM-8.95]),"head bearing")
+        for x,y in SOLAR_SCREWS:
+            bottom = RIM - 10
+            clear(lid,cylinder(3.55,RIM-1.9,LID_TOP+.9,x,y),"lid clearance bore")
+            clear(case,cylinder(2.62,bottom+.05,RIM+.1,x,y),"lid pilot")
             filled(case,cylinder(8,bottom-.6,bottom-.1,x,y),"blind pilot bottom")
     for solar in (False,True):
         screws = fasteners(solar)
@@ -190,10 +228,12 @@ def check_seal(parts, lid):
         for obstacle in (parts["base"], parts["base-lora"], parts["rail-base"], lid, closed):
             clear(obstacle,screws,"screw seating and gasket separation")
     for x,y in CLAMPS:
-        filled(lid,tm.boolean.difference([cylinder(5.5,78.9,79.09,x,y),
-                                          cylinder(3.7,78.8,79.2,x,y)]),"clamp bearing face")
+        clear(lid,cylinder(2.62,RIM-6,RIM+1.78,x,y),"upward M3 pilot")
+        filled(lid,cylinder(6,LID_TOP-1.35,LID_TOP-.01,x,y),"closed lid skin")
+        filled(lid,tm.boolean.difference([cylinder(6,RIM-5.69,RIM,x,y),
+                                         cylinder(3.8,RIM-6,RIM+.1,x,y)]),"lid boss")
     print("Passed four independent lid clamps and four solar screws.")
-    print("Passed all rims, blind clamps, continuous seal lands, tube core and nominal 20% squeeze.")
+    print("Passed sloped rims, blind clamps, continuous seal lands, tube core and nominal 20% squeeze.")
 
 
 def pcb_gauge(top=48.3):
@@ -223,7 +263,7 @@ def beam_mesh(parts, y, angle=25):
 
 def inclined(m, angle=25):
     m.apply_transform(tm.transformations.rotation_matrix(radians(angle), [0, 1, 0]))
-    return m.apply_translation([0, 0, 112.1+90*sin(radians(angle))])
+    return m.apply_translation([0, 0, LID_TOP+33+90*sin(radians(angle))])
 
 
 PORT_Z = 61.5  # All three bulkhead axes, measured from the flat bed
@@ -272,7 +312,7 @@ def check_service(parts, lid):
     fitting = m8_fitting()
     # Reserve room for the repository's Ø14.8 cap and a Ø24 service plug.
     access = end_axis(cylinder(24,81,125), -20, PORT_Z, -1)
-    # Leave 0.4 mm between the top of the projecting collar and the skirt.
+    # Keep clearance above the collar, including the underside of the flare.
     skirt_gap = box([16, 1.6, .38], [-20, -78.8, PORT_Z+PORT_RIM/2+.2])
     clear(lid, skirt_gap, "M8 skirt clearance")
     for name in ("base", "base-lora", "rail-base"):
@@ -291,9 +331,108 @@ def check_service(parts, lid):
     for angle in BEAMS:
         clear(beam_mesh(parts, -70.5, angle), access, "M8 plug and spacer")
         clear(inclined(box([180,200,6],[0,0,3]), angle), access, "M8 plug and panel")
-    check_port(parts["port-test"], "trial M8", -13, 0, 15, 1, 8.4, 11)
-    check_port(parts["port-test"], "trial RP-SMA", 13, 0, 15, 1, 6.5, 13)
+    check_port(parts["port-test"], "trial M8", -26, 0, 15, 1, 8.4, 11)
+    check_port(parts["port-test"], "trial RP-SMA", 0, 0, 15, 1, 6.5, 13)
     print("Passed M8, service access and both connector test pockets.")
+
+
+# WISKA EMT 16 LG. The two J1 pads are at board (13,41.5) and (13,43).
+J1 = (-30.5,26.25)
+ENTRIES = (J1[1],-17,-47)
+
+
+def across(d,x0,x1,y,z=59):
+    m = tm.creation.cylinder(radius=d/2,height=x1-x0,sections=64).apply_translation([0,0,(x0+x1)/2])
+    m.apply_transform(tm.transformations.rotation_matrix(radians(90),[0,1,0]))
+    return m.apply_translation([0,y,z])
+
+
+def membrane(y):
+    # Nominal envelope, with the flexible retention detail omitted.
+    return tm.boolean.union([across(16,44.5,54,y),across(21,54,55.5,y)])
+
+
+def lead(points):
+    # A smooth centreline through the XZ plane at J1. Round the bends
+    # for the preview. This is a routing allowance, not a bend specification.
+    path = np.array(points,dtype=float)
+    for _ in range(3):
+        a,b = path[:-1],path[1:]
+        path = np.vstack([path[0],np.stack([.75*a+.25*b,.25*a+.75*b],axis=1).reshape(-1,2),path[-1]])
+    t = np.gradient(path,axis=0)
+    t /= np.linalg.norm(t,axis=1)[:,None]
+    verts,faces = [],[]
+    n = 16
+    for i,((x,z),(dx,dz)) in enumerate(zip(path,t)):
+        for j in range(n):
+            a = radians(360*j/n)
+            verts.append([x-2*sin(a)*dz,J1[1]+2*cos(a),z+2*sin(a)*dx])
+            if i:
+                k,l = i*n+j,i*n+(j+1)%n
+                faces.extend([[k-n,l-n,l],[l,k,k-n]])
+    last = len(verts)-n
+    for j in range(1,n-1):
+        faces.extend([[0,j+1,j],[last,last+j,last+j+1]])
+    wire = tm.Trimesh(verts,faces)
+    assert wire.is_volume
+    return wire
+
+
+def harness():
+    plug = box([6,5,9],[*J1,52.8])
+    wire = lead([(54,59),(37,59),(25,71),(-30.5,71),(-30.5,57.3)])
+    return plug,wire
+
+
+def panel_lead(angle):
+    # Drop below the entry outside the case before rising to the panel.
+    p = inclined(box([1,1,1],[30,J1[1],0]),angle).centroid
+    return lead([(54,59),(64,59),(76,34),(96,34),(96,92),(p[0],p[2]-22),(p[0],p[2])])
+
+
+def check_entries(parts,lid):
+    def gauge(case, place, opened):
+        clear(case,place(cylinder(23,-4.1,-2.01)),"snap clearance")
+        clear(case,place(cylinder(22,.01,2)),"flat outer seat")
+        ring = tm.boolean.difference([cylinder(23.8,-2,0),cylinder(16.65,-3,1)])
+        filled(case,place(ring),"2 mm membrane land")
+        if opened:
+            clear(case,place(cylinder(16.54,-6,2)),"membrane bore")
+        else:
+            filled(case,place(cylinder(16.7,-2,-.36)),"solid drill pad")
+            clear(case,place(cylinder(.25,-.15,.1)),"spotting mark")
+
+    gauge(parts['port-test'],lambda m:end_axis(m,26,15),True)
+    plug,wire = harness()
+    pack = box([61.5,72,27.5],[0,-17.2,62.05])
+    for name in ('base','base-lora','rail-base','base-three','base-lora-three'):
+        case = parts[name]
+        for y in ENTRIES:
+            def place(m):
+                m.apply_transform(tm.transformations.rotation_matrix(radians(90),[0,1,0]))
+                return m.apply_translation([54,y,59])
+            opened = y==J1[1] or name.endswith('-three')
+            gauge(case,place,opened)
+            if opened:
+                clear(case,membrane(y),"seated membrane")
+        for piece in (plug,wire):
+            clear(case,piece,"solar harness entry")
+    # The pre-opened variants must differ solely inside the two spare bores.
+    for name in ('base','base-lora'):
+        a,b = parts[name],parts[name+'-three']
+        bores = tm.util.concatenate([across(16.6,48,56,y) for y in ENTRIES[1:]])
+        expected = tm.boolean.difference([a,bores])
+        diff = b.volume+expected.volume-2*overlap(expected,b)
+        assert abs(diff)<.5, (name,diff)
+    for item in (plug,wire,*map(membrane,ENTRIES)):
+        for obstacle in (pcb_gauge(),pack,lid,installed_gasket(parts),fasteners()):
+            clear(item,obstacle,"entry and internal hardware")
+    for angle in BEAMS:
+        cable = panel_lead(angle)
+        for obstacle in (lid,parts['base'],fasteners(),beam_mesh(parts,70.5,angle),
+                         beam_mesh(parts,-70.5,angle)):
+            clear(obstacle,cable,"panel lead and drip loop")
+    print("Passed J1 route, three membrane seats, two blind pads and panel lead at all tilts.")
 
 
 def antenna(radio):
@@ -515,17 +654,18 @@ def check_panel(parts, lid, angle):
     edge = panel.vertices[np.isclose(panel.vertices[:,0],panel.bounds[0,0])]
     assert np.ptp(edge[:,1]) > 199.99 and np.ptp(edge[:,2]) < .001
     np.testing.assert_allclose(edge[0,2] - panel.bounds[0,2], 180*sin(radians(angle)))
-    drivers = tm.util.concatenate([cylinder(7.8,79.1,220,x,y) for x,y in CLAMPS])
+    drivers = tm.util.concatenate([cylinder(6.1,-25,RIM-9,x,y) for x,y in CLAMPS])
+    for item in (bracket,welded_bolts(),pin(),*padlock()):
+        clear(item,drivers,"underside tool access with bracket fitted")
     for y in (-70.5, 70.5):
         beam = beam_mesh(parts, y, angle)
-        clear(beam,drivers,"lid clamp access with panel removed")
         clear(beam,fasteners(True),"solar screw heads")
         clear(beam, lid, "beam foot")
         clear(beam, bracket, "beam and bracket")
         clear(beam, panel.copy().apply_translation([0, 0, .002]), "panel plane")
         for x in (-46.5, 46.5):
-            clear(beam, cylinder(3.55, 79, 86, x, y), "shared lid screws")
-            clear(beam, cylinder(7.8, 85.2, 210, x, y), "driver path")
+            clear(beam, cylinder(3.55, LID_TOP-.1, LID_TOP+6.9, x, y), "shared lid screws")
+            clear(beam, cylinder(7.8, LID_TOP+6.1, 210, x, y), "driver path")
         for x in (-24, 24):
             clear(beam, inclined(cylinder(4.5, -11, 1, x, y),angle), "frame fastener")
             clear(beam, inclined(cylinder(8, -12, -8.01, x, y),angle), "M4 head")
@@ -534,8 +674,7 @@ def check_panel(parts, lid, angle):
 
 
 def check_floor(base):
-    # At the top of the floor the cavity has half extents 49.74 x 73.74
-    # and 5.74 mm corners. Check the material underneath its entire footprint.
+    # Cover the drafted cavity footprint, including its rounded corners.
     corners_xy = [cylinder(11.6, 0, 2.4, x, y) for x, y in corners(44, 68)]
     shoulder = tm.boolean.difference([tm.util.concatenate(corners_xy).convex_hull,
                                       cylinder(56, -1, 4)])
@@ -602,7 +741,7 @@ def check_radar(parts):
         clear(part, box([35.4, 32, 20], [0, 0, seat+11.6]), "open side guides")
         clear(part, box([27, 35.4, 14], [0, 0, seat+12.6]), "clear insertion above catches")
     # The only interference during straight insertion may be the snap noses.
-    sweep = box([35.2, 35.2, 78-seat], [0, 0, (78+seat)/2])
+    sweep = box([35.2, 35.2, LID_TOP-seat], [0, 0, (LID_TOP+seat)/2])
     noses = [box([6.1, 2, 4], [0, y, seat+3.4]) for y in (-17.5, 17.5)]
     insertion = tm.boolean.difference([sweep, *noses])
     region = cylinder(67, -1, 40)
@@ -618,7 +757,7 @@ def check_radar(parts):
 
 def check_main_pcb(parts, lid):
     # Sweep the full board envelope from the open rim down to the seats.
-    sweep = pcb_gauge(top=78)
+    sweep = pcb_gauge(top=LID_TOP)
     clear(lid, pcb_gauge(), "PCB")
     pack = box([61.5, 72, 27.5], [0, -17.2, 62.05])  # tape + pack + 5 mm
     clear(lid, pack, "pack + headroom")
@@ -648,6 +787,7 @@ def check(parts):
     check_main_pcb(parts, lid)
     check_radar(parts)
     check_service(parts, lid)
+    check_entries(parts,lid)
     check_antenna(parts,lid)
     check_tracks(parts)
     for name in PLATES:

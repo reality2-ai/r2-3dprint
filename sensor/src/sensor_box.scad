@@ -2,7 +2,7 @@
 // Board centre = XY origin, +Y toward antenna, Z=0 on the flat print bed.
 use <../../router-heltec/src/router_heltec_case.scad>
 
-part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,track-test,port-test,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,assembly,exploded,mounted]
+part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,base-three,base-lora-three,track-test,port-test,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,assembly,exploded,mounted]
 show_inlay = true; // Assembly preview only. Print the router insert separately.
 body = [108,156];
 draft_angle = 0.75;   // preliminary draw angle, confirm with toolmaker
@@ -17,7 +17,7 @@ lens_web = 2.0;      // inferred from the section
 aperture = 18.3;     // estimated shoulder radius
 lens_rise = 53.65 - (8.5+18.5+17);
 profile_fit = 2.515;
-height = seat + 29.2;
+height = seat + 41.2; // clear the connector envelopes below the sloping rim
 board_t = 1.6;
 pilot = 2.65;           // trial M3 tap drill in printed material
 pilot_depth = 10;
@@ -60,7 +60,7 @@ module blind_pilot(top,depth=pilot_depth) {
     translate([0,0,top-0.5]) cylinder(d1=pilot,d2=pilot+1.04,h=0.5+eps);
 }
 
-module base(studs=true,wifi=true) {
+module base(studs=true,wifi=true,spares=false) {
     ports = !studs ? [] : wifi ? [lora_x,wifi_x] : [lora_x];
     difference() {
         union() {
@@ -71,17 +71,17 @@ module base(studs=true,wifi=true) {
             radar_socket();
             side_tracks(studs);
             seal_rim();
-            end_ports(ports);
+            wall_ports(ports,spares=spares);
             // The corner columns overlap both walls. No pillars at the waist.
             four(post_xy) cylinder(r1=4.8+height*draft,r2=4.8,h=height);
             four(seat_xy) translate([0,0,floor_t-eps])
                 cylinder(r1=3.5+draft*(seat-floor_t),r2=3.5,h=seat-floor_t+eps);
         }
         lens_recess();
-        end_ports(ports,cut=true);
+        wall_ports(ports,cut=true,spares=spares);
         runnel();
         four(post_xy) blind_pilot(height);
-        clamps() blind_pilot(height,clamp_pilot);
+        clamps() clamp_cut();
         four(seat_xy) blind_pilot(seat);
     }
 }
@@ -94,7 +94,7 @@ module lid() {
     difference() {
         lid_blank();
         four(post_xy) translate([0,0,-eps]) cylinder(d=3.6,h=lid_t+2*eps);
-        clamps() translate([0,0,-eps]) cylinder(d=3.6,h=lid_t+2*eps);
+        clamps() lid_pilot();
         translate([0,0,lid_t-logo_depth]) linear_extrude(logo_depth+eps) lid_logo_profile();
     }
 }
@@ -106,7 +106,7 @@ module assembly(lift=0) {
     if (show_inlay) color("#10783e")
         translate([0,0,height+lid_t-logo_depth+lift])
             import("../../router-heltec/stl/router-heltec-logo-inlay.stl",convexity=10);
-    if (lift==0) clamps() cap_screw();
+    if (lift==0) clamps() clamp_screw();
 }
 
 if (part=="mounted") mounted();
@@ -117,6 +117,8 @@ else if (part=="plate") translate([0,0,108]) rotate([0,-90,0]) plate();
 else if (part=="beam" || part=="beam-15" || part=="beam-35") translate([0,0,6]) rotate([90,0,0]) beam();
 else if (part=="base") base();
 else if (part=="base-lora") base(wifi=false);
+else if (part=="base-three") base(spares=true);
+else if (part=="base-lora-three") base(wifi=false,spares=true);
 else if (part=="rail-base") base(false);
 else if (part=="lid") translate([0,0,lid_t]) rotate([180,0,0]) lid();
 else if (part=="gasket" || part=="gasket-closed") gasket(part=="gasket-closed");
