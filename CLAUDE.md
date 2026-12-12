@@ -225,7 +225,7 @@ proposed two parts: bottom clips plus a separate upper contact part.
 a clip base (thermistor post, snap lugs at X=27..33 on both edges) and a
 contact frame printed upside down without supports (end bars, edge rails,
 roof), 71.8 mm long, top 20.7 mm. Edge rails become legs between the clip
-sections (X=24.2..35.8) bearing on the clip ends, with windows that snap onto
+sections bearing on the clip ends, with windows that snap onto
 the lugs; beyond the foot nothing is below 9.6 mm. User tape is 5–6 mm: band
 10.2..16.2 mm, 1.5 mm open slot to 16.5 mm in the left rail, right rail solid.
 Keep length 71.8 mm (tight fit). The print part must be a rotation
@@ -261,8 +261,15 @@ nothing may cover it from above (the build probes this). `slim=false` /
 identical to its last committed STLs. Build the frame from exact polyhedra
 (`box`, `prism_y`): mixing quantised 2D extrusions with cubes left slivers.
 The user printed the 61.5 mm three-cell holder with the open groove and
-reports it good (2026-12-12): treat it as the working geometry. Drop
-strength, snap force and tape fit are physical checks.
+reports it good (2026-12-12, fit reference `b4f3984`). The next slim revision
+adds recessed −/+ marks in each lane and two stops on the +Y edge. Its shorter
++Y leg (X=25.6..34.4) fits between the stops. The −Y leg (X=24.2..35.8)
+strikes both stops during reversed straight-down insertion before the tape
+reaches the cells. Print the keyed base and frame as a pair. The builder
+checks each hook independently and measures roof retention away from the end
+bars. For custom slim sizes, pass `--fit-d` in millimetres. The deck outline
+uses the same 2D grid as the clip profile to avoid slivers at decimal widths.
+The keyed fit, drop strength, snap force and tape fit need physical checks.
 
 **Two protected cells, taped end bars on arms (one piece, superseded):** the terminals would not take
 solder, so the user wants end walls back for two 69 mm protected 18650s, but
