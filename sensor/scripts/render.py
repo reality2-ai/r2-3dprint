@@ -7,7 +7,7 @@ from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
 import numpy as np
 import trimesh as tm
 
-from build import router_inlay, ANTENNAS, PORT_Z, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, main_pcb, radar_pcb, padlock
+from build import track_sections, router_inlay, ANTENNAS, PORT_Z, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, main_pcb, radar_pcb, padlock
 
 window = vtk.vtkRenderWindow()
 window.SetOffScreenRendering(1)
@@ -215,3 +215,12 @@ for i,(x,y) in enumerate([(-20,-78),(0,78)]):
     add(end, base.submesh([~seats], append=True), shell)
     add(end, base.submesh([seats], append=True), "edb864")
 save("ports")
+
+window.GetRenderers().RemoveAllItems()
+window.SetSize(1440, 760)
+cuts = view([0, 0, 1, 1], 0, [0,-400,0], 22)
+cuts.UseSSAOOff()
+track, bolt = track_sections(parts)
+add(cuts, track, shell)
+add(cuts, bolt, "e9a238")
+save("tracks")

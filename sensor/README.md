@@ -4,6 +4,7 @@
 **Lid** switches between **Recess only** and **With insert** for the Mariko tree.
 **Ports** switches between the M8 and antenna pockets on opposite ends.
 **Antennas** shows the radio fittings installed.
+**Tracks** shows the upper bolt bearing on the stop and a horizontal cut through the T-slot.
 **Seal** shows the lid joint closed or lifted. **Open** shows the gasket around the rim.
 **Solar** compares three removable spacer pairs. Download GLB in the viewer saves the selected angle.
 **Lens** looks into the recessed dome. **Socket** shows the seat and clips. **Section** shows the seated
@@ -114,6 +115,11 @@ The two lips guide the lid and shield the gasket. The tube provides the seal.
 | Clamp pilots | Ø2.65 × 7.5 blind, nominal 6.8 engagement |
 
 ![Four installed perimeter screws and four vacant solar screw holes](images/lid.png)
+
+For this test print, tap the eight Ø2.65 mm blind pilots in the plastic
+for M3 screws. The four midpoint pilots are 7.5 mm deep and the four corner
+pilots are 10 mm deep. No heat-set inserts are required. Keep the bores
+blind and clear of the gasket groove.
 
 One M3 × 10 screw at the midpoint of each edge holds the lid in place
 during service. Four M3 × 16 corner screws through the solar feet supply
@@ -293,6 +299,31 @@ head. Both upper flats must sit level, 63 mm above the bottom of the plate.
 Measure after fabrication and finishing. Check free travel, wobble and
 both bearing surfaces with a trial print. CAD omits threads and weld beads.
 
+![Left, upper bolt flat bearing on the closed track. Right, horizontal section showing the head behind the retaining lips.](images/tracks.png)
+
+The two upper bolt heads support the vertical load. Each stop spans the
+full 34 mm track width and has 10 mm of material above the bearing plane
+at Z = 57 mm. The two 7 mm side walls slope inwards over the final 3 mm,
+leaving a 14 mm flat above the bolt. The lower bolts guide the case and
+help restrain rotation. Uneven mounting can put most of the load on one stop.
+
+The straight T-slot has a 20 mm wide, 8.3 mm deep head channel with
+0.8 mm corner radii. The 13 mm throat admits the shank. A 16 mm hex
+measures 18.48 mm across opposite corners, leaving 0.76 mm nominal
+clearance on each side. The test sweeps the head over 90 mm of travel
+with ±0.5 mm offsets along and across the bolt axis. Check the actual
+finished heads and spacing, including any coating.
+
+**Print [one track](stl/track-test.stl) before the whole base.** Try each
+bolt pair in turn. Remove support from the channel and check that the
+upper flat seats fully, the head slides freely and the lips retain it.
+This sample checks fit only. On the full case, verify both flats bear
+together and check the keeper and lock. The larger stops leave the nominal
+bolt contact area unchanged. Check for long-term deflection and cracking
+under representative loads and temperatures before deployment.
+[Printed PETG can creep under sustained load](https://pmc.ncbi.nlm.nih.gov/articles/PMC12349189/).
+No working load has been established.
+
 [The Bolt Holder NZ](https://theboltholder.co.nz/view-product/bolts-metric/m10x40-hex-boltnut-full-thrd-4p6-galv)
 lists this size with a 16 mm head. [Milsons](https://milsons.co.nz/hex-bolt-nut-and-set-screw-across-the-flats-sizes/)
 also lists 17 mm DIN heads, which can bind. The supplier listing confirms
@@ -395,14 +426,15 @@ a bed edge. Auto-arrange failed to place the lid in the CLI trial.
 | Lid | 127 × 176 × 9.2 | Logo face down and lips up. No supports, skirt or brim. Only 2 mm spare at either end. |
 | Router insert | 80.08 × 88.4 × 1.2 | Flat as supplied, separate from the lid. |
 | Base | 152 × 171 × 75.9 | Floor down as supplied, open rim up. Normal supports and 3 mm outer brim. |
+| Track test piece | 17 × 34 × 67 | Open end down. Use the same supports, walls and brim as the base. Check that the stop slices solid. |
 | Connector test piece | 56 × 12 × 28 | Upright on its foot. Normal supports and 3 mm outer brim. |
 | Radar test piece | 68 × 68 × 39 | Flat ring down, clips up. Normal supports and 3 mm outer brim. |
 | 15°, 25° or 35° spacer | 108 × 70.76, 96.22 or 122.43 × 12 | Supplied orientation. Print twice at the chosen angle. |
 
 The fit trial used Generic PETG, textured PEI, 0.20 mm layers, four walls,
-no skirt and narrow internal solid infill detection disabled. For the two
-lens parts it used rectilinear support interfaces and 60 top shell layers
-to cover the dome and web. These are slicing checks only. Inspect the
+no skirt and narrow internal solid infill detection disabled. The bases and the radar and track test pieces used
+rectilinear support interfaces and 60 top shell layers to keep the
+lens and track stops solid. These are slicing checks only. Inspect the
 layer preview for a fully solid lens, removable supports under the dome
 and catches, and a clear gasket groove. Test the
 small radar piece before committing to the shell. The 208 mm welded plate
@@ -428,6 +460,6 @@ sh sensor/scripts/preview/pack.sh
 The independent nominal checks cover solid integrity, lens profile, floor,
 slot insertion with snap noses excluded, catch engagement, the main board,
 battery envelope, both continuous lips, groove floor, gasket contact bands,
-blind screw positions, hex pockets, M8 access, side attachment, sampled release travel, lock and panel.
+blind screw positions, hex pockets, M8 access, side attachment, swept bolt-head clearance, lock and panel.
 They do not model flexure, loads or RF performance. Review the check targets
 when changing dimensions. Rebuild the offline viewer and GLB after every geometry change.

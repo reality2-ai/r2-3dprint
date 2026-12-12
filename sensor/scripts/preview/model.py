@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, box,cylinder,installed_lid,bracket_mesh,beam_mesh,inclined,main_pcb,load,radar_pcb,padlock
+from build import track_sections, router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, box,cylinder,installed_lid,bracket_mesh,beam_mesh,inclined,main_pcb,load,radar_pcb,padlock
 import numpy as np, trimesh as tm
 from math import radians, sin,cos
 from trimesh.visual.material import PBRMaterial
@@ -55,6 +55,12 @@ for x in [-20,0,20]:
 add('Radar_BarePCB',radar_pcb(),'f4aa2b',True)
 add('Body_Socket',parts['radar-test'],'397888')
 
+tracks=tm.Scene()
+track, bolt=track_sections(parts)
+add('Body_Tracks',track,'397888',target=tracks)
+add('Bracket_Heads',bolt,'efa637',target=tracks)
+
+
 def seal(closed):
     joint=tm.Scene()
     for (name,piece),color in zip(seal_section(parts,closed),('397888','b7c9cf','ed642e')):
@@ -74,7 +80,7 @@ def assembly(angle):
 
 for sc,name in [(assembly(25),'MarikoNode.glb'),(sections,'cut.glb'),(socket,'socket.glb'),
                 (assembly(15),'15.glb'),(assembly(35),'35.glb'),
-                (seal(True),'seal.glb'),(seal(False),'raised.glb'),(free,'free.glb')]:
+                (seal(True),'seal.glb'),(seal(False),'raised.glb'),(free,'free.glb'),(tracks,'tracks.glb')]:
     sc.export(name,include_normals=False)
     g=tm.load_scene(name)
     print(name,len(g.geometry),g.bounds)

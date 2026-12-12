@@ -2,7 +2,7 @@
 // Board centre = XY origin, +Y toward antenna, Z=0 on the flat print bed.
 use <../../router-heltec/src/router_heltec_case.scad>
 
-part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,port-test,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,assembly,exploded,mounted]
+part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,track-test,port-test,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,assembly,exploded,mounted]
 show_inlay = true; // Assembly preview only. Print the router insert separately.
 body = [108,156];
 draft_angle = 0.75;   // preliminary draw angle, confirm with toolmaker
@@ -120,6 +120,7 @@ else if (part=="base-lora") base(wifi=false);
 else if (part=="rail-base") base(false);
 else if (part=="lid") translate([0,0,lid_t]) rotate([180,0,0]) lid();
 else if (part=="gasket" || part=="gasket-closed") gasket(part=="gasket-closed");
+else if (part=="track-test") translate([60.5,0,0]) bolt_track();
 else if (part=="port-test") port_test();
 else if (part=="radar-test") radar_test();
 else if (part=="assembly") assembly();

@@ -21,9 +21,10 @@ const presets={
  Open:[[170,500,165],37,265,0,'PCB and pack removed · Hide the bare radar PCB to see the lens'],
  Exploded:[[250,142,550],233,715,0,'Lens stays in the shell · Bare radar, main board, battery pack and lid lift out'],
  Lift:[[245,148,485],134,411,0,'Unlocked · Box lifted 90 mm from the bridge bracket'],
+ Tracks:[[0,0,460],0,53,8,'Left · 10 mm stop on upper flat     /     Right · 20 mm head channel and 13 mm throat'],
  Bracket:[[285,140,120],32,260,0,'Flat plate · Four welded M10 × 40 bolts · Upper flats support the tracks']
 };
-const hidden={Ports:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Radar','Board'],Assembled:[],Antennas:[],Lid:['LoRa','WiFi','Solar','Bracket','Pin','Lock'],Seal:[],Solar:[],Lens:['M8','Gasket','LoRa','WiFi','Radar','Board','Battery','Solar','Pin','Bracket','Lock'],Open:['Pin','Lid','Solar','Bracket','Lock','Battery','Board'],Exploded:['Pin','Lock','Bracket'],Section:[],Socket:[],Lift:['Pin','Lock'],Bracket:['M8','Gasket','LoRa','WiFi','Lid','Solar','Battery','Board','Radar','Body','Lock']};
+const hidden={Tracks:[],Ports:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Radar','Board'],Assembled:[],Antennas:[],Lid:['LoRa','WiFi','Solar','Bracket','Pin','Lock'],Seal:[],Solar:[],Lens:['M8','Gasket','LoRa','WiFi','Radar','Board','Battery','Solar','Pin','Bracket','Lock'],Open:['Pin','Lid','Solar','Bracket','Lock','Battery','Board'],Exploded:['Pin','Lock','Bracket'],Section:[],Socket:[],Lift:['Pin','Lock'],Bracket:['M8','Gasket','LoRa','WiFi','Lid','Solar','Battery','Board','Radar','Body','Lock']};
 const offsets={M8:0,Inlay:303,Gasket:246,LoRa:0,WiFi:0,Solar:340,Lid:275,Battery:195,Board:144,Pin:0,Radar:102,Body:0,Bracket:0,Lock:0};
 const portLight=new T.DirectionalLight(0xfff9ee,2.5);
 const inputs={},buttons={};let renderer,controls,models,view='Assembled';
@@ -32,7 +33,7 @@ function resize(){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  if(!h||!w)return;
  renderer.setSize(w,h,false);
- let v=view==='Seal'&&raised?30:presets[view][2],width=view==='Exploded'?290:view==='Section'?112:v;
+ let v=view==='Seal'&&raised?30:presets[view][2],width=view==='Tracks'?86:view==='Exploded'?290:view==='Section'?112:v;
  const half=Math.max(v,width*h/w)*.5;
  camera.top=half;camera.bottom=-half;camera.right=half*w/h;camera.left=-camera.right;
  camera.updateProjectionMatrix();paint();
@@ -77,7 +78,7 @@ function apply(){
 function select(k){
  view=k;
  for(const [id,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(id===k));
- Object.keys(labels).forEach(key=>{inputs[key].checked=!hidden[k].includes(key); inputs[key].parentNode.style.display=((k==='Seal'&&!['Body','Lid','Gasket'].includes(key))||(k==='Section'&&['M8','Pin','Lock','Solar','Bracket','LoRa','WiFi'].includes(key))||(['Socket','Lens'].includes(k)&&!['Body','Radar'].includes(key)))?'none':'';});
+ Object.keys(labels).forEach(key=>{inputs[key].checked=!hidden[k].includes(key); inputs[key].parentNode.style.display=((k==='Tracks'&&!['Body','Bracket'].includes(key))||(k==='Seal'&&!['Body','Lid','Gasket'].includes(key))||(k==='Section'&&['M8','Pin','Lock','Solar','Bracket','LoRa','WiFi'].includes(key))||(['Socket','Lens'].includes(k)&&!['Body','Radar'].includes(key)))?'none':'';});
  apply();pose();
 }
 async function init(){

@@ -15,20 +15,48 @@ module lock_cut(d=7) {
     translate([-82,-80,10]) rotate([-90,0,0]) cylinder(d=d,h=24);
 }
 
+// The upper M10 flats (or the tapped plate's upper washers) sit at Z=57.
+// The 10 mm roof spans both side walls and joins the shell over the full width.
+track_seat = 57;
+track_roof = 10;
+track_width = 34;
+head_slot = 20;
+shaft_slot = 13;
+haunch = 3;
+
+module bolt_track() {
+    // The head runs from X=-63 to -56.6. Small radii break the internal
+    // corners while keeping straight shoulders on both sides of the shank.
+    front = -63.8;
+    back = -55.5;
+    module pocket_slice(z,w) {
+        translate([(front+back)/2,0,z]) rounded([back-front,w],.8,eps);
+    }
+    difference() {
+        block(-69,-52,-track_width/2,track_width/2,0,track_seat+track_roof);
+        block(-70,front+1,-shaft_slot/2,shaft_slot/2,-1,track_seat);
+        // Taper only the last 3 mm into the roof. A 14 mm flat remains
+        // above the 9.24 mm wide upper face of the hex.
+        hull() {
+            pocket_slice(-1,head_slot);
+            pocket_slice(track_seat-haunch-eps,head_slot);
+            pocket_slice(track_seat-eps,head_slot-2*haunch);
+        }
+    }
+}
+
 module side_tracks(studs=true) {
-    for (s=[-1,1]) translate([0,s*rail_pitch/2,0]) difference() {
-        block(-69,-52,-17,17,0,57);
-        // Relieve the hex corners at the underside of the head. Keep
-        // the original straight dovetail on the open-ended rail version.
-        half = studs ? 10 : 9;
-        translate([0,0,-1]) linear_extrude(59)
-            polygon([[-70,-6.5],[-68,-6.5],[-63,-half],[-55.5,-12.75],
-                     [-55.5,12.75],[-63,half],[-68,6.5],[-70,6.5]]);
+    for (s=[-1,1]) translate([0,s*rail_pitch/2,0]) {
+        if (studs) bolt_track();
+        else difference() {
+            // Keep the open-ended dovetail for the earlier rail brackets.
+            block(-69,-52,-17,17,0,57);
+            translate([0,0,-1]) linear_extrude(59)
+                polygon([[-70,-6.5],[-68,-6.5],[-63,-9],[-55.5,-12.75],
+                         [-55.5,12.75],[-63,9],[-68,6.5],[-70,6.5]]);
+        }
     }
     if (studs) {
-        // Closed ends bear on the upper hex flats or the alternative washers.
-        for (s=[-1,1]) translate([0,s*rail_pitch/2,0])
-            block(-69,-52,-13.5,13.5,57,61);
         // Separate +Y keeper and -Y padlock eyes.
         difference() {
             block(-91,-51.8,62,70,0,20);

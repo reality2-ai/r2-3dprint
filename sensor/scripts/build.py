@@ -11,7 +11,7 @@ import numpy as np
 import trimesh as tm
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZES = {"port-test": [56, 12, 28], "radar-test": [68, 68, 39.0], "base": [152, 171, 75.9], "lid": [126.994, 175.994, 9.2],
+SIZES = {"track-test": [17,34,67], "port-test": [56, 12, 28], "radar-test": [68, 68, 39.0], "base": [152, 171, 75.9], "lid": [126.994, 175.994, 9.2],
          "base-lora": [152,171,75.9],
          "gasket": [104, 152, 4], "gasket-closed": [104.457, 152.457, 3.2],
          "bracket": [53, 208, 79], "metal-bracket": [53, 208, 72], "beam": [108, 96.216, 12],
@@ -371,6 +371,55 @@ def padlock():
     return metal, box([17, 17, 37], [-82, -79.5, 20])
 
 
+def track_sections(parts):
+    # Two orthogonal cuts of the same seated upper bolt, at the same scale.
+    # Work in the test piece's coordinates. Face both cuts towards -Y.
+    bolts = welded_bolts().apply_translation([60.5,-37,0])
+    front = box([2,36,36],[.7,0,49])
+    plan = box([30,36,1],[-6,0,49])
+    for part in (parts["track-test"], bolts):
+        stop = tm.boolean.intersection([part,front])
+        stop.apply_transform(tm.transformations.rotation_matrix(radians(-90), [0,0,1]))
+        stop.apply_translation([-21,.7,-49])
+        slot = tm.boolean.intersection([part,plan])
+        slot.apply_transform([[0,1,0,21],[0,0,1,-49],[1,0,0,6],[0,0,0,1]])
+        yield tm.util.concatenate([stop,slot])
+
+
+def check_tracks(parts):
+    # The full-height print sample repeats one of the two closed tracks.
+    sample = parts["track-test"]
+    filled(sample, box([17,34,10],[0,0,62]), "full-width 10 mm stop")
+    for sign in (-1,1):
+        filled(sample, box([17,7,57],[0,13.5*sign,28.5]), "track side wall")
+        filled(sample, box([5.2,3.4,57],[-5.9,8.25*sign,28.5]), "retaining lip")
+        filled(sample, box([7,1,1],[.7,9*sign,56.4]), "stop reinforcement")
+    clear(sample, box([5.4,12.9,58],[-5.9,0,28]), "straight shank slot")
+    clear(sample, box([6.6,19.9,55],[.85,0,26.5]), "parallel head slot")
+
+    # A convex swept volume covers all travel from seated to fully clear.
+    # The lower bolt follows the same path. Allow ±0.5 mm in X and Y
+    # simultaneously, keeping the upper bearing flat at the design height.
+    head = hex_prism(16/cos(radians(30)), -63, -56.6)
+    head.apply_transform(tm.transformations.rotation_matrix(radians(90),[0,1,0]))
+    head.apply_translation([60.5,0,49])
+    path = np.vstack([head.vertices+[dx,dy,dz] for dx,dy in corners(.5,.5)
+                      for dz in (0,-90)])
+    clear(sample, tm.convex.convex_hull(path), "swept M10 head with clearance")
+    for name in ("base", "base-lora"):
+        for y in (-37,37):
+            centre = [-60.5,y,0]
+            track = sample.copy().apply_translation(centre)
+            region = box([17,34,67],[-60.5,y,33.5])
+            # Compare material in both directions. STL coordinate rounding at
+            # the curved corners differs between the centred sample and case.
+            actual = overlap(parts[name], region)
+            difference = actual + sample.volume - 2*overlap(parts[name], track)
+            np.testing.assert_allclose(difference, 0, atol=.04, rtol=0,
+                                       err_msg=name+" track profile")
+    print("Passed full-width stops, T-slot shoulders and continuous M10 head travel.")
+
+
 def check_plate(parts, name):
     welded = name == "welded-plate"
     plate, base = bracket_mesh(parts, name), parts["base"]
@@ -600,6 +649,7 @@ def check(parts):
     check_radar(parts)
     check_service(parts, lid)
     check_antenna(parts,lid)
+    check_tracks(parts)
     for name in PLATES:
         check_plate(parts, name)
     for angle in BEAMS:

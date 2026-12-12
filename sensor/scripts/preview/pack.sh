@@ -17,7 +17,7 @@ src=Path(sys.argv[1])
 page=(src/'page.html').read_text()
 for token,file in [('__MAIN__','MarikoNode.glb'),('__CUT__','cut.glb'),('__SOCKET__','socket.glb'),
                    ('__LOW__','15.glb'),('__HIGH__','35.glb'),
-                   ('__SEAL__','seal.glb'),('__RAISED__','raised.glb'),('__FREE__','free.glb')]:
+                   ('__SEAL__','seal.glb'),('__RAISED__','raised.glb'),('__FREE__','free.glb'),('__TRACKS__','tracks.glb')]:
     assert page.count(token)==1
     page=page.replace(token,b64encode(Path(file).read_bytes()).decode())
 lic=(Path(os.environ['NODE_PATH'])/'three/LICENSE').read_text()
