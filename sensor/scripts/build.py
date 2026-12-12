@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+import manifold3d as md
 import numpy as np
 import trimesh as tm
 
@@ -162,7 +163,32 @@ def ring(inner, outer, bottom, top):
     return tm.boolean.difference([profile(outer),profile(inner)])
 
 
+def check_rim_layers(case, name):
+    # A face angle test alone accepts an inverted V with both sides at
+    # 45 degrees. Check the actual material in adjacent 0.2 mm layers.
+    solid = md.Manifold(md.Mesh(np.array(case.vertices, dtype=np.float32),
+                                np.array(case.faces, dtype=np.uint32)))
+    if solid.is_empty() or solid.status() != md.Error.NoError:
+        raise ValueError(f"{name} cannot be sliced for the rim check")
+    # Only the four screw counterbores have designed bridges. Allow the
+    # extrusion to wrap around each opening on the rising outside wall.
+    heads = [md.CrossSection.circle(3.6, 64).translate(xy) for xy in CLAMPS]
+    below = solid.slice(69.1)
+    for i in range(1, 76):
+        z = 69.1 + i * .2
+        layer = solid.slice(z)
+        # 0.2 mm horizontal advance at 45°, plus STL rounding allowance.
+        free = layer - below.offset(.205)
+        if 75.5 <= z <= 79.5:
+            for head in heads:
+                free = free - head
+        if free.area() > .01:
+            raise ValueError(f"{name} unsupported rim at Z={z:.1f}: {free.area():.3f} mm²")
+        below = layer
+
+
 def check_flare(case, name):
+    check_rim_layers(case, name)
     # Ignore the port seats below the flare. A 45° slope has a downward
     # normal component of sqrt(0.5). Allow for the polygonal corner chords.
     above = case.triangles_center[:, 2] >= 71.5
@@ -196,7 +222,7 @@ def check_seal(parts, lid):
     for z in (GROOVE+.01,RIM-.1):
         filled(closed,ring(24.5,25.5,z,z+.09),"tube contact band")
     clear(closed,ring(24.5,25.5,GROOVE+1.1,GROOVE+2.1),"hollow core")
-    for name in ("base","base-lora","rail-base"):
+    for name in ("base","base-lora","rail-base","base-three","base-lora-three"):
         case = parts[name]
         check_flare(case,name)
         clear(case,lid,"both lid lips")
@@ -233,7 +259,7 @@ def check_seal(parts, lid):
         filled(lid,tm.boolean.difference([cylinder(6,RIM-5.69,RIM,x,y),
                                          cylinder(3.8,RIM-6,RIM+.1,x,y)]),"lid boss")
     print("Passed four independent lid clamps and four solar screws.")
-    print("Passed sloped rims, blind clamps, continuous seal lands, tube core and nominal 20% squeeze.")
+    print("Passed sloped rim layers, blind clamps, continuous seal lands, tube core and nominal 20% squeeze.")
 
 
 def pcb_gauge(top=48.3):

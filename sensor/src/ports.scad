@@ -55,7 +55,13 @@ module membrane_seat(cut=false, open=true) {
         if (cut) {
             if (open) translate([0,0,-6]) cylinder(d=entry_bore,h=7);
             else translate([0,0,-.35]) cylinder(d1=0,d2=.7+2*eps,h=.35+eps);
-            translate([0,0,-6]) cylinder(d=25,h=4);
+            // Incline the roof of the inner recess, leaving the full
+            // Ø25 snap clearance and the 2 mm flat seat at the wall.
+            hull() {
+                translate([0,0,-2-eps]) cylinder(d=25,h=eps);
+                translate([0,0,-6]) cylinder(d=25,h=eps);
+                translate([0,-2.4,-4.2]) cylinder(d=25,h=eps);
+            }
         } else hull() {
             translate([0,0,-2.5]) cylinder(d=24,h=2.5);
             translate([0,1.2,-2.5]) cylinder(d=24,h=1.5);

@@ -102,9 +102,15 @@ module seal_rim() {
             }
             translate([0,0,flare_top-eps]) linear_extrude(height-flare_top+eps) outline();
         }
-        hull() {
-            translate([0,0,ledge-run-eps]) linear_extrude(eps) seal_path(run-rim_inset);
-            translate([0,0,ledge]) linear_extrude(eps) seal_path(-rim_inset);
+        // Stop the cutter inside the existing wall. Otherwise the two
+        // slopes meet outside the wall and form a detached ring in print.
+        intersection() {
+            translate([0,0,flare_z-1])
+                rounded(body-[wall,wall],corner-wall/2,height-flare_z+2);
+            hull() {
+                translate([0,0,ledge-run-eps]) linear_extrude(eps) seal_path(run-rim_inset);
+                translate([0,0,ledge]) linear_extrude(eps) seal_path(-rim_inset);
+            }
         }
         translate([0,0,ledge]) linear_extrude(rim_depth+eps) seal_path(-rim_inset);
     }

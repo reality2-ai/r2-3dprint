@@ -102,6 +102,10 @@ and compare angular response with a factory unit.
 Print the **new base and new lid as a pair**. The four midpoint clamps
 now sit inside one rounded rectangle. The wall flares out above the ports
 to carry the screws, while the inside slopes in to carry the gasket.
+The outer slope grows directly from the side wall. At 0.20 mm layer
+height, check that the new perimeter stays attached from Z = 71.5 mm
+through Z = 79.3 mm. There should be no separate strip of plastic outside
+the wall at Z = 74.1 mm.
 The new rim adds 12 mm in height. The four lid clamps move out by 0.5 mm.
 The solar screw centres,
 gasket length, PCB seats, end port height and mounting plate stay the same.
@@ -485,8 +489,11 @@ These unsliced projects include the base and its support painting. Importing
 only the STL loses the painting. Print the [matching lid](stl/lid.stl)
 separately with the logo down.
 
-Use **Normal (manual)** supports. Only the curved underside near the lens
-tip and the two radar catch noses are painted. Leave the sloping rim,
+Use **Normal (manual)** supports. The projects enforce support under the
+lens tip and two radar catch noses and block it under the sloping rim
+and the four short screw-seat bridges. If towers appear under the rim,
+reopen the 3MF as a project and check the support type before slicing.
+When painting an STL by hand, leave the sloping rim,
 connector collars and tracks clear. The stop ceilings bridge across the
 13–14 mm slots. Try the [track](stl/track-test.stl) with supports off
 and check for sag against the actual bolt heads. If the flat does not
@@ -494,18 +501,20 @@ seat fully, add local support at both stops before printing the case.
 
 | Dual-radio base | Support PETG | Total PETG | Estimated time |
 |---|---:|---:|---:|
-| Previous projecting bosses, automatic supports | 63.9 g | 330 g | 12 h 46 min |
-| Sloped rim, solar open, painted supports | 1.7 g | 348 g | 13 h 11 min |
-| Sloped rim, three open, painted supports | 1.7 g | 347 g | 13 h 12 min |
+| Previous rim with gap, solar open, automatic supports | 41.7 g | 388 g | 15 h 06 min |
+| Continuous rim, solar open, automatic supports | 19.4 g | 368 g | 14 h 20 min |
+| Continuous rim, solar open, painted supports | 1.7 g | 350 g | 13 h 21 min |
+| Continuous rim, three open, painted supports | 1.7 g | 349 g | 13 h 18 min |
 
-The larger rim uses more plastic overall. The painted version removes the
-tall support towers and keeps cleanup away from the gasket and bolt stops.
+The continuous slope eliminates the support towers along the sides.
+Automatic supports on the STL can still reach the four flat screw seats.
+The 3MF projects block support under these short bridges.
 Support mass estimates use positive extrusion on support, interface and
 transition paths in the sliced G-code, with Ø1.75 mm PETG at 1.27 g/cm³.
-The LoRa-only base sliced at 348 g in 13 h 09 min with the spares solid
-and 347 g in 13 h 06 min with all three open. The lid sliced at 65 g in
+The LoRa-only base sliced at 350 g in 13 h 15 min with the spares solid
+and 349 g in 13 h 16 min with all three open. The lid sliced at 65 g in
 2 h 21 min with supports off. The connector test strip used 13 g in
-52 minutes. These are estimates before test prints.
+51 minutes. These are estimates before test prints.
 
 The [A1 mini build volume](https://cdn1.bambulab.com/documentation/quick-start-f507128172bdf/Quick%20start%20guide%20-%20A1%20mini-EN.pdf#page=14)
 is 180 × 180 × 180 mm. The following parts sliced individually at 100%
@@ -551,11 +560,12 @@ sh sensor/scripts/preview/pack.sh
 
 The independent nominal checks cover solid integrity, lens profile, floor,
 slot insertion with snap noses excluded, catch engagement, the main board,
-battery envelope, rim slopes, both continuous lips, groove floor, gasket contact bands,
+battery envelope, adjacent 0.20 mm rim layers, both continuous lips, groove floor, gasket contact bands,
 blind screw positions, underside tool clearance, membrane seats and J1 harness, hex pockets, M8 access, side attachment, swept bolt-head clearance, lock and panel.
 They do not model flexure, loads or RF performance. Review the check targets
 when changing dimensions. Rebuild the offline viewer and GLB after every geometry change.
 The print projects are separate snapshots. If a base changes, replace its mesh
 and repaint the two noses and the underside of the lens (downward faces
-within 35° of horizontal inside the Ø36.6 aperture). Re-slice and inspect
+within 35° of horizontal inside the Ø36.6 aperture). Paint support blockers
+on the underside of the rim and the four clamp seats. Re-slice and inspect
 the support paths before replacing the project.
