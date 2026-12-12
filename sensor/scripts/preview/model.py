@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, pin, ROOT, box,cylinder,installed_lid,bracket_mesh,beam_mesh,inclined,pcb_gauge,load,radar_pcb,padlock
+from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, pin, ROOT, box,cylinder,installed_lid,bracket_mesh,beam_mesh,inclined,main_pcb,load,radar_pcb,padlock
 import numpy as np, trimesh as tm
 from math import radians, sin,cos
 from trimesh.visual.material import PBRMaterial
@@ -41,7 +41,7 @@ for radio in ANTENNAS:
 metal,body=padlock()
 add('Lock_Body',body,'ec9b30',False,.28)
 add('Lock_Shackle',metal,'eab458',False,.54)
-add('Board_PCB',tm.boolean.difference([pcb_gauge()]+[cylinder(3.4,46,49,x,y) for x in [-37.5,37.5] for y in [-48.5,48.5]]),'128365',True)
+add('Board_PCB',main_pcb(),'128365',True)
 z=49.1
 for part in ('base','frame'):
     h=tm.load_mesh(ROOT.parent / f'battery-holder/stl/battery-3-protected-two-part-{part}.stl')

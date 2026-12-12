@@ -303,11 +303,29 @@ tracks lack the upper stops needed for the flat plate.
 Trial dimensions are in millimetres. The wall footprint at the rim is 108 × 156.
 The lid spans 127 × 176 including the clamps. The closed case measures
 154.5 × 176 × 88.75 including the lock ear and dome, before screws and fittings. The welded assembly is 54.4 × 208 × 72 before bridge fixings.
-The existing 87 × 137 × 1.6 main board seats at Z = 46.7 on the original
-75 × 97 M3 pattern. The bare radar board seats at Z = 24.4.
-The two- or three-cell [holder](../battery-holder/) is centred at
-(0, −17.2). The 61.5 × 72 pack envelope including 0.8 mm tape leaves
-5.1 mm overhead.
+### B14 and B16 mounting check
+
+The submitted B14 (`r2-pcbs` commit `d5084df`) and the 13 December 2026
+B16 engineering layout share the same 87 × 137 × 1.6 mm outline and four
+Ø3.2 mm non-plated holes. KiCad drill coordinates are measured right and
+down from the top left of the board bounds. The antenna end faces +Y.
+
+| Holes, left to right | KiCad X | KiCad Y | Shell X | Shell Y |
+|---|---|---|---|---|
+| H3, H4 | 6, 81 | 20 | −37.5, +37.5 | +48.5 |
+| H1, H2 | 6, 81 | 117 | −37.5, +37.5 | −48.5 |
+
+All three base STLs have Ø7 mm seats at Z = 46.7 on this 75 × 97 mm
+pattern. The Ø2.65 mm blind pilots are for tapping M3. Dry-fit the PCB
+and start all four screws loosely before tightening. A nominal Ø3 mm
+shank has only 0.10 mm radial clearance. The radar board sits at Z = 24.4
+on four corner supports. Its two edge clips leave the screw holes unused.
+
+**For B14 tests, leave the pictured battery holder off the board.** Its
+position overlaps the B14 radar connector J6 and other components. The
+two- or three-cell [holder](../battery-holder/) shown at (0, −17.2) uses
+the B16 layout. Its 61.5 × 72 mm pack envelope including 0.8 mm tape
+leaves 5.1 mm overhead.
 
 **Bench prototype only.** The integrated floor removes the radar joint.
 The lid seal still needs physical testing. Cable entries remain unfinished.

@@ -7,7 +7,7 @@ from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
 import numpy as np
 import trimesh as tm
 
-from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, pcb_gauge, radar_pcb, padlock
+from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, main_pcb, radar_pcb, padlock
 
 window = vtk.vtkRenderWindow()
 window.SetOffScreenRendering(1)
@@ -72,8 +72,7 @@ def stack(scene):
     add(scene, installed_lid(parts["lid"]), cover, [0, 0, 348])
     add(scene, router_inlay(), "10783e", [0, 0, 360])
     add(scene, installed_gasket(parts,False), "ed642e", [0,0,295])
-    holes = [cylinder(3.4, 46, 49, x, y) for x in (-37.5, 37.5) for y in (-48.5, 48.5)]
-    add(scene, tm.boolean.difference([pcb_gauge(), *holes]), "20846f", [0, 0, 208])
+    add(scene, main_pcb(), "20846f", [0, 0, 208])
     # Unflip the printed contact frame, then turn the cell axes along Y.
     z = 310
     for part in ("base", "frame"):
@@ -158,7 +157,7 @@ window.SetSize(1440, 820)
 section = view([0, 0, 1, 1], 19, [450, 0, 19], 34)
 slice_box = box([.6, 158, 65], [0, 0, 19])
 add(section, tm.boolean.intersection([parts["base"], slice_box]), shell)
-add(section, tm.boolean.intersection([pcb_gauge(), slice_box]), "20846f")
+add(section, tm.boolean.intersection([main_pcb(), slice_box]), "20846f")
 add(section, tm.boolean.intersection([radar_pcb(), slice_box]), "efad40")
 save("section")
 

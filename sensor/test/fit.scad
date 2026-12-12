@@ -12,7 +12,8 @@ module board() {
                 square([87,137],center=true);
                 rotate(45) square(100*sqrt(2),center=true);
             }
-            four(seat_xy) circle(d=3.4);
+            // B14 and B16 non-plated holes, independent of the shell posts.
+            for (x=[6,81], y=[20,117]) translate([x-43.5,68.5-y]) circle(d=3.2);
         }
 }
 

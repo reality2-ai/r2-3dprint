@@ -39,6 +39,10 @@ def corners(x, y):
 
 CLAMPS = [(56.5,0),(-56.5,0),(0,81),(0,-81)]
 SOLAR_SCREWS = list(corners(46.5,70.5))
+# Non-plated drills from the submitted B14 (d5084df) and B16 engineering
+# layout. KiCad Y increases down the board, the shell's +Y faces the antennas.
+PCB_DRILLS = {"H1": (6, 117), "H2": (81, 117), "H3": (6, 20), "H4": (81, 20)}
+PCB_MOUNTS = {ref: (x - 43.5, 68.5 - y) for ref, (x, y) in PCB_DRILLS.items()}
 
 
 def fasteners(solar=False):
@@ -176,7 +180,6 @@ def check_seal(parts, lid):
         filled(case,ring(22.3,27.7,71.7,72.69),"groove floor")
         for a,b in ((21.36,22.24),(27.76,28.35)):
             filled(case,ring(a,b,72.6,75.89),"unbroken rim land")
-        clear(case,pcb_gauge().apply_translation([0,0,27]),"PCB through top rim")
         for x,y in CLAMPS+SOLAR_SCREWS:
             bottom = 68.4 if (x,y) in CLAMPS else 65.9
             clear(lid,cylinder(3.55,74,80,x,y),"lid clearance bore")
@@ -194,11 +197,16 @@ def check_seal(parts, lid):
     print("Passed all rims, blind clamps, continuous seal lands, tube core and nominal 20% squeeze.")
 
 
-def pcb_gauge():
+def pcb_gauge(top=48.3):
     # The corner clip overestimates the actual outline and fills the waist.
     points = [[sx*x, sy*y, z] for sx, sy in corners(1, 1)
-              for x, y in [(43.5, 56.5), (31.5, 68.5)] for z in (46.7, 48.3)]
+              for x, y in [(43.5, 56.5), (31.5, 68.5)] for z in (46.7, top)]
     return tm.convex.convex_hull(np.array(points))
+
+
+def main_pcb():
+    holes = [cylinder(3.2, 46, 49, x, y) for x, y in PCB_MOUNTS.values()]
+    return tm.boolean.difference([pcb_gauge(), *holes])
 
 
 def bracket_mesh(parts, name="welded-plate"):
@@ -482,28 +490,36 @@ def check_radar(base, sample):
     print("Passed integral lens, bare board, clip engagement and solid floor checks.")
 
 
+def check_main_pcb(parts, lid):
+    # Sweep the full board envelope from the open rim down to the seats.
+    sweep = pcb_gauge(top=78)
+    clear(lid, pcb_gauge(), "PCB")
+    pack = box([61.5, 72, 27.5], [0, -17.2, 62.05])  # tape + pack + 5 mm
+    clear(lid, pack, "pack + headroom")
+    # 2.5 mm lead envelope with 4 mm radius exclusions at the four seats.
+    lands = [cylinder(8, 43, 48, x, y) for x, y in PCB_MOUNTS.values()]
+    leads = pcb_gauge(top=49.2).apply_translation([0, 0, -2.5])
+    leads = tm.boolean.difference([leads, *lands])
+    for name in ("base", "base-lora", "rail-base"):
+        case = parts[name]
+        clear(case, sweep, f"{name} PCB insertion")
+        clear(case, pack, f"{name} pack + headroom")
+        clear(case, leads, f"{name} underside leads")
+        for ref, (x, y) in PCB_MOUNTS.items():
+            label = f"{name} {ref}"
+            clear(case, cylinder(2.62, 36.8, 48, x, y), f"{label} pilot")
+            filled(case, cylinder(6.8, 36.4, 36.6, x, y), f"{label} pilot bottom")
+            face = cylinder(6.9, 46.6, 46.7, x, y)
+            core = cylinder(3.8, 46, 47, x, y)
+            filled(case, tm.boolean.difference([face, core]), f"{label} seat")
+    print("Passed B14/B16 insertion and H1–H4 checks on all three bases.")
+
+
 def check(parts):
     base, lid = parts["base"], installed_lid(parts["lid"])
     check_logo(parts,lid)
     check_seal(parts,lid)
-    board = pcb_gauge()
-    for part in (base, lid):
-        clear(part, board, "PCB")
-        # Full three-cell reservation, 0.8 mm tape and a further 5 mm of air.
-        clear(part, box([61.5, 72, 27.5], [0, -17.2, 62.05]), "pack + headroom")
-    # 2.5 mm lead envelope with 4 mm radius exclusions at the four seats.
-    lands = []
-    for x, y in corners(37.5, 48.5):
-        clear(base, cylinder(2.62, 36.8, 48, x, y), "PCB pilot")
-        filled(base, cylinder(6.8, 36.4, 36.6, x, y), "PCB pilot bottom")
-        face = cylinder(6.9, 46.6, 46.7, x, y)
-        core = cylinder(3.8, 46, 47, x, y)
-        filled(base, tm.boolean.difference([face, core]), "PCB seat")
-        lands.append(cylinder(8, 43, 48, x, y))
-    leads = tm.boolean.difference([box([87, 137, 2.5], [0, 0, 45.45]), *lands])
-    # Clip the lead gauge to the board's chamfered outline.
-    clip = board.copy().apply_scale([1, 1, 2]).apply_translation([0, 0, -49.3])
-    clear(base, tm.boolean.intersection([leads, clip]), "underside leads")
+    check_main_pcb(parts, lid)
     check_radar(base, parts["radar-test"])
     check_antenna(parts,lid)
     for name in PLATES:
