@@ -12,6 +12,7 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 
 | Device | Description | Status |
 |--------|-------------|--------|
+| [MarikoNode sensor](sensor/) | Welded-bolt plate, interchangeable solar spacers, Wi-Fi and LoRa antenna mounts and integral SEN0676 lens | Bench fit prototype. Print the radar socket first. |
 | [Xiao + LoRa](xiao/) | Phone-mount case for Seeed Xiao + LoRa board | ✅ Production |
 | [Heltec router](router-heltec/) | Pi 3 + Heltec V4R8, GPS holder and two antenna mounts; optional DFR1195 holder with a clip-in screen blank or lid without a screen opening | Digital prototype; physical fit pending |
 | [Home router](router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |
@@ -22,6 +23,7 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 ```
 mariko-xiao-case/
 ├── branding/           # Shared branding assets (logos, images)
+├── sensor/             # MarikoNode radar enclosure and lens test piece
 ├── xiao/              # Xiao + LoRa device case
 ├── router/            # Pi + DFR1195 home router enclosure
 ├── router-heltec/     # Pi 3 + Heltec V4R8 + GPS variant

@@ -214,6 +214,25 @@ orientations with 0.15 mm inward quadrant shifts. Actual oval dimensions,
 spring force and strain are not measured; do not describe this as qualified
 elastic simulation or a weatherproof seal. The full build includes this export.
 
+### MarikoNode sensor case
+
+`sensor/src/sensor_box.scad` uses the B16 board centre as XY origin with
+the antenna at +Y. Preserve the 75 × 97 mm seat pattern and the open waist
+for the 61.5 mm holder. The bare SEN0676 drops into four corner guides and
+two spring catches above a DFRobot-section-derived integral lens with a flat inner face and a protruding convex outer face. No second window. Keep the floor continuous
+and retain the same socket and lens in the test sample. The vertical bridge
+bracket engages the long side only. The default plate carries four M10 × 40 bolts with 16 mm hex heads
+and closed-ended tracks. Preserve both short-end antenna seats, the LoRa-only shell option, the recessed
+80 mm Mariko tree shared with the Heltec router lid and antenna clearance
+with all three spacer pairs (15°, 25°, 35°). Keep the open-ended rail base for the earlier
+brackets. Preserve the independent keeper and lock, vertical release and
+long-edge solar tilt away from the bridge. Keep the four dedicated M3 × 10 midpoint clamps
+and four M3 × 16 solar pilots outside the continuous tube groove. Preserve the 6 mm wraparound skirt and
+3 mm inner lip. Reuse the optional Heltec router insert STL and root trial directly.
+The two gasket meshes represent purchased tubing. Rebuild with
+`python3 sensor/scripts/build.py` after geometry changes. See `sensor/README.md`
+for the physical checks and unverified interfaces.
+
 ### Compact radar battery holders
 
 **Two protected cells, two parts (current):** dropped with cells in, the

@@ -1,0 +1,368 @@
+# MarikoNode · Bare radar board and bridge mount
+
+[Open the offline 3D viewer](view/MarikoNode.html) or [download the 25° assembly](view/MarikoNode.glb).
+**Lid** switches between **Recess only** and **With insert** for the Mariko tree.
+**Antennas** shows the two radio fittings at the short end.
+**Seal** shows the lid joint closed or lifted. **Open** shows the gasket around the rim.
+**Solar** compares three removable spacer pairs. Download GLB in the viewer saves the selected angle.
+**Lens** looks up at the projecting dome. **Socket** shows the seat and clips. **Section** shows the seated
+board. **Lift** shows the box removed from its side bracket. The GLB is an
+inspection model. Use the separate STLs below for printing.
+
+![Mounted sensor, vertical bridge face and detached bracket](images/mount.png)
+
+The 156 mm side sits parallel to the bridge. The bracket takes the weight
+through two vertical tracks on that side. Nothing attaches to the bottom.
+A keeper pin and an independent padlock retain the removable case on a flat plate.
+The panel travels with the box and tilts independently of the radar.
+
+## Print the socket first
+
+![Section through both catches, bare radar board in amber, main PCB in green and the integral lens below](images/section.png)
+
+![Exterior dome on the trial holder](images/lens.png)
+
+Start with the [Ø68 trial socket](stl/radar-test.stl). This sample
+repeats the lens, guides, catches and floor from the lower shell. It stays
+out of the finished assembly. The factory holder and lens are absent from
+both the sample and the case. The lens is part of the lower wall. Leave its
+curved surface exposed, with no plastic window underneath. The tip extends
+9.65 mm below the outer floor. Keep the dome off the print bed and avoid
+support scars on both lens surfaces. Choose a process and orientation that
+can reproduce the profile without a flat spot. Check the slicer section.
+
+1. Check a 35 × 35 × 1.2 mm dummy board first. The four corner guides give
+   0.30 mm clearance per edge. The two catches overlap the edges by 0.9 mm
+   and leave 0.25 mm nominal vertical play. Check that they release freely.
+2. Install the bare SEN0676 from above before installing the main PCB.
+   Face the radiating side down towards the lens. Route connections out
+   through the open sides. Confirm the actual board revision, component
+   heights, clear corner lands and clip contact areas before pressing it in.
+   The PCB preview omits components. Pull the fingers apart to lift it out.
+3. For ranging trials, use a solid lens without internal air cells. Match
+   the resin, pigment, build orientation and process planned for the case.
+   Verify the lens profile and actual antenna location. A dimensionally
+   accurate print alone cannot establish microwave performance.
+4. Record a baseline with an intact factory unit. Compare range offset,
+   repeatability, angular response, missed targets and false returns over
+   several distances. Repeat with droplets, then with the full shell,
+   bracket and cables. Establish the new distance reference before use.
+
+### Lens section and limits
+
+The [DFRobot V1.1 drawing, pages 1 and 2](https://dfimg.dfrobot.com/wiki/19280/SEN0676_80ghz-high-precision-liquid-level-detection-sensor_dimension_V1.1.pdf)
+shows the 35 mm square SEN0676 PCB, 31 mm hole spacing, Ø2.6 holes and a
+section through the original holder. [DFRobot's specification](https://wiki.dfrobot.com/sen0676/)
+gives a 1.2 mm PCB thickness. Use the same shell material throughout the
+clear aperture. No original lens, threaded body or separate insert is needed.
+
+| Feature | Nominal CAD value | Basis |
+|---|---:|---|
+| Seat to flat inside face | 22.4 mm | Drawing dimension 22.4 ±0.1, interpreted as the bearing-to-face gap |
+| Dome rise outside | 9.65 mm | Drawing lengths 53.65 − 8.5 − 18.5 − 17 |
+| Dome diameter | 36.6 mm | Scaled section estimate |
+| Edge thickness | 2.0 mm | Scaled section estimate |
+| Centre thickness | 11.65 mm | Rise plus edge thickness |
+
+[The revolved profile](src/radar.scad) follows the **outside** curve in the
+section. The inside face is planar, as drawn. A short transition connects it
+to the surrounding 2.4 mm floor. Using the top half of the raster section
+(centre at y ≈ 229.5, 330 pixels over 62 mm, shoulder x ≈ 680, tip x ≈ 731),
+the fitted outward depth in mm at radius r is
+
+```text
+9.65 × [1 − (√(1 + k (r/18.3)²) − 1) / (√(1 + k) − 1)], k = 2.515
+```
+
+This fit approximates the published outline. The factory surface prescription,
+material, antenna phase centre and tolerances are unknown. Verify the physical
+part, especially the 2 mm web, shoulder and seat, before making a mould.
+The model check compares the exported triangles with this fit and sampled
+drawing points. It cannot predict the beam or ranging error. Qualify the
+finished material at 77–81 GHz, including loss, moisture and print voids.
+Re-establish the [measurement reference](https://wiki.dfrobot.com/sen0676/docs/20081)
+and compare angular response with a factory unit.
+
+## Wraparound lid and hollow gasket
+
+![Lid raised on the left and closed on the right. The orange hollow tube sits in a groove between the two lips.](images/seal.png)
+
+The exposed joint is on the side, 6 mm below the rim. The lid's outer
+skirt overlaps the wall with 0.5 mm nominal clearance and opens downwards.
+A continuous inner lip drops 3 mm into the case. Between them, the flat lid
+compresses a single hollow gasket in the [rim groove](src/seal.scad).
+The two lips guide the lid and shield the gasket. The tube provides the seal.
+
+| Trial feature | Size in mm |
+|---|---|
+| Silicone tube | 4 OD × 2 ID, 1 wall |
+| Groove | 5.4 wide × 3.2 deep, 1.1 floor |
+| Centreline | 100 × 148 overall, R25 corners, 453.1 perimeter |
+| Free height above rim | 0.8 |
+| Closed height | 3.2, nominal 20% compression |
+| Long sides | Two M3 × 10 at X = ±56.5, Y = 0 |
+| Short ends | Two M3 × 10 at X = 0, Y = ±81 |
+| Clamp pilots | Ø2.65 × 7.5 blind, nominal 6.8 engagement |
+
+![Four installed perimeter screws and four vacant solar screw holes](images/lid.png)
+
+One M3 × 10 screw at the midpoint of each edge holds the lid in place
+during service. Four M3 × 16 corner screws through the solar feet supply
+additional clamping in use. Check gasket contact with all eight installed
+and again with the solar supports off. The two screw lengths appear in [Mainland Fasteners'
+NZ metric range](https://www.mainlandfasteners.co.nz/2005/black/metric).
+Choose a finish suitable for the site. Check actual thread depth before
+tightening. The clamp screws have only 0.7 mm nominal bottom clearance.
+
+Use an endless loop or a supplier-bonded splice on a straight section.
+The length is the finished centreline, before any supplier allowance for
+joining. Avoid loose butt ends. [An NZ source lists tubing in this size](https://www.rcparts.co.nz/product/water-cooling-silicone-tube-1-meter-length-od-4mm-id-2mm).
+Confirm the actual material, hardness, wall tolerances, bend radius and
+closing force with a gasket supplier. The [free](stl/gasket.stl) and
+[compressed](stl/gasket-closed.stl) meshes are **reference shapes only**.
+Use elastomer tubing in the prototype. The closed view approximates the
+flattened tube with constant wall area. It does not model pressure or creep.
+
+1. Print the [lid](stl/lid.stl) with the logo down. Inspect the groove floor,
+   both lands and the flat mating face for voids, warping and print marks.
+   Allow for support under the inward rim and four external clamp bosses.
+2. Clean the groove. Lay in the tube without twist, tension or kinks. The
+   lid should touch the tube before the rim. The lands on either side of
+   the groove limit travel when fully seated.
+3. Fit the four M3 × 10 perimeter screws before the solar supports.
+   All eight holes lead to blind pilots outside the gasket. Tighten
+   progressively in a cross pattern. Check for consistent contact around
+   the entire perimeter, especially between fasteners. Check thread depth
+   and lid deflection with the chosen material. Avoid bottoming the screws.
+4. Test the empty case with dry absorbent indicators inside. Check the lid
+   separately, then repeat with the intended antenna fitting and cable
+   entries, panel loads and rain from several angles. Inspect after drying
+   the outside. Repeat after opening, thermal cycling and reassembly.
+   Any internal wetting fails the test. No IP rating has been established.
+
+## Interchangeable solar spacers
+
+Print **two of one angle** on their 12 mm sides as supplied. Each has its
+angle recessed into the centre rib. Put the tall ends towards the bridge.
+The 200 mm panel edges stay parallel to the bridge. Changing the pair
+changes the slope across the 180 mm dimension and leaves the radar level.
+
+| Pair to print | Edge height difference | Panel clearance to bridge with welded plate |
+|---|---:|---:|
+| [15°](stl/beam-15.stl) | 46.6 mm | 24.1 mm |
+| [25° default](stl/beam.stl) | 76.1 mm | 29.4 mm |
+| [35°](stl/beam-35.stl) | 103.2 mm | 37.3 mm |
+
+These are trial choices. Select for exposure, shading and wind at the site.
+The direction of slope is fixed. All pairs share the same 93 × 141 lid
+pattern and 48 × 141 panel pattern measured in the panel plane. The
+180 × 200 × 6 frame is a placeholder. Confirm threaded mounting points on
+the backing and tool access with the real panel. Keep fasteners clear of cells.
+
+1. On the bench, detach the panel from underneath before undoing the four
+   M3 × 16 corner screws. Leave all four perimeter screws seated.
+   Recheck the complete joint afterwards.
+2. Fit a matching pair with four **M3 × 16** screws through the 6 mm feet
+   and 3.2 mm lid. Nominal reach into the blind pilots is 6.8 mm. Verify
+   engagement in the actual plastic and recheck the lid seal after every swap.
+3. Use four **M4 × 12** low-head screws from below through the Ø4.6 holes
+   in the 8 mm inclined rails, assuming 4 mm usable threads in the backing.
+   Check screw depth and short hex key access before tightening. Both sizes
+   appear in [Mainland Fasteners' NZ range](https://www.mainlandfasteners.co.nz/2039/metric/low-head).
+
+## Wi-Fi and LoRa antennas
+
+The [two-port shell](stl/base.stl) has two trial Ø6.5 bores through the
++Y end wall at Z = 61.5, each with a flat Ø20 sealing seat 4 mm thick.
+The four midpoint clamps and both ports are outside the gasket path.
+
+| Radio | X in mm | Trial upright | Board connection |
+|---|---:|---:|---|
+| Wi-Fi | −20 | 110 mm | External antenna version of U8 required |
+| LoRa | +20 | 150 mm | RP-SMA pigtail to U10 IPEX per B16 EXT08 and EXT09 |
+
+**Existing B16 boards** specify ESP32-S3-WROOM-1-N8R8 at U8 in
+`MarikoNode-BOM.csv`. It has a PCB antenna. The
+[Espressif module datasheet](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf)
+identifies the ESP32-S3-WROOM-1U as the external-connector variant. Verify
+the module, footprint, cable routing and radio requirements with the PCB
+designer. For the current onboard Wi-Fi version use the
+[LoRa-only base](stl/base-lora.stl) to leave the Wi-Fi position solid.
+
+The elbows reach 40 mm beyond the wall. Both trial uprights have Ø14
+maximum diameter and 11 mm nominal side clearance past the panel.
+Measure the actual connectors, keying, gaskets, thread lengths and elbows.
+Internal cables and component heights are omitted. Check strain relief,
+antenna separation and installed radio performance with the panel, battery
+and bridge present. Fit sealed bulkheads and leak test every opening.
+See [antenna.scad](src/antenna.scad).
+
+## Recessed lid logo
+
+The lid uses the [Heltec router lid's tree profile and depth](../router-heltec/src/router_heltec_case.scad).
+The tree alone is 80 mm wide, centred between the solar feet and recessed
+0.8 mm into the 3.2 mm lid. The remaining wall is 2.4 mm thick.
+
+Print the [lid](stl/lid.stl) with the tree against the bed and both lips
+growing upwards. Check the branch tips and bridging in preview. The
+installed panel covers the tree from directly above.
+
+For a contrasting colour, use the **same two print files as the Heltec
+router** at 100% scale. The lid prints separately, without an insert.
+
+1. Try the [root fit piece](../router-heltec/stl/router-heltec-logo-root-fit.stl)
+   first. It tests three root grips in the actual recess.
+2. Print the [full router insert](../router-heltec/stl/router-heltec-logo-inlay.stl)
+   flat as supplied in a contrasting filament. Use 0.2 mm layers including
+   the first layer. The first layer enters the recess first. The 1.2 mm tree
+   sits 0.8 mm into the lid and stands 0.4 mm above it.
+3. Check the six grip points without forcing the fine branches. The
+   nominal model has 0.05 mm clearance per side except at the six local
+   grips. Verify physical fit and outdoor retention before use.
+   See the [router instructions](../router-heltec/README.md) for fit tuning.
+
+The assembly preview imports the router insert directly. Set `show_inlay`
+to false in OpenSCAD for the bare recess. Both views use the same lid STL.
+
+## Bridge interface
+
+The bridge face is X = −111 mm on the welded version. +Z is up and +Y
+runs along the bridge. Check for a plumb face and level mounting line.
+The bracket has no levelling adjustment.
+
+### Flat plate with four welded bolts
+
+Use the [1:1 DXF](fabrication/welded-plate.dxf) with the
+[plate blank](stl/welded-plate.stl) and [closed-end base](stl/base.stl).
+The DXF contains only the outline and bridge holes. The four bolt ends sit
+on solid plate. The coordinates below are in mm from the bottom left,
+viewed from the case.
+
+| Feature | Dimensions | Horizontal centres | Heights |
+|---|---|---|---|
+| Flat blank | 208 × 72 × 8 | | |
+| Bridge fixings | Ø8.6 clearance for nominal M8 | 14, 194 | 11, 61 |
+| Four bolt ends | M10 × 40 with heads outwards | 67, 141 | 26, 55 |
+
+The model assumes **16 mm across flats**, 6.4 mm head thickness and
+40 mm from plate face to underside of head. Set one flat uppermost on each
+head. Both upper flats must sit level, 63 mm above the bottom of the plate.
+Measure after fabrication and finishing. Check free travel, wobble and
+both bearing surfaces with a trial print. CAD omits threads and weld beads.
+
+[The Bolt Holder NZ](https://theboltholder.co.nz/view-product/bolts-metric/m10x40-hex-boltnut-full-thrd-4p6-galv)
+lists this size with a 16 mm head. [Milsons](https://milsons.co.nz/hex-bolt-nut-and-set-screw-across-the-flats-sizes/)
+also lists 17 mm DIN heads, which can bind. The supplier listing confirms
+size only. Have a fabricator specify weldable stock, weld procedure and
+corrosion protection. [Welding can change heat-treated bolt strength](https://www.portlandbolt.com/technical/faqs/welding-high-strength-anchor-bolts/).
+[WorkSafe NZ covers welding fume controls](https://www.worksafe.govt.nz/topic-and-industry/welding/health-safety-in-welding/).
+Have loads, anchors, attachment and retention reviewed for the specific bridge.
+
+1. Lower the tracks over the bolt heads until the two closed ends rest on
+   the upper flats. Keep the radar dome clear.
+2. The +Y ear accepts a trial Ø6 × 50 keeper pin beneath the lower bolt.
+   Check access and axial retention with a captive quick-release pin.
+3. Run the padlock's lower leg through the −Y ear's Ø7 hole and wrap the
+   shackle around the other lower bolt. The nominal Ø6 shackle has 20 mm
+   leg centres and 44 mm straight reach. Check that the actual lock can open,
+   thread through and close.
+4. Remove the lock, withdraw the pin towards +Y and lift the case. Allow
+   90 mm travel plus hand and cable clearance. See [slide.scad](test/slide.scad).
+
+### Alternative tapped plate
+
+The [earlier DXF](fabrication/bridge-plate.dxf) and [blank](stl/plate.stl)
+retain four Ø5 pilots for M6 × 1 at 74 × 28 centres. This version uses
+the same closed-end base with the bridge at X = −108. Each M6 × 45 button
+head (Ø10.5 × 3.3) holds a Ø10 × 28 tube, Ø18 × 2 washer, Ø10 × 8 tube
+and second Ø18 × 2 washer in that order from the plate. The upper outer
+washers carry the case. Verify the nominal 5 mm engagement and retention.
+
+### Earlier rail alternatives
+
+Use the [open-ended rail base](stl/rail-base.stl) only with the
+[printed snap bracket](stl/bracket.stl) or the earlier
+[fabricated T-rail bracket](stl/metal-bracket.stl). These carry the case
+on lower stops. The printed version has a spring catch, and the T-rail uses
+a Ø5 transverse pin. Both retain the original stacked lock eyes. The open
+tracks lack the upper stops needed for the flat plate.
+
+## Full prototype
+
+![Exploded internals, base and radar test piece](images/fit.png)
+
+| Part | Quantity | Details |
+|---|---:|---|
+| [Lower shell](stl/base.stl) | 1 | Protect the projecting dome. Use fully solid material throughout the lens. Check support under the two catch noses and lock bore. |
+| [Welded plate](fabrication/welded-plate.dxf) | 1 | Flat stock with four M10 × 40 bolts. Check both upper flats. |
+| [Lid](stl/lid.stl) | 1 | Logo down. Four M3 × 10 clamps plus four M3 × 16 solar screws. |
+| [Tube gasket](#wraparound-lid-and-hollow-gasket) | 1 | Endless silicone loop. Reference meshes show both states. |
+| [Optional tree insert](../router-heltec/stl/router-heltec-logo-inlay.stl) | 1 | Reuse the Heltec router print in a contrasting colour. |
+| [Solar spacers](#interchangeable-solar-spacers) | 2 | Choose a matching pair. Tall ends towards the bridge (−X). |
+
+Trial dimensions are in millimetres. The wall footprint at the rim is 108 × 156.
+The lid spans 127 × 176 including the clamps. The closed case measures
+154.5 × 176 × 88.75 including the lock ear and dome, before screws and fittings. The welded assembly is 54.4 × 208 × 72 before bridge fixings.
+The existing 87 × 137 × 1.6 main board seats at Z = 46.7 on the original
+75 × 97 M3 pattern. The bare radar board seats at Z = 24.4.
+The two- or three-cell [holder](../battery-holder/) is centred at
+(0, −17.2). The 61.5 × 72 pack envelope including 0.8 mm tape leaves
+5.1 mm overhead.
+
+**Bench prototype only.** The integrated floor removes the radar joint.
+The lid seal still needs physical testing. Cable entries remain unfinished.
+The inward rim creates an undercut for a straight-pull core. Review split
+or collapsible tooling with the mould maker before committing. Also
+review the 11.65 mm central thickness for shrinkage and voids, the draft,
+the snap undercuts, dovetail cores, lock bore tooling and gate location.
+Qualify the resulting surface, seal, latch fatigue, solar wind loading, side
+attachment and independent retention before any outdoor deployment.
+
+## Bambu Lab A1 mini
+
+The [A1 mini build volume](https://cdn1.bambulab.com/documentation/quick-start-f507128172bdf/Quick%20start%20guide%20-%20A1%20mini-EN.pdf#page=14)
+is 180 × 180 × 180 mm. The following parts sliced individually at 100%
+scale in Bambu Studio 2.9.2 using the A1 mini 0.4 mm profile. Centre the
+bounding box of each part on the plate. Keep the long edge parallel to
+a bed edge. Auto-arrange failed to place the lid in the CLI trial.
+
+| Part | Bounding box in mm | Trial orientation and adhesion |
+|---|---|---|
+| Lid | 127 × 176 × 9.2 | Logo face down and lips up. No supports, skirt or brim. Only 2 mm spare at either end. |
+| Router insert | 80.08 × 88.4 × 1.2 | Flat as supplied, separate from the lid. |
+| Base | 152 × 171 × 85.55 | Rotate 180° about X, rim down and lens up. Normal supports and 3 mm outer brim. |
+| Radar test piece | 68 × 68 × 39 | Lens up with supports and 3 mm outer brim. |
+| 15°, 25° or 35° spacer | 108 × 70.76, 96.22 or 122.43 × 12 | Supplied orientation. Print twice at the chosen angle. |
+
+The fit trial used Generic PETG, textured PEI, 0.20 mm layers, four walls,
+no skirt and narrow internal solid infill detection disabled. For the two
+lens parts it used rectilinear support interfaces and 60 top shell layers
+to cover the dome and web. These are slicing checks only. Inspect the
+actual layer preview for a fully solid lens and removable supports inside
+the case. Check the rim and groove for texture or distortion. Test the
+small radar piece before committing to the shell. The 208 mm welded plate
+is metal stock. The silicone loop and solar panel are separate hardware.
+
+## Rebuild
+
+Use OpenSCAD on PATH or set `OPENSCAD` to its executable. Run from the
+repository root. [fit.scad](test/fit.scad) previews the stack with `lift=0`
+for the assembled position.
+
+```sh
+python3 -m pip install numpy scipy trimesh manifold3d
+python3 sensor/scripts/build.py
+python3 sensor/scripts/build.py --check-only
+python3 sensor/scripts/plate_dxf.py
+python3 -m pip install vtk
+python3 sensor/scripts/render.py
+npm ci --prefix sensor/scripts/preview
+sh sensor/scripts/preview/pack.sh
+```
+
+The independent nominal checks cover solid integrity, lens profile, floor,
+slot insertion with snap noses excluded, catch engagement, the main board,
+battery envelope, both continuous lips, groove floor, gasket contact bands,
+blind screw positions, side attachment, sampled release travel, lock and panel.
+They do not model flexure, loads or RF performance. Review the check targets
+when changing dimensions. Rebuild the offline viewer and GLB after every geometry change.
