@@ -7,7 +7,7 @@ from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
 import numpy as np
 import trimesh as tm
 
-from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, main_pcb, radar_pcb, padlock
+from build import router_inlay, ANTENNAS, PORT_Z, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, main_pcb, radar_pcb, padlock
 
 window = vtk.vtkRenderWindow()
 window.SetOffScreenRendering(1)
@@ -197,7 +197,8 @@ save("lid")
 # Look at the two outside walls before the fittings are installed.
 window.GetRenderers().RemoveAllItems()
 window.SetSize(1560, 540)
-for i,(x,y,z) in enumerate([(-20,-78,30),(0,78,61.5)]):
+for i,(x,y) in enumerate([(-20,-78),(0,78)]):
+    z = PORT_Z
     end = view([i/2,0,(i+1)/2,1], z, [x+80, y*6, z+44], 30)
     end.GetActiveCamera().SetFocalPoint(x, y, z)
     end.UseSSAOOff()

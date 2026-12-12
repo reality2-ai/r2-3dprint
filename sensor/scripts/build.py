@@ -226,6 +226,8 @@ def inclined(m, angle=25):
     return m.apply_translation([0, 0, 112.1+90*sin(radians(angle))])
 
 
+PORT_Z = 61.5  # All three bulkhead axes, measured from the flat bed
+PORT_RIM = 16
 ANTENNAS = {"LoRa": (20,150), "WiFi": (-20,110)}
 
 
@@ -235,7 +237,7 @@ def end_axis(mesh, x, z, side=1, y=0):
 
 
 def coax(d, y0, y1, x):
-    return end_axis(cylinder(d, y0, y1), x, 61.5)
+    return end_axis(cylinder(d, y0, y1), x, PORT_Z)
 
 
 def hex_prism(corners_d, start, stop, angle=30):
@@ -247,10 +249,10 @@ def hex_prism(corners_d, start, stop, angle=30):
 def m8_fitting():
     # Trial Ø8 barrel, 11 mm across corners and 6 mm exposed for the cap.
     return end_axis(tm.boolean.union([cylinder(8,64,87), cylinder(16,70,74),
-                                      hex_prism(11,78,81)]), -20, 30, -1)
+                                      hex_prism(11,78,81)]), -20, PORT_Z, -1)
 
 
-def check_port(part, label, x, y, z, side, bore, corners_d, rim):
+def check_port(part, label, x, y, z, side, bore, corners_d):
     # Probe from outside. A rotated hex must foul the six flats.
     def place(mesh):
         return end_axis(mesh, x, z, side, y)
@@ -260,37 +262,47 @@ def check_port(part, label, x, y, z, side, bore, corners_d, rim):
     filled(part, place(seat), label+" flat clamping faces")
     pocket = corners_d + .4/cos(radians(30))
     clear(part, place(hex_prism(pocket-.03,0,2)), label+" hex clearance")
-    collar = tm.boolean.difference([cylinder(rim-.1,.01,1.59), hex_prism(pocket+.03,0,2)])
+    collar = tm.boolean.difference([cylinder(PORT_RIM-.1,.01,1.59), hex_prism(pocket+.03,0,2)])
     filled(part, place(collar), label+" hex walls")
     blocked(part, place(hex_prism(corners_d,0,1.6,angle=0)), label+" anti-rotation")
-    clear(part, place(cylinder(rim,1.61,3)), label+" outer face")
+    clear(part, place(cylinder(PORT_RIM,1.61,3)), label+" outer face")
 
 
 def check_service(parts, lid):
     fitting = m8_fitting()
     # Reserve room for the repository's Ø14.8 cap and a Ø24 service plug.
-    access = end_axis(cylinder(24,81,125), -20, 30, -1)
+    access = end_axis(cylinder(24,81,125), -20, PORT_Z, -1)
+    # Leave 0.4 mm between the top of the projecting collar and the skirt.
+    skirt_gap = box([16, 1.6, .38], [-20, -78.8, PORT_Z+PORT_RIM/2+.2])
+    clear(lid, skirt_gap, "M8 skirt clearance")
     for name in ("base", "base-lora", "rail-base"):
         case = parts[name]
-        check_port(case, name+" M8", -20, -78, 30, -1, 8.4, 11, 20)
+        clear(case, skirt_gap, name+" M8 collar clearance")
+        check_port(case, name+" M8", -20, -78, PORT_Z, -1, 8.4, 11)
         clear(case, fitting, name+" M8 fitting")
         clear(case, access, name+" M8 plug")
-    for obstacle in (lid, installed_gasket(parts), pcb_gauge(), radar_pcb(),
+    # B14 and B16 J12 footprint bounds in KiCad: X 29.88–35.42,
+    # Y 130.28–134.83. Keep a vertical path for the power plug.
+    j12 = box([5.54,4.55,20], [32.65-43.5,68.5-132.555,48.3+10])
+    for obstacle in (lid, installed_gasket(parts), pcb_gauge(), radar_pcb(), j12,
                      box([61.5,72,27.5],[0,-17.2,62.05]), bracket_mesh(parts), padlock()[1]):
         clear(obstacle, fitting, "M8 fitting")
         clear(obstacle, access, "M8 access")
-    check_port(parts["port-test"], "trial M8", -13, 0, 15, 1, 8.4, 11, 20)
-    check_port(parts["port-test"], "trial RP-SMA", 13, 0, 15, 1, 6.5, 13, 16)
+    for angle in BEAMS:
+        clear(beam_mesh(parts, -70.5, angle), access, "M8 plug and spacer")
+        clear(inclined(box([180,200,6],[0,0,3]), angle), access, "M8 plug and panel")
+    check_port(parts["port-test"], "trial M8", -13, 0, 15, 1, 8.4, 11)
+    check_port(parts["port-test"], "trial RP-SMA", 13, 0, 15, 1, 6.5, 13)
     print("Passed M8, service access and both connector test pockets.")
 
 
 def antenna(radio):
     # Nominal hardware envelopes. The pigtail routes depend on the connectors.
     x, height = ANTENNAS[radio]
-    fitting = tm.boolean.union([coax(6.2,64,88,x), coax(13,71,74,x), end_axis(hex_prism(13,78,81), x, 61.5)])
+    fitting = tm.boolean.union([coax(6.2,64,88,x), coax(13,71,74,x), end_axis(hex_prism(13,78,81), x, PORT_Z)])
     tip = tm.creation.revolve([(0,0),(7,0),(7,24),(4.5,height),(0,height)],sections=64)
-    tip.apply_translation([x,118,61.5])
-    elbow = tm.creation.icosphere(radius=7).apply_translation([x,118,61.5])
+    tip.apply_translation([x,118,PORT_Z])
+    elbow = tm.creation.icosphere(radius=7).apply_translation([x,118,PORT_Z])
     whip = tm.boolean.union([coax(14,81,95,x), coax(10,94,118,x), elbow, tip])
     return fitting, tm.boolean.difference([whip, coax(6.3,80,88.1,x)])
 
@@ -302,7 +314,7 @@ def check_antenna(parts, lid):
     for radio,(x,_) in ANTENNAS.items():
         fitting,whip = antenna(radio)
         for name in (("base","base-lora") if radio=="LoRa" else ("base",)):
-            check_port(parts[name], name+" "+radio, x, 78, 61.5, 1, 6.5, 13, 16)
+            check_port(parts[name], name+" "+radio, x, 78, PORT_Z, 1, 6.5, 13)
             clear(parts[name],fitting,radio+" fitting")
             clear(parts[name],whip,radio+" elbow")
         clear(fitting,whip,radio+" coupling")

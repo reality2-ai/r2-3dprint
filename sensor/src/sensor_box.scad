@@ -30,9 +30,9 @@ seat_xy = [37.5,48.5];
 pcb_top = seat + board_t;
 draft = tan(draft_angle);
 include <mount.scad>
+include <seal.scad>
 include <ports.scad>
 include <antenna.scad>
-include <seal.scad>
 include <radar.scad>
 assert(seat-radar_seat>12 && seat-pilot_depth>floor_t);
 assert(height-pcb_top >= 21.7+0.8+3, "Leave room over the taped pack");

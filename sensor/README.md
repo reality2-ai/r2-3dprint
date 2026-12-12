@@ -184,24 +184,30 @@ the backing and tool access with the real panel. Keep fasteners clear of cells.
 ![M8 recess on the left, LoRa and Wi-Fi recesses on the right](images/ports.png)
 
 Gold highlights the plastic seating faces. The five-pin M8 service
-connector sits at the −Y end, opposite the antennas.
-It serves J12 and J15 on the B14 and B16 boards. Fit the M8 bulkhead
-before the main PCB and route the tails around the board edge. Check wire
-length and clearance with the actual connectors. All three base variants
-include this opening. The [dual-radio shell](stl/base.stl) has both
+connector sits at the −Y end, opposite the antennas. All three ports
+share a centre height of 61.5 mm above the flat base.
+
+**Seat the main PCB before fitting the bulkheads.** The M8 barrel now
+extends over the board edge and blocks straight insertion and removal.
+Install the M8 before the battery holder for access to the inside nut.
+Route the tails to J12 and J15 on B14 or B16. Check the actual wiring
+and bend clearance before closing the lid.
+
+All three base variants include the M8 opening. The [dual-radio shell](stl/base.stl) has both
 antenna pockets. The [LoRa-only shell](stl/base-lora.stl) omits Wi-Fi,
 and the legacy rail shell has no antenna openings.
 
 | Fitting | Centre X, Z (mm) | Trial bore | Hardware across corners | Pocket across flats |
 |---|---|---|---|---|
-| M8 | −20, 30 | Ø8.4 mm | 11 mm | 9.93 mm |
+| M8 | −20, 61.5 | Ø8.4 mm | 11 mm | 9.93 mm |
 | LoRa RP-SMA | +20, 61.5 | Ø6.5 mm | 13 mm | 11.66 mm |
 | Wi-Fi RP-SMA | −20, 61.5 | Ø6.5 mm | 13 mm | 11.66 mm |
 
 The outside hex pockets capture the fittings against rotation. Each pocket
-adds 0.20 mm clearance per flat to the measured hex. A 1.6 mm raised lip
-surrounds each pocket, leaving 4 mm between the flat clamping faces.
-The lid gasket runs above the fittings.
+adds 0.20 mm clearance per flat to the measured hex. Each Ø16 mm collar
+projects 1.6 mm and leaves 4 mm between the flat clamping faces. The top
+of each collar clears the lid skirt by 0.4 mm in CAD. Check this gap on
+the print so the lid can fully compress the gasket.
 
 **Print the [connector test piece](stl/port-test.stl) first.** Stand it on
 its foot as supplied to reproduce the horizontal holes. The larger round

@@ -12,7 +12,7 @@ const presets={
  Assembled:[[475,155,-290],98,410,0,'High edge along the bridge · Level radar'],
  Lid:[[0,600,55],61,222,0,'Four M3 × 10 lid clamps · Corner holes take four M3 × 16 solar screws'],
  Seal:[[110,80,490],0,23,5,'6 mm outer skirt · 3 mm inner lip · 20% nominal squeeze'],
- Ports:[[90,44,460],30,69,0,'M8 · Ø8.4 mm trial bore · 11 mm fitting across corners'],
+ Ports:[[90,32,460],61.5,69,0,'M8 · Ø8.4 mm trial bore · 11 mm fitting across corners'],
  Antennas:[[90,150,-530],96,325,0,'LoRa 150 mm · Wi-Fi 110 mm · Trial antenna sizes'],
  Solar:[[0,0,480],96,337,0,'Bridge on the left · Two matching spacers · Level radar'],
  Socket:[[140,275,270],26,115,2,'Test piece · Bare radar PCB lifted above the clips and integral lens'],
@@ -41,7 +41,7 @@ function pose(){
  const [dir,z]=presets[view];
  camera.zoom=1;
  if(view==='Ports'){
-   controls.target.set(...(radioEnd?[0,61.5,-78]:[-20,30,78]));
+   controls.target.set(radioEnd?0:-20,z,radioEnd?-78:78);
    camera.position.set(...(radioEnd?[90,32,-460]:dir));
  }else{
    controls.target.set(view==='Bracket'?-81:0,view==='Seal'&&raised?3:z,0);
