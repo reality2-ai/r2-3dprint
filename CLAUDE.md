@@ -222,7 +222,8 @@ for the 61.5 mm holder. The bare SEN0676 drops into four corner guides and
 two spring catches above a DFRobot-section-derived integral lens with a flat inner face and a recessed convex outer face. The tip and flat base share Z = 0. Keep the 22.4 mm board gap and the open flare below the lens. No second window. Keep the floor continuous
 and retain the same socket and lens in the test sample. The vertical bridge
 bracket engages the long side only. The default plate carries four M10 × 40 bolts with 16 mm hex heads
-and closed-ended tracks. Preserve both short-end antenna seats, the LoRa-only shell option, the recessed
+and closed-ended tracks. Preserve the −Y M8 service opening on every base, the +Y antenna seats,
+their outside hex pockets, the connector test piece, the LoRa-only shell option, the recessed
 80 mm Mariko tree shared with the Heltec router lid and antenna clearance
 with all three spacer pairs (15°, 25°, 35°). Keep the open-ended rail base for the earlier
 brackets. Preserve the independent keeper and lock, vertical release and

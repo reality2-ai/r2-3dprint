@@ -11,7 +11,7 @@ import numpy as np
 import trimesh as tm
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZES = {"radar-test": [68, 68, 39.0], "base": [152, 171, 75.9], "lid": [126.994, 175.994, 9.2],
+SIZES = {"port-test": [56, 12, 28], "radar-test": [68, 68, 39.0], "base": [152, 171, 75.9], "lid": [126.994, 175.994, 9.2],
          "base-lora": [152,171,75.9],
          "gasket": [104, 152, 4], "gasket-closed": [104.457, 152.457, 3.2],
          "bracket": [53, 208, 79], "metal-bracket": [53, 208, 72], "beam": [108, 96.216, 12],
@@ -19,7 +19,7 @@ SIZES = {"radar-test": [68, 68, 39.0], "base": [152, 171, 75.9], "lid": [126.994
          "welded-plate": [72,208,8], "plate": [72,208,8], "rail-base": [152,171,75.9]}
 BEAMS = {15: "beam-15", 25: "beam", 35: "beam-35"}
 PLATES = {"welded-plate": -111, "plate": -108}
-CENTRES = {"base": (-15, 0), "bracket": (-81.5, 0), "metal-bracket": (-81.5, 0),
+CENTRES = {"port-test": (0, -2), "base": (-15, 0), "bracket": (-81.5, 0), "metal-bracket": (-81.5, 0),
            "base-lora": (-15,0), "rail-base": (-15,0), **{name: (-30,0) for name in PLATES},
            **{name: (0, -79.1-SIZES[name][1]/2) for name in BEAMS.values()}}
 
@@ -229,16 +229,65 @@ def inclined(m, angle=25):
 ANTENNAS = {"LoRa": (20,150), "WiFi": (-20,110)}
 
 
+def end_axis(mesh, x, z, side=1, y=0):
+    mesh.apply_transform(tm.transformations.rotation_matrix(radians(-90*side), [1,0,0]))
+    return mesh.apply_translation([x,y,z])
+
+
 def coax(d, y0, y1, x):
-    m = cylinder(d, y0, y1)
-    m.apply_transform(tm.transformations.rotation_matrix(radians(-90), [1,0,0]))
-    return m.apply_translation([x,0,61.5])
+    return end_axis(cylinder(d, y0, y1), x, 61.5)
+
+
+def hex_prism(corners_d, start, stop, angle=30):
+    prism = tm.creation.cylinder(radius=corners_d/2, height=stop-start, sections=6)
+    prism.apply_transform(tm.transformations.rotation_matrix(radians(angle), [0,0,1]))
+    return prism.apply_translation([0,0,(start+stop)/2])
+
+
+def m8_fitting():
+    # Trial Ø8 barrel, 11 mm across corners and 6 mm exposed for the cap.
+    return end_axis(tm.boolean.union([cylinder(8,64,87), cylinder(16,70,74),
+                                      hex_prism(11,78,81)]), -20, 30, -1)
+
+
+def check_port(part, label, x, y, z, side, bore, corners_d, rim):
+    # Probe from outside. A rotated hex must foul the six flats.
+    def place(mesh):
+        return end_axis(mesh, x, z, side, y)
+
+    clear(part, place(cylinder(bore-.04,-5,2)), label+" through bore")
+    seat = tm.boolean.difference([cylinder(19.8,-4,0), cylinder(bore+.08,-5,1)])
+    filled(part, place(seat), label+" flat clamping faces")
+    pocket = corners_d + .4/cos(radians(30))
+    clear(part, place(hex_prism(pocket-.03,0,2)), label+" hex clearance")
+    collar = tm.boolean.difference([cylinder(rim-.1,.01,1.59), hex_prism(pocket+.03,0,2)])
+    filled(part, place(collar), label+" hex walls")
+    blocked(part, place(hex_prism(corners_d,0,1.6,angle=0)), label+" anti-rotation")
+    clear(part, place(cylinder(rim,1.61,3)), label+" outer face")
+
+
+def check_service(parts, lid):
+    fitting = m8_fitting()
+    # Reserve room for the repository's Ø14.8 cap and a Ø24 service plug.
+    access = end_axis(cylinder(24,81,125), -20, 30, -1)
+    for name in ("base", "base-lora", "rail-base"):
+        case = parts[name]
+        check_port(case, name+" M8", -20, -78, 30, -1, 8.4, 11, 20)
+        clear(case, fitting, name+" M8 fitting")
+        clear(case, access, name+" M8 plug")
+    for obstacle in (lid, installed_gasket(parts), pcb_gauge(), radar_pcb(),
+                     box([61.5,72,27.5],[0,-17.2,62.05]), bracket_mesh(parts), padlock()[1]):
+        clear(obstacle, fitting, "M8 fitting")
+        clear(obstacle, access, "M8 access")
+    check_port(parts["port-test"], "trial M8", -13, 0, 15, 1, 8.4, 11, 20)
+    check_port(parts["port-test"], "trial RP-SMA", 13, 0, 15, 1, 6.5, 13, 16)
+    print("Passed M8, service access and both connector test pockets.")
 
 
 def antenna(radio):
     # Nominal hardware envelopes. The pigtail routes depend on the connectors.
     x, height = ANTENNAS[radio]
-    fitting = tm.boolean.union([coax(6.2,64,88,x), coax(13,71,74,x), coax(13,78,81,x)])
+    fitting = tm.boolean.union([coax(6.2,64,88,x), coax(13,71,74,x), end_axis(hex_prism(13,78,81), x, 61.5)])
     tip = tm.creation.revolve([(0,0),(7,0),(7,24),(4.5,height),(0,height)],sections=64)
     tip.apply_translation([x,118,61.5])
     elbow = tm.creation.icosphere(radius=7).apply_translation([x,118,61.5])
@@ -252,10 +301,8 @@ def check_antenna(parts, lid):
                  fasteners(),fasteners(True),installed_gasket(parts)]
     for radio,(x,_) in ANTENNAS.items():
         fitting,whip = antenna(radio)
-        land = tm.boolean.difference([coax(19.8,74,78,x),coax(6.6,73,79,x)])
         for name in (("base","base-lora") if radio=="LoRa" else ("base",)):
-            clear(parts[name],coax(6.45,73,79,x),radio+" bore")
-            filled(parts[name],land,radio+" flat annular seat")
+            check_port(parts[name], name+" "+radio, x, 78, 61.5, 1, 6.5, 13, 16)
             clear(parts[name],fitting,radio+" fitting")
             clear(parts[name],whip,radio+" elbow")
         clear(fitting,whip,radio+" coupling")
@@ -539,6 +586,7 @@ def check(parts):
     check_seal(parts,lid)
     check_main_pcb(parts, lid)
     check_radar(parts)
+    check_service(parts, lid)
     check_antenna(parts,lid)
     for name in PLATES:
         check_plate(parts, name)

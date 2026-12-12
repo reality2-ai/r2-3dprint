@@ -177,6 +177,7 @@ module mounted(withdraw=0,locked=true,welded=true) {
         rotate([-90,0,0]) cylinder(d=6,h=50);
     translate([0,0,withdraw]) {
         assembly();
+        m8_fitting();
         antenna(lora_x,150);
         antenna(wifi_x,110);
         radar_unit();

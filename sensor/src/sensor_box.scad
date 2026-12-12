@@ -2,7 +2,7 @@
 // Board centre = XY origin, +Y toward antenna, Z=0 on the flat print bed.
 use <../../router-heltec/src/router_heltec_case.scad>
 
-part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,assembly,exploded,mounted]
+part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,port-test,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,assembly,exploded,mounted]
 show_inlay = true; // Assembly preview only. Print the router insert separately.
 body = [108,156];
 draft_angle = 0.75;   // preliminary draw angle, confirm with toolmaker
@@ -30,6 +30,7 @@ seat_xy = [37.5,48.5];
 pcb_top = seat + board_t;
 draft = tan(draft_angle);
 include <mount.scad>
+include <ports.scad>
 include <antenna.scad>
 include <seal.scad>
 include <radar.scad>
@@ -70,14 +71,14 @@ module base(studs=true,wifi=true) {
             radar_socket();
             side_tracks(studs);
             seal_rim();
-            for (x=ports) coax(20,74,78,x); // flat 4 mm sealing land across the draft
+            end_ports(ports);
             // The corner columns overlap both walls. No pillars at the waist.
             four(post_xy) cylinder(r1=4.8+height*draft,r2=4.8,h=height);
             four(seat_xy) translate([0,0,floor_t-eps])
                 cylinder(r1=3.5+draft*(seat-floor_t),r2=3.5,h=seat-floor_t+eps);
         }
         lens_recess();
-        for (x=ports) coax(6.5,73,79,x);
+        end_ports(ports,cut=true);
         runnel();
         four(post_xy) blind_pilot(height);
         clamps() blind_pilot(height,clamp_pilot);
@@ -119,6 +120,7 @@ else if (part=="base-lora") base(wifi=false);
 else if (part=="rail-base") base(false);
 else if (part=="lid") translate([0,0,lid_t]) rotate([180,0,0]) lid();
 else if (part=="gasket" || part=="gasket-closed") gasket(part=="gasket-closed");
+else if (part=="port-test") port_test();
 else if (part=="radar-test") radar_test();
 else if (part=="assembly") assembly();
 else if (part=="exploded") assembly(40);

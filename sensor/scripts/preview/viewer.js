@@ -6,12 +6,13 @@ const bytes=s=>Uint8Array.from(atob(s), c=>c.charCodeAt(0)).buffer;
 const glbs=data.map(bytes);
 const assemblies={15:3,25:0,35:4};
 const urls=Object.fromEntries(Object.entries(assemblies).map(([a,i])=>[a,URL.createObjectURL(new Blob([glbs[i]],{type:'model/gltf-binary'}))]));
-let angle=25,raised=false;
-const labels={Solar:'Panel & supports',Lid:'Lid',Inlay:'Router tree insert',Gasket:'Tube gasket',Battery:'Battery pack',Board:'PCB',Radar:'Bare radar PCB',Body:'Shell & lens',Bracket:'Side bracket',Lock:'Padlock',Pin:'Keeper pin',LoRa:'LoRa antenna',WiFi:'Wi-Fi antenna'};
+let angle=25,raised=false,radioEnd=false;
+const labels={Solar:'Panel & supports',Lid:'Lid',Inlay:'Router tree insert',Gasket:'Tube gasket',Battery:'Battery pack',Board:'PCB',Radar:'Bare radar PCB',Body:'Shell & lens',Bracket:'Side bracket',Lock:'Padlock',Pin:'Keeper pin',LoRa:'LoRa antenna',WiFi:'Wi-Fi antenna',M8:'M8 service connector'};
 const presets={
  Assembled:[[475,155,-290],98,410,0,'High edge along the bridge · Level radar'],
  Lid:[[0,600,55],61,222,0,'Four M3 × 10 lid clamps · Corner holes take four M3 × 16 solar screws'],
  Seal:[[110,80,490],0,23,5,'6 mm outer skirt · 3 mm inner lip · 20% nominal squeeze'],
+ Ports:[[90,44,460],30,69,0,'M8 · Ø8.4 mm trial bore · 11 mm fitting across corners'],
  Antennas:[[90,150,-530],96,325,0,'LoRa 150 mm · Wi-Fi 110 mm · Trial antenna sizes'],
  Solar:[[0,0,480],96,337,0,'Bridge on the left · Two matching spacers · Level radar'],
  Socket:[[140,275,270],26,115,2,'Test piece · Bare radar PCB lifted above the clips and integral lens'],
@@ -22,8 +23,9 @@ const presets={
  Lift:[[245,148,485],134,411,0,'Unlocked · Box lifted 90 mm from the bridge bracket'],
  Bracket:[[285,140,120],32,260,0,'Flat plate · Four welded M10 × 40 bolts · Upper flats support the tracks']
 };
-const hidden={Assembled:[],Antennas:[],Lid:['LoRa','WiFi','Solar','Bracket','Pin','Lock'],Seal:[],Solar:[],Lens:['Gasket','LoRa','WiFi','Radar','Board','Battery','Solar','Pin','Bracket','Lock'],Open:['Pin','Lid','Solar','Bracket','Lock','Battery','Board'],Exploded:['Pin','Lock','Bracket'],Section:[],Socket:[],Lift:['Pin','Lock'],Bracket:['Gasket','LoRa','WiFi','Lid','Solar','Battery','Board','Radar','Body','Lock']};
-const offsets={Inlay:303,Gasket:246,LoRa:0,WiFi:0,Solar:340,Lid:275,Battery:195,Board:144,Pin:0,Radar:102,Body:0,Bracket:0,Lock:0};
+const hidden={Ports:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Radar','Board'],Assembled:[],Antennas:[],Lid:['LoRa','WiFi','Solar','Bracket','Pin','Lock'],Seal:[],Solar:[],Lens:['M8','Gasket','LoRa','WiFi','Radar','Board','Battery','Solar','Pin','Bracket','Lock'],Open:['Pin','Lid','Solar','Bracket','Lock','Battery','Board'],Exploded:['Pin','Lock','Bracket'],Section:[],Socket:[],Lift:['Pin','Lock'],Bracket:['M8','Gasket','LoRa','WiFi','Lid','Solar','Battery','Board','Radar','Body','Lock']};
+const offsets={M8:0,Inlay:303,Gasket:246,LoRa:0,WiFi:0,Solar:340,Lid:275,Battery:195,Board:144,Pin:0,Radar:102,Body:0,Bracket:0,Lock:0};
+const portLight=new T.DirectionalLight(0xfff9ee,2.5);
 const inputs={},buttons={};let renderer,controls,models,view='Assembled';
 function paint(){renderer.render(scene,camera)}
 function resize(){
@@ -36,11 +38,24 @@ function resize(){
  camera.updateProjectionMatrix();paint();
 }
 function pose(){
- const [dir,z]=presets[view];camera.zoom=1;controls.target.set(view==='Bracket'?-81:0,view==='Seal'&&raised?3:z,0);camera.position.set(...dir).add(controls.target);
+ const [dir,z]=presets[view];
+ camera.zoom=1;
+ if(view==='Ports'){
+   controls.target.set(...(radioEnd?[0,61.5,-78]:[-20,30,78]));
+   camera.position.set(...(radioEnd?[90,32,-460]:dir));
+ }else{
+   controls.target.set(view==='Bracket'?-81:0,view==='Seal'&&raised?3:z,0);
+   camera.position.set(...dir);
+ }
+ camera.position.add(controls.target);
  controls.update();resize();
 }
 function apply(){
  const joint=view==='Seal';
+ portLight.visible=view==='Ports';
+ portLight.position.set(270,240,radioEnd?-145:145);
+ el('#ports').hidden=view!=='Ports';
+ el('#ports').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(radioEnd===Boolean(i))));
  const section=joint&&raised?6:presets[view][3] || assemblies[angle];
  const free=!presets[view][3] && (!inputs.Lid.checked || view==='Exploded');
  el('#tree').hidden=view!=='Lid' || !inputs.Lid.checked;
@@ -50,6 +65,7 @@ function apply(){
  const solar=inputs.Solar.checked && !presets[view][3];
  el('#tilt').hidden=!solar || view==='Lid';
  el('#caption').textContent=joint&&raised?'4 mm hollow tube · 5.4 × 3.2 mm groove · 0.8 mm proud':(solar?angle+'° · ':'')+presets[view][4];
+ if(view==='Ports'&&radioEnd)el('#caption').textContent='LoRa & Wi-Fi · Ø6.5 mm trial bores · 13 mm fittings across corners';
  for(const b of el('#tilt').querySelectorAll('button'))b.setAttribute('aria-pressed',String(parseInt(b.textContent)===angle));
  el('#download').href=urls[angle];
  el('#download').download='MarikoNode-'+angle+'.glb';
@@ -61,7 +77,7 @@ function apply(){
 function select(k){
  view=k;
  for(const [id,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(id===k));
- Object.keys(labels).forEach(key=>{inputs[key].checked=!hidden[k].includes(key); inputs[key].parentNode.style.display=((k==='Seal'&&!['Body','Lid','Gasket'].includes(key))||(k==='Section'&&['Pin','Lock','Solar','Bracket','LoRa','WiFi'].includes(key))||(['Socket','Lens'].includes(k)&&!['Body','Radar'].includes(key)))?'none':'';});
+ Object.keys(labels).forEach(key=>{inputs[key].checked=!hidden[k].includes(key); inputs[key].parentNode.style.display=((k==='Seal'&&!['Body','Lid','Gasket'].includes(key))||(k==='Section'&&['M8','Pin','Lock','Solar','Bracket','LoRa','WiFi'].includes(key))||(['Socket','Lens'].includes(k)&&!['Body','Radar'].includes(key)))?'none':'';});
  apply();pose();
 }
 async function init(){
@@ -69,6 +85,7 @@ async function init(){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  controls=new OrbitControls(camera,canvas);controls.minZoom=.25;controls.maxZoom=10;controls.addEventListener('change',paint);
+ scene.add(portLight);
  scene.add(new T.HemisphereLight(0xf6fbff,0xe3e8f3,1.43));
  const key=new T.DirectionalLight(0xfff6e9,2.05);key.position.set(230,510,350);
  key.target.position.y=100;scene.add(key,key.target);key.castShadow=true;
@@ -86,6 +103,10 @@ async function init(){
  for(const [k,t] of Object.entries(labels)){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';inputs[k]=i;i.onchange=apply;l.append(i,t);el('details').append(l);}
  for(const k in presets){const b=document.createElement('button');b.textContent=k;b.onclick=()=>select(k);el('nav').append(b);buttons[k]=b;}
  for(const b of el('#tilt').querySelectorAll('button'))b.onclick=()=>{angle=parseInt(b.textContent);apply()};
+ el('#ports').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+   radioEnd=Boolean(i);
+   apply();pose();
+ });
  el('#joint').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
    const previousY=controls.target.y;
    raised=Boolean(i);

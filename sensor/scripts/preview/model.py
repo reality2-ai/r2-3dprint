@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, pin, ROOT, box,cylinder,installed_lid,bracket_mesh,beam_mesh,inclined,main_pcb,load,radar_pcb,padlock
+from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, box,cylinder,installed_lid,bracket_mesh,beam_mesh,inclined,main_pcb,load,radar_pcb,padlock
 import numpy as np, trimesh as tm
 from math import radians, sin,cos
 from trimesh.visual.material import PBRMaterial
@@ -34,6 +34,7 @@ add('Gasket_Free',installed_gasket(parts,False),'ed642e',target=free)
 add('Bracket_Plate',bracket_mesh(parts),'35475c')
 add('Bracket_M10x40',welded_bolts(),'adbdc7',False,.35)
 add('Pin_Retainer',pin(),'dba33d',False,.55)
+add('M8_Service',m8_fitting(),'a5acb3',False,.55)
 for radio in ANTENNAS:
     fitting,whip=antenna(radio)
     add(radio+"_RPSMA",fitting,"dba33d",False,.55)

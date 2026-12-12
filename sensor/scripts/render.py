@@ -7,7 +7,7 @@ from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
 import numpy as np
 import trimesh as tm
 
-from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, main_pcb, radar_pcb, padlock
+from build import router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, m8_fitting, welded_bolts, pin, ROOT, beam_mesh, box, cylinder, bracket_mesh, inclined, installed_lid, load, main_pcb, radar_pcb, padlock
 
 window = vtk.vtkRenderWindow()
 window.SetOffScreenRendering(1)
@@ -103,6 +103,7 @@ def mounted(scene):
     add(scene, bracket_mesh(parts), "364357")
     add(scene, welded_bolts(), "adbdc7")
     add(scene, pin(), "cf932e")
+    add(scene, m8_fitting(), "a5acb3")
     for radio in ANTENNAS:
         fitting, whip = antenna(radio)
         add(scene, fitting, "cf932e")
@@ -192,3 +193,24 @@ add(clamped, installed_lid(parts["lid"]), cover)
 add(clamped, router_inlay(), "10783e")
 add(clamped, fasteners(), dark)
 save("lid")
+
+# Look at the two outside walls before the fittings are installed.
+window.GetRenderers().RemoveAllItems()
+window.SetSize(1560, 540)
+for i,(x,y,z) in enumerate([(-20,-78,30),(0,78,61.5)]):
+    end = view([i/2,0,(i+1)/2,1], z, [x+80, y*6, z+44], 30)
+    end.GetActiveCamera().SetFocalPoint(x, y, z)
+    end.UseSSAOOff()
+    light = vtk.vtkLight()
+    light.SetPosition(x-140, y*3, z+120)
+    light.SetFocalPoint(x, y, z)
+    light.SetIntensity(.9)
+    end.AddLight(light)
+    # Highlight only the annular contact faces at the bottom of each hex.
+    base = parts["base"]
+    at_wall = np.all(np.isclose(base.triangles[:,:,1], y, atol=.001), axis=1)
+    centres = base.triangles_center
+    seats = at_wall & (np.hypot(abs(centres[:,0])-20, centres[:,2]-z) < 7)
+    add(end, base.submesh([~seats], append=True), shell)
+    add(end, base.submesh([seats], append=True), "edb864")
+save("ports")

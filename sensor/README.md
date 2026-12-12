@@ -2,7 +2,8 @@
 
 [Open the offline 3D viewer](view/MarikoNode.html) or [download the 25° assembly](view/MarikoNode.glb).
 **Lid** switches between **Recess only** and **With insert** for the Mariko tree.
-**Antennas** shows the two radio fittings at the short end.
+**Ports** switches between the M8 and antenna pockets on opposite ends.
+**Antennas** shows the radio fittings installed.
 **Seal** shows the lid joint closed or lifted. **Open** shows the gasket around the rim.
 **Solar** compares three removable spacer pairs. Download GLB in the viewer saves the selected angle.
 **Lens** looks into the recessed dome. **Socket** shows the seat and clips. **Section** shows the seated
@@ -178,11 +179,39 @@ the backing and tool access with the real panel. Keep fasteners clear of cells.
    Check screw depth and short hex key access before tightening. Both sizes
    appear in [Mainland Fasteners' NZ range](https://www.mainlandfasteners.co.nz/2039/metric/low-head).
 
-## Wi-Fi and LoRa antennas
+## M8 service connector and antenna pockets
 
-The [two-port shell](stl/base.stl) has two trial Ø6.5 bores through the
-+Y end wall at Z = 61.5, each with a flat Ø20 sealing seat 4 mm thick.
-The four midpoint clamps and both ports are outside the gasket path.
+![M8 recess on the left, LoRa and Wi-Fi recesses on the right](images/ports.png)
+
+Gold highlights the plastic seating faces. The five-pin M8 service
+connector sits at the −Y end, opposite the antennas.
+It serves J12 and J15 on the B14 and B16 boards. Fit the M8 bulkhead
+before the main PCB and route the tails around the board edge. Check wire
+length and clearance with the actual connectors. All three base variants
+include this opening. The [dual-radio shell](stl/base.stl) has both
+antenna pockets. The [LoRa-only shell](stl/base-lora.stl) omits Wi-Fi,
+and the legacy rail shell has no antenna openings.
+
+| Fitting | Centre X, Z (mm) | Trial bore | Hardware across corners | Pocket across flats |
+|---|---|---|---|---|
+| M8 | −20, 30 | Ø8.4 mm | 11 mm | 9.93 mm |
+| LoRa RP-SMA | +20, 61.5 | Ø6.5 mm | 13 mm | 11.66 mm |
+| Wi-Fi RP-SMA | −20, 61.5 | Ø6.5 mm | 13 mm | 11.66 mm |
+
+The outside hex pockets capture the fittings against rotation. Each pocket
+adds 0.20 mm clearance per flat to the measured hex. A 1.6 mm raised lip
+surrounds each pocket, leaving 4 mm between the flat clamping faces.
+The lid gasket runs above the fittings.
+
+**Print the [connector test piece](stl/port-test.stl) first.** Stand it on
+its foot as supplied to reproduce the horizontal holes. The larger round
+hole with the smaller hex is M8. Try both antennas in the other hole.
+Confirm the barrel diameter, hex engagement, nut and seal compression,
+thread reach and cap clearance. Use the hardware's panel seal and leak
+test each joint. The hex pocket only prevents rotation. Adjust the
+[port dimensions](src/ports.scad) and matching fit checks if needed.
+
+### Wi-Fi and LoRa antennas
 
 | Radio | X in mm | Trial upright | Board connection |
 |---|---:|---:|---|
@@ -339,7 +368,7 @@ the B16 layout. Its 61.5 × 72 mm pack envelope including 0.8 mm tape
 leaves 5.1 mm overhead.
 
 **Bench prototype only.** The integrated floor removes the radar joint.
-The lid seal still needs physical testing. Cable entries remain unfinished.
+The lid seal and bulkheads still need physical testing. The solar cable entry remains unfinished.
 The inward rim creates an undercut for a straight-pull core. Review split
 or collapsible tooling with the mould maker before committing. Also
 review the 11.65 mm central thickness for shrinkage and voids, the draft,
@@ -360,6 +389,7 @@ a bed edge. Auto-arrange failed to place the lid in the CLI trial.
 | Lid | 127 × 176 × 9.2 | Logo face down and lips up. No supports, skirt or brim. Only 2 mm spare at either end. |
 | Router insert | 80.08 × 88.4 × 1.2 | Flat as supplied, separate from the lid. |
 | Base | 152 × 171 × 75.9 | Floor down as supplied, open rim up. Normal supports and 3 mm outer brim. |
+| Connector test piece | 56 × 12 × 28 | Upright on its foot. Normal supports and 3 mm outer brim. |
 | Radar test piece | 68 × 68 × 39 | Flat ring down, clips up. Normal supports and 3 mm outer brim. |
 | 15°, 25° or 35° spacer | 108 × 70.76, 96.22 or 122.43 × 12 | Supplied orientation. Print twice at the chosen angle. |
 
@@ -392,6 +422,6 @@ sh sensor/scripts/preview/pack.sh
 The independent nominal checks cover solid integrity, lens profile, floor,
 slot insertion with snap noses excluded, catch engagement, the main board,
 battery envelope, both continuous lips, groove floor, gasket contact bands,
-blind screw positions, side attachment, sampled release travel, lock and panel.
+blind screw positions, hex pockets, M8 access, side attachment, sampled release travel, lock and panel.
 They do not model flexure, loads or RF performance. Review the check targets
 when changing dimensions. Rebuild the offline viewer and GLB after every geometry change.
