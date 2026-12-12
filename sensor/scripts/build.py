@@ -11,12 +11,12 @@ import numpy as np
 import trimesh as tm
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZES = {"radar-test": [68, 68, 39.0], "base": [152, 171, 85.55], "lid": [126.994, 175.994, 9.2],
-         "base-lora": [152,171,85.55],
+SIZES = {"radar-test": [68, 68, 39.0], "base": [152, 171, 75.9], "lid": [126.994, 175.994, 9.2],
+         "base-lora": [152,171,75.9],
          "gasket": [104, 152, 4], "gasket-closed": [104.457, 152.457, 3.2],
          "bracket": [53, 208, 79], "metal-bracket": [53, 208, 72], "beam": [108, 96.216, 12],
          "beam-15": [108, 70.763, 12], "beam-35": [108, 122.433, 12],
-         "welded-plate": [72,208,8], "plate": [72,208,8], "rail-base": [152,171,85.55]}
+         "welded-plate": [72,208,8], "plate": [72,208,8], "rail-base": [152,171,75.9]}
 BEAMS = {15: "beam-15", 25: "beam", 35: "beam-35"}
 PLATES = {"welded-plate": -111, "plate": -108}
 CENTRES = {"base": (-15, 0), "bracket": (-81.5, 0), "metal-bracket": (-81.5, 0),
@@ -85,9 +85,8 @@ def load(directory):
             skins = mesh.split(only_watertight=False)
             assert all(m.euler_number == 0 for m in skins)
             assert sorted(np.sign(m.volume) for m in skins) == [-1, 1]
-        shoulder = -9.65 if name in {"base", "base-lora", "rail-base", "radar-test"} else 0
         np.testing.assert_allclose(mesh.bounds.mean(axis=0),
-                                   [*CENTRES.get(name, (0, 0)), shoulder + size[2]/2], atol=.002)
+                                   [*CENTRES.get(name, (0, 0)), size[2]/2], atol=.002)
         np.testing.assert_allclose(mesh.extents, size, atol=.002)
         print(f"{name}: {size} mm, {mesh.volume/1000:.2f} cm³")
         parts[name] = mesh
@@ -431,14 +430,19 @@ def check_floor(base):
     # and 5.74 mm corners. Check the material underneath its entire footprint.
     corners_xy = [cylinder(11.6, 0, 2.4, x, y) for x, y in corners(44, 68)]
     shoulder = tm.boolean.difference([tm.util.concatenate(corners_xy).convex_hull,
-                                      cylinder(37.6, -1, 4)])
+                                      cylinder(56, -1, 4)])
     filled(base, shoulder, "full floor outside lens")
-    filled(base, cylinder(37.7, 0, 1.999), "continuous lens web")
+
+
+# Independent nominal heights above the common print plane.
+LENS_EDGE = 9.65
+LENS_FACE = 11.65
+RADAR_SEAT = 34.05
 
 
 def radar_pcb():
-    holes = [cylinder(2.6, 24, 27, x, y) for x, y in corners(15.5, 15.5)]
-    return tm.boolean.difference([box([35, 35, 1.2], [0, 0, 25.0]), *holes])
+    holes = [cylinder(2.6, RADAR_SEAT-1, RADAR_SEAT+2, x, y) for x, y in corners(15.5, 15.5)]
+    return tm.boolean.difference([box([35, 35, 1.2], [0, 0, RADAR_SEAT+.6]), *holes])
 
 
 def check_profile(mesh):
@@ -446,8 +450,10 @@ def check_profile(mesh):
     samples = np.vstack((mesh.vertices, mesh.triangles_center))
     r = np.linalg.norm(samples[:, :2], axis=1)
     z = samples[:, 2]
-    mask = (r < 18.28) & (z < -.001)
-    r, h = r[mask], -z[mask]
+    np.testing.assert_allclose([z.min(), z[r < .01].min()], 0, atol=.001,
+                               err_msg="floor and lens tip must touch the bed")
+    mask = (r < 18.28) & (z < LENS_EDGE)
+    r, h = r[mask], LENS_EDGE-z[mask]
     if len(h) < 1000 or r.max() < 17.9 or r.min() > .01:
         raise ValueError("Incomplete outward lens surface")
     target = 9.65*(1-(np.sqrt(1+2.515*(r/18.3)**2)-1)/(np.sqrt(3.515)-1))
@@ -459,34 +465,46 @@ def check_profile(mesh):
                         (14.561,2.838),(16.815,1.135),(17.942,.189)]:
         distances.append(np.min(np.hypot(r-radius,h-rise)))
     assert max(distances)<.21, distances
-    filled(mesh,cylinder(36.4,0,1.999),"solid web")
-    clear(mesh,cylinder(35.6,2.001,24.39),"clear aperture to bare board")
+    filled(mesh, cylinder(36.4, LENS_EDGE, LENS_FACE-.001), "solid lens web")
+    clear(mesh, cylinder(35.6, LENS_FACE+.001, RADAR_SEAT-.01), "clear aperture to bare board")
+    # The 45° recess flares from Ø36.6 to Ø55.9. Probe both sides of its wall.
+    mouth = tm.creation.revolve([[27.92, 0], [18.32, 9.6], [18.32, 0], [27.92, 0]], sections=192)
+    clear(mesh, mouth, "open flare around lens")
+    ramp = tm.creation.revolve([[28, 0], [31.2, 0], [19.6, 11.6], [16.4, 11.6], [28, 0]], sections=192)
+    filled(mesh, ramp, "continuous wall from floor to lens")
+    land = tm.boolean.difference([cylinder(67.9, 0, 2.39), cylinder(56, -1, 3)])
+    filled(mesh, land, "flat bed contact around recess")
     print(f"Outward rise {h.max():.3f}, fitted mesh error {err:.4f}, section samples within {max(distances):.3f} mm")
 
 
-def check_radar(base, sample):
-    check_floor(base)
+def check_radar(parts):
+    sample = parts["radar-test"]
+    bases = [parts[name] for name in ("base", "base-lora", "rail-base")]
     board = radar_pcb()
-    for part in (base, sample):
+    seat = RADAR_SEAT
+    for part in [sample, *bases]:
         check_profile(part)
         for y in (-18.45,18.45):
-            filled(part,box([4.8,.6,.7],[0,y,2.2]),"continuous clip root")
-        filled(part, cylinder(67.9, 0, 1.999), "solid radar floor")
+            filled(part,box([4.8,.6,.7],[0,y,LENS_FACE]),"continuous clip root")
         clear(part, board, "seated bare radar board")
         for x, y in corners(15.5, 15.5):
-            filled(part, box([2.8, 2.8, .5], [x, y, 24.15]), "radar corner support")
+            filled(part, box([2.8, 2.8, .5], [x, y, seat-.25]), "radar corner support")
         for y in (-17.1, 17.1):
-            blocked(part, box([5, .7, .8], [0, y, 26.35]), "PCB catch")
-        clear(part, box([35.4, 32, 20], [0, 0, 36]), "open side guides")
-        clear(part, box([27, 35.4, 14], [0, 0, 37]), "clear insertion above catches")
+            blocked(part, box([5, .7, .8], [0, y, seat+1.95]), "PCB catch")
+        clear(part, box([35.4, 32, 20], [0, 0, seat+11.6]), "open side guides")
+        clear(part, box([27, 35.4, 14], [0, 0, seat+12.6]), "clear insertion above catches")
     # The only interference during straight insertion may be the snap noses.
-    sweep = box([35.2, 35.2, 54], [0, 0, 51.4])
-    noses = [box([6.1, 2, 4], [0, y, 27.8]) for y in (-17.5, 17.5)]
-    clear(base, tm.boolean.difference([sweep, *noses]), "board insertion")
-    filled(base, sample, "test piece in shell")
-    region = cylinder(67, -10, 32)
-    np.testing.assert_allclose(overlap(base, region), overlap(sample, region),
-                               rtol=0, atol=.01, err_msg="test voids")
+    sweep = box([35.2, 35.2, 78-seat], [0, 0, (78+seat)/2])
+    noses = [box([6.1, 2, 4], [0, y, seat+3.4]) for y in (-17.5, 17.5)]
+    insertion = tm.boolean.difference([sweep, *noses])
+    region = cylinder(67, -1, 40)
+    sample_volume = overlap(sample, region)
+    for base in bases:
+        check_floor(base)
+        clear(base, insertion, "board insertion")
+        filled(base, sample, "test piece in shell")
+        np.testing.assert_allclose(overlap(base, region), sample_volume,
+                                   rtol=0, atol=.01, err_msg="test voids")
     print("Passed integral lens, bare board, clip engagement and solid floor checks.")
 
 
@@ -516,11 +534,11 @@ def check_main_pcb(parts, lid):
 
 
 def check(parts):
-    base, lid = parts["base"], installed_lid(parts["lid"])
+    lid = installed_lid(parts["lid"])
     check_logo(parts,lid)
     check_seal(parts,lid)
     check_main_pcb(parts, lid)
-    check_radar(base, parts["radar-test"])
+    check_radar(parts)
     check_antenna(parts,lid)
     for name in PLATES:
         check_plate(parts, name)

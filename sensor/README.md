@@ -5,7 +5,7 @@
 **Antennas** shows the two radio fittings at the short end.
 **Seal** shows the lid joint closed or lifted. **Open** shows the gasket around the rim.
 **Solar** compares three removable spacer pairs. Download GLB in the viewer saves the selected angle.
-**Lens** looks up at the projecting dome. **Socket** shows the seat and clips. **Section** shows the seated
+**Lens** looks into the recessed dome. **Socket** shows the seat and clips. **Section** shows the seated
 board. **Lift** shows the box removed from its side bracket. The GLB is an
 inspection model. Use the separate STLs below for printing.
 
@@ -18,18 +18,22 @@ The panel travels with the box and tilts independently of the radar.
 
 ## Print the socket first
 
-![Section through both catches, bare radar board in amber, main PCB in green and the integral lens below](images/section.png)
+![Section through both catches, bare radar board in amber, main PCB in green and the lens tip level with the base on the grey bed plane](images/section.png)
 
-![Exterior dome on the trial holder](images/lens.png)
+![Flush lens tip inside the flared recess of the trial holder](images/lens.png)
 
 Start with the [Ø68 trial socket](stl/radar-test.stl). This sample
 repeats the lens, guides, catches and floor from the lower shell. It stays
 out of the finished assembly. The factory holder and lens are absent from
-both the sample and the case. The lens is part of the lower wall. Leave its
-curved surface exposed, with no plastic window underneath. The tip extends
-9.65 mm below the outer floor. Keep the dome off the print bed and avoid
-support scars on both lens surfaces. Choose a process and orientation that
-can reproduce the profile without a flat spot. Check the slicer section.
+both the sample and the case. The integral lens faces down through an
+open, flared recess. Its tip and the flat outer floor both sit at Z = 0.
+There is no second window.
+
+**Print with the floor down and the clips up.** The first layer contacts
+the bed at the centre of the dome and around the recess. Use supports
+under the surrounding curve. The 0.20 mm trial slice makes a roughly
+3 mm contact patch at the tip. Check for bed texture, flattening, support
+scars and trapped support in the groove around the dome before testing.
 
 1. Check a 35 × 35 × 1.2 mm dummy board first. The four corner guides give
    0.30 mm clearance per edge. The two catches overlap the edges by 0.9 mm
@@ -59,14 +63,18 @@ clear aperture. No original lens, threaded body or separate insert is needed.
 | Feature | Nominal CAD value | Basis |
 |---|---:|---|
 | Seat to flat inside face | 22.4 mm | Drawing dimension 22.4 ±0.1, interpreted as the bearing-to-face gap |
-| Dome rise outside | 9.65 mm | Drawing lengths 53.65 − 8.5 − 18.5 − 17 |
+| Rise from shoulder to tip | 9.65 mm | Drawing lengths 53.65 − 8.5 − 18.5 − 17 |
 | Dome diameter | 36.6 mm | Scaled section estimate |
+| Tip above the print bed | 0 mm | Tip tangent to the floor plane |
+| Recess mouth | Ø55.9 mm | 45° flare from the Ø36.6 shoulder to the floor |
 | Edge thickness | 2.0 mm | Scaled section estimate |
 | Centre thickness | 11.65 mm | Rise plus edge thickness |
 
 [The revolved profile](src/radar.scad) follows the **outside** curve in the
-section. The inside face is planar, as drawn. A short transition connects it
-to the surrounding 2.4 mm floor. Using the top half of the raster section
+section. The flat inside face is at Z = 11.65 mm. The 45° wall joins the
+lens to the 2.4 mm floor. Both the lens and the board seat moved up
+9.65 mm together. Check for reflections from the recess and water retained
+around the dome during the ranging trials. Using the top half of the raster section
 (centre at y ≈ 229.5, 330 pixels over 62 mm, shoulder x ≈ 680, tip x ≈ 731),
 the fitted outward depth in mm at radius r is
 
@@ -293,7 +301,7 @@ tracks lack the upper stops needed for the flat plate.
 
 | Part | Quantity | Details |
 |---|---:|---|
-| [Lower shell](stl/base.stl) | 1 | Protect the projecting dome. Use fully solid material throughout the lens. Check support under the two catch noses and lock bore. |
+| [Lower shell](stl/base.stl) | 1 | Print floor down. Support the curved underside. Use fully solid material throughout the lens. Check support under the two catch noses and lock bore. |
 | [Welded plate](fabrication/welded-plate.dxf) | 1 | Flat stock with four M10 × 40 bolts. Check both upper flats. |
 | [Lid](stl/lid.stl) | 1 | Logo down. Four M3 × 10 clamps plus four M3 × 16 solar screws. |
 | [Tube gasket](#wraparound-lid-and-hollow-gasket) | 1 | Endless silicone loop. Reference meshes show both states. |
@@ -302,7 +310,7 @@ tracks lack the upper stops needed for the flat plate.
 
 Trial dimensions are in millimetres. The wall footprint at the rim is 108 × 156.
 The lid spans 127 × 176 including the clamps. The closed case measures
-154.5 × 176 × 88.75 including the lock ear and dome, before screws and fittings. The welded assembly is 54.4 × 208 × 72 before bridge fixings.
+154.5 × 176 × 79.1 including the lock ear, before screws and fittings. The welded assembly is 54.4 × 208 × 72 before bridge fixings.
 ### B14 and B16 mounting check
 
 The submitted B14 (`r2-pcbs` commit `d5084df`) and the 13 December 2026
@@ -318,8 +326,11 @@ down from the top left of the board bounds. The antenna end faces +Y.
 All three base STLs have Ø7 mm seats at Z = 46.7 on this 75 × 97 mm
 pattern. The Ø2.65 mm blind pilots are for tapping M3. Dry-fit the PCB
 and start all four screws loosely before tightening. A nominal Ø3 mm
-shank has only 0.10 mm radial clearance. The radar board sits at Z = 24.4
+shank has only 0.10 mm radial clearance. The radar board sits at Z = 34.05
 on four corner supports. Its two edge clips leave the screw holes unused.
+The bare radar PCB top is at Z = 35.25 mm, leaving 11.45 mm to the main
+PCB underside. Allow for solder tails, components and the wire bend when
+checking the populated boards.
 
 **For B14 tests, leave the pictured battery holder off the board.** Its
 position overlaps the B14 radar connector J6 and other components. The
@@ -348,16 +359,16 @@ a bed edge. Auto-arrange failed to place the lid in the CLI trial.
 |---|---|---|
 | Lid | 127 × 176 × 9.2 | Logo face down and lips up. No supports, skirt or brim. Only 2 mm spare at either end. |
 | Router insert | 80.08 × 88.4 × 1.2 | Flat as supplied, separate from the lid. |
-| Base | 152 × 171 × 85.55 | Rotate 180° about X, rim down and lens up. Normal supports and 3 mm outer brim. |
-| Radar test piece | 68 × 68 × 39 | Lens up with supports and 3 mm outer brim. |
+| Base | 152 × 171 × 75.9 | Floor down as supplied, open rim up. Normal supports and 3 mm outer brim. |
+| Radar test piece | 68 × 68 × 39 | Flat ring down, clips up. Normal supports and 3 mm outer brim. |
 | 15°, 25° or 35° spacer | 108 × 70.76, 96.22 or 122.43 × 12 | Supplied orientation. Print twice at the chosen angle. |
 
 The fit trial used Generic PETG, textured PEI, 0.20 mm layers, four walls,
 no skirt and narrow internal solid infill detection disabled. For the two
 lens parts it used rectilinear support interfaces and 60 top shell layers
 to cover the dome and web. These are slicing checks only. Inspect the
-actual layer preview for a fully solid lens and removable supports inside
-the case. Check the rim and groove for texture or distortion. Test the
+layer preview for a fully solid lens, removable supports under the dome
+and catches, and a clear gasket groove. Test the
 small radar piece before committing to the shell. The 208 mm welded plate
 is metal stock. The silicone loop and solar panel are separate hardware.
 

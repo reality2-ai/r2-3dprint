@@ -1,26 +1,27 @@
 // The lower wall itself is the lens. The flat face is inside, facing
-// the bare board. A single convex surface projects outside the housing.
+// the bare board. The exposed convex surface sits inside a flared recess.
 // Source and limits of the fitted section appear in sensor/README.md.
 radar_size = 35;
 radar_t = 1.2;
 radar_pitch = 31;
-radar_seat = lens_web + radar_gap;
+lens_shoulder = lens_rise;  // crown and surrounding floor share the Z=0 bed plane
+lens_face = lens_shoulder + lens_web;
+radar_seat = lens_face + radar_gap;
+mouth_r = aperture + lens_shoulder; // 45 degree flare to the bed
+ramp_r = mouth_r + floor_t*sqrt(2); // offset by floor thickness normal to slope
 slot = radar_size/2 + .3;
 test_d = 68;
 function sag(r) = lens_rise * (1 - (sqrt(1 + profile_fit*pow(r/aperture,2)) - 1)
                                           / (sqrt(1+profile_fit)-1));
 assert(lens_rise>0 && lens_web>0 && lens_web<=floor_t && aperture<19);
-module lens() {
-    rotate_extrude($fn=192,convexity=4)
-        polygon(concat([[0,eps],[aperture,eps]],
-            [for(i=[72:-1:0]) let(r=aperture*i/72) [r,-sag(r)]]));
-}
+assert(ramp_r < test_d/2);
 
-// The remainder of the enclosure keeps its original 2.4 mm floor.
-// A small ramp outside the clear inner face ties it into the rest of the tray.
+// Carve from below after joining the floor, raised seat and guide roots.
+// The exposed curve runs straight into a flared mouth with no cover.
 module lens_recess() {
-    translate([0,0,lens_web])
-        cylinder(r1=aperture,r2=aperture+floor_t-lens_web+eps,h=floor_t-lens_web+eps,$fn=192);
+    rotate_extrude($fn=192,convexity=4)
+        polygon(concat([[0,-eps],[mouth_r+eps,-eps]],
+            [for(i=[72:-1:0]) let(r=aperture*i/72) [r,lens_shoulder-sag(r)]]));
 }
 
 // Triangular lead-ins on the outside of the +/-Y board edges. Both X edges
@@ -28,12 +29,14 @@ module lens_recess() {
 module board_finger() {
     z = radar_seat + radar_t + 0.25;
     translate([-3,0,0]) rotate([90,0,90]) linear_extrude(6)
-        polygon([[18.1,lens_web-eps],[20.1,lens_web-eps],[20.1,z+3.5],
+        polygon([[18.1,lens_face-1],[20.1,lens_face-1],[20.1,z+3.5],
                  [18.7,z+3.5],[16.6,z+.9],[16.6,z],[18.1,z]]);
 }
 
 module radar_socket() {
-    lens();
+    translate([0,0,floor_t-eps])
+        cylinder(r1=ramp_r-floor_t+eps,r2=ramp_r-lens_face,
+                 h=lens_face-floor_t+eps,$fn=192);
     for (a=[0:90:270]) rotate([0,0,a]) {
         block(14,20,14,20,floor_t-eps,radar_seat);
         block(slot,20,14,20,radar_seat-eps,radar_seat+4);
@@ -44,10 +47,12 @@ module radar_socket() {
 
 module radar_test() {
     difference() {
-        cylinder(d=test_d,h=floor_t,$fn=128);
+        union() {
+            cylinder(d=test_d,h=floor_t,$fn=128);
+            radar_socket();
+        }
         lens_recess();
     }
-    radar_socket();
 }
 
 module radar_unit() {

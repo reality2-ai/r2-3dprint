@@ -1,5 +1,5 @@
 // MarikoNode B16 mechanical fit prototype, millimetres.
-// Board centre = XY origin, +Y toward antenna, Z=0 on outside shoulder. Lens extends down to -9.65.
+// Board centre = XY origin, +Y toward antenna, Z=0 on the flat print bed.
 use <../../router-heltec/src/router_heltec_case.scad>
 
 part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,assembly,exploded,mounted]
@@ -66,7 +66,6 @@ module base(studs=true,wifi=true) {
             difference() {
                 drawn_wall(body,corner,0);
                 drawn_wall(cavity,corner-wall,floor_t);
-                lens_recess();
             }
             radar_socket();
             side_tracks(studs);
@@ -77,6 +76,7 @@ module base(studs=true,wifi=true) {
             four(seat_xy) translate([0,0,floor_t-eps])
                 cylinder(r1=3.5+draft*(seat-floor_t),r2=3.5,h=seat-floor_t+eps);
         }
+        lens_recess();
         for (x=ports) coax(6.5,73,79,x);
         runnel();
         four(post_xy) blind_pilot(height);
