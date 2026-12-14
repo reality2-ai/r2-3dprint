@@ -15,7 +15,7 @@ nozzle, generic PETG, 0.20 mm layers and supports off. Open as projects,
 check your printer and material settings and slice again before printing.
 
 Start with compact-joint-shoe, compact-joint-deck and compact-joint-foot.
-These three samples use about 30 g together. Tap the 2.65 mm pilots M3
+The revised shoe sample uses about 11 g. Tap the 2.65 mm pilots M3
 in the shoe and foot. Leave the larger sockets in the deck smooth.
 Slide both joints together and align their ends. Check that neither
 joint lifts off. Fit the M3 x 18 side screw and M3 x 16 top screw.
@@ -27,15 +27,28 @@ The full deck has stops and its foot sockets match the full spacers.
    antenna-test  LoRa or Wi-Fi fitting
    seat-test     Intact DFRobot SEN0676, gasket and underside locknut
    track-test    Sliding bolt-head fit and the unsupported slot ceiling
-   receiver-test and key-test    Front solar slide and M3 lock, about 14 g
+   receiver-test and key-test    Front solar slide and M3 lock, about 12 g
    Tap the blind receiver pilot M3. Slide the key in from the open end
    and check the lip and the sloping surfaces for sag or binding.
 
 2. Print ONE base, flat floor down. Choose one of these file stems.
-   compact             LoRa and Wi-Fi, solar entry open, two solid spares
-   compact-three       LoRa and Wi-Fi, all three cable entries open
-   compact-lora        LoRa only, solar open, two solid spares
-   compact-lora-three  LoRa only, all three cable entries open
+   compact             LoRa and Wi-Fi, solar entry open, three solid spares
+   compact-four        LoRa and Wi-Fi, all four cable entries open
+   compact-lora        LoRa only, solar open, three solid spares
+   compact-lora-four   LoRa only, all four cable entries open
+
+   All four positions are underneath. The solar inlet is at the antenna
+   end, furthest from the bridge. Use one WISKA EMT 16 LG
+   membrane (10062559) per open hole. Each 16.6 mm bore has a 2 mm seat.
+   Mardag NZ lists EMT16 individually. Allow one for the standard base
+   or four for the all-open base.
+   https://www.mardag.co.nz/product/membrane-push-in-gland-m16-2/
+   In the viewer choose Entries, then Inside to inspect the four seats.
+   Each recess clears the nearest flared PCB post by 4.55 mm in plan.
+   Feed the solar lead up from a drip loop clear of the radar. Route it
+   between the radar and the outer antenna-side PCB post before seating
+   the board. Bring it up around the outer edge to J1. Check the seals
+   with the actual cable before installing electronics.
 
 3. Print ONE compact-lid, logo face down. The optional contrasting logo
    uses the unchanged router insert in router-heltec/stl. Trial fit its
@@ -45,19 +58,26 @@ The full deck has stops and its foot sockets match the full spacers.
    Use eight M3 x 10 screws, four underneath and four at the corners
    from above. The old M3 x 16 screws are too long here.
 
-4. For solar, print ONE each of compact-shoe (antenna end), compact-shoe-m8
-   and compact-carrier. Print TWO matching supports, broad sides down.
+4. For solar, print TWO identical compact-shoe parts and ONE compact-carrier.
+   Print TWO matching supports, broad sides down.
    compact-beam-15 = 15°    compact-beam = 25°    compact-beam-35 = 35°
 
-   Use both new shoes, the ribbed carrier and keyed spacers as a set.
+   Use the matching 76 mm socket spacing on both base and shoes.
+   Both lips are 88 mm long. The 6 mm shelf clears the lid by 3 mm.
+   Fit two matching 63.2 mm high shoes to lower the assembly by 8 mm.
+   If you have the 76 mm base and carrier, replace just the two shoes.
+   Each takes about 43 g PETG and 1 h 46 min without supports.
+   The Wi-Fi centre is at X = -12.25 mm, 1.75 mm closer to LoRa.
+   M8 and LoRa stay in place. Turn the second shoe 180° about vertical.
    Print the carrier flat with ribs upwards. Tap M3 pilots as above,
    including the two blind base lock pilots. Leave the deck untapped.
    Keep the solar cable clear until the slides are seated.
 
-   Lower each shoe 10 mm outboard of the end wall and 14.5 mm forward
-   of its seat. Push inward, then slide towards the bridge to both stops.
+   Lower each shoe 10 mm outside the end wall, 8.25 mm from its seat.
+   Push inward. Slide the antenna shoe towards the bridge and the M8
+   shoe away from it. Seat both legs on each shoe together.
    Fit one M3 x 18 screw per end through the lower leg into the base.
-   Slide the carrier under both 97 mm lips towards the bridge, bevels
+   Slide the carrier under both 88 mm lips towards the bridge, bevels
    leading. Stop at the shoulders. Fit one M3 x 18 through each upper
    shoe into the matching socket. The deck stays in this orientation.
 
@@ -66,15 +86,19 @@ The full deck has stops and its foot sockets match the full spacers.
    Left    Slide from the antennas towards M8, low ends leading.
    Right   Slide from the antennas towards M8, high ends leading.
    Use one M3 x 16 per low foot into the carrier after full engagement.
-   No M4 nuts, M4 x 20 or M4 x 25 bolts are used in these joints.
 
-   Turn the panel with the spacers. Check the clearance to the bridge,
-   antennas, lid, cable loop, driver and all screw tips. The trial panel
-   is 180 x 200 x 6 with a centre lead and 48 x 141 mm threaded pattern.
-   Four M4 x 12 low heads assume 4 mm usable thread in the backing.
-   Confirm the real panel mounting points first. Do not drill the cells.
-   For removal, disconnect the lead, remove the panel and fully extract
-   each pair of retainers before sliding that part out in reverse order.
+   Print ONE compact-p105-frame and TWO identical compact-p105-rail
+   pieces. Keep the diagonal rail orientation and no brim. Replace the
+   older frame and split rails together. Slide the empty frame onto both
+   top dovetails. Fit an M3 x 16 recessed screw into each spacer from
+   above (P105 > Frame locks). Fit the rails to the panel and
+   slide them on as a unit. See P105 mounting.md for the fitting sequence.
+   Support the panel and disconnect the lead before undoing the two
+   M3 x 12 side screws. Withdraw the panel with the rails still fitted.
+   Alternatively, support the whole assembly, disconnect and free the lead,
+   then remove only the two upper M3 x 18 screws at the shoe centres.
+   Slide the carrier with panel and supports 150 mm away from the bridge.
+   Both shoes stay on the case. See Remove and Exploded > Solar mount.
 
 5. Optional B16 battery holder pieces are in battery-holder/stl.
    Leave this holder off B14 boards because it obstructs J6.
@@ -112,8 +136,10 @@ are separate purchases.
 To edit the compact enclosure open sensor/src/compact.scad in OpenSCAD.
 Keep the folders together so the logo and insert references resolve.
 For part exports use base, lid, beam, beam-15, beam-35, port-test,
-antenna-test, radar-test, track-test, shoe, shoe-m8, carrier, key-test,
-receiver-test, joint-shoe, joint-deck or joint-foot as the part parameter. For the mounted preview
+antenna-test, radar-test, track-test, shoe, carrier, key-test,
+receiver-test, joint-shoe, joint-deck or joint-foot as the part parameter.
+Use p105-frame for the one-piece P105 frame and
+p105-rail for the diagonal rail. For the mounted preview
 set solar_turn to 0, -90 (M8) or 90 (antennas) and panel_tilt to 15, 25 or 35.
 The case source also supports the older bare-board design. The print
 files supplied here are for the compact case with the factory radar only.

@@ -8,6 +8,10 @@ before adding the solar panel. The base prints flat with the radar removed.
 
 ![Complete case with 25° panel and both antennas](images/compact-assembled.png)
 
+[Exploded assembly](view/MarikoNode-73.html#Exploded) · [Solar mount only](view/MarikoNode-73.html#SolarExploded) · [Remove the complete carrier](view/MarikoNode-73.html#Remove)
+
+![Enclosure parts and solar assembly in two separate stacks](images/compact-exploded.png)
+
 ## Enclosure and bridge mount
 
 The lid has a bevel around the flat logo face and a smaller bevel on the skirt.
@@ -82,11 +86,55 @@ The shell simulation excludes the plate and its anchors.
 
 ![Two pressure strips and four gold nuts on the welded bracket](images/compact-bracket.png)
 
+## Underside cable entries
+
+[Standard floor](view/MarikoNode-73.html#Lens) · [Four membranes](view/MarikoNode-73.html#Entries) · [Solar lead to J1](view/MarikoNode-73.html#Wiring)
+
+The four seats form a 30 × 114 mm rectangle centred on the radar.
+The outward wall is continuous. With the radar axis as the origin,
++X points away from the bridge and +Y towards the antennas.
+
+| Entry | X, Y (mm) | Standard base | Four-entry base |
+| --- | --- | --- | --- |
+| Solar, antenna end · outer side | +15, +57 | Open | Open |
+| Spare, antenna end · bridge side | −15, +57 | Solid | Open |
+| Spare, M8 end · outer side | +15, −57 | Solid | Open |
+| Spare, M8 end · bridge side | −15, −57 | Solid | Open |
+
+![Four floor membranes around the factory radar with the solar entry in gold](images/compact-entries.png)
+
+Use [Entries → Inside](view/MarikoNode-73.html#EntryClearance) to inspect the
+four seats beside the PCB posts. Each recess centre is 24.05 mm from its
+nearest post centre. The 12.5 mm recess radius and 7 mm flared foot radius
+leave 4.55 mm between their edges in plan.
+
+![Four membrane seats and the flared PCB posts viewed from inside](images/compact-clearance.png)
+
+Each Ø16.6 mm opening takes one [WISKA EMT 16 LG](https://www.wiska.com/en/30/pde/10062559/emt-16-lg.html)
+membrane from below. The Ø25 mm recess on the inside leaves a flat 2 mm
+seat. Leave unused pads solid. To add a sensor later, empty the case and
+use the small underside centre mark to open only the required pad.
+Remove burrs and check that the flange sits flat.
+
+In New Zealand, [Mardag lists EMT16 individually](https://www.mardag.co.nz/product/membrane-push-in-gland-m16-2/).
+Its [datasheet](https://www.mardag.co.nz/wp-content/uploads/2024/02/EMT16-DS.pdf)
+identifies WISKA QUIXX EMT 16 LG, part **10062559**. Allow one per standard
+base or four per four-entry base. [WISKA Australia](https://www.wiskaaustralia.com.au/contact.html)
+is another contact for stock enquiries.
+
+Route the solar cable down the outside, below the inlet, then up into
+the membrane so water can drip off at the low point. Keep it clear of
+the radar face. Feed the free end before fitting the PCB. Pass it between
+the radar and the outer antenna-side post, then up beside the PCB to J1.
+Check the actual bend radius, strain relief and seals before installation.
+
+![Trial route from the floor around the board edge to J1, with the PCB hidden](images/compact-wiring.png)
+
 ## Wiring from above
 
 ![Open case with the M8 lead on the left and both antenna leads on the right](images/compact-access.png)
 
-All three cable centres sit 49.5 mm above the floor, **7.2 mm above the PCB top**.
+The M8 and both antenna centres remain 49.5 mm above the floor, **7.2 mm above the PCB top**.
 The orange stubs show 10 mm of M8 lead and 12 mm of each antenna lead.
 The nominal M8 barrel ends 11.8 mm from the pack. Check that the leads can turn
 alongside it before securing the battery. The CAD checks allow an
@@ -131,12 +179,12 @@ external hexes and 6 mm of exposed M8 thread. Check the actual thread reach.
 
 ## Test prints and hardware
 
-- [M8 socket test](print/compact-port-test.3mf) · [STL](stl/compact-port-test.stl) · about 48 minutes and 9 g of PETG.
+- [M8 socket test](print/compact-port-test.3mf) · [STL](stl/compact-port-test.stl) · about 50 minutes and 10 g of PETG.
   Print upright on its foot. This is a section of the compact end wall
   including the upper rim. Fit the actual socket, seal and nut. Check
   that the hex holds, the plug can tighten fully without touching the
   plastic and the seal seats evenly. Inspect the bridge under the rim.
-- [Antenna test](print/compact-antenna-test.3mf) · [STL](stl/compact-antenna-test.stl) · about 48 minutes and 9 g of PETG.
+- [Antenna test](print/compact-antenna-test.3mf) · [STL](stl/compact-antenna-test.stl) · about 50 minutes and 10 g of PETG.
   The same sample fits both antenna types. Try each pigtail and check
   that the antenna screws fully home and pivots clear of the rim.
 - [Radar seat test](print/compact-seat-test.3mf) · [STL](stl/compact-seat-test.stl) · about 34 minutes.
@@ -171,12 +219,41 @@ the former M3 × 16 screws in these holes.
 ![End shoes secured below the lid on the compact case](images/compact-slides.png)
 
 The two keyed shoes transfer load into four receivers on the case walls.
-The carrier sits above the lid, with its support plane 29 mm above the
-logo face. Its footprint is 160 × 176 mm. The panel is still a trial
-180 × 200 × 6 mm rectangle with a centred cable exit. The antenna and
-M8 sockets have not moved. The assembly requires the revised compact
-base with end sockets. Use both new shoes, the ribbed carrier and the keyed
-spacers as a set. The previous lid, logo insert and plate still fit.
+The carrier underside sits 9 mm above the closed lid. Its support plane is
+21 mm above the logo face. Its footprint is 160 × 176 mm. The [Voltaic P105](p105.md) fits
+in a one-piece printed frame. Its underside slides onto two 78 mm
+dovetails on the new tilt spacers. Two identical full-length rails secure the panel
+without using its mounting holes. [See the fitting sequence](view/MarikoNode-73.html#P105).
+
+![Slide-in P105 frame and two M3 release screws](images/compact-p105.png)
+
+| Upper mount | A1 mini project | Mesh |
+| --- | --- | --- |
+| One-piece frame | [3MF](print/compact-p105-frame.3mf) | [STL](stl/compact-p105-frame.stl) |
+| Edge rail, print twice | [3MF](print/compact-p105-rail.3mf) | [STL](stl/compact-p105-rail.stl) |
+
+![Fit the same rail to each long edge](images/compact-p105-edge-rails.png)
+![Slide the panel and both rails onto the frame together](images/compact-p105-slide-panel.png)
+
+**Use the matching base and print the same shoe twice.** The four socket
+centres are at X = ±38 mm. The outer edges stop 0.75 mm before the end
+walls start to curve. Each 10 mm leg has a 7.6 mm key offset towards its closed stop.
+
+The 6 mm green shelf clears the lid by 3 mm. It matches the upper lip
+over its full 88 mm length and 17.8 mm depth. Both shoes are 8 mm shorter,
+lowering the carrier, tilted supports and panel together. For a base with
+76 mm socket spacing, print only the two revised shoes. The carrier,
+locks and tilted supports still fit. Each shoe takes about 43 g of PETG
+and 1 h 46 min on the A1 mini without supports. Check that the shelves
+stay clear of the lid on the printed case before tightening the locks.
+
+[Inspect the bare sockets](view/MarikoNode-73.html#Sockets)
+
+![Inset sockets on the flat part of the end wall](images/compact-sockets.png)
+
+M8 and LoRa stay at X = −20 and +20 mm respectively. Wi-Fi moves 1.75 mm
+towards LoRa to X = −12.25 mm. All three stay at Z = 49.5 mm. Keep the
+lid, logo insert, bridge plate, ribbed carrier and P105 spacers. Check the socket spacing before using an older base.
 
 | Print one of each | A1 mini project | Mesh |
 | --- | --- | --- |
@@ -185,11 +262,10 @@ spacers as a set. The previous lid, logo insert and plate still fit.
 | Trial shoe lip | [3MF](print/compact-joint-shoe.3mf) | [STL](stl/compact-joint-shoe.stl) |
 | Trial carrier | [3MF](print/compact-joint-deck.3mf) | [STL](stl/compact-joint-deck.stl) |
 | Trial dovetail foot | [3MF](print/compact-joint-foot.3mf) | [STL](stl/compact-joint-foot.stl) |
-| Antenna end shoe | [3MF](print/compact-shoe.3mf) | [STL](stl/compact-shoe.stl) |
-| M8 end shoe | [3MF](print/compact-shoe-m8.3mf) | [STL](stl/compact-shoe-m8.stl) |
+| Reversible end shoe, print twice | [3MF](print/compact-shoe.3mf) | [STL](stl/compact-shoe.stl) |
 | Ribbed carrier | [Carrier](print/compact-carrier.3mf) | [STL](stl/compact-carrier.stl) |
 
-The receiver and key samples use about 14 g combined. Tap the blind
+The receiver and key samples use about 12 g combined. Tap the blind
 Ø2.65 pilot M3. Slide the key in from the open end, with the wide end
 inside the channel. Check the return lip, the sloping faces and the
 M3 × 18 lock screw for fit without forcing. Check the steep lower
@@ -199,7 +275,7 @@ edge for curl or droop. The sample covers the front key only.
 
 ![Three interlocking printed samples with both M3 retainers](images/compact-joints.png)
 
-Print the three **compact-joint** samples first, about 30 g in total.
+Print the three **compact-joint** samples first. The new shoe sample uses about 11 g.
 They reproduce a 32 mm length of each joint in its production print
 orientation. The deck sample has one lock socket relocated along the
 channel so both retainers fit in the short section. Both ends of each
@@ -220,13 +296,16 @@ sample are open. Only the full parts have travel stops.
 1. Close and test the lid independently. Tap the blind M3 base pilots
    outside the gasket, the upper shoe pilots and the low-end foot pilots.
    Leave the carrier untapped. Print the carrier flat, ribs upwards.
-2. Fit one shoe to each end. With the locking leg furthest from the
-   bridge, lower each shoe about 10 mm outside the end wall and 14.5 mm
-   away from the bridge. Move inward, slide towards the bridge to the
-   stops and secure each lower leg with an M3 × 18 into the case.
+2. Turn the second shoe 180° about the vertical axis. Start 10 mm outside
+   the end wall with both keys 8.25 mm short of their seats. Move inward,
+   then slide the **antenna shoe towards the bridge** and the **M8 shoe
+   away from the bridge**. Each shoe has two legs that slide together.
+   Fit one M3 × 18 through each lower locking leg into the case.
+   Check the slide with your actual connectors. The nominal gap to the
+   Ø24 mm Wi-Fi coupling envelope is 0.5 mm at the start of travel.
 3. Keep the panel and cable out of the slide path. Feed the carrier
    towards the bridge from the open side, chamfered edges first.
-   Both 97 mm lips must engage. Seat both stops, then fit one M3 × 18
+   Both 88 mm lips must engage. Seat both stops, then fit one M3 × 18
    through the centre of each upper shoe into the carrier. The side
    pockets have vertical play so the lips engage before the shafts.
 4. Print a matching pair of spacers on their broad faces. Each foot
@@ -237,19 +316,27 @@ sample are open. Only the full parts have travel stops.
    the slope. Slide to both blind ends. Fit one M3 × 16 from above
    through each low foot into the corresponding smooth socket.
 5. Facing the bridge, **Left** slopes to M8 and **Right** slopes to the
-   antennas. The side positions bring the long panel edge within 11 mm
-   of the bridge plane on the welded plate, before clamp take-up, or 8 mm on the alternative tapped plate.
-   Check actual protrusions and cable access. The viewer uses a 4 mm
-   lead with a service loop under the carrier. Verify bend radius, strain
-   relief and slack at the real panel exit before fixing the panel.
-6. Confirm the actual threaded backing and use the 48 × 141 mm panel
-   pattern with four M4 × 12 low heads from below only if the panel
-   accepts 4 mm of thread. Keep screws clear of cells. Trial fit the driver.
-   Reverse the sequence for service. The lid stays closed during panel changes.
+   antennas. Keep the P105 junction box outboard in all three positions.
+6. Slide the empty frame over both upper dovetails. Fit one recessed
+   **M3 × 16 into the top of each spacer**. [Inspect the frame locks](view/MarikoNode-73.html#FrameLocks).
+   Fit the two edge rails to the panel, slide them onto the frame together
+   and secure with two M3 × 12 side screws. See the [P105 guide](p105.md).
 
-The solar kit uses four M3 × 18 and two M3 × 16 retainers plus the four
-panel screws. The former M4 × 25 and M4 × 20 bolts and eight captive nuts
-are omitted. The M3 screws still resist forces along the rails.
+![Recessed screws between frame and spacers](images/compact-frame-locks.png)
+
+### Service options
+
+Support the assembly and disconnect the solar lead first. Free the cable
+from its route or disconnect an external plug so it cannot pull on the seal.
+
+- **Panel only** — undo both M3 × 12 side screws. Slide the panel and rails
+  out together, leaving the frame on its supports.
+- **Whole solar assembly** — remove the M3 × 18 from the centre of each
+  upper shoe. Leave both lower M3 × 18 screws in place. Slide the carrier,
+  supports, frame and panel 150 mm away from the bridge as a unit.
+  Both shoes stay on the enclosure. [See removal](view/MarikoNode-73.html#Remove).
+
+![Complete carrier withdrawn from both shoes](images/compact-solar-removal.png)
 
 The upper assembly is a prototype. Retention, bolt preload, cyclic loads,
 the actual supporting structure and the seal need physical checks. See
@@ -268,16 +355,16 @@ the actual supporting structure and the seal need physical checks. See
 
 ## Base options
 
-The standard base leaves the two spare membrane pads solid. The three-entry
-version needs membranes in all three holes.
+The standard base leaves all three spare membrane pads solid. The four-entry
+version needs membranes in all four holes.
 
 | Membrane openings | LoRa and Wi-Fi | LoRa only |
 | --- | --- | --- |
 | Solar only | [3MF](print/compact.3mf) · [STL](stl/compact.stl) | [3MF](print/compact-lora.3mf) · [STL](stl/compact-lora.stl) |
-| All three | [3MF](print/compact-three.3mf) · [STL](stl/compact-three.stl) | [3MF](print/compact-lora-three.3mf) · [STL](stl/compact-lora-three.stl) |
+| All four | [3MF](print/compact-four.3mf) · [STL](stl/compact-four.stl) | [3MF](print/compact-lora-four.3mf) · [STL](stl/compact-lora-four.stl) |
 
 Open the 3MF as a project and slice for the A1 mini with the floor down.
-The standard base estimate is 320 g of generic PETG and 12 h 22 min at
+The standard base estimate is 313 g of generic PETG and 12 h 2 min at
 0.20 mm layers with a 0.4 mm nozzle and supports off. Inspect the track
 ceilings, connector recesses and overhangs before assembly.
 
@@ -288,10 +375,16 @@ shared STLs. The OpenSCAD entry point is [compact.scad](src/compact.scad).
 Run from the repository root.
 
 ```sh
+python3 sensor/scripts/p105.py
 python3 sensor/scripts/compact.py
 python3 sensor/scripts/compact.py --check-only
 sh sensor/scripts/preview/pack.sh --compact
 ```
+
+The reference mesh in view/Voltaic-P105-R7.glb comes from the manufacturer's
+[R7 model](https://voltaicsystems.com/content/P105_3D.stp). Regenerate with
+`python3 sensor/scripts/p105_step.py P105_3D.stp` using gmsh and networkx.
+The import checks the exact STEP revision before using its solid order.
 
 The 3MF projects are separate snapshots. Replace their meshes and reslice
 after changing the geometry.

@@ -1,0 +1,174 @@
+"""Voltaic P105 R9C panel and slide-in frame. Coordinates in mm on the beam tops."""
+from itertools import product
+from pathlib import Path
+import os
+import subprocess
+import tempfile
+
+import numpy as np
+import trimesh as tm
+
+import build as b
+
+# Compact case. The 6 mm shoe shelf clears the 73 mm lid by 3 mm.
+DECK_Z = 73 + 3 + 6
+SUPPORT_Z = DECK_Z + 12
+PANEL_DATUM = SUPPORT_Z + 33
+CENTRE = np.array([18.,0.])
+HOLES = [CENTRE+xy for xy in [*product((-103.6,103.6),(-66.6,66.6)),
+                               (0,-67.6),(0,67.6)]]
+
+
+def printed(name):
+    return tm.load_mesh(b.ROOT/'stl'/f'compact-p105-{name}.stl')
+
+
+def adapter():
+    m=printed('frame')
+    m.apply_transform(np.diag([1,-1,-1,1]))
+    return m.apply_translation([0,0,14])
+
+
+def rail(side):
+    # Undo the diagonal, outside-face-down print pose. The second rail is
+    # the first turned 180 degrees about the panel centre, not mirrored.
+    m=printed('rail')
+    m.apply_transform(tm.transformations.rotation_matrix(-np.pi/4,[0,0,1]))
+    m.apply_translation([0,0,-91.5])
+    m.apply_transform(tm.transformations.rotation_matrix(np.pi/2,[1,0,0]))
+    m.apply_translation([0,0,23.8])
+    m.apply_transform(np.diag([side,side,1,1]))
+    return m.apply_translation([*CENTRE,0])
+
+
+def transform(angle,heading):
+    # Change the tilt axis without swinging the long edge across the bridge.
+    a=np.radians(angle)
+    t=tm.transformations.rotation_matrix(np.radians(heading),[0,0,1])
+    mat=t @ tm.transformations.rotation_matrix(a,[0,1,0]) @ t.T
+    mat[2,3]=PANEL_DATUM+90*np.sin(a)
+    return mat
+
+
+def fit(part,angle,heading=0):
+    return part.copy().apply_transform(transform(angle,heading))
+
+
+def rounded(width,height,r,z0,z1):
+    points=[[x+r*np.cos(t),y+r*np.sin(t),z] for x,y,z in
+            product((r-width/2,width/2-r),(r-height/2,height/2-r),(z0,z1))
+            for t in np.linspace(0,2*np.pi,33)]
+    return tm.convex.convex_hull(np.array(points))
+
+
+def rim():
+    # Nominal finished dimensions, including laminate. Ø3 EVA at the face.
+    blank=rounded(223,148,12.7,22,25.6).apply_translation([*CENTRE,0])
+    cuts=[b.cylinder(3,21,27,*p) for p in HOLES]
+    cuts.extend(b.cylinder(4,21,24,*p) for p in HOLES)
+    return tm.boolean.difference([blank,*cuts])
+
+
+REFERENCE = b.ROOT/'view/Voltaic-P105-R7.glb'
+
+
+def export_reference(board,cells,jbox):
+    np.testing.assert_allclose(board.extents,[221,146,2],atol=.005)
+    for xy in HOLES:
+        b.clear(board,b.cylinder(3.94,21,25,*xy),'P105 STEP alignment')
+    ref=tm.Scene()
+    for name,mesh in [('Board',board),('Cells',cells),('Junction',jbox)]:
+        ref.add_geometry(mesh.apply_scale(.001),node_name=name,geom_name=name)
+    ref.export(REFERENCE,include_normals=False)
+
+
+def display_parts():
+    source=tm.load_scene(REFERENCE).geometry
+    # Display the R7 cells at the surface of the 3.6 mm datasheet envelope.
+    top=tm.boolean.intersection([rim(),b.box([230,160,1.6],[18,0,24.8])])
+    yield 'Board',source['Board'].apply_scale(1000),'202934'
+    yield 'Skin',top,'263042'
+    yield 'Cells',source['Cells'].apply_scale(1000).apply_translation([0,0,1.6]),'294866'
+    yield 'Junction',source['Junction'].apply_scale(1000),'42494b'
+    yield 'Adapter',adapter(),'428486'
+    yield 'RailRF',rail(1),'28515d'
+    yield 'RailM8',rail(-1),'28515d'
+    yield 'Bolts',fasteners(),'d1d8de'
+
+
+def junction():
+    return b.box([30,30,5],[53,0,19.5])
+
+
+def side_pair(profile):
+    return tm.util.concatenate([b.end_axis(profile.copy(),18+24*side,10,side) for side in (-1,1)])
+
+
+def fasteners():
+    # Opposite corners give the screwdriver a straight approach past the antennas.
+    return side_pair(tm.util.concatenate([b.cylinder(2.6,79.5,87),
+        b.cylinder(3,87,91.5),b.cylinder(5.5,91.5,94.5)]))
+
+
+def beam_bolts():
+    # Show the tapped portion at pilot diameter for the interference gauges.
+    return tm.util.concatenate([item for y in (-70.5,70.5) for item in (
+        b.cylinder(2.6,-6.5,6,-18,y),b.cylinder(3,6,9.5,-18,y),
+        b.cylinder(5.5,9.5,12.5,-18,y))])
+
+
+def cable(angle,heading,solar):
+    # Pass over the outer crossbar, with a drip loop at the floor.
+    local=[[120,0,-12],[120,0,20],[68.1,0,20]]
+    path=tm.transform_points(local,transform(angle,heading))
+    return b.lead([(*solar,0),(*solar,-17),(52,57,-17),(128,25,-17),
+                   (128,0,34),*path])
+
+
+def check_plate(plate):
+    assert plate.is_volume and plate.body_count==1
+    np.testing.assert_allclose(plate.bounds,[[-84,-87,0],[84,87,14]],atol=.001)
+    rails=[rail(s) for s in (-1,1)]
+    pins=fasteners()
+    skin=rim().apply_translation([0,0,.002])
+    vendor=[m for n,m,_ in display_parts() if n in ('Junction','Board','Cells','Skin')]
+    # R9C outline +1 mm, datasheet thickness +0.5 mm. Lift just off the seat.
+    maximum=rounded(224,149,12.7,22.01,26.11).apply_translation([*CENTRE,0])
+    parts=[plate,*rails,pins]
+    for i,part in enumerate(parts):
+        for other in parts[:i]:
+            b.clear(part,other,'P105 frame hardware')
+        for panel in (skin,junction(),maximum,*vendor):
+            b.clear(part,panel,'P105 panel seating')
+    for side,r in zip((-1,1),rails):
+        b.blocked(r.copy().apply_translation([0,0,1]),plate,'runner lift')
+        b.blocked(r.copy().apply_translation([0,1.5*side,0]),plate,'lateral capture')
+        b.blocked(skin.copy().apply_translation([0,0,1.3]),r,'panel uplift')
+        for dx in (-2.5,2.5):
+            b.blocked(skin.copy().apply_translation([dx,0,0]),r,'end return')
+        b.blocked(r.copy().apply_translation([1,0,0]),pins,'release screw')
+        b.blocked(r.copy().apply_translation([-2,0,0]),plate,'rear stop')
+        for distance in (1,5,12,25):
+            b.clear(r.copy().apply_translation([0,distance*side,0]),maximum,'edge loading')
+        for dx in [1,12,40,90,135,155,200,265]:
+            b.clear(r.copy().apply_translation([dx,0,0]),plate,'runner insertion')
+    b.clear(plate,b.box([300,31,5.4],[188,0,19.3]),'junction box slide path')
+    print('P105 frame, rail insertion, stops, lift capture and release screws passed.')
+
+
+def build_frame():
+    with tempfile.TemporaryDirectory() as folder:
+        for name in ('frame','rail'):
+            file=Path(folder)/f'compact-p105-{name}.stl'
+            subprocess.run([os.getenv('OPENSCAD','openscad'),'--hardwarnings','-D',
+                            f'part="p105-{name}"','-o',file,
+                            b.ROOT/'src/compact.scad'],check=True)
+            mesh=tm.load_mesh(file)
+            assert mesh.is_volume and mesh.body_count==1
+            assert max(mesh.extents)<180 and abs(mesh.bounds[0,2])<.001
+            mesh.export(b.ROOT/'stl'/file.name)
+    check_plate(adapter())
+
+
+if __name__=='__main__':
+    build_frame()

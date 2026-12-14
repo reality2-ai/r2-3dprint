@@ -9,20 +9,26 @@ import numpy as np
 import trimesh as tm
 
 import build as b
+import p105
 from build import box, cylinder, clear, filled, blocked, ROOT
 
-BASES = ("base", "base-lora", "base-three", "base-lora-three")
+BASES = ("base", "base-lora", "base-four", "base-lora-four")
 FILES = {key: "compact"+key[4:] for key in BASES}
-FILES.update({key: "compact-"+key for key in ["lid","carrier","shoe","shoe-m8","key-test","receiver-test",
+FILES.update({key: "compact-"+key for key in ["lid","carrier","shoe","key-test","receiver-test",
                   "joint-shoe","joint-deck","joint-foot", *b.BEAMS.values()]})
 FILES.update({"port-test": "compact-port-test", "antenna-test": "compact-antenna-test",
               "track-test": "compact-track-test", "radar-test": "compact-seat-test"})
 RIM = 69.8
 PCB = 40.7
 PORT = 49.5
-CONNECTORS = (("M8",-20,-1), ("LoRa",20,1), ("WiFi",-20,1))
+WIFI_X = -12.25
+RECEIVER_X = 38
+SHOE_TRAVEL = 8.25
+CONNECTORS = (("M8",-20,-1), ("LoRa",20,1), ("WiFi",WIFI_X,1))
 DROP = 4.4
 LOCK_Z = 7
+SOLAR = (15,57)
+ENTRIES = (SOLAR, (-15,57), (15,-57), (-15,-57))
 # Offsets from the common hardware models, relative to the same floor plane.
 TOP_SHIFT = RIM - b.RIM
 BOARD_SHIFT = PCB - 46.7
@@ -32,13 +38,23 @@ def shift(mesh, dz, dy=0):
     return mesh.copy().apply_translation([0, dy, dz])
 
 
-def radio_port(mesh, side):
-    return shift(mesh, PORT-b.PORT_Z, side)
+def radio_port(mesh, name):
+    # The shared fittings are drawn at the tall enclosure's coordinates.
+    dx = WIFI_X-b.ANTENNAS["WiFi"][0] if name=="WiFi" else 0
+    return advance(mesh,dx,-1 if name=="M8" else 1,PORT-b.PORT_Z)
+
+
+def membrane(xy):
+    # WISKA envelope. The flange seats against the underside at Z = 0.
+    return tm.boolean.union([cylinder(16,0,9.5,*xy),cylinder(21,-1.5,0,*xy)])
 
 
 def harness():
     plug = shift(b.harness()[0], BOARD_SHIFT)
-    wire = b.lead([(54,40.9),(47,40.9),(46.5,46),(38,59),(-30.5,59),(-30.5,51.3)])
+    # Pass between the radar and antenna-side post, then up the outer PCB edge.
+    y = b.J1[1]
+    wire = b.lead([(*SOLAR,0),(*SOLAR,23),(47,y,23),(47,y,46),
+                   (38,y,59),(-30.5,y,59),(*b.J1,51.3)])
     return plug, wire
 
 
@@ -68,12 +84,12 @@ def load(directory):
         m = tm.load_mesh(directory/(filename+".stl"))
         if not m.is_volume or m.body_count != 1:
             raise ValueError(filename+" must be a single watertight solid")
-        size = {"joint-shoe":[32,26,23.5], "joint-deck":[32,27,12],"joint-foot":[32,11,12],
-                "key-test":[10.6,30.2,18.1],"receiver-test":[20,17,52],
-                "carrier":[160,176,20],"shoe":[106,71.2,23.5],"shoe-m8":[106,71.2,23.5],
-                "lid": [127,176,9.2], "beam": [106,94.246,12],
-                "beam-15": [106,71.806,12], "beam-35": [106,116.838,12],
-                "port-test": [32,18.79,36], "antenna-test": [32,18.79,36],
+        size = {"joint-shoe":[32,20,17.8], "joint-deck":[32,27,12],"joint-foot":[32,11,12],
+                "key-test":[10,30.2,18.1],"receiver-test":[20,17,52],
+                "carrier":[160,176,20],"shoe":[88,63.2,18.1],
+                "lid": [127,176,9.2], "beam": [106,97.956,12],
+                "beam-15": [106,77.183,12], "beam-35": [106,116.906,12],
+                "port-test": [32,21.29,36], "antenna-test": [32,21.29,36],
                 "track-test": [17,34,62.6], "radar-test": [76,76,4]}.get(key, [152,177,RIM])
         np.testing.assert_allclose(m.extents,size,atol=.002)
         np.testing.assert_allclose(m.bounds[0,2],0,atol=.002)
@@ -173,20 +189,33 @@ def check(parts):
     radar = cylinder(70,5,32)
     clear(radar,shift(pcb,-2.5),"board leads above radar")
     plug,wire = harness()
-    for item in (plug,wire,shift(b.membrane(26.25),TOP_SHIFT)):
-        for obs in (pcb,pack,lid,gasket,screws):
+    for item in (plug,wire,*map(membrane,ENTRIES)):
+        for obs in (pcb,pack,lid,gasket,screws,radar):
             clear(item,obs,"solar harness")
     for key in BASES:
         case = parts[key]
+        # The end walls turn into the corner radii at |X| = 44.
+        # Check the full receiver outline below the lid on all four corners.
+        vx,vy,vz = case.vertices.T
+        for sx in (-1,1):
+            for sy in (-1,1):
+                edge = sx*vx[(sx*vx>32.5)&(sy*vy>78)&(vz<61)]
+                np.testing.assert_allclose([edge.min(),edge.max()],
+                                           [RECEIVER_X-5.25,RECEIVER_X+5.25],atol=.002)
+                assert edge.max()<44
         # Compare the actual end walls with the print samples above their feet.
-        # The LoRa and Wi-Fi holes are mirror images across the centreline.
+        # Re-centre the same antenna coupon on each of the two radio axes.
         for name,x,side in CONNECTORS:
             if name=="WiFi" and "lora" in key:
                 continue
             sample = parts['port-test' if side<0 else 'antenna-test'].copy()
-            sample.apply_transform(np.diag([-x/20,-side,1,1]))
+            sample.apply_transform(np.diag([-np.sign(x),-side,1,1]))
             sample.apply_translation([x,side*78,RIM-36])
             zone = box([27.9,22.8,34],[x,side*78.5,RIM-16.9])
+            if name=="WiFi":
+                # The nearby lid screw and groove are fixed to the shell.
+                # Compare the seat from the inner clamping face outwards.
+                zone = b.end_axis(cylinder(20.9,76.61,80.01),x,PORT,side)
             section = tm.boolean.intersection([case,zone])
             # Allow for STL rounding when moving the sample back onto the case.
             delta = section.volume + b.overlap(sample,zone) - 2*b.overlap(sample,section)
@@ -198,17 +227,25 @@ def check(parts):
         filled(case,trial,"reinforced radar land")
         filled(case,b.ring(22.3,27.7,RIM-4.2,RIM-3.21),"continuous gasket floor")
         if 'lora' in key:
-            filled(case,b.end_axis(cylinder(8,75,77),-20,PORT),"blank Wi-Fi position")
+            filled(case,b.end_axis(cylinder(8,75,77),WIFI_X,PORT),"blank Wi-Fi position")
         for _,m,_ in hardware():
             clear(case,m,"installed radar")
         for x,y in b.PCB_MOUNTS.values():
             clear(case,cylinder(2.62,PCB-9.9,PCB+.1,x,y),"board pilot")
             filled(case,annulus(6.9,3.8,PCB-.1,PCB).apply_translation([x,y,0]),"board seat")
         for y in b.ENTRIES:
-            if y==26.25 or key.endswith("-three"):
-                clear(case,shift(b.membrane(y),TOP_SHIFT),"membrane")
+            filled(case,b.across(24,51,53.4,y,40.9),"closed former side seat")
+        for xy in ENTRIES:
+            filled(case,annulus(24.9,16.63,.001,1.999).apply_translation([*xy,0]),
+                   "2 mm membrane seat")
+            clear(case,cylinder(24.95,2.001,10,*xy),"snap lip clearance")
+            clear(case,cylinder(21,-2,-.001,*xy),"flat outer seat")
+            if xy==SOLAR or key.endswith("-four"):
+                clear(case,cylinder(16.54,-1,3,*xy),"floor bore")
+                clear(case,membrane(xy),"floor membrane")
             else:
-                filled(case,shift(b.across(16.7,52,53.64,y),TOP_SHIFT),"spare pad")
+                filled(case,cylinder(16.7,.36,1.999,*xy),"solid spare pad")
+                clear(case,cylinder(.25,-.1,.15,*xy),"underside drill mark")
         for x,y in b.CLAMPS:
             clear(case,cylinder(6.1,-25,RIM-9,x,y),"lid driver")
         for radio,x,side in CONNECTORS:
@@ -235,7 +272,7 @@ def check(parts):
             turned = b.hex_prism(corners,79,80,angle=0)
             blocked(case,b.end_axis(turned,x,PORT,side),radio+" anti-rotation")
             fittings = [b.m8_fitting(land)] if service else b.antenna(radio,land)
-            installed = [radio_port(o,side) for o in fittings]
+            installed = [radio_port(o,radio) for o in fittings]
             # Fit bulkheads after the PCB. Their tails overhang the edges.
             blocked(installed[0],insertion,radio+" insertion order")
             if not service:
@@ -243,7 +280,7 @@ def check(parts):
             for m in [exit_path,plug_space,*installed]:
                 for obstacle in (case,lid,gasket,pcb,pack,screws):
                     clear(m,obstacle,key+" "+radio)
-        print("Passed",key,"ports, lid, fasteners, wiring, PCB, pack and factory radar gauges.")
+        print("Passed",key,"floor entries, ports, lid, fasteners, wiring, PCB, pack and factory radar gauges.")
     # Shared checks expect the taller lid plane. Translate the installed
     # geometry together, leaving the original print meshes untouched.
     common = parts.copy()
@@ -254,7 +291,7 @@ def check(parts):
     check_mount(parts)
 
 
-RISE = 29
+RISE = p105.SUPPORT_Z - 73
 TURNS = (0,90,-90)
 
 
@@ -268,13 +305,13 @@ def corner_screws():
 
 
 def shoe(parts, side):
-    m = parts['shoe' if side==1 else 'shoe-m8'].copy()
+    m = parts['shoe'].copy()
     m.apply_transform(tm.transformations.rotation_matrix(np.pi/2,[1,0,0]))
     return turn(shift(m,0,99),0 if side==1 else 180)
 
 
 def deck(parts):
-    return shift(parts['carrier'],90)
+    return shift(parts['carrier'],p105.DECK_Z)
 
 
 def m3_head(seat):
@@ -286,16 +323,17 @@ def m3_head(seat):
 def slide_lock(side):
     # Ø2.6 root is a gauge for the threaded portion of the M3 × 18.
     return b.end_axis(tm.boolean.union([cylinder(2.6,81,89),cylinder(3,88.55,99),
-                                      m3_head(99)]),43.5,57.5,side)
+                                      m3_head(99)]),side*RECEIVER_X,57.5,side)
 
 
 def deck_locks(feet=False):
     """M3 retainers, with a 2.6 mm thread root through the tapped part."""
     if feet:
-        pin=tm.boolean.union([cylinder(3,92,96.8),cylinder(2.6,96.8,108),m3_head(108)])
+        seat=p105.SUPPORT_Z+6
+        pin=tm.boolean.union([cylinder(3,seat-16,seat-11.2),cylinder(2.6,seat-11.2,seat),m3_head(seat)])
         return tm.util.concatenate([pin.copy().apply_translation([46.5,y,0]) for y in [-70.5,70.5]])
     pin=tm.boolean.union([cylinder(3,81,88.2),cylinder(2.6,88.2,99),m3_head(99)])
-    return tm.util.concatenate([b.end_axis(pin.copy(),0,94,s) for s in (-1,1)])
+    return tm.util.concatenate([b.end_axis(pin.copy(),0,p105.DECK_Z+4,s) for s in (-1,1)])
 
 
 def advance(m,x=0,y=0,z=0):
@@ -304,10 +342,10 @@ def advance(m,x=0,y=0,z=0):
 
 def joint_samples(parts):
     runner=advance(parts['joint-shoe'].copy().apply_transform(
-        tm.transformations.rotation_matrix(np.pi/2,[1,0,0])),0,99,78)
-    ring=advance(parts['joint-deck'],0,74.5,90)
+        tm.transformations.rotation_matrix(np.pi/2,[1,0,0])),0,99,p105.DECK_Z-6)
+    ring=advance(parts['joint-deck'],0,74.5,p105.DECK_Z)
     foot=advance(parts['joint-foot'].copy().apply_transform(
-        tm.transformations.rotation_matrix(-np.pi/2,[1,0,0])),0,64.5,108)
+        tm.transformations.rotation_matrix(-np.pi/2,[1,0,0])),0,64.5,p105.SUPPORT_Z+6)
     return runner,ring,foot
 
 
@@ -327,10 +365,13 @@ def check_joint_samples(parts):
         blocked(a,shift(bearing,1),'sample unfastened uplift')
 
 
+WITHDRAWAL = 150  # mm outboard, leaving both shoes on the case
+
+
 def check_deck(tray,shoes,fittings):
     locks=deck_locks()
     # Installed from the open side, with the loose cable below the tray.
-    for dx in [0,.2,*range(1,137,3)]:
+    for dx in [0,.2,*range(1,WITHDRAWAL,3),WITHDRAWAL]:
         m=advance(tray,dx)
         for ob in [*shoes,*fittings]:
             clear(m,ob,f'carrier travel at {dx} mm')
@@ -338,11 +379,14 @@ def check_deck(tray,shoes,fittings):
     clear(shift(tray,.5),locks,'lower lip engages before screw')
     blocked(advance(tray,1),locks,'carrier withdrawal stop')
     for side,runner in zip((-1,1),shoes):
+        # The thinner lower ledge still seats the full 88 mm rail.
+        filled(runner,box([87.9,6.6,4.4],[0,side*84.6,p105.DECK_Z-2.25]),'lower bearing ledge')
+        blocked(runner,shift(tray,-.1),'carrier supported without retainer')
         clear(runner,shift(tray,.49),'carrier lift clearance')
         blocked(runner,shift(tray,.55),'lip holds without retainer')
         blocked(runner,advance(tray,-.1),'carrier end stop')
         for ob in fittings:
-            clear(ob,b.end_axis(cylinder(7,99,190),0,94,side),'carrier lock driver')
+            clear(ob,b.end_axis(cylinder(7,99,190),0,p105.DECK_Z+4,side),'carrier lock driver')
 
 
 def check_support(beam,rotation,ring,locks,shoes,fittings):
@@ -362,17 +406,6 @@ def check_support(beam,rotation,ring,locks,shoes,fittings):
             clear(m,ob,f'foot travel at {d} mm')
 
 
-def panel_wire(angle):
-    # Centre exit on the trial panel. Turn in the gap under the carrier,
-    # with the external drip loop separate from the removable hardware.
-    z = 102+33+90*np.sin(np.deg2rad(angle))
-    wire=b.lead([(54,40.9),(64,40.9),(76,16),(96,16),(96,81),(72,81),
-                 (16,81),(0,81),(0,108),(0,z)])
-    v=wire.vertices
-    v[:,1]-=26.25*np.clip((72-v[:,0])/56,0,1)*np.clip((v[:,2]-55)/20,0,1)
-    return wire
-
-
 def check_solar(parts):
     case=parts['base']
     lid=shift(b.installed_lid(parts['lid']),TOP_SHIFT)
@@ -381,70 +414,132 @@ def check_solar(parts):
     check_joint_samples(parts)
     anchors=deck_locks()
     shoes=[shoe(parts,s) for s in (-1,1)]
-    coupon=parts['receiver-test'].copy().apply_translation([42,80,10])
+    coupon=parts['receiver-test'].copy().apply_translation([RECEIVER_X,80,10])
     key=parts['key-test'].copy().apply_transform(tm.transformations.rotation_matrix(np.pi/2,[1,0,0]))
-    key.apply_translation([43.3,99,32.8])
-    filled(case,tm.boolean.intersection([coupon,box([18,12,48],[42,83,37])]),'socket coupon')
+    key.apply_translation([RECEIVER_X,99,32.8])
+    filled(case,tm.boolean.intersection([coupon,box([18,12,48],[RECEIVER_X,83,37])]),'socket coupon')
     filled(shoes[1],key,'front key coupon')
     clear(key,coupon,'slider sample')
     clear(coupon,slide_lock(1),'trial stop pilot')
     blocked(shift(key,1),coupon,'trial uplift')
-    fittings=[radio_port(b.m8_fitting(2.4),-1)]
+    fittings=[radio_port(b.m8_fitting(2.4),"M8")]
     for radio in b.ANTENNAS:
-        fittings.extend(radio_port(p,1) for p in b.antenna(radio,2.4))
+        fittings.extend(radio_port(p,radio) for p in b.antenna(radio,2.4))
     for _,x,s in CONNECTORS:
         fittings.append(b.end_axis(cylinder(24,80.01,125),x,PORT,s))
+    # Disconnect the lead and remove only the two carrier locks. The shell,
+    # lid, both shoes, side locks and connected antennas remain in place.
+    # All the moving parts sit above the horizontal elbows. Sweep the
+    # full Ø14 vertical whip envelopes back along the withdrawal axis.
+    whip_sweeps=[]
+    for name,x,side in CONNECTORS:
+        if name!='M8':
+            height=b.ANTENNAS[name][1]
+            whip_sweeps.append(box([14+WITHDRAWAL,14,height],
+                                   [x-WITHDRAWAL/2,119,PORT+height/2]))
     check_deck(tray,shoes,fittings)
+    assert tray.bounds[0,0]+WITHDRAWAL > max(m.bounds[1,0] for m in shoes)
+    for ob in (case,cover,slide_lock(-1),slide_lock(1)):
+        for dx in range(0,WITHDRAWAL+1,3):
+            clear(advance(tray,dx),ob,'carrier removal')
     print('Passed assembly slides, free lift and both lower rail stops.')
     for side,runner in zip((-1,1),shoes):
         lock=slide_lock(side)
+        # The shelf passes over the lid, while the two legs straddle it.
+        shelf=runner.vertices[np.abs(runner.vertices[:,1])<88.5]
+        np.testing.assert_allclose(shelf[shelf[:,2]>62,2].min()-lid.bounds[1,2],3,atol=.001)
         clear(case,lock,'blind side lock')
         clear(runner,lock,'M3 lock shank')
         clear(shift(runner,.7),lock,'key seats before lock shank')
-        blocked(runner.copy().apply_translation([1,0,0]),lock,'stop withdrawal')
-        blocked(case,runner.copy().apply_translation([-.25,0,0]),'closed slide end')
+        blocked(advance(runner,side),lock,'stop withdrawal')
+        blocked(case,advance(runner,-.25*side),'closed slide end')
         blocked(case,shift(runner,1),'uplift shoulder')
         blocked(case,shift(runner,0,2*side),'dovetail return')
         for ob in [runner,cover,case,*fittings]:
             clear(anchors,ob,'M3 carrier locks')
             clear(tray,ob,'independent carrier')
         for ob in fittings:
-            clear(ob,b.end_axis(cylinder(7,99,180),43.5,57.5,side),'lock driver')
-        # Lower outboard, push inward, then slide 14.5 mm towards the bridge.
-        path=[(14.5,10,z) for z in (80,50,30,20,10,5)]
-        path.extend((14.5,y,0) for y in range(10,0,-1))
-        path.extend((x,0,0) for x in np.linspace(14.5,0,30))
+            clear(ob,b.end_axis(cylinder(7,99,180),RECEIVER_X*side,57.5,side),'lock driver')
+        # Slide in opposite directions to clear the Ø24 plug gauges.
+        # Only the upper carrier always enters from the outboard side.
+        path=[(SHOE_TRAVEL,10,z) for z in (80,50,30,20,10,5)]
+        path.extend((SHOE_TRAVEL,y,0) for y in range(10,0,-1))
+        path.extend((x,0,0) for x in np.linspace(SHOE_TRAVEL,0,30))
         for x,y,z in path:
-            step=runner.copy().apply_translation([x,y*side,z])
+            step=runner.copy().apply_translation([x*side,y*side,z])
             for obstacle in [case,cover,*fittings]:
                 clear(step,obstacle,f'slide {side} at {x},{y},{z}')
+    plate=p105.adapter()
+    p105.check_plate(plate)
+    panel,box_back,screws = p105.rim(),p105.junction(),p105.fasteners()
+    step_box=next(m for n,m,_ in p105.display_parts() if n=='Junction')
+    rails=tm.util.concatenate([p105.rail(1),p105.rail(-1)])
     for angle in b.BEAMS:
-        wire=panel_wire(angle)
         plane=lambda m: shift(b.inclined(m,angle),TOP_SHIFT+RISE)
-        panel=plane(box([180,200,6],[0,0,3]))
         beams=[shift(b.beam_mesh(parts,y,angle),RISE) for y in (-70.5,70.5)]
-        for beam,y in zip(beams,(-70.5,70.5)):
-            np.testing.assert_allclose(beam.bounds[0,2],97,atol=.001)
-            clear(beam,shift(panel,.002),'panel seat')
-            for x in (-24,24):
-                clear(beam,plane(cylinder(4.5,-11,1,x,y)),'M4 panel bolt')
-                clear(beam,plane(cylinder(8,-12,-8.01,x,y)),'M4 panel head')
-                filled(beam,plane(box([2,4,.5],[x+5,y,-.35])),'panel land')
-        for ob in [tray,cover,case,*shoes,anchors]:
-            clear(wire,ob,'solar harness')
+        for beam in beams:
+            np.testing.assert_allclose(beam.bounds[0,2],p105.SUPPORT_Z-5,atol=.001)
         for rotation in TURNS:
             bolts=turn(deck_locks(True),rotation)
             supports=[turn(beam,rotation) for beam in beams]
+            wire=p105.cable(angle,rotation,SOLAR)
+            hardware=turn(plane(p105.beam_bolts()),rotation)
+            mount,skin,jbox,pins=[p105.fit(m,angle,rotation) for m in (plate,panel,box_back,screws)]
+            frame=p105.fit(rails,angle,rotation)
+            for ob in [tray,cover,case,*shoes,anchors,*fittings,cylinder(76,-22,0),mount,skin,pins,hardware,frame]:
+                clear(wire,ob,'P105 lead')
+            # Both M3 heads must be accessible before the panel slides on.
+            for y in (-70.5,70.5):
+                tool=turn(plane(cylinder(6,12.51,135,-18,y)),rotation)
+                for ob in [mount,*fittings,*supports]:
+                    clear(tool,ob,'driver for recessed frame lock')
+            clear(hardware,mount,'M3 frame lock sockets')
+            clear(hardware,frame,'frame hardware')
+            driver=p105.fit(p105.side_pair(cylinder(8,94.6,205)),angle,rotation)
+            for ob in [*fittings,*shoes,wire,case,cover,tray,*supports]:
+                clear(driver,ob,'P105 release screw access')
+            # Retract along the tilted channels. Slide from the accessible
+            # outboard edge or M8 end. Lock the frame before loading the panel.
+            mat=p105.transform(angle,rotation)[:3,:3]
+            along=mat@np.array([1,0,0] if not rotation else [0,-1,0])
+            normal=mat[:,2]
+            locked=mount.copy().apply_translation(along*.85+normal*.01)
+            blocked(locked,hardware,'frame cannot run past screws')
+            for ob in (skin,pins,jbox,p105.fit(step_box,angle,rotation)):
+                for m in [hardware,*supports]:
+                    clear(m,ob,'P105 to beam assembly')
+            for support in supports:
+                clear(support,hardware,'M3 key pilot')
+                clear(support,frame,'edge rails')
+                blocked(support,mount.copy().apply_translation(normal*1.3),'upper dovetail uplift without screws')
+                for step in (0,12,55,95,145):
+                    moving=mount.copy().apply_translation(along*step+normal*.01)
+                    clear(support,moving,'frame slides over both upper dovetails')
             for support,y in zip(supports,(-70.5,70.5)):
                 check_support(support,rotation,tray,bolts,shoes,fittings)
-                driver=turn(cylinder(7,108.1,207,46.5,y),rotation)
+                driver=turn(cylinder(7,p105.SUPPORT_Z+6.1,207,46.5,y),rotation)
                 clear(support,driver,'foot driver before panel fitting')
                 clear(support,wire,'lead past support')
             clear(bolts,wire,'lead past feet')
-            for m in [turn(panel,rotation),*supports,bolts]:
+            # Sweep the whole empty frame from the free end, then the
+            # long-edge runners and panel outboard. Include both antenna whips.
+            sweep=box([313,174,14],[72.5,0,7]) if not rotation else box([168,319,14],[0,-72.5,7])
+            loading=box([474,184,30.6],[138,0,15.3])
+            for envelope in (sweep,loading):
+                path=p105.fit(envelope,angle,rotation)
+                for ob in [tray,*shoes,*fittings,box([50,450,500],[-133,0,180])]:
+                    clear(path,ob,'P105 insertion path')
+            for m in [mount,skin,jbox,p105.fit(step_box,angle,rotation),pins,hardware,*supports,bolts,frame]:
+                assert m.bounds[0,2]>max(PORT+12,cover.bounds[1,2],case.bounds[1,2])
+                for sweep in whip_sweeps:
+                    clear(m,sweep,'antenna during loaded carrier withdrawal')
+                for runner in shoes:
+                    if m.bounds[0,2]<=runner.bounds[1,2]:
+                        for dx in range(0,WITHDRAWAL+1,3):
+                            clear(advance(m,dx),runner,'loaded carrier withdrawal')
                 for ob in [tray,anchors,*shoes,cover,*fittings,box([50,450,500],[-133,0,180])]:
                     clear(m,ob,f'{angle}° tilt at {rotation}°')
-            print(f'Passed {angle}° tilt at {rotation}° with sealed lid, sockets, wire and bridge.')
+            print(f'Passed P105 {angle}° tilt at {rotation}° with sealed lid, sockets, wire, bridge and loaded carrier withdrawal.')
 
 
 def main():

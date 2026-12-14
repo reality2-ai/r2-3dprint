@@ -1,0 +1,72 @@
+module p105_head(x,length) {
+    yz_profile(x,length,[[-3.4,-.5],[3.4,-.5],[3.4,1],[6,3.6],
+                         [6,6],[-6,6],[-6,3.6],[-3.4,1]]);
+}
+module p105_track(x,length) {
+    yz_profile(x,length,[[-3.85,-1],[3.85,-1],[3.85,.8],[6.4,3.35],
+                         [6.4,6.45],[-6.4,6.45],[-6.4,3.35],[-3.85,.8]]);
+}
+// P105 R9C, long dimension outboard. Print the frame with the panel face down.
+// Both in-plane headings share one ring and the same keyed spacer pair.
+// One rail turned end-for-end fits the opposite edge.
+module p105_sides() {
+    for(a=[0,180]) translate([18,0,0]) rotate([0,0,a]) translate([-18,0,0]) children();
+}
+module p105_frame() {
+    difference() {
+        linear_extrude(14) difference() {
+            offset(r=3) square([162,168],center=true);
+            offset(r=12) square([92,92],center=true);
+        }
+        for(a=[0,90]) rotate([0,0,a]) for(y=[-70.5,70.5]) {
+            translate([0,y,0]) p105_track(-90,180);
+            for(x=a==0?[-18]:[-18,18]) translate([x,y,0]) {
+                translate([0,0,5]) cylinder(d=3.6,h=10);
+                translate([0,0,9.5]) cylinder(d=6.6,h=5);
+            }
+        }
+        for(s=[-1,1]) scale([1,s,1])
+            yz_profile(-47,133,[[80,-1],[88,-1],[88,5],[84,5],[80,9]]);
+        // External M3 stops. Keep the pilot clear of the beam slot.
+        p105_sides() translate([42,87,10]) rotate([-90,0,0]) blind_pilot(0,9.6);
+    }
+}
+
+// Print with the uninterrupted outer wall on the bed. Each lip grows
+// vertically. Only the short hook needs a 45-degree transition.
+module p105_rail() {
+    difference() {
+        union() {
+            block(-98.5,134.5,87.4,91.5,17,30.6);
+            block(-98.5,134.5,63,88,17,22);
+            block(-98.5,134.5,75.2,88,21,27.5);
+            block(-98.5,134.5,68,88,26.6,30.6);
+            for(x=[-98.5,131]) block(x,x+3.5,54,88,17,30.6);
+            // Capture both shoulders along 129.2 mm. Leave clear ends
+            // so the complete rail fits diagonally on the A1 mini.
+            translate([0,91.5,0]) rotate([90,0,0]) linear_extrude(4.1)
+                polygon([[-63,17.5],[-46.6,.4],[82.6,.4],[99,17.5]]);
+            yz_profile(-46.6,129.2,[[80.5,.4],[89,.4],[89,4.5],
+                                     [83.9,4.5],[80.5,7.9]]);
+        }
+        translate([42,92,10]) rotate([90,0,0]) cylinder(d=3.6,h=6);
+    }
+}
+module p105_print_rail() {
+    rotate([0,0,45]) translate([0,0,91.5]) rotate([-90,0,0])
+        translate([-18,0,-23.8]) p105_rail();
+}
+module p105_plate(turn) {
+    color("Teal") p105_frame();
+    color("DarkSlateGray") p105_sides() p105_rail();
+    color("Silver") {
+        rotate([0,0,turn]) for(y=[-70.5,70.5]) translate([-18,y,9.5]) {
+            cylinder(d=5.5,h=3);
+            translate([0,0,-16]) cylinder(d=3,h=16);
+        }
+        p105_sides() translate([42,91.5,10]) rotate([-90,0,0]) retainer(12,4.5);
+    }
+    color("MidnightBlue") translate([18,0,22]) linear_extrude(3.6)
+        offset(r=12.7) square([197.6,122.6],center=true);
+    color("DimGray") translate([38,-15,17]) cube([30,30,5]);
+}

@@ -230,7 +230,7 @@ the backing and tool access with the real panel. Keep fasteners clear of cells.
 
 Use **one [WISKA QUIXX EMT 16 LG, part 10062559](https://www.wiska.com/en/30/pde/10062559/emt-16-lg.html)
 per open hole**. The TPE membrane is separate hardware.
-[Electric Automation Network](https://www.electricautomationnetwork.com/en/wiska/emt-16-10062559-wiska-membrane-spout-tpe-ral-7035-m16) lists single units. Confirm NZ shipping. WISKA specifies
+[Mardag NZ](https://www.mardag.co.nz/product/membrane-push-in-gland-m16-2/) lists the membrane individually as EMT16. WISKA specifies
 a 2 mm wall, Ø16–17.2 mm drilling, Ø21 mm outside diameter and a 1–9 mm
 cable. The CAD uses a Ø16.6 mm hole. The manufacturer's IP66 rating
 applies to the component. Test the printed enclosure separately.

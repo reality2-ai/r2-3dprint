@@ -1,64 +1,81 @@
 // Compact only. X is the direction of travel. The four side sockets
 // terminate outside the dry wall and below the removable skirt.
-slide_x = [-56,38];
-slide_span = 11;
+// Match all four receiver outlines. Keep a 0.75 mm reveal before
+// the end-wall tangent even at the bottom of the draft.
+slide_outer = body.x/2-corner-.75;
+slide_span = 8;
+slide_stop = 2.5;
+slide_inner = slide_outer-slide_span-slide_stop;
+slide_x = [-slide_outer+slide_stop,slide_outer-slide_span];
+slide_lock_x = (slide_outer+slide_inner)/2;
+slide_leg_w = slide_outer-slide_inner-.5;
+slide_key_w = slide_span-.4;
+assert(slide_inner>=32.75, "Leave clearance for the Ø24 couplings");
 module yz_profile(x,span,points) {
     translate([x,0,0]) multmatrix([[0,0,1,0],[1,0,0,0],[0,1,0,0],[0,0,0,1]])
         linear_extrude(span) polygon(points);
 }
 module slide_sockets() {
-    for(s=[-1,1], x=slide_x) scale([1,s,1]) {
-        // Gusset each receiver into the wall at the corner column.
+    for(s=[-1,1], x=slide_x) scale([s,s,1]) {
+        // Carry the entire foot down the flat of the wall.
         hull() {
-            block(x<0?-48:35,x<0?-41:47,76.1,77,10,60);
-            block(x-3.5,x+slide_span,79.5,88.5,25,62);
+            block(x-slide_stop,x+slide_span,76.1,77,10,60);
+            block(x-slide_stop,x+slide_span,79.5,88.5,25,62);
         }
     }
 }
 module slide_cuts() {
-    for(s=[-1,1]) scale([1,s,1]) {
+    for(s=[-1,1]) scale([s,s,1]) {
         for(x=slide_x) yz_profile(x,16,[[80.5,29],[84.4,29],[84.4,38],
             [90,38],[90,54.5],[80.5,45]]);
-        // Blind tapped stop above the front socket. No bore into the box.
-        translate([43.5,89,57.5]) rotate([-90,0,0]) blind_pilot(0,9);
+        // Blind tapped stop above one socket. No bore into the box.
+        translate([slide_lock_x,89,57.5]) rotate([-90,0,0]) blind_pilot(0,9);
     }
 }
 
-// Local +Y face on the print bed. Use the mirrored print at the other end
-// so both stops face the bridge.
-deck_z = 90;
+// Print local +Y down. The two lower slides enter from opposite directions
+// to pass the bulkheads. Both upper lips still accept the carrier from +X.
+shelf_t = 6;
+shelf_gap = 3; // lowest surface of the shelf above the closed lid
+deck_z = height+lid_t+shelf_gap+shelf_t;
 deck_t = 12;
-deck_rise = deck_z+deck_t-73;
+deck_rise = deck_z+deck_t-(height+lid_t);
 module solar_shoe() {
     difference() {
         union() {
             // Close the 0.5 mm running gap only at the lock screw.
-            translate([43.5,88.5,57.5]) rotate([-90,0,0]) cylinder(d=8,h=1);
-            // Each 97 mm rail captures one deck edge. The flat underside
+            translate([slide_lock_x,88.5,57.5]) rotate([-90,0,0]) cylinder(d=8,h=1);
+            // Each centred 88 mm rail captures one deck edge. The flat underside
             // bears on the shelf before the inclined faces can cam apart.
-            yz_profile(-53,97,[[88.4,89],[99,89],[99,104],[81.2,104],
-                               [81.2,100],[84.8,100],[88.4,96.4]]);
-            // Bridge over the lid and the four screw heads.
-            translate([0,0,78]) linear_extrude(12)
-                offset(r=3) translate([-53,78.5]) square([100,17.5]);
+            translate([0,0,deck_z]) yz_profile(-44,88,
+                [[88.4,-1],[99,-1],[99,14],[81.2,14],
+                 [81.2,10],[84.8,10],[88.4,6.4]]);
+            // The 6 mm shelf ends flush with the 88 mm upper keeper.
+            // Bevel the lower edge without changing the carrier seat.
+            translate([0,0,deck_z]) yz_profile(-44,88,
+                [[81.2,0],[81.2,1.5-shelf_t],[82.7,-shelf_t],
+                 [99,-shelf_t],[99,0]]);
             for(x=slide_x) {
-                w=x<0?9.2:10.6;
-                yz_profile(x,w,[[80.9,32.8],[84.1,38.5],[90,38.5],[90,53.8],[80.9,44.7]]);
+                // Keep both legs centred on their receivers. Only the
+                // sliding keys need to be offset to clear the stops.
+                leg = (x<0 ? -1 : 1)*slide_lock_x - slide_leg_w/2;
+                w=slide_leg_w;
+                yz_profile(x,slide_key_w,[[80.9,32.8],[84.1,38.5],[90,38.5],[90,53.8],[80.9,44.7]]);
                 // Rounded foot and wide shoulder at the crossbar.
                 translate([0,99,0]) rotate([90,0,0]) linear_extrude(10)
                     offset(r=2) offset(delta=-2) union() {
-                        translate([x,38.5]) square([w,51.5]);
+                        translate([leg,38.5]) square([w,deck_z-38.5]);
                         hull() {
-                            translate([x,63]) square([w,5]);
-                            translate([x<0?x:19,79]) square([x<0?30:29.6,11]);
+                            translate([leg,63]) square([w,5]);
+                            translate([x<0?leg:leg+w-26,deck_z-5]) square([26,5]);
                         }
                     }
             }
         }
         // Let the case keys rise to their seats before the shaft takes load.
-        hull() for(z=[56.5,57.5]) translate([43.5,101,z]) rotate([90,0,0]) cylinder(d=3.6,h=15);
+        hull() for(z=[56.5,57.5]) translate([slide_lock_x,101,z]) rotate([90,0,0]) cylinder(d=3.6,h=15);
         // Tap the shoe only. The full screw tip enters the deck socket.
-        translate([0,99,94]) rotate([-90,0,0]) blind_pilot(0,12);
+        translate([0,99,deck_z+4]) rotate([-90,0,0]) blind_pilot(0,12);
     }
 }
 
@@ -114,10 +131,10 @@ module retainer(length,tapped) {
     }
 }
 module cartridge() {
-    for(s=[-1,1]) scale([1,s,1]) {
+    for(s=[-1,1]) scale([s,s,1]) {
         color("Teal") solar_shoe();
-        translate([0,99,94]) rotate([-90,0,0]) retainer(18,10.8);
-        translate([43.5,99,57.5]) rotate([-90,0,0]) retainer(18,10.6);
+        translate([0,99,deck_z+4]) rotate([-90,0,0]) retainer(18,10.8);
+        translate([slide_lock_x,99,57.5]) rotate([-90,0,0]) retainer(18,10.6);
     }
     color("DarkSlateGray") translate([0,0,deck_z]) carrier();
 }
@@ -125,17 +142,18 @@ module cartridge() {
 // Test both halves in the production print orientations. Only the
 // receiver has a stand-in wall and a small foot for bed adhesion.
 module slide_trial(key) {
+    centre = slide_lock_x;
     if (key)
-        translate([-43.3,-32.8,99]) rotate([-90,0,0]) intersection() {
+        translate([-centre,-32.8,99]) rotate([-90,0,0]) intersection() {
             solar_shoe();
-            block(35,50,80,101,30,63);
+            block(centre-9,centre+9,80,101,30,63);
         }
-    else translate([-42,-80,-10]) {
-        block(32,52,71.5,88.5,10,12);
-        block(33,51,74.5,77,10,62);
+    else translate([-centre,-80,-10]) {
+        block(centre-10,centre+10,71.5,88.5,10,12);
+        block(centre-9,centre+9,74.5,77,10,62);
         intersection() {
             difference() {slide_sockets();slide_cuts();}
-            block(32,52,74,90,9,63);
+            block(centre-10,centre+10,74,90,9,63);
         }
     }
 }
@@ -143,10 +161,10 @@ module slide_trial(key) {
 // A 32 mm stack in production print orientations. Relocate one foot
 // socket along the constant-section channel to fit both locks on the sample.
 module joint_sample(which) {
-    if(which=="joint-shoe") translate([0,-78,99]) rotate([-90,0,0])
+    if(which=="joint-shoe") translate([0,shelf_t-deck_z,99]) rotate([-90,0,0])
         intersection() {
             solar_shoe();
-            block(-16,16,74,100,77,105);
+            block(-16,16,74,100,deck_z-shelf_t-1,deck_z+15);
         }
     if(which=="joint-deck") translate([0,-74.5,0]) difference() {
         intersection() {

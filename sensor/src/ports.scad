@@ -13,9 +13,13 @@ radio_depth = 1.6;
 m8_x = -20;
 // WISKA EMT 16 LG (10062559). The TPE membrane is a bought part.
 entry_bore = 16.6;
-entry_z = compact ? 40.9 : 59;
+entry_z = 59; // side entries on the taller bare-board case
 solar_y = 26.25; // opposite J1 on both B14 and B16
 pad_y = [-47,-17];
+solar_xy = [15,57]; // compact floor, +Y towards the antennas
+// Mirror the inlet about both axes to keep one seat in each quadrant.
+spare_xy = [for (sx=[-1,1], sy=[-1,1]) if (sx<0 || sy<0)
+    [sx*solar_xy.x, sy*solar_xy.y]];
 port_z = compact ? 49.5 : 61.5;  // shared centre height above the print bed
 port_shift = compact ? 1 : 0;
 port_land = compact ? 2.4 : 4;
@@ -101,20 +105,38 @@ module end_port(service,cut) {
 // Start the section inside the foot to avoid coincident bottom faces.
 module compact_port_test(service) {
     translate([-m8_x,78,36-height]) intersection() {
-        rotate([0,0,service ? 0 : 180]) base();
+        rotate([0,0,service ? 0 : 180]) base(wifi=false);
         block(m8_x-16,m8_x+16,-90,-67,height-35,height+1);
     }
     block(-16,16,-8,8,0,2);
 }
 
-// The +X wall faces away from the bridge. Leave the spare seats
-// undrilled by default, with a shallow centre mark outside.
+// Keep the bed face flush. Relieve only the inside of the 2.4 mm floor
+// for the 2 mm membrane grip. Blind pads get a small external drill mark.
+module floor_entry(open) {
+    translate([0,0,2]) cylinder(d=25,h=floor_t-2+eps);
+    translate([0,0,-eps])
+        if (open) cylinder(d=entry_bore,h=floor_t+2*eps);
+        else cylinder(d1=.7+2*eps,d2=0,h=.35+eps);
+}
+
 module wall_ports(radios, cut=false, spares=false) {
-    for (y=concat([solar_y],pad_y))
+    if (compact) {
+        if (cut) {
+            translate(solar_xy) floor_entry(true);
+            for (xy=spare_xy) translate(xy) floor_entry(spares);
+        }
+    } else for (y=concat([solar_y],pad_y))
         translate([body.x/2,y,entry_z]) rotate([0,0,-90])
             membrane_seat(cut, y==solar_y || spares);
     translate([m8_x,-body.y/2,port_z]) rotate([0,0,180]) end_port(true,cut);
     for (x=radios) translate([x,body.y/2,port_z]) end_port(false,cut);
+    // Where the Wi-Fi relief meets the lid driver bore, a thin wedge of
+    // the flare starts in mid-air. Trim just that outer quadrant and
+    // restore the round bore at 45° below the screw head bearing face.
+    if (compact && cut && len(radios)>1)
+        translate([0,86,0]) rotate([90,0,0]) linear_extrude(4.5)
+            polygon([[-3.35,57],[0,57],[0,60.6],[-1.15,60.6],[-3.35,58.4]]);
 }
 
 // Print upright on the foot to reproduce the horizontal holes in the shell.

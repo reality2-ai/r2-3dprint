@@ -120,10 +120,13 @@ def uplift(nodes,h):
     assert all(a.sum()>=4 for a in [eye,upper,lower,slot])
     fixed=np.stack([upper|lower,slot,eye],axis=1)
     # Model pressure on each of the four socket roofs as distributed
-    # resultants. Match all moments including the asymmetric X pattern.
+    # resultants. Match all moments at the four actual key seats.
     pads=[]
-    for rx,sy in product([-51,43],[-1,1]):
-        pad=(np.abs(x-rx)<4.8)&(np.abs(y-sy*84.5)<3.6)&(np.abs(z-(np.abs(y)-35.5))<h*.83)
+    # Each key sits against its own closed stop. The opposite shoe
+    # rotates 180 degrees, swapping the offsets of the two contact strips.
+    for centre,sy in product([-36.95,39.05],[-1,1]):
+        rx=centre*sy
+        pad=(np.abs(x-rx)<3.7)&(np.abs(y-sy*84.5)<3.6)&(np.abs(z-(np.abs(y)-35.5))<h*.83)
         assert pad.sum()>=4
         pads.append(pad)
     centres=np.array([nodes[p].mean(0) for p in pads])
@@ -162,19 +165,22 @@ def local_conditions(nodes,h,part,angle):
         force[bore,2] = -50/bore.sum()
     elif part=='shoe':
         # Print coordinates (X, height, 99 - |Y|). Restrain the original
-        # case-side keys. Apply vertical load to the 97 mm return lip.
-        root=(z>11)&(z<18.5)&(np.abs(y-(63.8-z))<=h*.85)&((x<-46)|(x>38))
-        lip=(x>=-53)&(x<=44)&(abs(y-100)<h*.55)&(z>=14.3)&(z<=17.8)
+        # case-side keys. Apply vertical load to the 88 mm return lip.
+        keys=(abs(x+36.95)<3.8)|(abs(x-39.05)<3.8)
+        root=(z>11)&(z<18.5)&(np.abs(y-(63.8-z))<=h*.85)&keys
+        # Reference the rail top so the loading follows the shortened legs.
+        rail_top=y.max()
+        lip=(abs(x)<=44)&(abs(y-(rail_top-4))<h*.55)&(z>=14.3)&(z<=17.8)
         assert lip.sum()>30
         force[lip,1]=40/lip.sum()
         # Separate 40 N withdrawal and screw-axis sensitivity checks.
-        bore=(np.hypot(x,y-94)<1.33+h*.8)&(z>=.5)&(z<=10.5)
+        bore=(np.hypot(x,y-(rail_top-10))<1.33+h*.8)&(z>=.5)&(z<=10.5)
         assert bore.sum()>8
         return np.repeat(root[:,None],3,axis=1),{
             'lip':force,'reverse':bore_load(nodes,bore,0,40),'axial':bore_load(nodes,bore,2,-40)}
     elif part=='carrier':
         # Hold the two bearing shelves without fixing any screw bores.
-        root=(x>=-53)&(x<=44)&(abs(y)>=81.2)&(abs(y)<=84.7)&(abs(z-9.5)<h*.56)
+        root=(abs(x)<=44)&(abs(y)>=81.2)&(abs(y)<=84.7)&(abs(z-9.5)<h*.56)
         assert root.sum()>=20
         loads={}
         for name,u,v in [('forward',x,y),('side',y,x)]:

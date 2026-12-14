@@ -385,20 +385,26 @@ def membrane(y):
 
 
 def lead(points):
-    # A smooth centreline through the XZ plane at J1. Round the bends
-    # for the preview. This is a routing allowance, not a bend specification.
+    # Round a trial 4 mm lead in space. The older case uses XZ points at J1.
     path = np.array(points,dtype=float)
+    if path.shape[1] == 2:
+        path = np.insert(path,1,J1[1],axis=1)
     for _ in range(3):
         a,b = path[:-1],path[1:]
-        path = np.vstack([path[0],np.stack([.75*a+.25*b,.25*a+.75*b],axis=1).reshape(-1,2),path[-1]])
+        path = np.vstack([path[0],np.stack([.75*a+.25*b,.25*a+.75*b],axis=1).reshape(-1,3),path[-1]])
     t = np.gradient(path,axis=0)
     t /= np.linalg.norm(t,axis=1)[:,None]
     verts,faces = [],[]
     n = 16
-    for i,((x,z),(dx,dz)) in enumerate(zip(path,t)):
+    # Carry the section normal around bends, including the vertical entry.
+    normal = np.array([0.,1.,0.])
+    for i,(point,tangent) in enumerate(zip(path,t)):
+        normal -= tangent * (normal @ tangent)
+        normal /= np.linalg.norm(normal)
+        side = np.cross(tangent,normal)
         for j in range(n):
             a = radians(360*j/n)
-            verts.append([x-2*sin(a)*dz,J1[1]+2*cos(a),z+2*sin(a)*dx])
+            verts.append(point + 2*(cos(a)*normal + sin(a)*side))
             if i:
                 k,l = i*n+j,i*n+(j+1)%n
                 faces.extend([[k-n,l-n,l],[l,k,k-n]])

@@ -13,11 +13,11 @@ summary{justify-content:space-between;gap:22px}summary:after{content:'+'}details
 @media(max-width:580px){.choice button{padding:7px 10px}.choice{bottom:32px}}
 html[data-compact] header{flex-wrap:wrap}
 html[data-compact] nav{order:3;width:100%;flex-wrap:wrap}
-html[data-compact] nav button{flex:auto;justify-content:center;padding:8px 4px;font-size:13px}
+html[data-compact] nav button{flex:auto;justify-content:center;padding:8px 2px;font-size:13px}
 @media(max-width:580px){html[data-compact] nav button{font-size:12px;padding:7px 4px}}
 #heading{display:flex;border-left:1px solid #dce4e2;padding-left:5px;margin-left:4px}
-#heading button,#slide button,#trial button,#keeper button,#clamp button,#bracket button{font-size:13px;padding:10px}
-@media(max-width:620px){#tilt:has(#heading){flex-wrap:wrap;justify-content:center;width:min(305px,96%)}#heading{border-left:0;border-top:1px solid #dce4e2;padding:2px 0 0;margin:0}#heading button,#slide button,#trial button,#keeper button,#clamp button,#bracket button{padding:7px;font-size:12px}}
+#heading button,#panelSteps button,#remove button,#explode button,#slide button,#trial button,#keeper button,#clamp button,#bracket button{font-size:13px;padding:10px}
+@media(max-width:620px){#panelSteps,#explode,#remove{width:max-content;max-width:96%;flex-wrap:wrap;justify-content:center}#tilt:has(#heading){flex-wrap:wrap;justify-content:center;width:min(305px,96%)}#heading{border-left:0;border-top:1px solid #dce4e2;padding:2px 0 0;margin:0}#heading button,#panelSteps button,#remove button,#explode button,#slide button,#trial button,#keeper button,#clamp button,#bracket button{padding:7px;font-size:12px}}
 #projection{font:600 13px system-ui;color:#116758;border:0;border-radius:7px;background:#edf5f3;padding:0 6px;height:35px;cursor:pointer;margin-right:3px}
 #projection:hover{background:#e0eae8}
 @media(max-width:420px){.tools button{padding:5px 8px}#projection,.tools button:last-child{font-size:12px}summary{gap:8px;padding:10px}}

@@ -2,7 +2,7 @@
 // Board centre = XY origin, +Y toward antenna, Z=0 on the flat print bed.
 use <../../router-heltec/src/router_heltec_case.scad>
 
-part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,base-three,base-lora-three,track-test,port-test,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,shoe,shoe-m8,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
+part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,base-three,base-lora-three,base-four,base-lora-four,p105-frame,p105-rail,track-test,port-test,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,shoe,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
 compact = !is_undef(factory_radar) && factory_radar;
 panel_tilt = 25; // [15,25,35]
 solar_turn = 0; // [0:Away,90:Towards antennas,-90:Towards M8]
@@ -141,13 +141,15 @@ else if (part=="plate") translate([0,0,108]) rotate([0,-90,0]) plate();
 else if (part=="beam" || part=="beam-15" || part=="beam-35") translate([0,0,6]) rotate([90,0,0]) beam();
 else if (compact && (part=="key-test" || part=="receiver-test")) slide_trial(part=="key-test");
 else if (compact && (part=="joint-deck" || part=="joint-shoe" || part=="joint-foot")) joint_sample(part);
+else if (compact && part=="p105-frame") translate([0,0,14]) rotate([180,0,0]) p105_frame();
+else if (compact && part=="p105-rail") p105_print_rail();
 else if (compact && part=="carrier") carrier();
 else if (compact && (part=="shoe" || part=="shoe-m8"))
-    scale([part=="shoe"?1:-1,1,1]) translate([0,0,99]) rotate([-90,0,0]) solar_shoe();
+    translate([0,0,99]) rotate([-90,0,0]) solar_shoe();
 else if (part=="base") base();
 else if (part=="base-lora") base(wifi=false);
-else if (part=="base-three") base(spares=true);
-else if (part=="base-lora-three") base(wifi=false,spares=true);
+else if (part==(compact ? "base-four" : "base-three")) base(spares=true);
+else if (part==(compact ? "base-lora-four" : "base-lora-three")) base(wifi=false,spares=true);
 else if (part=="rail-base") base(false);
 else if (part=="lid") translate([0,0,lid_t]) rotate([180,0,0]) lid();
 else if (part=="gasket" || part=="gasket-closed") gasket(part=="gasket-closed");

@@ -1,6 +1,8 @@
 // The long -X wall faces the vertical bridge plane X=-111. Lift in +Z.
 // The case bottom remains completely unsupported and clear of the bracket.
 tilt = part=="beam-15" ? 15 : part=="beam-35" ? 35 : compact && (part=="mounted" || part=="clamped" || part=="released" || part=="unclamped") ? panel_tilt : 25;
+include <p105.scad>
+// Legacy panel and common datum retained for the existing spacer STLs.
 panel = [180,200,6];
 panel_z = height + lid_t + 33 + panel.x/2*sin(tilt);
 assert(tilt>=15 && tilt<=35 && panel.x*cos(tilt)>=108 && panel.y>=154);
@@ -187,6 +189,7 @@ module beam() {
     difference() {
         if (compact) union() {
             compact_beam_blank();
+            panel_plane() p105_head(-39,78);
             translate([0,0,foot]) spacer_key();
         }
         else union() {
@@ -204,10 +207,9 @@ module beam() {
         for(s=[-1,1]) {
             if (!compact) translate([s*post_xy.x,0,foot-1]) cylinder(d=3.6,h=8);
             translate([s*post_xy.x,0,foot+7]) cylinder(d=8,h=250);
-            panel_plane() translate([s*24,0,-10]) cylinder(d=4.6,h=12);
-            // Leave an M4 head seat where the window radius meets the strip.
-            if (compact) panel_plane() translate([s*24,0,-14]) cylinder(d=8.8,h=6.15);
+            if (!compact) panel_plane() translate([s*24,0,-10]) cylinder(d=4.6,h=12);
         }
+        if (compact) panel_plane() translate([-18,0,0]) blind_pilot(6,13.5);
         // Recess the angle into the up-facing web in print orientation.
         translate([0,5.4,foot+15]) rotate([-90,0,0]) rotate([0,0,90])
             linear_extrude(.6+eps) text(str(tilt,"°"),size=4,halign="center",valign="center");
@@ -220,12 +222,9 @@ module solar() {
         color("DarkSlateGray") for(y=[-post_xy.y,post_xy.y]) translate([0,y,0]) beam();
         if (compact) {
             for(s=[-1,1]) translate([post_xy.x,s*post_xy.y,height+lid_t+6]) retainer(16,11.2);
-            color("Silver") panel_plane() four([24,70.5]) {
-                translate([0,0,-8]) cylinder(d=4,h=12);
-                translate([0,0,-10.8]) cylinder(d=7,h=2.8);
-            }
-        }
-        color("MidnightBlue") panel_plane()
+            // Undo the heading in the sloping plane. The cable end stays outboard.
+            panel_plane() rotate([0,0,-solar_turn]) p105_plate(solar_turn);
+        } else color("MidnightBlue") panel_plane()
             block(-panel.x/2,panel.x/2,-panel.y/2,panel.y/2,0,panel.z);
     }
 }

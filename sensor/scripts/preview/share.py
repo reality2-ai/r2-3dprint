@@ -31,9 +31,10 @@ def parts():
         yield source, 'Bracket fit test/' + target
     yield HERE / 'printing.txt', 'Start here.txt'
     yield SENSOR / 'view' / (NAME + '.glb'), NAME + '.glb'
-    for part in ('clamp','bracket'):
+    for part in ('clamp','bracket','entries'):
         file = NAME + '-' + part + '.glb'
         yield SENSOR / 'view' / file, file
+    yield SENSOR / 'p105.md', 'P105 mounting.md'
     yield SENSOR / 'vibration.md', 'Fabrication/vibration.md'
     for folder, ext, target in [('stl', 'stl', 'STL'), ('print', '3mf', 'Bambu Studio')]:
         for file in sorted((SENSOR / folder).glob('compact*.' + ext)):
