@@ -6,13 +6,42 @@ import numpy as np, trimesh as tm
 from math import radians, sin,cos
 from trimesh.visual.material import PBRMaterial
 from trimesh.visual.texture import TextureVisuals
+import compact as short
+import clamp
+
+compact = '--compact' in sys.argv
 parts=load(ROOT/'stl')
+if compact:
+    parts.update(short.load(ROOT/'stl'))
+    # Share the installed hardware and section helpers with the taller case.
+    # Both cutaway helpers work in their original coordinates.
+    section_parts = dict(parts, base=short.shift(parts['base'],-short.TOP_SHIFT),
+                         **{'track-test':short.shift(parts['track-test'],short.DROP)})
+else:
+    section_parts = parts
 scene=tm.Scene()
 sections=tm.Scene()
 socket=tm.Scene()
 slice_box=box([400,240,360],[0,120,100])
 def add(name,mesh,color,cut=False,metal=0.04,target=scene):
     m=mesh.copy()
+    # The panel, lead and cells are added to per-angle scene copies.
+    # Compact supports are already at the correct Z in their print meshes.
+    if compact and (target is scene or target is entries or name.startswith('Solar_')):
+        group = name.split('_')[0]
+        if group in ('M8','LoRa','WiFi'):
+            m = short.radio_port(m, -1 if group=='M8' else 1)
+        elif group in ('Battery','Board'):
+            m.apply_translation([0,0,short.BOARD_SHIFT])
+        elif name.startswith(('Solar_Frame','Solar_Backing','Solar_Cells')):
+            m.apply_translation([0,0,short.TOP_SHIFT+short.RISE])
+        elif group in ('Lid','Gasket','Inlay','Entry'):
+            m.apply_translation([0,0,short.TOP_SHIFT])
+    if compact:
+        palette = {'397888':'256564','e9ece6':'efece1','10783e':'136356',
+                   '337781':'285255','35475c':'35434c','bbc8ce':'81919a',
+                   '315384':'233c56','365e90':'294866','dd7136':'d77c39'}
+        color = palette.get(color,color)
     def put(s,m):
         m.apply_transform(tm.transformations.rotation_matrix(-np.pi/2,[1,0,0])).apply_scale(.001)
         m.visual=TextureVisuals(material=PBRMaterial(name=color,baseColorFactor=list(bytes.fromhex(color))+[255],roughnessFactor=.63,metallicFactor=metal))
@@ -20,7 +49,7 @@ def add(name,mesh,color,cut=False,metal=0.04,target=scene):
     if cut:
         half=tm.boolean.intersection([m,slice_box])
         if not half.is_empty: put(sections,half)
-    if name=='Radar_BarePCB': put(socket,m.copy())
+    if name.startswith('Radar_'): put(socket,m.copy())
     put(socket if name=='Body_Socket' else target,m)
 
 entries=tm.Scene()
@@ -31,28 +60,72 @@ add('Inlay_RouterTree',router_inlay(),'10783e',target=entries)
 for i,y in enumerate(ENTRIES):
     add('Entry_Seal'+str(i),membrane(y),'efad40' if i==0 else 'c2cfce',target=entries)
 add('Entry_SolarSeal',membrane(ENTRIES[0]),'efad40')
-plug,wire=harness()
+plug,wire=short.harness() if compact else harness()
 add('Lead_J1',plug,'fff6dd')
 add('Lead_Solar',wire,'dd7136')
 add('Body_Shell',parts['base'],'397888',True)
 add('Lid_Cover',installed_lid(parts['lid']),'e9ece6',True)
 add('Inlay_RouterTree',router_inlay(),'10783e',True)
 add('Lid_Clamps',fasteners(),'455869',False,.36)
-add('Solar_Screws',fasteners(True),'455869',False,.36)
+if compact:
+    for dest in [scene,entries]:
+        add('Lid_Corners',fasteners(True,foot=0),'455869',metal=.36,target=dest)
+    for side,suffix in [(-1,'M8'),(1,'Radio')]:
+        add('Solar_Shoe'+suffix,short.shoe(parts,side),'247974')
+        add('Solar_Stop'+suffix,short.slide_lock(side),'dba33d',metal=.55)
+    add('Solar_Carrier',short.deck(parts),'324e57')
+    add('Solar_Anchors',short.deck_locks(),'dba33d',metal=.48)
+    add('Solar_Feet',short.deck_locks(True),'dba33d',metal=.48)
+else:
+    add('Solar_Screws',fasteners(True),'455869',False,.36)
 add('Gasket_Closed',installed_gasket(parts),'ed642e',True)
 free=tm.Scene()
 add('Gasket_Free',installed_gasket(parts,False),'ed642e',target=free)
-add('Bracket_Plate',bracket_mesh(parts),'35475c')
-add('Bracket_M10x40',welded_bolts(),'adbdc7',False,.35)
-add('Pin_Retainer',pin(),'dba33d',False,.55)
-add('M8_Service',m8_fitting(),'a5acb3',False,.55)
+# Keep the case centred on the solar rotation axis. The clamped plate
+# sits TAKEUP further behind it. Reuse the same solids in every view.
+def bracket_parts(released=False):
+    origin = -clamp.TAKEUP
+    travel = origin - (clamp.RELEASE if released else 0)
+    yield 'Bracket_Plate',short.advance(bracket_mesh(parts),origin,z=-short.DROP),'35475c'
+    yield 'Bracket_M10x40',short.advance(welded_bolts(),origin,z=-short.DROP),'b4c4c8'
+    for i,y in enumerate((-37,37)):
+        yield f'Bracket_Strip{i}',short.advance(clamp.strip(y),travel),'5aa7d1'
+        for j,z in enumerate(clamp.CENTRES):
+            yield f'Bracket_Nut{i}{j}',short.advance(clamp.nut(y,z),travel),'f5b13d'
+
+
+if compact:
+    bracket=tm.Scene()
+    for name,m,tint in bracket_parts():
+        add(name,m,tint,cut=True,metal=.36)
+        add(name,m,tint,metal=.36,target=bracket)
+    # The two strips touch the rail backs, each nut touches its strip.
+    # Guard against applying the plate drop or 0.8 mm take-up twice.
+    def x_limits(item):
+        return bracket.geometry[item].bounds[:,0]*1000
+    assert len(bracket.geometry)==8
+    for side in range(2):
+        lo,hi = x_limits(f'Bracket_Strip{side}')
+        np.testing.assert_allclose([lo,hi],[-72,-69],atol=.001)
+        for row in range(2):
+            np.testing.assert_allclose(x_limits(f'Bracket_Nut{side}{row}'),[lo-5,lo],atol=.001)
+    bracket.export('bracket.glb',include_normals=False)
+else:
+    add('Bracket_Plate',bracket_mesh(parts),'35475c')
+    add('Bracket_M10x40',welded_bolts(),'adbdc7',False,.35)
+add('Pin_Retainer',short.keeper_pin() if compact else pin(),'dba33d',False,.55)
+add('M8_Service',m8_fitting(2.4 if compact else 4),'a5acb3',False,.55)
+if compact:
+    for name,x,side in short.CONNECTORS:
+        # Centreline of the first 10 mm (M8) or 12 mm (radio), before the turns.
+        add(name+'_Tail',short.b.end_axis(cylinder(4,54 if side<0 else 52,64),x,short.b.PORT_Z,side),'db8233')
 for radio in ANTENNAS:
-    fitting,whip=antenna(radio)
+    fitting,whip=antenna(radio,2.4 if compact else 4)
     add(radio+"_RPSMA",fitting,"dba33d",False,.55)
     add(radio+"_Whip",whip,"303a45" if radio=="LoRa" else "475965")
-metal,body=padlock()
+metal,body=short.keeper_lock() if compact else padlock()
 add('Lock_Body',body,'ec9b30',False,.28)
-add('Lock_Shackle',metal,'eab458',False,.54)
+add('Lock_Shackle',metal,'cfdae1' if compact else 'eab458',False,.54)
 add('Board_PCB',main_pcb(),'128365',True)
 z=49.1
 for part in ('base','frame'):
@@ -63,32 +136,113 @@ for part in ('base','frame'):
 for x in [-20,0,20]:
     cell=cylinder(18.5,-34.5,34.5).apply_transform(tm.transformations.rotation_matrix(np.pi/2,[1,0,0])).apply_translation([x,-17.2,z+12.45])
     add('Battery_Cell'+str(x),cell,'118194',True)
-add('Radar_BarePCB',radar_pcb(),'f4aa2b',True)
+if compact:
+    for name,mesh,color in short.hardware():
+        add('Radar_'+name,mesh,color,True)
+else:
+    add('Radar_BarePCB',radar_pcb(),'f4aa2b',True)
 add('Body_Socket',parts['radar-test'],'397888')
 
 tracks=tm.Scene()
-track, bolt=track_sections(parts)
-add('Body_Tracks',track,'397888',target=tracks)
-add('Bracket_Heads',bolt,'efa637',target=tracks)
+if compact:
+    # Right-hand plan cut through the upper nut on the +Y track.
+    pieces = [(n,short.shift(m,short.DROP),tint) for n,m,tint in bracket_parts()
+              if n in ('Bracket_M10x40','Bracket_Strip1','Bracket_Nut11')]
+    cuts = track_sections(section_parts, [m for _,m,_ in pieces])
+    add('Body_Tracks',next(cuts),'397888',target=tracks)
+    for (name,_,tint),piece in zip(pieces,cuts):
+        add(name,piece,tint,target=tracks)
+else:
+    track, bolt=track_sections(section_parts)
+    add('Body_Tracks',track,'397888',target=tracks)
+    add('Bracket_Heads',bolt,'efa637',target=tracks)
 
 
 def seal(closed):
     joint=tm.Scene()
-    for (name,piece),color in zip(seal_section(parts,closed),('397888','b7c9cf','ed642e')):
+    for (name,piece),color in zip(seal_section(section_parts,closed),('397888','b7c9cf','ed642e')):
         add(name,piece,color,target=joint)
     return joint
 
+def panel_cells(parity):
+    cells = []
+    for c in range(parity,6,2):
+        for r in range(8):
+            pos = [(c-2.5)*28,(r-3.5)*23.5,6.5]
+            cell = box([26.7,22.5,.4],pos)
+            if compact:
+                points = [[sx*x,sy*y,z] for x,y in [(13.35,9.6),(11.7,11.25)]
+                          for sx in [-1,1] for sy in [-1,1] for z in [-.2,.2]]
+                cell = tm.convex.convex_hull(np.array(points)+pos)
+            cells.append(cell)
+    return tm.util.concatenate(cells)
+
+
 def assembly(angle):
     model = scene.copy()
-    add('Solar_Lead',panel_lead(angle),'dd7136',target=model)
+    add('Solar_Lead',short.panel_wire(angle) if compact else panel_lead(angle),'dd7136',target=model)
     for i,y in enumerate([-70.5,70.5]):
-        add('Solar_Support'+str(i),beam_mesh(parts,y,angle),'337781',target=model)
+        support = beam_mesh(parts,y,angle)
+        if compact:
+            support = short.shift(support,short.RISE)
+        add('Solar_Support'+str(i),support,'337781',target=model)
     add('Solar_Frame',inclined(box([180,200,6],[0,0,3]),angle),'bbc8ce',metal=.42,target=model)
     add('Solar_Backing',inclined(box([172,192,.4],[0,0,6.2]),angle),'18293a',target=model)
+    if compact:
+        panel_bolt = tm.boolean.union([cylinder(4,-8,4),cylinder(7,-10.8,-8)])
+        panel_bolts = tm.util.concatenate([panel_bolt.copy().apply_translation([x,y,0])
+                                          for x,y in short.b.corners(24,70.5)])
+        add('Solar_PanelBolts',short.shift(inclined(panel_bolts,angle),short.TOP_SHIFT+short.RISE),
+            'bccbd1',metal=.48,target=model)
     for i in range(2):
-        cells=[box([26.7,22.5,.4],[(c-2.5)*28,(r-3.5)*23.5,6.5]) for c in range(i,6,2) for r in range(8)]
-        add('Solar_Cells'+str(i),inclined(tm.util.concatenate(cells),angle),['315384','365e90'][i],target=model)
+        add('Solar_Cells'+str(i),inclined(panel_cells(i),angle),['315384','365e90'][i],target=model)
+    if compact:
+        for node,mesh in bracket.geometry.items():
+            np.testing.assert_array_equal(model.geometry[node].vertices,mesh.vertices)
+        # Verify the exported assembly coordinates, including the per-angle copies.
+        lid_top = model.geometry['Lid_Cover'].bounds[1,1]
+        np.testing.assert_allclose(model.geometry['Solar_Carrier'].bounds[1,1],lid_top+.037,atol=2e-6)
+        normal = np.array([sin(radians(angle)),cos(radians(angle)),0])
+        panel_floor = (model.geometry['Solar_Frame'].vertices@normal).min()
+        for i in range(2):
+            beam = model.geometry['Solar_Support'+str(i)]
+            np.testing.assert_allclose(beam.bounds[0,1],lid_top+(short.RISE-5)/1000,atol=2e-6)
+            np.testing.assert_allclose((beam.vertices@normal).max(),panel_floor,atol=2e-6)
     return model
+
+if compact:
+    # Trial mount and matched cutaways through one lip. Hold the plate
+    # fixed to show the 0.8 mm take-up when switching between sections.
+    for mode in ('clamp','loose','tight'):
+        clamped = mode!='loose'
+        whole = mode=='clamp'
+        mount = tm.Scene()
+        dx = 0 if clamped else -clamp.TAKEUP
+        window = box([65,26,69],[-81-clamp.TAKEUP,-31,30])
+        def mount_piece(name,mesh,tint):
+            if not whole:
+                mesh=tm.boolean.intersection([mesh,window])
+                if mesh.is_empty:
+                    return
+            add(name,mesh,tint,metal=.03 if name.startswith('Body') else .36,target=mount)
+        mount_piece('Body_Base',short.advance(parts['base'],dx),'397888')
+        for piece in bracket_parts(released=not clamped):
+            mount_piece(*piece)
+        if whole:
+            add('Pin_Retainer',short.advance(short.keeper_pin(),dx),'dba33d',metal=.55,target=mount)
+            metal,body=short.keeper_lock()
+            add('Lock_Body',short.advance(body,dx),'ec9b30',metal=.28,target=mount)
+            add('Lock_Shackle',short.advance(metal,dx),'cfdae1',metal=.54,target=mount)
+        mount.export(mode+'.glb',include_normals=False)
+    # Show the actual three test coupons, including their relocated lock.
+    trial=tm.Scene()
+    runner,ring,foot=short.joint_samples(parts)
+    for key,m,tint in [('Shoe',runner,'216863'),('Deck',ring,'506980'),('Foot',foot,'76c7ac')]:
+        add('Solar_Trial'+key,short.shift(m,0,-80),tint,target=trial)
+    for key,pair,dx in [('Side',short.deck_locks(),0),('Top',short.deck_locks(True),-37)]:
+        fastener=max(pair.split(),key=lambda obj:obj.centroid[1])
+        add('Solar_Trial'+key,short.advance(fastener,dx,-80),'e8a331',metal=.48,target=trial)
+    trial.export('joints.glb',include_normals=False)
 
 for sc,name in [(assembly(25),'MarikoNode.glb'),(sections,'cut.glb'),(socket,'socket.glb'),
                 (assembly(15),'15.glb'),(assembly(35),'35.glb'),

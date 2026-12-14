@@ -75,7 +75,7 @@ module cap_screw(foot=0) {
 // Keep the solar screw centres and the same footprint on the print bed.
 rim_size = [122,171];
 rim_radius = 17.5;
-flare_z = 71.5; // flare starts above collars and clears the Ø24 plug
+flare_z = height - 16.4; // flare starts above collars and clears the Ø24 plug
 flare_top = height-8.6;
 assert(flare_top-flare_z >= max((rim_size-body)/2)+(height-flare_z)*draft);
 assert(lid_t+clamp_drop-clamp_pilot >= 1.3);
@@ -126,10 +126,13 @@ module runnel() {
 module lid_blank() {
     // Flat underside contacts both rim lands, limiting tube compression.
     clamps() translate([0,0,-clamp_drop]) cylinder(d=6.2,h=clamp_drop+eps);
-    linear_extrude(lid_t) outline(skirt_gap+skirt_wall);
-    translate([0,0,-skirt_depth]) linear_extrude(skirt_depth+eps) difference() {
-        outline(skirt_gap+skirt_wall);
-        outline(skirt_gap);
+    if (compact) compact_cap();
+    else {
+        linear_extrude(lid_t) outline(skirt_gap+skirt_wall);
+        translate([0,0,-skirt_depth]) linear_extrude(skirt_depth+eps) difference() {
+            outline(skirt_gap+skirt_wall);
+            outline(skirt_gap);
+        }
     }
     translate([0,0,-3]) linear_extrude(3+eps) difference() {
         seal_path(-rim_inset-tongue_gap);

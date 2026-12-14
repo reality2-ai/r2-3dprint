@@ -1,4 +1,15 @@
-# MarikoNode · Bare radar board and bridge mount
+# MarikoNode · Bridge sensor enclosure
+
+For the **73 mm case with the intact DFRobot SEN0676**, use the
+[compact build notes and print files](compact.md) or open the
+[top-down wiring view](view/MarikoNode-73.html#Access).
+The compact lid uses eight M3 × 10 screws. Its [solar slides](view/MarikoNode-73.html#Slides)
+lock into the base. One [headed pin](fabrication/keeper-pin.svg) passes through both lower eyes.
+Use the compact hardware list for the three panel directions.
+The dimensions, base files and radar
+assembly instructions below cover the taller version only.
+
+## Bare radar board and bridge mount
 
 [Open the offline 3D viewer](view/MarikoNode.html) or [download the 25° assembly](view/MarikoNode.glb).
 **Entries** shows three fitted membranes. **Wiring** shows the route to J1.
@@ -6,6 +17,8 @@
 **Lid** switches between **Recess only** and **With insert** for the Mariko tree.
 **Ports** switches between the M8 and antenna pockets on opposite ends.
 **Antennas** shows the radio fittings installed.
+**Lugs** looks at the two joined lugs from the bridge side. Use **Parts**
+to show the keeper pin and padlock.
 **Tracks** shows the upper bolt bearing on the stop and a horizontal cut through the T-slot.
 **Seal** shows the lid joint closed or lifted. **Open** shows the gasket around the rim.
 **Solar** compares three removable spacer pairs. Download GLB in the viewer saves the selected angle.
@@ -22,11 +35,12 @@ The panel travels with the box and tilts independently of the radar.
 
 ## Print the socket first
 
-![Section through both catches, bare radar board in amber, main PCB in green and the lens tip level with the base on the grey bed plane](images/section.png)
+![Section through the walled air gap, bare radar board in amber, main PCB in green and the lens tip level with the base on the grey bed plane](images/section.png)
 
 ![Flush lens tip inside the flared recess of the trial holder](images/lens.png)
 
-Start with the [Ø68 trial socket](stl/radar-test.stl). This sample
+Start with the [Ø68 trial socket project](print/radar-test.3mf)
+([STL geometry](stl/radar-test.stl)). This sample
 repeats the lens, guides, catches and floor from the lower shell. It stays
 out of the finished assembly. The factory holder and lens are absent from
 both the sample and the case. The integral lens faces down through an
@@ -44,7 +58,7 @@ scars and trapped support in the groove around the dome before testing.
    and leave 0.25 mm nominal vertical play. Check that they release freely.
 2. Install the bare SEN0676 from above before installing the main PCB.
    Face the radiating side down towards the lens. Route connections out
-   through the open sides. Confirm the actual board revision, component
+   over the wall at the two open PCB edges. Confirm the actual board revision, component
    heights, clear corner lands and clip contact areas before pressing it in.
    The PCB preview omits components. Pull the fingers apart to lift it out.
 3. For ranging trials, use a solid lens without internal air cells. Match
@@ -67,12 +81,19 @@ clear aperture. No original lens, threaded body or separate insert is needed.
 | Feature | Nominal CAD value | Basis |
 |---|---:|---|
 | Seat to flat inside face | 22.4 mm | Drawing dimension 22.4 ±0.1, interpreted as the bearing-to-face gap |
+| Wall around the air gap | Ø36.6 mm inside, 1.8 mm wall | Prototype tube, sized to clear the lens and the two offset clips |
 | Rise from shoulder to tip | 9.65 mm | Drawing lengths 53.65 − 8.5 − 18.5 − 17 |
 | Dome diameter | 36.6 mm | Scaled section estimate |
 | Tip above the print bed | 0 mm | Tip tangent to the floor plane |
 | Recess mouth | Ø55.9 mm | 45° flare from the Ø36.6 shoulder to the floor |
 | Edge thickness | 2.0 mm | Scaled section estimate |
 | Centre thickness | 11.65 mm | Rise plus edge thickness |
+
+The lens is one solid piece with a flat inner face. Leave the cavity above
+it empty. The circular wall runs up to the board seat and keeps cables
+out of the aperture. Its shape approximates the factory housing. The
+centre section cuts between the corner seats, so the PCB appears to
+float. The two offset catches flex outside the wall. Check both on the trial print.
 
 [The revolved profile](src/radar.scad) follows the **outside** curve in the
 section. The flat inside face is at Z = 11.65 mm. The 45° wall joins the
@@ -353,8 +374,20 @@ viewed from the case.
 | Feature | Dimensions | Horizontal centres | Heights |
 |---|---|---|---|
 | Flat blank | 208 × 72 × 8 | | |
-| Bridge fixings | Ø8.6 clearance for nominal M8 | 14, 194 | 11, 61 |
+| Top and bottom rows | Ø8.6 clearance for nominal M8 | 14, 44, 104, 164, 194 | 11, 61 |
+| End midpoints | Ø8.6 clearance for nominal M8 | 14, 194 | 36 |
 | Four bolt ends | M10 × 40 with heads outwards | 67, 141 | 26, 55 |
+
+The [12 mounting positions](view/MarikoNode.html#Bracket) keep the original
+180 × 50 mm corner pattern and add a centred 120 × 50 mm rectangle.
+The centre column gives a 50 mm vertical pair. Each end column has a
+25 mm vertical pitch. Both flat plates use this layout.
+
+Fit the plate before lowering the case. The CAD checks allow a Ø22 mm
+socket past the studs with the case off and a Ø18 × 8 mm head and washer
+envelope with the case installed. Check the actual anchors, projection and
+weld beads. The positions are alternatives. Select the anchor pattern and
+verify the perforated plate for the site loads and substrate.
 
 The model assumes **16 mm across flats**, 6.4 mm head thickness and
 40 mm from plate face to underside of head. Set one flat uppermost on each
@@ -376,6 +409,13 @@ measures 18.48 mm across opposite corners, leaving 0.76 mm nominal
 clearance on each side. The test sweeps the head over 90 mm of travel
 with ±0.5 mm offsets along and across the bolt axis. Check the actual
 finished heads and spacing, including any coating.
+
+Both 8 mm locking lugs join the outer sides of the tracks over the bottom
+20 mm. The track centres are 37 mm either side of the case centreline.
+The padlock lug is at Y = −58 mm and the keeper lug at Y = +58 mm.
+Their Ø7 mm holes share an axis at X = −82 mm, Z = 10 mm. The same
+base fits the welded and tapped plates. The earlier rail base keeps
+its single offset lock eye.
 
 **Print [one track](stl/track-test.stl) before the whole base.** Try each
 bolt pair in turn. Check the bridged ceiling for sag and make sure the
@@ -408,7 +448,7 @@ Have loads, anchors, attachment and retention reviewed for the specific bridge.
 
 ### Alternative tapped plate
 
-The [earlier DXF](fabrication/bridge-plate.dxf) and [blank](stl/plate.stl)
+The [tapped plate DXF](fabrication/bridge-plate.dxf) and [blank](stl/plate.stl)
 retain four Ø5 pilots for M6 × 1 at 74 × 28 centres. This version uses
 the same closed-end base with the bridge at X = −108. Each M6 × 45 button
 head (Ø10.5 × 3.3) holds a Ø10 × 28 tube, Ø18 × 2 washer, Ø10 × 8 tube
@@ -485,13 +525,32 @@ attachment and independent retention before any outdoor deployment.
 | Solar open, two spare pads solid | [Standard](print/base.3mf) | [Standard](print/base-lora.3mf) |
 | Three open | [Three membranes](print/base-three.3mf) | [Three membranes](print/base-lora-three.3mf) |
 
-These unsliced projects include the base and its support painting. Importing
-only the STL loses the painting. Print the [matching lid](stl/lid.stl)
+These unsliced projects include the base, its support painting and the
+solid shell settings. An STL alone carries only the geometry. Print the [matching lid](stl/lid.stl)
 separately with the logo down.
 
-Use **Normal (manual)** supports. The projects enforce support under the
-lens tip and two radar catch noses and block it under the sloping rim
-and the four short screw-seat bridges. If towers appear under the rim,
+### Keep the radar lens solid
+
+![Bambu Studio paths at Z = 6 mm. Five top layers leave a grid through the lens. Sixty give solid infill.](images/lens-infill.png)
+
+1. Open the [radar test project](print/radar-test.3mf) or the matching
+   base project. Keep **0.20 mm layers**, **60 top shell layers** and
+   **100% top surface density**. The 12 mm solid depth covers the thickest
+   part of the 11.65 mm lens. Leave sparse infill at 15% elsewhere.
+2. Slice and select **Line Type** in Preview. Scrub through the centre of
+   the dome from the bed to Z = 11.6 mm. Look for closely spaced solid
+   paths. Toggle **Sparse infill** to check that no grid crosses the dome.
+   The comparison above shows the same trial socket at Z = 6 mm with
+   only the top shell layer count changed.
+3. Check that the flat face above the dome stays clear of clip supports.
+   The air gap above it stays empty up to the PCB seat at Z = 34.05 mm.
+   Check again after changing the profile, layer height or orientation.
+   Solid toolpaths cannot rule out physical voids or verify radar performance.
+
+Use **Normal (manual)** supports with **Snug** style. The projects enforce
+support under the curved lens and two radar catch noses and block it on
+the flat lens face, under the sloping rim and under the four short screw-seat
+bridges. If towers appear under the rim,
 reopen the 3MF as a project and check the support type before slicing.
 When painting an STL by hand, leave the sloping rim,
 connector collars and tracks clear. The stop ceilings bridge across the
@@ -502,19 +561,20 @@ seat fully, add local support at both stops before printing the case.
 | Dual-radio base | Support PETG | Total PETG | Estimated time |
 |---|---:|---:|---:|
 | Previous rim with gap, solar open, automatic supports | 41.7 g | 388 g | 15 h 06 min |
-| Continuous rim, solar open, automatic supports | 19.4 g | 368 g | 14 h 20 min |
-| Continuous rim, solar open, painted supports | 1.7 g | 350 g | 13 h 21 min |
-| Continuous rim, three open, painted supports | 1.7 g | 349 g | 13 h 18 min |
+| Continuous rim and radar wall, solar open, automatic supports | 19.3 g | 373 g | 14 h 32 min |
+| Continuous rim and radar wall, solar open, painted supports | 0.8 g | 354 g | 13 h 27 min |
+| Continuous rim and radar wall, three open, painted supports | 0.8 g | 353 g | 13 h 25 min |
 
 The continuous slope eliminates the support towers along the sides.
 Automatic supports on the STL can still reach the four flat screw seats.
 The 3MF projects block support under these short bridges.
 Support mass estimates use positive extrusion on support, interface and
 transition paths in the sliced G-code, with Ø1.75 mm PETG at 1.27 g/cm³.
-The LoRa-only base sliced at 350 g in 13 h 15 min with the spares solid
-and 349 g in 13 h 16 min with all three open. The lid sliced at 65 g in
+The LoRa-only base sliced at 354 g in 13 h 23 min with the spares solid
+and 353 g in 13 h 24 min with all three open. The lid sliced at 65 g in
 2 h 21 min with supports off. The connector test strip used 13 g in
-51 minutes. These are estimates before test prints.
+51 minutes. The standalone radar socket sliced at 29 g in 1 h 34 min,
+including 0.8 g of support. These are estimates before test prints.
 
 The [A1 mini build volume](https://cdn1.bambulab.com/documentation/quick-start-f507128172bdf/Quick%20start%20guide%20-%20A1%20mini-EN.pdf#page=14)
 is 180 × 180 × 180 mm. The following parts sliced individually at 100%
@@ -529,7 +589,7 @@ a bed edge. Auto-arrange failed to place the lid in the CLI trial.
 | Base | 152 × 171 × 87.9 | Floor down as supplied, open rim up. Painted supports and 3 mm outer brim. |
 | Track test piece | 17 × 34 × 67 | Open end down. Supports off, four walls and 3 mm outer brim. Check that the stop slices solid. |
 | Connector test piece | 82 × 12 × 28 | Upright on its foot. Normal supports and 3 mm outer brim. |
-| Radar test piece | 68 × 68 × 39 | Flat ring down, clips up. Normal supports and 3 mm outer brim. |
+| Radar test piece | 68 × 68 × 39 | Flat ring down, clips up. Painted supports and 3 mm outer brim. |
 | 15°, 25° or 35° spacer | 108 × 70.76, 96.22 or 122.43 × 12 | Supplied orientation. Print twice at the chosen angle. |
 
 The fit trial used Generic PETG, textured PEI, 0.20 mm layers, four walls,
@@ -558,14 +618,15 @@ npm ci --prefix sensor/scripts/preview
 sh sensor/scripts/preview/pack.sh
 ```
 
-The independent nominal checks cover solid integrity, lens profile, floor,
+The independent nominal checks cover solid integrity, lens profile, continuous cavity wall, floor,
 slot insertion with snap noses excluded, catch engagement, the main board,
 battery envelope, adjacent 0.20 mm rim layers, both continuous lips, groove floor, gasket contact bands,
-blind screw positions, underside tool clearance, membrane seats and J1 harness, hex pockets, M8 access, side attachment, swept bolt-head clearance, lock and panel.
+blind screw positions, underside tool clearance, membrane seats and J1 harness, hex pockets, M8 access, side attachment, swept bolt-head clearance, both track-to-lug joints, lock and panel.
 They do not model flexure, loads or RF performance. Review the check targets
 when changing dimensions. Rebuild the offline viewer and GLB after every geometry change.
 The print projects are separate snapshots. If a base changes, replace its mesh
 and repaint the two noses and the underside of the lens (downward faces
 within 35° of horizontal inside the Ø36.6 aperture). Paint support blockers
-on the underside of the rim and the four clamp seats. Re-slice and inspect
-the support paths before replacing the project.
+on the flat inner face of the lens, the underside of the rim and the four
+clamp seats. Update the test project with the same lens and clip settings.
+Re-slice and inspect solid fill and support paths before replacing the projects.

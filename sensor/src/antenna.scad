@@ -8,14 +8,14 @@ module coax(d,y1,y2,x) {
 }
 
 module antenna(x,length) {
-    color("Goldenrod") {
+    translate([0,port_shift,0]) color("Goldenrod") {
         coax(6.2,64,88,x);
-        coax(13,71,74,x);
+        coax(13,75-port_land,78-port_land,x);
         translate([x,78,port_z]) rotate([-90,0,0]) rotate([0,0,30])
             cylinder(d=radio_corners,h=3,$fn=6);
     }
     // Horizontal reach places the upright outside the panel overhang.
-    color("#303a45") {
+    translate([0,port_shift,0]) color("#303a45") {
         coax(14,81,95,x);
         coax(10,95,118,x);
         translate([x,118,port_z]) {

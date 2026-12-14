@@ -3,7 +3,8 @@
 m8_bore = 8.4;
 m8_corners = 11;              // measured across opposite points
 flat_clearance = 0.2;         // per face, before print shrinkage
-m8_hex = m8_corners*cos(30) + 2*flat_clearance;
+m8_flat_clearance = compact ? 0.30 : flat_clearance; // extra 0.10 per flat after trial fit
+m8_hex = m8_corners*cos(30) + 2*m8_flat_clearance;
 m8_depth = 1.6;
 radio_bore = 6.5;
 radio_corners = 13;           // measured across opposite points
@@ -12,10 +13,13 @@ radio_depth = 1.6;
 m8_x = -20;
 // WISKA EMT 16 LG (10062559). The TPE membrane is a bought part.
 entry_bore = 16.6;
-entry_z = 59;
+entry_z = compact ? 40.9 : 59;
 solar_y = 26.25; // opposite J1 on both B14 and B16
 pad_y = [-47,-17];
-port_z = 61.5;  // shared centre height above the print bed
+port_z = compact ? 49.5 : 61.5;  // shared centre height above the print bed
+port_shift = compact ? 1 : 0;
+port_land = compact ? 2.4 : 4;
+compact_lip = 1;
 port_rim = 16;
 assert(port_z + port_rim/2 < height - skirt_depth, "Keep collars below the lid skirt");
 
@@ -69,14 +73,48 @@ module membrane_seat(cut=false, open=true) {
     }
 }
 
+// Clear the plug locally under the flare instead of standing the whole
+// connector out on a cone. Local cylinder axis points outwards.
+module compact_port(service,cut) {
+    bore = service ? m8_bore : radio_bore;
+    af = service ? m8_hex : radio_hex;
+    rotate([-90,0,0]) {
+        if (cut) {
+            translate([0,0,-6]) cylinder(d1=19+2*(6-port_land),d2=19,h=6-port_land);
+            translate([0,0,-6]) cylinder(d=bore,h=8);
+            rotate([0,0,30]) cylinder(d=af/cos(30),h=compact_lip+eps,$fn=6);
+            // Keep a Ø24 coupling clear down to the shallow hex lip.
+            translate([0,0,compact_lip]) cylinder(d=25,h=10);
+        } else {
+            translate([0,0,-2]) cylinder(d1=24,d2=20,h=2);
+            translate([0,0,-eps]) cylinder(d=service ? 14 : port_rim,h=compact_lip+eps);
+        }
+    }
+}
+
+module end_port(service,cut) {
+    if (compact) translate([0,port_shift,0]) compact_port(service,cut);
+    else port(service,cut);
+}
+
+// Take either end wall directly from the case, with the outside facing -Y.
+// Start the section inside the foot to avoid coincident bottom faces.
+module compact_port_test(service) {
+    translate([-m8_x,78,36-height]) intersection() {
+        rotate([0,0,service ? 0 : 180]) base();
+        block(m8_x-16,m8_x+16,-90,-67,height-35,height+1);
+    }
+    block(-16,16,-8,8,0,2);
+}
+
 // The +X wall faces away from the bridge. Leave the spare seats
 // undrilled by default, with a shallow centre mark outside.
 module wall_ports(radios, cut=false, spares=false) {
     for (y=concat([solar_y],pad_y))
         translate([body.x/2,y,entry_z]) rotate([0,0,-90])
             membrane_seat(cut, y==solar_y || spares);
-    translate([m8_x,-body.y/2,port_z]) rotate([0,0,180]) port(true,cut);
-    for (x=radios) translate([x,body.y/2,port_z]) port(false,cut);
+    translate([m8_x,-body.y/2,port_z]) rotate([0,0,180]) end_port(true,cut);
+    for (x=radios) translate([x,body.y/2,port_z]) end_port(false,cut);
 }
 
 // Print upright on the foot to reproduce the horizontal holes in the shell.
@@ -97,9 +135,9 @@ module port_test() {
 // Service hardware envelope: inner washer/nut, barrel, captured hex and
 // exposed mating thread. No wires or contacts modelled.
 module m8_fitting() {
-    color("Silver") translate([m8_x,-78,port_z]) rotate([90,0,0]) {
+    color("Silver") translate([m8_x,-78-port_shift,port_z]) rotate([90,0,0]) {
         translate([0,0,-14]) cylinder(d=8,h=23);
-        translate([0,0,-8]) cylinder(d=16,h=4);
+        translate([0,0,-port_land-4]) cylinder(d=16,h=4);
         rotate([0,0,30]) cylinder(d=m8_corners,h=3,$fn=6);
     }
 }
