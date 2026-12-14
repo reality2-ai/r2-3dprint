@@ -8,6 +8,12 @@ Print just rak-cage.3mf or rak-cage.stl from that folder. Reuse the
 bridge plate, studs, strips, nuts, pin and padlock. The assembled
 reference is MarikoNode-73-rak.glb. The Ø80 clearance is in the holder.
 
+Choose Printed bracket in the viewer for the 14-piece bench kit. Use
+Bolt & nut for the threads and Thread travel to move the nut. The fitted
+print geometry is in MarikoNode-73-bracket-fit.glb. Snap fit shows the
+ridge in its matching socket. Print the revised studs and plate together.
+Press the square ends in from the top face as printed. The previous
+rigid sockets will not accept the new studs.
 To try the bracket before fabrication, open Bracket fit test/Read me.md.
 Start with trial.3mf, then kit.3mf. These use 0.15 mm layers and matched
 plastic threads. Support the case separately during the bench test.
@@ -56,8 +62,8 @@ The full deck has stops and its foot sockets match the full spacers.
    with the actual cable before installing electronics.
 
 3. Print ONE compact-lid, logo face down. The optional contrasting logo
-   uses the unchanged router insert in router-heltec/stl. Trial fit its
-   root sample before printing the whole tree. Orient the roots towards
+   uses STL/logo-inlay.stl, identical to the router insert. Try
+   STL/logo-root-fit.stl before printing the whole tree. Orient the roots towards
    the bridge plate. Fit the gasket before clamping the lid.
 
    Use the matching base and lid with 108.5 x 152.5 mm corner screw

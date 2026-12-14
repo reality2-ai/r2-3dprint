@@ -38,7 +38,7 @@ def check(cage, vendor=None):
     # Reuse the production plate, clamp, pin and release checks, without
     # substituting any new plate, bolt, keeper or clamp geometry.
     parts = {'base':cage}
-    parts['welded-plate'] = tm.load_mesh(b.ROOT/'stl/welded-plate.stl')
+    parts['welded-plate'] = tm.load_mesh(b.stl_path(b.STL, 'welded-plate'))
     clamp.check(parts, bases=('base',))
     pin = c.keeper_pin()
     for obstacle in (pin,*c.keeper_lock(),b.end_axis(b.cylinder(6.5,-81,219),-82,c.LOCK_Z)):

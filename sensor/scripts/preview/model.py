@@ -11,9 +11,8 @@ import clamp
 import p105
 
 compact = '--compact' in sys.argv
-parts=load(ROOT/'stl')
+parts=short.load() if compact else load()
 if compact:
-    parts.update(short.load(ROOT/'stl'))
     # Share the installed hardware and section helpers with the taller case.
     # Both cutaway helpers work in their original coordinates.
     section_parts = dict(parts, base=short.shift(parts['base'],-short.TOP_SHIFT),
@@ -230,6 +229,17 @@ def assembly(angle, extra_leads=False):
     return model
 
 if compact:
+    import bracket_fit
+    kit = tm.Scene()
+    for name, mesh, tint in bracket_fit.preview_parts():
+        # Plate X runs left to right, Y up, Z towards the observer.
+        add(name, bracket_fit.spin(mesh, .25, (1, 0, 0)), tint, target=kit)
+    kit.export('bracket-fit.glb', include_normals=False)
+    snap = tm.Scene()
+    for name, mesh, tint in bracket_fit.socket_section():
+        add(name, mesh, tint, target=snap)
+    snap.export('bracket-snap.glb', include_normals=False)
+
     # Trial mount and matched cutaways through one lip. Hold the plate
     # fixed to show the 0.8 mm take-up when switching between sections.
     for mode in ('clamp','loose','tight'):

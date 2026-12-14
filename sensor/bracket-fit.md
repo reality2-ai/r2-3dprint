@@ -15,15 +15,28 @@ load capacity or lock security. Keep them off the bridge.
 
 Open **trial.3mf** as a project in Bambu Studio first. It contains one
 stud, a matching nut and a sample of the square socket. The nut should
-pass over the square end and thread freely by hand. Test the square end
-in the sample, too. Remove any first-layer flare before judging the fit.
-If needed, adjust the nut's radial clearance with `slack` in
-`bracket_fit.scad`. The trial parts are extras.
+pass over the ridge and thread freely by hand. Remove first-layer flare
+and check that the two slotted arms in the 32 mm sample are free.
+
+Insert from the wider opening on the top face as printed. The face
+that touched the bed goes against the wall. Press the square end
+straight into the sample until the shoulder seats.
+The 0.5 mm ridge halfway along the key should snap into the 0.55 mm
+groove inside the socket. The arms need to move about 0.30 mm each.
+Check that a light tug does not dislodge the bolt. Push the tip out
+from the back with a blunt 4 mm rod to release it. Stop if the plastic
+whitens or cracks. This fit needs a physical trial on your printer.
+
+Use matching versions of the bolts and plate. The older rigid sockets
+cannot accept the new ridge. If the trial is tight, reduce `ridge` in
+`bracket_fit.scad` by 0.05 mm and re-export the bolt. Keep it above
+0.20 mm for retention. The nut uses a separate `slack` setting.
+The trial parts are extras.
 
 **kit.3mf** has all 14 pieces on one A1 mini plate. Both projects use
 a 0.4 mm nozzle, generic PETG, 0.15 mm layers after the first, four walls
-and no supports. Re-slice for your printer. Estimates are 7 g and 1 h 02 min
-for the trial, 102 g and 5 h 37 min for the kit.
+and no supports. Re-slice for your printer. Estimates are 11 g and 1 h 13 min
+for the trial, 104 g and 5 h 50 min for the kit.
 
 For individual STLs, use millimetres, 100% scale and the supplied orientation.
 
@@ -44,7 +57,7 @@ weld centres. Capture the strips and nuts before welding the bolt ends.
 
 ## Assemble
 
-1. Lay the centre flat with the row nearest a long edge at the top.
+1. Lay the centre bed-side down with the row nearest a long edge at the top.
    The top row is 17 mm from that edge. Press the end tabs into the
    cutouts from above. Rotate one end 180° in the plane of the plate.
    You can leave both ends off for the slide test.
@@ -53,8 +66,8 @@ weld centres. Capture the strips and nuts before welding the bolt ends.
    head's underside and the nearest face of the nut.
 3. Press the four square ends fully into the plate with a flat of each
    hex head facing up. The head undersides sit 40 mm from the plate.
-   If necessary, retain the keys with a tiny dab of adhesive from the
-   rear after checking alignment. Keep the nuts and strips free.
+   Check all four ridges have engaged and the tips are recessed at the
+   back. Leave the arms, nuts and strips free. No glue is needed.
 4. Hold the plate upright. Push the strips back towards the plate and
    lower the empty case over the four heads. Advance the nuts evenly
    towards the heads until the strips just touch the case lips. Use

@@ -1,5 +1,13 @@
 # MarikoNode · Bridge sensor enclosure
 
+Choose the STL folder for your radar. Both case folders include the
+matching lid, Mariko tree inlay and root-fit sample.
+
+- [Compact, 73 mm](stl/compact/) for the intact SEN0676.
+- [Tall, 91.1 mm](stl/tall/) for the bare radar board and integral lens.
+- [Shared references](stl/shared/) for the metal plates and gasket.
+- [Printable bracket](stl/bracket-fit/) for the bench fit test.
+
 For an existing **RAK Unify solar box**, print the [removable holder](rak-cage.md)
 and keep the same steel mount. [View the RAK assembly](view/MarikoNode-73.html#RAK).
 
@@ -43,7 +51,7 @@ The panel travels with the box and tilts independently of the radar.
 ![Flush lens tip inside the flared recess of the trial holder](images/lens.png)
 
 Start with the [Ø68 trial socket project](print/radar-test.3mf)
-([STL geometry](stl/radar-test.stl)). This sample
+([STL geometry](stl/tall/radar-test.stl)). This sample
 repeats the lens, guides, catches and floor from the lower shell. It stays
 out of the finished assembly. The factory holder and lens are absent from
 both the sample and the case. The integral lens faces down through an
@@ -174,12 +182,12 @@ Use an endless loop or a supplier-bonded splice on a straight section.
 The length is the finished centreline, before any supplier allowance for
 joining. Avoid loose butt ends. [An NZ source lists tubing in this size](https://www.rcparts.co.nz/product/water-cooling-silicone-tube-1-meter-length-od-4mm-id-2mm).
 Confirm the actual material, hardness, wall tolerances, bend radius and
-closing force with a gasket supplier. The [free](stl/gasket.stl) and
-[compressed](stl/gasket-closed.stl) meshes are **reference shapes only**.
+closing force with a gasket supplier. The [free](stl/shared/gasket.stl) and
+[compressed](stl/shared/gasket-closed.stl) meshes are **reference shapes only**.
 Use elastomer tubing in the prototype. The closed view approximates the
 flattened tube with constant wall area. It does not model pressure or creep.
 
-1. Print the [lid](stl/lid.stl) with the logo down. Inspect the groove floor,
+1. Print the [lid](stl/tall/lid.stl) with the logo down. Inspect the groove floor,
    both lands and the flat mating face for voids, warping and print marks.
    The sloping rim should print without support. Inspect the underside
    of the flare and the four corners for sagging.
@@ -206,9 +214,9 @@ changes the slope across the 180 mm dimension and leaves the radar level.
 
 | Pair to print | Edge height difference | Panel clearance to bridge with welded plate |
 |---|---:|---:|
-| [15°](stl/beam-15.stl) | 46.6 mm | 24.1 mm |
-| [25° default](stl/beam.stl) | 76.1 mm | 29.4 mm |
-| [35°](stl/beam-35.stl) | 103.2 mm | 37.3 mm |
+| [15°](stl/tall/beam-15.stl) | 46.6 mm | 24.1 mm |
+| [25° default](stl/tall/beam.stl) | 76.1 mm | 29.4 mm |
+| [35°](stl/tall/beam-35.stl) | 103.2 mm | 37.3 mm |
 
 These are trial choices. Select for exposure, shading and wind at the site.
 The direction of slope is fixed. All pairs share the same 93 × 141 lid
@@ -244,16 +252,16 @@ applies to the component. Test the printed enclosure separately.
 | Extra sensor 1 | −17 | Solid | Open |
 | Extra sensor 2 | −47 | Solid | Open |
 
-Choose the standard [dual-radio](stl/base.stl) or [LoRa](stl/base-lora.stl)
+Choose the standard [dual-radio](stl/tall/base.stl) or [LoRa](stl/tall/base-lora.stl)
 base to leave two spare positions solid. The small conical marks are only
 0.35 mm deep. With electronics removed, drill at the marks if required,
 support the thin wall and deburr both sides. For three factory-open holes,
-print [dual-radio](stl/base-three.stl) or [LoRa](stl/base-lora-three.stl)
+print [dual-radio](stl/tall/base-three.stl) or [LoRa](stl/tall/base-lora-three.stl)
 and fit all three membranes. Leave unused membranes intact. This adds
 cable routes only. Check the board interfaces and available power before
 connecting any additional sensors.
 
-1. Try the plain round hole on the [test strip](stl/port-test.stl).
+1. Try the plain round hole on the [test strip](stl/tall/port-test.stl).
    Check the printed bore and both flat faces. Fit a membrane and test
    with the actual cable before printing a whole case.
 2. Use one round jacketed cable per entry. Feed the unterminated solar
@@ -284,8 +292,8 @@ Install the M8 before the battery holder for access to the inside nut.
 Route the tails to J12 and J15 on B14 or B16. Check the actual wiring
 and bend clearance before closing the lid.
 
-All base variants include the M8 opening. The [dual-radio shell](stl/base.stl) has both
-antenna pockets. The [LoRa-only shell](stl/base-lora.stl) omits Wi-Fi,
+All base variants include the M8 opening. The [dual-radio shell](stl/tall/base.stl) has both
+antenna pockets. The [LoRa-only shell](stl/tall/base-lora.stl) omits Wi-Fi,
 and the legacy rail shell has no antenna openings.
 
 | Fitting | Centre X, Z (mm) | Trial bore | Hardware across corners | Pocket across flats |
@@ -301,7 +309,7 @@ have sloped lower edges. Check the cable and nut clearances under the
 flare. The model reserves a Ø24 mm path for the M8 plug from Y = −81 mm
 outwards.
 
-**Print the [connector test piece](stl/port-test.stl) first.** Stand it on
+**Print the [connector test piece](stl/tall/port-test.stl) first.** Stand it on
 its foot as supplied to reproduce the horizontal holes. Use the smaller
 hex for M8, the larger hex for either antenna, and the plain Ø16.6 hole
 for the cable membrane.
@@ -323,7 +331,7 @@ test each joint. The hex pocket only prevents rotation. Adjust the
 identifies the ESP32-S3-WROOM-1U as the external-connector variant. Verify
 the module, footprint, cable routing and radio requirements with the PCB
 designer. For the current onboard Wi-Fi version use the
-[LoRa-only base](stl/base-lora.stl) to leave the Wi-Fi position solid.
+[LoRa-only base](stl/tall/base-lora.stl) to leave the Wi-Fi position solid.
 
 The elbows reach 40 mm beyond the wall. Both trial uprights have Ø14
 maximum diameter and 11 mm nominal side clearance past the panel.
@@ -339,16 +347,16 @@ The lid uses the [Heltec router lid's tree profile and depth](../router-heltec/s
 The tree alone is 80 mm wide, centred between the solar feet and recessed
 0.8 mm into the 3.2 mm lid. The remaining wall is 2.4 mm thick.
 
-Print the [lid](stl/lid.stl) with the tree against the bed and both lips
+Print the [lid](stl/tall/lid.stl) with the tree against the bed and both lips
 growing upwards. Check the branch tips and bridging in preview. The
 installed panel covers the tree from directly above.
 
 For a contrasting colour, use the **same two print files as the Heltec
 router** at 100% scale. The lid prints separately, without an insert.
 
-1. Try the [root fit piece](../router-heltec/stl/router-heltec-logo-root-fit.stl)
+1. Try the [root fit piece](stl/tall/logo-root-fit.stl)
    first. It tests three root grips in the actual recess.
-2. Print the [full router insert](../router-heltec/stl/router-heltec-logo-inlay.stl)
+2. Print the [full router insert](stl/tall/logo-inlay.stl)
    flat as supplied in a contrasting filament. Use 0.2 mm layers including
    the first layer. The first layer enters the recess first. The 1.2 mm tree
    sits 0.8 mm into the lid and stands 0.4 mm above it.
@@ -369,7 +377,7 @@ The bracket has no levelling adjustment.
 ### Flat plate with four welded bolts
 
 Use the [1:1 DXF](fabrication/welded-plate.dxf) with the
-[plate blank](stl/welded-plate.stl) and [closed-end base](stl/base.stl).
+[plate blank](stl/shared/welded-plate.stl) and [closed-end base](stl/tall/base.stl).
 The DXF contains only the outline and bridge holes. The four bolt ends sit
 on solid plate. The coordinates below are in mm from the bottom left,
 viewed from the case.
@@ -420,7 +428,7 @@ Their Ø7 mm holes share an axis at X = −82 mm, Z = 10 mm. The same
 base fits the welded and tapped plates. The earlier rail base keeps
 its single offset lock eye.
 
-**Print [one track](stl/track-test.stl) before the whole base.** Try each
+**Print [one track](stl/tall/track-test.stl) before the whole base.** Try each
 bolt pair in turn. Check the bridged ceiling for sag and make sure the
 upper flat seats fully, the head slides freely and the lips retain it.
 This sample checks fit only. On the full case, verify both flats bear
@@ -451,7 +459,7 @@ Have loads, anchors, attachment and retention reviewed for the specific bridge.
 
 ### Alternative tapped plate
 
-The [tapped plate DXF](fabrication/bridge-plate.dxf) and [blank](stl/plate.stl)
+The [tapped plate DXF](fabrication/bridge-plate.dxf) and [blank](stl/shared/plate.stl)
 retain four Ø5 pilots for M6 × 1 at 74 × 28 centres. This version uses
 the same closed-end base with the bridge at X = −108. Each M6 × 45 button
 head (Ø10.5 × 3.3) holds a Ø10 × 28 tube, Ø18 × 2 washer, Ø10 × 8 tube
@@ -460,9 +468,9 @@ washers carry the case. Verify the nominal 5 mm engagement and retention.
 
 ### Earlier rail alternatives
 
-Use the [open-ended rail base](stl/rail-base.stl) only with the
-[printed snap bracket](stl/bracket.stl) or the earlier
-[fabricated T-rail bracket](stl/metal-bracket.stl). These carry the case
+Use the [open-ended rail base](stl/tall/rail-base.stl) only with the
+[printed snap bracket](stl/tall/bracket.stl) or the earlier
+[fabricated T-rail bracket](stl/tall/metal-bracket.stl). These carry the case
 on lower stops. The printed version has a spring catch, and the T-rail uses
 a Ø5 transverse pin. Both retain the original stacked lock eyes. The open
 tracks lack the upper stops needed for the flat plate.
@@ -473,11 +481,11 @@ tracks lack the upper stops needed for the flat plate.
 
 | Part | Quantity | Details |
 |---|---:|---|
-| [Lower shell](stl/base.stl) | 1 | Print floor down. Support the curved underside. Use fully solid material throughout the lens. Check support under the two catch noses and lock bore. |
+| [Lower shell](stl/tall/base.stl) | 1 | Print floor down. Support the curved underside. Use fully solid material throughout the lens. Check support under the two catch noses and lock bore. |
 | [Welded plate](fabrication/welded-plate.dxf) | 1 | Flat stock with four M10 × 40 bolts. Check both upper flats. |
-| [Lid](stl/lid.stl) | 1 | Logo down. Four M3 × 10 clamps plus four M3 × 16 solar screws. |
+| [Lid](stl/tall/lid.stl) | 1 | Logo down. Four M3 × 10 clamps plus four M3 × 16 solar screws. |
 | [Tube gasket](#wraparound-lid-and-hollow-gasket) | 1 | Endless silicone loop. Reference meshes show both states. |
-| [Optional tree insert](../router-heltec/stl/router-heltec-logo-inlay.stl) | 1 | Reuse the Heltec router print in a contrasting colour. |
+| [Optional tree insert](stl/tall/logo-inlay.stl) | 1 | Reuse the Heltec router print in a contrasting colour. |
 | [Solar spacers](#interchangeable-solar-spacers) | 2 | Choose a matching pair. Tall ends towards the bridge (−X). |
 
 Trial dimensions are in millimetres. The 108 × 156 nominal body widens to
@@ -529,7 +537,7 @@ attachment and independent retention before any outdoor deployment.
 | Three open | [Three membranes](print/base-three.3mf) | [Three membranes](print/base-lora-three.3mf) |
 
 These unsliced projects include the base, its support painting and the
-solid shell settings. An STL alone carries only the geometry. Print the [matching lid](stl/lid.stl)
+solid shell settings. An STL alone carries only the geometry. Print the [matching lid](stl/tall/lid.stl)
 separately with the logo down.
 
 ### Keep the radar lens solid
@@ -557,7 +565,7 @@ bridges. If towers appear under the rim,
 reopen the 3MF as a project and check the support type before slicing.
 When painting an STL by hand, leave the sloping rim,
 connector collars and tracks clear. The stop ceilings bridge across the
-13–14 mm slots. Try the [track](stl/track-test.stl) with supports off
+13–14 mm slots. Try the [track](stl/tall/track-test.stl) with supports off
 and check for sag against the actual bolt heads. If the flat does not
 seat fully, add local support at both stops before printing the case.
 

@@ -4,8 +4,42 @@ part = "assembly"; // [assembly,centre,end,stud,nut,strip,pin,plate,check]
 slack = 0.25;      // radial relief in the nut only
 key = 5.6;
 socket = 6;
+ridge = 0.5;       // height above each key flat, 0.30 snap past the mouth
+groove = 0.55;     // depth into each socket wall
 pitch = 1.5;
 $fn = 64;
+
+// A flat crest and two 45-degree ramps. The narrow end overlaps the
+// underlying square. Keep the diagonal small enough to clear the nut.
+module belt(width, rise, half_flat) {
+    hull() for (side=[-1,1]) {
+        translate([0,0,side*half_flat])
+            cube([width+2*rise,width+2*rise,.02],center=true);
+        translate([0,0,side*(half_flat+rise+.05)])
+            cube([width-.1,width-.1,.02],center=true);
+    }
+}
+
+// Two arms flex in the layer plane. The fixed sides guide the key in
+// the rear half. Relieve their front halves only, to admit the ridge.
+// The shoulder bears on the front (+Z) face. Print with the rear down.
+module socket_cut() {
+    translate([0,0,4]) {
+        cube([socket,socket,8.4],center=true);
+        belt(socket,groove,.30);
+        translate([0,0,2.1]) cube([socket,socket+2*groove,4.2],center=true);
+    }
+    for (s=[-1,1]) scale([s,1,1])
+        translate([0,0,-.2]) linear_extrude(8.4) {
+            // Free the tip below the key. Round both slot ends at the root.
+            translate([socket/2-.1,-socket/2-1.1]) square([3.4,1.1]);
+            for (x=[socket/2-1.1,socket/2+2.2]) {
+                start=x<socket/2 ? socket/2-.1 : -socket/2-1.1;
+                translate([x,start]) square([1.1,12-start]);
+                translate([x+.55,12]) circle(r=.55,$fn=24);
+            }
+        }
+}
 
 module tab() {
     polygon([[-7,-7],[-7,7],[0,4],[1,4],[1,-4],[0,-4]]);
@@ -14,15 +48,17 @@ module tab() {
 // All four stud centres are on a single solid plate. Only the outboard
 // anchor holes are on the small removable ends.
 module back(whole=false) {
-    linear_extrude(8) difference() {
-        square([whole?208:164,72],center=true);
-        for(x=[-90,-60,0,60,90],y=[-25,25]) translate([x,y]) circle(d=8.6);
-        for(s=[-1,1]) {
-            translate([90*s,0]) circle(d=8.6);
-            for(y=[-10,19]) translate([37*s,y]) square(socket,center=true);
-            if (!whole) for(y=[-13,13]) scale([s,1])
-                translate([82,y]) offset(delta=.23) tab();
+    difference() {
+        linear_extrude(8) difference() {
+            square([whole?208:164,72],center=true);
+            for(x=[-90,-60,0,60,90],y=[-25,25]) translate([x,y]) circle(d=8.6);
+            for(s=[-1,1]) {
+                translate([90*s,0]) circle(d=8.6);
+                if (!whole) for(y=[-13,13]) scale([s,1])
+                    translate([82,y]) offset(delta=.23) tab();
+            }
         }
+        for(x=[-37,37],y=[-10,19]) translate([x,y,0]) socket_cut();
     }
 }
 module wing() {
@@ -65,6 +101,10 @@ module stud() {
     cylinder(d=16/cos(30),h=6.4,$fn=6);
     translate([0,0,6.38]) thread(40.02);
     translate([0,0,46.35]) linear_extrude(7.85) square(key,center=true);
+    translate([0,0,50.4]) intersection() {
+        belt(key,ridge,.30);
+        rotate([0,0,45]) cube([key*sqrt(2),key*sqrt(2),3],center=true);
+    }
 }
 module nut() {
     difference() {
@@ -84,9 +124,9 @@ module trial_pin() {
     }
 }
 module sample() {
-    linear_extrude(8) difference() {
-        square([16,16],center=true);
-        square(socket,center=true);
+    difference() {
+        translate([0,0,4]) cube([32,32,8],center=true);
+        socket_cut();
     }
 }
 if (part=="centre") back();

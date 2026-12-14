@@ -26,6 +26,8 @@ have 14 mm wide, 24 mm high roots. Their Ø7 bores run at Z = 7 mm,
 
 ### Printable bracket for bench testing
 
+[Printed bracket](view/MarikoNode-73.html#PrintBracket) · [Exploded](view/MarikoNode-73.html#PrintExploded) · [Bolt and nut](view/MarikoNode-73.html#PrintBolt) · [Thread travel](view/MarikoNode-73.html#PrintThread) · [Plate and keys](view/MarikoNode-73.html#PrintPlate) · [Snap fit cutaway](view/MarikoNode-73.html#PrintSnap) · [Fitted GLB](view/MarikoNode-73-bracket-fit.glb)
+
 Try the [bracket fit test](bracket-fit.md) before ordering the steel plate.
 Start with the [trial thread](print/bracket-fit/trial.3mf), then print the
 [full A1 mini kit](print/bracket-fit/kit.3mf) or the [individual STLs](stl/bracket-fit).
@@ -193,21 +195,21 @@ external hexes and 6 mm of exposed M8 thread. Check the actual thread reach.
 
 ## Test prints and hardware
 
-- [M8 socket test](print/compact-port-test.3mf) · [STL](stl/compact-port-test.stl) · about 50 minutes and 10 g of PETG.
+- [M8 socket test](print/compact-port-test.3mf) · [STL](stl/compact/compact-port-test.stl) · about 50 minutes and 10 g of PETG.
   Print upright on its foot. This is a section of the compact end wall
   including the upper rim. Fit the actual socket, seal and nut. Check
   that the hex holds, the plug can tighten fully without touching the
   plastic and the seal seats evenly. Inspect the bridge under the rim.
-- [Antenna test](print/compact-antenna-test.3mf) · [STL](stl/compact-antenna-test.stl) · about 50 minutes and 10 g of PETG.
+- [Antenna test](print/compact-antenna-test.3mf) · [STL](stl/compact/compact-antenna-test.stl) · about 50 minutes and 10 g of PETG.
   The same sample fits both antenna types. Try each pigtail and check
   that the antenna screws fully home and pivots clear of the rim.
-- [Radar seat test](print/compact-seat-test.3mf) · [STL](stl/compact-seat-test.stl) · about 34 minutes.
+- [Radar seat test](print/compact-seat-test.3mf) · [STL](stl/compact/compact-seat-test.stl) · about 34 minutes.
   Try the actual shoulder and threaded neck in the 49 mm hole through the
   4 mm floor. The model assumes a face gasket under the shoulder inside
   (49 mm ID, 52 mm OD, 1 mm compressed) and an 8 mm thick G1½ retaining
   nut outside. Check the narrow sealing surface, thread engagement and
   lens clearance with your parts. Leak-test the joint without electronics.
-- [Slide test](print/compact-track-test.3mf) · [STL](stl/compact-track-test.stl) · about 82 minutes.
+- [Slide test](print/compact-track-test.3mf) · [STL](stl/compact/compact-track-test.stl) · about 82 minutes.
   Check the unsupported bridge above the bolt head and slide fit. The case
   sits 4.4 mm higher on the same welded or tapped plate to retain 10 mm
   of material above the heads. Check the keeper and padlock on the full base.
@@ -219,12 +221,16 @@ load capacity and radar performance still need physical testing.
 
 ## Lid and seal
 
-Print one [bevelled lid](print/compact-lid.3mf) ([STL](stl/compact-lid.stl))
+Print one [bevelled lid](print/compact-lid.3mf) ([STL](stl/compact/compact-lid.stl))
 logo face down. Allow about 94 g of PETG and 3 h 12 min on the A1 mini.
 **Print the lid and base as a pair.** The corner screws now sit
 at X = ±54.25 mm and Y = ±76.25 mm from the case centre. The matching
 16.8 mm rim radius keeps the screw recesses clear of the curved walls.
-Reuse the router insert and 4 mm hollow tube.
+Use a 4 mm hollow tube for the seal. The [compact STL folder](stl/compact/)
+includes the same [tree inlay](stl/compact/logo-inlay.stl) and
+[root-fit sample](stl/compact/logo-root-fit.stl) as the Heltec router.
+[Check the fit](README.md#recessed-lid-logo) at 100% scale and orient the
+roots towards the bridge plate.
 
 [Inspect the eight screws from below](view/MarikoNode-73.html#Fasteners) · [Inspect the gasket](view/MarikoNode-73.html#Seal) · [See a cross-section through a lid screw](images/compact-lid-section.png)
 
@@ -260,8 +266,8 @@ without using its mounting holes. [See the fitting sequence](view/MarikoNode-73.
 
 | Upper mount | A1 mini project | Mesh |
 | --- | --- | --- |
-| One-piece frame | [3MF](print/compact-p105-frame.3mf) | [STL](stl/compact-p105-frame.stl) |
-| Edge rail, print twice | [3MF](print/compact-p105-rail.3mf) | [STL](stl/compact-p105-rail.stl) |
+| One-piece frame | [3MF](print/compact-p105-frame.3mf) | [STL](stl/compact/compact-p105-frame.stl) |
+| Edge rail, print twice | [3MF](print/compact-p105-rail.3mf) | [STL](stl/compact/compact-p105-rail.stl) |
 
 ![Fit the same rail to each long edge](images/compact-p105-edge-rails.png)
 ![Slide the panel and both rails onto the frame together](images/compact-p105-slide-panel.png)
@@ -288,13 +294,13 @@ logo insert, bridge plate, ribbed carrier and P105 spacers. Check the socket spa
 
 | Print one of each | A1 mini project | Mesh |
 | --- | --- | --- |
-| Trial receiver | [3MF](print/compact-receiver-test.3mf) | [STL](stl/compact-receiver-test.stl) |
-| Trial key | [3MF](print/compact-key-test.3mf) | [STL](stl/compact-key-test.stl) |
-| Trial shoe lip | [3MF](print/compact-joint-shoe.3mf) | [STL](stl/compact-joint-shoe.stl) |
-| Trial carrier | [3MF](print/compact-joint-deck.3mf) | [STL](stl/compact-joint-deck.stl) |
-| Trial dovetail foot | [3MF](print/compact-joint-foot.3mf) | [STL](stl/compact-joint-foot.stl) |
-| Reversible end shoe, print twice | [3MF](print/compact-shoe.3mf) | [STL](stl/compact-shoe.stl) |
-| Ribbed carrier | [Carrier](print/compact-carrier.3mf) | [STL](stl/compact-carrier.stl) |
+| Trial receiver | [3MF](print/compact-receiver-test.3mf) | [STL](stl/compact/compact-receiver-test.stl) |
+| Trial key | [3MF](print/compact-key-test.3mf) | [STL](stl/compact/compact-key-test.stl) |
+| Trial shoe lip | [3MF](print/compact-joint-shoe.3mf) | [STL](stl/compact/compact-joint-shoe.stl) |
+| Trial carrier | [3MF](print/compact-joint-deck.3mf) | [STL](stl/compact/compact-joint-deck.stl) |
+| Trial dovetail foot | [3MF](print/compact-joint-foot.3mf) | [STL](stl/compact/compact-joint-foot.stl) |
+| Reversible end shoe, print twice | [3MF](print/compact-shoe.3mf) | [STL](stl/compact/compact-shoe.stl) |
+| Ribbed carrier | [Carrier](print/compact-carrier.3mf) | [STL](stl/compact/compact-carrier.stl) |
 
 The receiver and key samples use about 12 g combined. Tap the blind
 Ø2.65 pilot M3. Slide the key in from the open end, with the wide end
@@ -377,9 +383,9 @@ the actual supporting structure and the seal need physical checks. See
 
 | Panel tilt | A1 mini project | Mesh |
 | --- | --- | --- |
-| 15° | [Print one](print/compact-beam-15.3mf) | [STL](stl/compact-beam-15.stl) |
-| 25° | [Print one](print/compact-beam.3mf) | [STL](stl/compact-beam.stl) |
-| 35° | [Print one](print/compact-beam-35.3mf) | [STL](stl/compact-beam-35.stl) |
+| 15° | [Print one](print/compact-beam-15.3mf) | [STL](stl/compact/compact-beam-15.stl) |
+| 25° | [Print one](print/compact-beam.3mf) | [STL](stl/compact/compact-beam.stl) |
+| 35° | [Print one](print/compact-beam-35.3mf) | [STL](stl/compact/compact-beam-35.stl) |
 
 ![Keyed supports seated in the carrier](images/compact-solar.png)
 
@@ -391,8 +397,8 @@ version needs membranes in all four holes.
 
 | Membrane openings | LoRa and Wi-Fi | LoRa only |
 | --- | --- | --- |
-| Solar only | [3MF](print/compact.3mf) · [STL](stl/compact.stl) | [3MF](print/compact-lora.3mf) · [STL](stl/compact-lora.stl) |
-| All four | [3MF](print/compact-four.3mf) · [STL](stl/compact-four.stl) | [3MF](print/compact-lora-four.3mf) · [STL](stl/compact-lora-four.stl) |
+| Solar only | [3MF](print/compact.3mf) · [STL](stl/compact/compact.stl) | [3MF](print/compact-lora.3mf) · [STL](stl/compact/compact-lora.stl) |
+| All four | [3MF](print/compact-four.3mf) · [STL](stl/compact/compact-four.stl) | [3MF](print/compact-lora-four.3mf) · [STL](stl/compact/compact-lora-four.stl) |
 
 Open the 3MF as a project and slice for the A1 mini with the floor down.
 The standard base estimate is 310 g of generic PETG and 11 h 57 min at
@@ -402,7 +408,7 @@ ceilings, connector recesses and overhangs before assembly.
 ## Regenerate
 
 Use the [shared build dependencies](README.md#rebuild) and the existing
-shared STLs. The OpenSCAD entry point is [compact.scad](src/compact.scad).
+[shared STLs](stl/shared/). The OpenSCAD entry point is [compact.scad](src/compact.scad).
 Run from the repository root.
 
 ```sh

@@ -4,6 +4,7 @@ from itertools import product
 from math import cos, radians, sin
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
@@ -12,6 +13,8 @@ import numpy as np
 import trimesh as tm
 
 ROOT = Path(__file__).resolve().parents[1]
+STL = ROOT / "stl"
+COMPACT_STL = STL / "compact"
 RIM = 87.9
 LID_TOP = RIM + 3.2
 GROOVE = RIM - 3.2
@@ -23,6 +26,7 @@ SIZES = {"track-test": [17,34,67], "port-test": [82, 12, 28], "radar-test": [68,
          "welded-plate": [72,208,8], "plate": [72,208,8], "rail-base": [152,171,RIM]}
 BEAMS = {15: "beam-15", 25: "beam", 35: "beam-35"}
 PLATES = {"welded-plate": -111, "plate": -108}
+SHARED = {*PLATES, "gasket", "gasket-closed"}
 # Case-side view, measured from the bottom left of the flat plate.
 BRIDGE_HOLES = tuple(product((14,44,104,164,194),(11,61))) + ((14,36),(194,36))
 CENTRES = {"port-test": (0, -2), "base": (-15, 0), "bracket": (-81.5, 0), "metal-bracket": (-81.5, 0),
@@ -86,10 +90,27 @@ def filled(a, b, label):
         raise ValueError(f"{label} missing {missing:.4f} mm³")
 
 
-def load(directory):
+def stl_path(directory, name):
+    return directory / ("shared" if name in SHARED else "tall") / f"{name}.stl"
+
+
+def lid_inserts(directory, *, copy=False):
+    """Keep both printable sets identical to the original Heltec insert."""
+    for piece in ("inlay", "root-fit"):
+        source = ROOT.parent / "router-heltec/stl" / f"router-heltec-logo-{piece}.stl"
+        target = directory / f"logo-{piece}.stl"
+        if copy:
+            shutil.copyfile(source, target)
+        elif target.read_bytes() != source.read_bytes():
+            raise ValueError(f"{target} differs from {source}")
+
+
+def load(directory=STL, *, shared_only=False):
     parts = {}
     for name, size in SIZES.items():
-        mesh = tm.load_mesh(directory / f"{name}.stl")
+        if shared_only and name not in SHARED:
+            continue
+        mesh = tm.load_mesh(stl_path(directory, name))
         # A hollow endless tube has separate inner and outer surfaces.
         tube = name in ("gasket", "gasket-closed")
         if not mesh.is_volume or mesh.body_count != (2 if tube else 1):
@@ -884,21 +905,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-only", action="store_true", help="verify the existing STLs")
     args = parser.parse_args()
-    out = ROOT / "stl"
     if args.check_only:
-        check(load(out))
+        lid_inserts(STL / "tall")
+        check(load())
         return
     with tempfile.TemporaryDirectory() as tmp:
         for part in SIZES:
+            dest = stl_path(Path(tmp), part)
+            dest.parent.mkdir(exist_ok=True)
             subprocess.run([os.getenv("OPENSCAD", "openscad"), "--hardwarnings",
-                            "-o", str(Path(tmp) / f"{part}.stl"), "-D", f'part="{part}"',
+                            "-o", str(dest), "-D", f'part="{part}"',
                             str(ROOT / "src/sensor_box.scad")], check=True)
         parts = load(Path(tmp))
         check(parts)
-        out.mkdir(exist_ok=True)
         for name, mesh in parts.items():
-            mesh.export(out / f"{name}.stl")
-        check(load(out))
+            dest = stl_path(STL, name)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            mesh.export(dest)
+        lid_inserts(STL / "tall", copy=True)
+        check(load())
 
 
 if __name__ == "__main__":

@@ -81,8 +81,49 @@ let insideEntries=false;
 const rakUrl=glbs[15]&&URL.createObjectURL(new Blob([glbs[15]],{type:'model/gltf-binary'}));
 const rakTabs={RAK:'Mounted',RAKSolar:'Solar lid',RAKBelow:'Underneath',RAKCage:'Holder only',RAKParts:'Exploded',RAKLift:'Lift off'};
 const rakLabels={Body:'RAK holder',Box:'RAK box & solar lid',Bolts:'Eight M3 screws',Radar:'Radar envelope',M8:'M8 connector',LoRa:'LoRa antenna',Bracket:'Bridge bracket & clamps',Pin:'Keeper pin',Lock:'Padlock'};
+const kitUrl=glbs[16]&&URL.createObjectURL(new Blob([glbs[16]],{type:'model/gltf-binary'}));
+const snapUrl=glbs[17]&&URL.createObjectURL(new Blob([glbs[17]],{type:'model/gltf-binary'}));
+const kitTabs={PrintBracket:'Assembled',PrintExploded:'Exploded',PrintBolt:'Bolt & nut',PrintThread:'Thread travel',PrintPlate:'Plate & keys',PrintSnap:'Snap fit'};
+const kitLabels={Plate:'Centre plate',Ends:'Keyed ends',Studs:'Threaded bolts',Nuts:'Threaded nuts',Strips:'Pressure strips',Pin:'Keeper pin'};
+const kitPair=['PrintBolt','PrintThread'];
+function placePrintPart(p,id){
+ // The GLB stores fitted coordinates. Start every pose from those vertices.
+ p.position.set(0,0,0);
+ p.quaternion.identity();
+ if(view==='PrintExploded'){
+   if(id==='Ends')p.position.x=p.name==='Ends_0'?-.025:.025;
+   if(id==='Pin')p.position.y=-.047;
+   p.position.z=({Nuts:.012,Strips:.042,Studs:.116})[id]||0;
+ }else if(view==='PrintPlate'){
+   if(id==='Ends')p.position.x=p.name==='Ends_0'?-.022:.022;
+   if(id==='Studs'){
+     p.visible=p.visible&&p.name==='Studs_0';
+     p.position.z=.028;
+   }
+ }else if(kitPair.includes(view)){
+   p.visible=p.visible&&(p.name==='Studs_0'||p.name==='Nuts_0');
+   if(!p.visible)return;
+   const nut=id==='Nuts',apart=view==='PrintBolt';
+   // Place the selected bolt horizontally. Positive turns move the nut
+   // towards the square end, along local -Z on the fitted assembly.
+   const turns=Number(el('#turns').value);
+   p.rotateY(apart && nut ? -.69 : -Math.PI/2);
+   if(nut&&!apart)p.rotateZ(-turns*2*Math.PI);
+   p.position.set(.037,-.019,apart && nut ? -.0373 : -.0273).applyQuaternion(p.quaternion);
+   if(apart)p.position.x+=nut ? .035 : -.012;
+   else if(nut)p.position.x+=.0015*turns;
+ }
+}
 const compact=document.documentElement.dataset.compact==='true';
 if(compact){
+ presets.PrintBracket=[[265,140,485],0,142,16,'14 A1 mini parts · Four threaded bolts and nuts · Two captive strips and one keeper pin'];
+ presets.PrintExploded=[[480,315,288],-8,245,16,'Pass the bolts through the blue strips, thread on the nuts, then seat the square ends'];
+ presets.PrintBolt=[[165,105,490],0,52,16,'Matched print threads · 1.5 mm pitch · 0.25 mm radial clearance in the nut'];
+ presets.PrintThread=[[65,85,490],0,39,16,'Turn the nut along the bolt · One turn moves it 1.5 mm'];
+ presets.PrintSnap=[[0,0,300],0,23,17,'Cut through the socket · 0.5 mm ridge on the square end · 0.55 mm groove in the green plate'];
+ presets.PrintPlate=[[-310,215,470],0,173,16,'164 mm centre · Two keyed ends extend the plate to 208 mm · Square sockets for the printed bolts'];
+ el('main').insertAdjacentHTML('beforeend','<div class="choice" id="travel" hidden><label for="turns">Turns</label><input type="range" id="turns" min="0" max="18" value="8" step="0.05"><output for="turns"></output></div>');
+ el('#turns').oninput=apply;
  presets.RAK=[[365,215,435],22,238,15,'Unify 150 × 100 × 45 · Same bridge plate, clamps and keeper pin'];
  presets.RAKSolar=[[1,600,0],40,254,15,'Solar face unobstructed · All four corner guards stop below the lid seam'];
  presets.RAKBelow=[[170,-500,90],1,312,15,'Eight M3 screws into existing inserts · Centred Ø80 mm clearance in holder'];
@@ -235,9 +276,9 @@ function resize(){
  if(!h||!w)return;
  renderer.setSize(w,h,false);
  const v=view==='Seal'&&raised?40:presets[view][2];
- const width={RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
+ const width={PrintBracket:259,PrintExploded:325,PrintBolt:109,PrintThread:73,PrintPlate:305,PrintSnap:24,RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
  // Reserve space for the controls below the model, including wrapped panel buttons.
- const inset=compact&&['Solar','P105','Assembled','Lift','Exploded','Slides','Remove','Joints','Lid','Antennas','Lugs','Clamp','Bracket','Entries'].includes(view)
+ const inset=compact&&['PrintThread','Solar','P105','Assembled','Lift','Exploded','Slides','Remove','Joints','Lid','Antennas','Lugs','Clamp','Bracket','Entries'].includes(view)
    ?Math.min(.52*h,(w<=620?165:view==='Assembled'?44:96)):0;
  const half=Math.max(v*h/(h-inset),width*h/w)*.5;
  // Match the two projections at the orbit target, including on narrow screens.
@@ -270,7 +311,10 @@ function project(){
 function pose(){
  const [dir,z]=presets[view];
  camera.zoom=1;
- if(rakTabs[view]){
+ if(kitTabs[view]){
+   controls.target.set(0,z,({PrintBracket:25,PrintExploded:70,PrintPlate:14})[view]||0);
+   camera.position.set(...dir);
+ }else if(rakTabs[view]){
    controls.target.set(view==='RAKCage'?-16:-28,z,view==='RAKCage'?0:-17);
    camera.position.set(...dir);
  }else if(compact&&view==='Exploded'){
@@ -312,7 +356,7 @@ function pose(){
    camera.position.set(...dir);
  }
  // Longer working distance for details cut from the full enclosure.
- const minimum={Ports:150,Section:340,Entries:360,Access:350,Exploded:1800,Bracket:410};
+ const minimum={PrintBracket:425,PrintExploded:505,PrintPlate:470,PrintBolt:165,PrintThread:115,Ports:150,Section:340,Entries:360,Access:350,Exploded:1800,Bracket:410};
  distance=Math.max(presets[view][2]*1.75,minimum[view]||0);
  controls.minDistance=distance/controls.maxZoom;
  controls.maxDistance=distance/controls.minZoom;
@@ -330,6 +374,10 @@ function apply(){
  el('#ports').hidden=view!=='Ports';
  el('#ports').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(radioEnd===Boolean(i))));
  if(compact){
+   el('#travel').hidden=view!=='PrintThread';
+   const turns=Number(el('#turns').value);
+   el('#travel output').textContent=turns.toFixed(2)+' · '+(turns*1.5).toFixed(2)+' mm';
+   el('#turns').setAttribute('aria-valuetext',turns.toFixed(2)+' turns, '+(turns*1.5).toFixed(2)+' millimetres');
    el('#entrySide').hidden=view!=='Entries';
    el('#entrySide').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(insideEntries===Boolean(i))));
    el('#bracket').hidden=view!=='Bracket';
@@ -399,6 +447,10 @@ function apply(){
    el('#download').href=bracketUrl;
    el('#download').download='MarikoNode-73-bracket.glb';
  }
+ if(kitTabs[view]){
+   el('#download').href=view==='PrintSnap'?snapUrl:kitUrl;
+   el('#download').download=view==='PrintSnap'?'MarikoNode-73-bracket-snap.glb':'MarikoNode-73-bracket-fit.glb';
+ }
  if(rakTabs[view]){
    el('#download').href=rakUrl;
    el('#download').download='MarikoNode-73-rak.glb';
@@ -411,6 +463,7 @@ function apply(){
  m.traverse(p=>{if(!p.isMesh)return;const id=p.name.split('_')[0];
  p.visible=inputs[id].checked && (id!=='Inlay'||inputs.Lid.checked) && !(free && p.name==='Gasket_Closed');p.position.y=p.userData.y+lift(id,p.name);
  if(compact){
+   if(kitTabs[view]){placePrintPart(p,id);return}
    // The captive strips stay with the plate during removal. Reset each
    // transform when changing views so the fitted position is repeatable.
    const nut=p.name.startsWith('Bracket_Nut');
@@ -488,12 +541,18 @@ function select(k,inside=false){
    Clamp:['Body','Bracket','Pin','Lock']
  };
  if(compact){
-   const rak=Boolean(rakTabs[k]);
+   const rak=Boolean(rakTabs[k]),kit=Boolean(kitTabs[k]);
+   if(kit){
+     available[k]=kitPair.includes(k)?['Studs','Nuts']:k==='PrintPlate'?['Plate','Ends','Studs']:Object.keys(kitLabels);
+     if(k==='PrintSnap')available[k]=['Plate','Studs'];
+     hidden[k]=Object.keys(kitLabels).filter(id=>!available[k].includes(id));
+   }
+   document.documentElement.classList.toggle('kit',kit);
    if(rak)available[k]=Object.keys(rakLabels);
    document.documentElement.classList.toggle('rak',rak);
-   document.querySelectorAll('#cases button').forEach((b,i)=>b.setAttribute('aria-pressed',String(rak===Boolean(i))));
-   el('h1 span').textContent=rak?'RAK Unify · 150 × 100 × 45':'73 mm · SEN0676';
-   el('footer span').textContent=rak?'RAK, fittings and radar shown for fit · Radar projection is illustrative.':caseNote;
+   document.querySelectorAll('#cases button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(kit?2:rak?1:0))));
+   el('h1 span').textContent=kit?'Bracket fit test':rak?'RAK Unify · 150 × 100 × 45':'73 mm · SEN0676';
+   el('footer span').textContent=kit?'Bench fit only · Print at 100% · Keep plastic hardware off the bridge.':rak?'RAK, fittings and radar shown for fit · Radar projection is illustrative.':caseNote;
    available.Fasteners=['Lid','Gasket'];
    available.Bracket=['Bracket'];
    available.P105=['Solar'];
@@ -502,7 +561,7 @@ function select(k,inside=false){
  }
  for(const [key,input] of Object.entries(inputs)){
    input.checked=!hidden[k].includes(key) && (key!=='Lead'||!['Open','Exploded','Rim'].includes(k));
-   input.parentNode.lastChild.textContent=(rakTabs[k]?rakLabels[key]:labels[key])||'';
+   input.parentNode.lastChild.textContent=(k==='PrintSnap'?{Plate:'Socket section',Studs:'Bolt section'}[key]:kitTabs[k]?kitLabels[key]:rakTabs[k]?rakLabels[key]:labels[key])||'';
    input.parentNode.style.display=(available[k]?!available[k].includes(key):!labels[key])?'none':'';
  }
  if(insideEntries)inputs.Lid.checked=false;
@@ -537,12 +596,12 @@ async function init(){
  if(compact){
    const nav=el('nav');
    nav.id='caseViews';
-   nav.insertAdjacentHTML('beforebegin','<div id="cases" role="group" aria-label="Enclosure"><button>73 mm case</button><button>RAK holder</button></div>');
-   nav.insertAdjacentHTML('afterend','<nav id="rakViews" aria-label="RAK views"></nav>');
-   el('#cases').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>select(i?'RAK':'Assembled'));
+   nav.insertAdjacentHTML('beforebegin','<div id="cases" role="group" aria-label="Model"><button>73 mm case</button><button>RAK holder</button><button>Printed bracket</button></div>');
+   nav.insertAdjacentHTML('afterend','<nav id="rakViews" aria-label="RAK views"></nav><nav id="kitViews" aria-label="Printed bracket views"></nav>');
+   el('#cases').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>select(['Assembled','RAK','PrintBracket'][i]));
  }
- for(const [k,t] of Object.entries(compact?{...rakLabels,...labels}:labels)){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';inputs[k]=i;i.onchange=apply;l.append(i,t);el('details').append(l);}
- for(const k in presets){const b=document.createElement('button');b.textContent=rakTabs[k]||k;b.onclick=()=>select(k);el(rakTabs[k]?'#rakViews':'nav').append(b);buttons[k]=b;}
+ for(const [k,t] of Object.entries(compact?{...kitLabels,...rakLabels,...labels}:labels)){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';inputs[k]=i;i.onchange=apply;l.append(i,t);el('details').append(l);}
+ for(const k in presets){const b=document.createElement('button');b.textContent=kitTabs[k]||rakTabs[k]||k;b.onclick=()=>select(k);el(kitTabs[k]?'#kitViews':rakTabs[k]?'#rakViews':'nav').append(b);buttons[k]=b;}
  for(const b of el('#tilt').querySelectorAll(':scope > button'))b.onclick=()=>{angle=parseInt(b.textContent);apply()};
  el('#ports').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
    radioEnd=Boolean(i);

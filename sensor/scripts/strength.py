@@ -275,7 +275,7 @@ if __name__=='__main__':
     if args.part in ('shell','uplift') and args.step<1.5:
         parser.error('Use 1.5 or 2 mm for the full shell')
     ANGLE = np.deg2rad(args.angle)
-    folder = Path(__file__).resolve().parents[1]/'stl'
+    folder = Path(__file__).resolve().parents[1]/'stl/compact'
     if args.part in ('shoe','carrier'):
         filename = folder/f'compact-{args.part}.stl'
     elif args.part=='beam':

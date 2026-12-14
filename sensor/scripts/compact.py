@@ -81,8 +81,8 @@ def hardware():
     yield "Lens", tm.boolean.intersection([dome,box([40,40,10],[0,0,-17])]), "879bad"
 
 
-def load(directory):
-    parts = {}
+def load(directory=b.COMPACT_STL):
+    parts = b.load(shared_only=True)
     for key, filename in FILES.items():
         m = tm.load_mesh(directory/(filename+".stl"))
         if not m.is_volume or m.body_count != 1:
@@ -586,20 +586,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check-only',action='store_true')
     args = parser.parse_args()
-    parts = b.load(ROOT/'stl')
     if args.check_only:
-        parts.update(load(ROOT/'stl'))
-        check(parts)
+        b.lid_inserts(b.COMPACT_STL)
+        check(load())
         return
     with tempfile.TemporaryDirectory() as work:
         for key,name in FILES.items():
             subprocess.run([os.getenv('OPENSCAD','openscad'),'--hardwarnings','-o',
                             str(Path(work)/(name+'.stl')),'-D',f'part="{key}"',
                             str(ROOT/'src/compact.scad')],check=True)
-        parts.update(load(Path(work)))
+        parts = load(Path(work))
         check(parts)
+        b.COMPACT_STL.mkdir(parents=True, exist_ok=True)
         for key,name in FILES.items():
-            parts[key].export(ROOT/'stl'/(name+'.stl'))
+            parts[key].export(b.COMPACT_STL/(name+'.stl'))
+        b.lid_inserts(b.COMPACT_STL, copy=True)
 
 
 if __name__=='__main__':

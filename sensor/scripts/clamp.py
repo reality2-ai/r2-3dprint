@@ -105,6 +105,4 @@ def check(parts, bases=c.BASES):
 
 
 if __name__=='__main__':
-    parts = b.load(b.ROOT/'stl')
-    parts.update(c.load(b.ROOT/'stl'))
-    check(parts)
+    check(c.load())

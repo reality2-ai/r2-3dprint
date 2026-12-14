@@ -35,13 +35,13 @@ def parts():
         yield SENSOR / 'images' / (picture+'.png'), 'RAK holder/images/'+picture+'.png'
     yield SENSOR / 'stl/rak-cage.stl', 'RAK holder/rak-cage.stl'
     yield SENSOR / 'print/rak-cage.3mf', 'RAK holder/rak-cage.3mf'
-    for part in ('clamp','bracket','entries','rak'):
+    for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-snap'):
         file = NAME + '-' + part + '.glb'
         yield SENSOR / 'view' / file, file
     yield SENSOR / 'p105.md', 'P105 mounting.md'
     yield SENSOR / 'vibration.md', 'Fabrication/vibration.md'
-    for folder, ext, target in [('stl', 'stl', 'STL'), ('print', '3mf', 'Bambu Studio')]:
-        for file in sorted((SENSOR / folder).glob('compact*.' + ext)):
+    for folder, pattern, target in [('stl/compact', '*.stl', 'STL'), ('print', 'compact*.3mf', 'Bambu Studio')]:
+        for file in sorted((SENSOR / folder).glob(pattern)):
             yield file, target + '/' + file.name
     for pattern in ['sensor/src/*.scad', 'router-heltec/src/logo_inlay.scad',
                     'router-heltec/src/mariko_logo_vector.scad',
@@ -54,7 +54,7 @@ def parts():
     for name in ['welded-plate.dxf', 'bridge-plate.dxf', 'keeper-pin.svg', 'welded-bracket.svg', 'pressure-strip.dxf']:
         yield SENSOR / 'fabrication' / name, 'Fabrication/' + name
     for name in ['plate.stl', 'welded-plate.stl', 'gasket.stl', 'gasket-closed.stl']:
-        yield SENSOR / 'stl' / name, 'Reference/' + name
+        yield SENSOR / 'stl/shared' / name, 'Reference/' + name
 
 
 def load_study(bundle, prefix):

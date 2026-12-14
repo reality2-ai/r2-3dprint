@@ -20,7 +20,7 @@ HOLES = [CENTRE+xy for xy in [*product((-103.6,103.6),(-66.6,66.6)),
 
 
 def printed(name):
-    return tm.load_mesh(b.ROOT/'stl'/f'compact-p105-{name}.stl')
+    return tm.load_mesh(b.COMPACT_STL/f'compact-p105-{name}.stl')
 
 
 def adapter():
@@ -166,7 +166,8 @@ def build_frame():
             mesh=tm.load_mesh(file)
             assert mesh.is_volume and mesh.body_count==1
             assert max(mesh.extents)<180 and abs(mesh.bounds[0,2])<.001
-            mesh.export(b.ROOT/'stl'/file.name)
+            b.COMPACT_STL.mkdir(parents=True, exist_ok=True)
+            mesh.export(b.COMPACT_STL/file.name)
     check_plate(adapter())
 
 
