@@ -66,10 +66,10 @@ add('Lead_Solar',wire,'dd7136')
 add('Body_Shell',parts['base'],'397888',True)
 add('Lid_Cover',installed_lid(parts['lid']),'e9ece6',True)
 add('Inlay_RouterTree',router_inlay(),'10783e',True)
-add('Lid_Clamps',fasteners(),'455869',False,.36)
+add('Lid_Clamps',fasteners(),'455869',compact,.36)
 if compact:
     for dest in [scene,entries]:
-        add('Lid_Corners',fasteners(True,foot=0),'455869',metal=.36,target=dest)
+        add('Lid_Corners',fasteners(clamps=short.CORNER_CLAMPS),'455869',cut=dest is scene,metal=.36,target=dest)
     for side,suffix in [(-1,'M8'),(1,'Radio')]:
         add('Solar_Shoe'+suffix,short.shoe(parts,side),'247974')
         add('Solar_Stop'+suffix,short.slide_lock(side),'dba33d',metal=.55)
@@ -112,6 +112,16 @@ if compact:
         for row in range(2):
             np.testing.assert_allclose(x_limits(f'Bracket_Nut{side}{row}'),[lo-5,lo],atol=.001)
     bracket.export('bracket.glb',include_normals=False)
+    # Same welded assembly, with the removable RAK holder in place of the shell.
+    import rak_cage
+    rak=bracket.copy()
+    for name,m,tint in rak_cage.preview_parts():
+        add(name,m,tint,metal=.36 if name.startswith('Bolts') else .04,target=rak)
+    add('Pin_Retainer',short.keeper_pin(),'dba33d',metal=.55,target=rak)
+    shackle,lock=short.keeper_lock()
+    add('Lock_Body',lock,'ec9b30',metal=.28,target=rak)
+    add('Lock_Shackle',shackle,'cfdae1',metal=.54,target=rak)
+    rak.export('rak.glb',include_normals=False)
 else:
     add('Bracket_Plate',bracket_mesh(parts),'35475c')
     add('Bracket_M10x40',welded_bolts(),'adbdc7',False,.35)

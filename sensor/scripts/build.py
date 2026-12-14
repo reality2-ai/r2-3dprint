@@ -51,7 +51,7 @@ PCB_DRILLS = {"H1": (6, 117), "H2": (81, 117), "H3": (6, 20), "H4": (81, 20)}
 PCB_MOUNTS = {ref: (x - 43.5, 68.5 - y) for ref, (x, y) in PCB_DRILLS.items()}
 
 
-def fasteners(solar=False, foot=6):
+def fasteners(solar=False, foot=6, *, clamps=CLAMPS):
     # Nominal M3 socket cap, simplified thread root inside the pilot.
     bearing = LID_TOP + foot if solar else RIM - 9
     head = cylinder(5.5,bearing,bearing+3)
@@ -65,7 +65,7 @@ def fasteners(solar=False, foot=6):
         stud = tm.boolean.union([cap,cylinder(3,bearing,bearing+3.3),
                                  cylinder(2.6,bearing+3.3,bearing+10)])
     return tm.util.concatenate([stud.copy().apply_translation([x,y,0])
-                                for x,y in (SOLAR_SCREWS if solar else CLAMPS)])
+                                for x,y in (SOLAR_SCREWS if solar else clamps)])
 
 
 def overlap(a, b):

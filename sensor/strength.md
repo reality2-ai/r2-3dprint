@@ -13,7 +13,8 @@ No physical or site wind test has been performed.
 ## Shell restrained at both pin holes
 
 The shell results use the standard compact base with one open solar
-inlet and three solid drill pads underneath. The four-open version has
+inlet and three solid drill pads underneath. These results predate the
+underside corner screws and the eight skirt drains. The four-open version has
 not been simulated.
 
 The current design uses one through-pin under both lower studs.

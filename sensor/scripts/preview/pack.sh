@@ -28,9 +28,9 @@ name='MarikoNode'
 if '--compact' in sys.argv:
     name='MarikoNode-73'
     extra="','".join(b64encode(Path(n+'.glb').read_bytes()).decode()
-                      for n in ['joints','clamp','loose','tight','bracket'])
+                      for n in ['joints','clamp','loose','tight','bracket','rak'])
     page=page.replace("];</script>", ",'"+extra+"'];</script>",1)
-    for part in ('clamp','bracket','entries'):
+    for part in ('clamp','bracket','entries','rak'):
         (out/f'MarikoNode-73-{part}.glb').write_bytes(Path(part+'.glb').read_bytes())
     page=page.replace('<html lang="en">','<html lang="en" data-compact="true">')
     page=page.replace('Sensor enclosure','73 mm · SEN0676').replace('MarikoNode · 3D','MarikoNode 73 · 3D')

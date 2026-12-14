@@ -1,11 +1,15 @@
 """Export and gauge the printed stand-in for the compact welded bracket."""
 import argparse
+from collections import Counter
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 import numpy as np
+from scipy.spatial import cKDTree
 import trimesh as tm
 
 import build as b
@@ -32,12 +36,45 @@ def spin(mesh, turns, axis=(0, 0, 1)):
         2 * np.pi * turns, axis))
 
 
+def check_projects(pieces):
+    """Check the actual Bambu plate meshes, including the internal threads."""
+    for name, counts in [('trial', dict(stud=1, nut=1, check=1)),
+                         ('kit', dict(centre=1, end=2, stud=4, nut=4, strip=2, pin=1))]:
+        with ZipFile(b.ROOT / 'print/bracket-fit' / (name + '.3mf')) as project:
+            model = ElementTree.fromstring(project.read('3D/Objects/object_1.model'))
+        vertices = [[v.attrib[k] for k in 'xyz'] for v in model.iterfind('.//{*}vertex')]
+        faces = [[f.attrib[k] for k in ('v1', 'v2', 'v3')]
+                 for f in model.iterfind('.//{*}triangle')]
+        mesh = tm.Trimesh(np.asarray(vertices, float), np.asarray(faces, int), process=False)
+        found = Counter()
+        for body in mesh.split(only_watertight=False):
+            np.testing.assert_allclose(body.bounds[0, 2], mesh.bounds[0, 2], atol=.001)
+            for key in counts:
+                source = pieces[key]
+                if body.faces.shape != source.faces.shape or not body.is_volume:
+                    continue
+                # Each copy was translated onto the plate in its STL orientation.
+                tree = cKDTree(source.vertices - source.bounds.mean(0))
+                errors, indices = tree.query(body.vertices - body.bounds.mean(0))
+                if errors.max() < .0001 and len(np.unique(indices)) == len(source.vertices):
+                    found[key] += 1
+                    break
+            else:
+                raise ValueError(f'{name}: unrecognised or changed print geometry')
+        if found != counts:
+            raise ValueError(f'{name}: unexpected part counts {found}')
+        print(f'{name}.3mf matches all {sum(found.values())} STL parts.')
+
+
 def check(directory):
     pieces = {k: tm.load_mesh(directory / (k + '.stl')) for k in PARTS}
     for name, part in pieces.items():
         if not part.is_volume or part.body_count != 1:
             raise ValueError(name + ' must be one watertight solid')
         np.testing.assert_allclose(part.bounds[0, 2], 0, atol=.001)
+
+    if directory == OUTPUT:
+        check_projects(pieces)
 
     stud = pieces['stud']
     b.clear(stud, c.shift(pieces['check'], 46.4), 'trial socket')
@@ -64,7 +101,14 @@ def check(directory):
     np.testing.assert_allclose(plate.bounds, mounted(pieces['plate']).bounds, atol=.001)
     flat = spin(pieces['pin'], .5, (0, 1, 0))
     pin = mounted(spin(flat, .25, (1, 0, 0)), -4, -20.8, 29.8)
-    case = tm.load_mesh(b.ROOT / 'stl' / 'compact.stl')
+    for name in ('compact', 'rak-cage'):
+        case = tm.load_mesh(b.ROOT / 'stl' / (name + '.stl'))
+        check_holder(case, pieces, mounted, plate, pin)
+        print(f'{name}: both plates, keyed studs, strips, nuts, pin and travel passed.')
+
+
+def check_holder(case, pieces, mounted, plate, pin):
+    stud = pieces['stud']
     b.clear(case, pin, 'pin seated')
     for column in (-37, 37):
         strip = mounted(pieces['strip'], column, 4.5, 39.8)
@@ -88,7 +132,6 @@ def check(directory):
                 moving = c.advance(case, -clamp.TAKEUP, z=dz)
                 b.clear(moving, bolt, 'slide past head')
                 b.clear(moving, c.advance(strip, -clamp.RELEASE), 'slide past strip')
-    print('Both plates, keyed studs, strips, nuts, pin and case travel passed.')
 
 
 if __name__ == '__main__':

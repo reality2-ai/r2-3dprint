@@ -31,7 +31,11 @@ def parts():
         yield source, 'Bracket fit test/' + target
     yield HERE / 'printing.txt', 'Start here.txt'
     yield SENSOR / 'view' / (NAME + '.glb'), NAME + '.glb'
-    for part in ('clamp','bracket','entries'):
+    for picture in ('compact-rak','compact-rak-below'):
+        yield SENSOR / 'images' / (picture+'.png'), 'RAK holder/images/'+picture+'.png'
+    yield SENSOR / 'stl/rak-cage.stl', 'RAK holder/rak-cage.stl'
+    yield SENSOR / 'print/rak-cage.3mf', 'RAK holder/rak-cage.3mf'
+    for part in ('clamp','bracket','entries','rak'):
         file = NAME + '-' + part + '.glb'
         yield SENSOR / 'view' / file, file
     yield SENSOR / 'p105.md', 'P105 mounting.md'
@@ -47,7 +51,7 @@ def parts():
                     'battery-holder/src/two_part_cradle.scad']:
         for file in sorted(ROOT.glob(pattern)):
             yield file, file.relative_to(ROOT).as_posix()
-    for name in ['welded-plate.dxf', 'bridge-plate.dxf', 'keeper-pin.svg', 'pressure-strip.dxf']:
+    for name in ['welded-plate.dxf', 'bridge-plate.dxf', 'keeper-pin.svg', 'welded-bracket.svg', 'pressure-strip.dxf']:
         yield SENSOR / 'fabrication' / name, 'Fabrication/' + name
     for name in ['plate.stl', 'welded-plate.stl', 'gasket.stl', 'gasket-closed.stl']:
         yield SENSOR / 'stl' / name, 'Reference/' + name
@@ -61,11 +65,21 @@ def load_study(bundle, prefix):
     bundle.writestr(prefix + 'Load study.md', study.strip() + '\n')
 
 
+def holder_guide(bundle,prefix,offline=False):
+    text = (SENSOR/'rak-cage.md').read_text().split('From the repository root')[0]
+    if not offline:
+        text = '\n'.join(line for line in text.splitlines() if not line.startswith('[Inspect the holder]'))
+    for old,new in [('(view/','(../'),('(src/','(../sensor/src/'),('(print/','('),('(stl/','(')]:
+        text = text.replace(old,new)
+    bundle.writestr(prefix+'RAK holder/Read me.md', text.strip()+'\n')
+
+
 def offline_bundle(destination):
     """Rebuild the companion archive without putting the offline HTML in the CAD ZIP."""
     with ZipFile(destination, 'w', ZIP_DEFLATED, compresslevel=9) as bundle:
         prefix = NAME + '-review/'
         load_study(bundle, prefix)
+        holder_guide(bundle,prefix,offline=True)
         for source, target in parts():
             if target == 'Start here.txt':
                 guide = ("Open MarikoNode-73.html in a WebGL 2 browser after extraction.\n"
@@ -85,6 +99,7 @@ def build(output):
     archive = output / ARCHIVE
     with ZipFile(archive, 'w', ZIP_DEFLATED, compresslevel=9) as bundle:
         load_study(bundle, archive.stem + '/')
+        holder_guide(bundle,archive.stem + '/')
         for source, target in parts():
             bundle.write(source, archive.stem + '/' + target)
     size = f'{archive.stat().st_size / 1e6:.1f} MB'

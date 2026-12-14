@@ -33,6 +33,16 @@ Use part="unclamped" in OpenSCAD to compare with the earlier baseline.
   Confirm weldability, fixturing, thread protection and corrosion control
   with the fabricator. Check the nuts turn freely after fabrication.
 
+### Nut retention and clamping pressure
+
+The trial has plain thin nuts against the strips, with no washers. Mark the
+nut positions and check for rotation separately from loss of contact at
+the printed lips. If the lips settle with no nut rotation, consider a disc
+spring between each nut and strip. Measure the required force and travel
+before selecting one. Recheck available thread, spanner clearance, release
+travel and vibration response with the actual hardware. Agree on retention
+before welding the captive hardware.
+
 ## Fitting and removal on the bench
 
 1. Keep the pin out while adjusting. Back the nuts towards the wall

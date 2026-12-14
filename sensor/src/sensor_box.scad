@@ -71,21 +71,29 @@ module blind_pilot(top,depth=pilot_depth) {
     translate([0,0,top-0.5]) cylinder(d1=pilot,d2=pilot+1.04,h=0.5+eps);
 }
 
+module corner_columns() {
+    four(post_xy) cylinder(r1=4.8+height*draft,r2=4.8,h=height);
+}
+
 module base(studs=true,wifi=true,spares=false) {
     ports = !studs ? [] : wifi ? [lora_x,wifi_x] : [lora_x];
     difference() {
         union() {
             difference() {
                 drawn_wall(body,corner,0);
-                drawn_wall(cavity,corner-wall,floor_t);
+                // Keep the columns inside the compact shell. Adding them
+                // after hollowing would break through the bed bevel.
+                difference() {
+                    drawn_wall(cavity,corner-wall,floor_t);
+                    if (compact) corner_columns();
+                }
             }
             if (compact) factory_land(); else radar_socket();
             side_tracks(studs);
             seal_rim();
             if (compact) slide_sockets();
             wall_ports(ports,spares=spares);
-            // The corner columns overlap both walls. No pillars at the waist.
-            four(post_xy) cylinder(r1=4.8+height*draft,r2=4.8,h=height);
+            if (!compact) corner_columns();
             if (compact) four(seat_xy) translate([0,0,floor_t-eps])
                 cylinder(r1=7,r2=3.7,h=4);
             four(seat_xy) translate([0,0,floor_t-eps])
@@ -95,7 +103,8 @@ module base(studs=true,wifi=true,spares=false) {
         wall_ports(ports,cut=true,spares=spares);
         runnel();
         if (compact) slide_cuts();
-        four(post_xy) blind_pilot(height);
+        if (compact) skirt_drains();
+        else four(post_xy) blind_pilot(height);
         clamps() clamp_cut();
         four(seat_xy) blind_pilot(seat);
     }
@@ -109,7 +118,7 @@ assert(logo_depth>0 && lid_t-logo_depth>=2.4);
 module lid() {
     difference() {
         lid_blank();
-        four(post_xy) translate([0,0,-eps]) cylinder(d=3.6,h=lid_t+2*eps);
+        if (!compact) four(post_xy) translate([0,0,-eps]) cylinder(d=3.6,h=lid_t+2*eps);
         clamps() lid_pilot();
         translate([0,0,lid_t-logo_depth]) rotate([0,0,logo_turn])
             linear_extrude(logo_depth+eps) lid_logo_profile();
@@ -124,7 +133,6 @@ module assembly(lift=0) {
         translate([0,0,height+lid_t-logo_depth+lift]) rotate([0,0,logo_turn])
             import("../../router-heltec/stl/router-heltec-logo-inlay.stl",convexity=10);
     if (lift==0) clamps() clamp_screw();
-    if (compact) four(post_xy) cap_screw();
 }
 
 if (part=="mounted" || (compact && part=="clamped")) mounted();

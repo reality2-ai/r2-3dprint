@@ -3,6 +3,11 @@ MarikoNode  |  73 mm bridge sensor  |  CAD and print files
 Extract the entire folder before opening the files. The GLB is a reference
 assembly with the 25° solar panel. Use the individual parts for printing.
 
+For the existing RAK Unify solar box, see RAK holder/Read me.md.
+Print just rak-cage.3mf or rak-cage.stl from that folder. Reuse the
+bridge plate, studs, strips, nuts, pin and padlock. The assembled
+reference is MarikoNode-73-rak.glb. The Ø80 clearance is in the holder.
+
 To try the bracket before fabrication, open Bracket fit test/Read me.md.
 Start with trial.3mf, then kit.3mf. These use 0.15 mm layers and matched
 plastic threads. Support the case separately during the bench test.
@@ -55,8 +60,13 @@ The full deck has stops and its foot sockets match the full spacers.
    root sample before printing the whole tree. Orient the roots towards
    the bridge plate. Fit the gasket before clamping the lid.
 
-   Use eight M3 x 10 screws, four underneath and four at the corners
-   from above. The old M3 x 16 screws are too long here.
+   Use the matching base and lid with 108.5 x 152.5 mm corner screw
+   spacing. Tap the eight 2.65 mm blind lid pilots M3. Keep within
+   the 7.5 mm pilot depth to preserve the 1.4 mm roof.
+   Fit all eight M3 x 10 screws from below through the base flange.
+   Tighten opposing pairs gradually. Longer screws can pierce the lid.
+   Keep the eight outer drain channels clear. Spray-test the closed case
+   with dry paper inside before installing electronics.
 
 4. For solar, print TWO identical compact-shoe parts and ONE compact-carrier.
    Print TWO matching supports, broad sides down.

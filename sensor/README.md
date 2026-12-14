@@ -1,9 +1,12 @@
 # MarikoNode · Bridge sensor enclosure
 
+For an existing **RAK Unify solar box**, print the [removable holder](rak-cage.md)
+and keep the same steel mount. [View the RAK assembly](view/MarikoNode-73.html#RAK).
+
 For the **73 mm case with the intact DFRobot SEN0676**, use the
 [compact build notes and print files](compact.md) or open the
 [top-down wiring view](view/MarikoNode-73.html#Access).
-The compact lid uses eight M3 × 10 screws. Its [solar slides](view/MarikoNode-73.html#Slides)
+The matching compact lid and base use [eight M3 × 10 screws from below](compact.md#lid-and-seal). Its [solar slides](view/MarikoNode-73.html#Slides)
 lock into the base. One [headed pin](fabrication/keeper-pin.svg) passes through both lower eyes.
 Use the compact hardware list for the three panel directions.
 The dimensions, base files and radar

@@ -1,5 +1,11 @@
 # MarikoNode 73 · printable bracket fit test
 
+The same bracket fits the MarikoNode 73 case and the RAK cage.
+All four bolts and all four thin clamp nuts have modelled right-hand
+threads. Each turn moves the nut 1.5 mm. The nut has 0.25 mm radial
+clearance for printing. These are plain threaded nuts without a
+self-locking feature or spring washer.
+
 Use this model on a bench with an empty, independently supported case.
 It lets you try the slide, clamp sequence and keeper pin before ordering
 steel. The plastic parts cannot establish rigidity, vibration transfer,
@@ -31,8 +37,10 @@ For individual STLs, use millimetres, 100% scale and the supplied orientation.
 | pin.stl | 1 | Keeper gauge with a flat for printing |
 
 On a larger bed, **plate.stl** replaces the centre and both ends.
-**check.stl** is the trial socket only. The square sockets and printed
-threads are specific to this mock-up. Use the metal drawings for fabrication.
+**check.stl** is the trial socket only. The square sockets, split ends,
+pin flat and printed thread profile are specific to this mock-up.
+For steel, use the drawing and DXFs. Leave the plate solid at all four
+weld centres. Capture the strips and nuts before welding the bolt ends.
 
 ## Assemble
 

@@ -18,6 +18,9 @@ FILES.update({key: "compact-"+key for key in ["lid","carrier","shoe","key-test",
                   "joint-shoe","joint-deck","joint-foot", *b.BEAMS.values()]})
 FILES.update({"port-test": "compact-port-test", "antenna-test": "compact-antenna-test",
               "track-test": "compact-track-test", "radar-test": "compact-seat-test"})
+CORNER_XY = (54.25,76.25)
+CORNER_CLAMPS = list(b.corners(*CORNER_XY))
+LID_CLAMPS = b.CLAMPS + CORNER_CLAMPS
 RIM = 69.8
 PCB = 40.7
 PORT = 49.5
@@ -172,10 +175,38 @@ def check_mount(parts):
     print("Passed full pin insertion, both axial stops, shackle and both lower studs on both plates.")
 
 
+def check_corner_profiles(case):
+    # The 1.2 mm chamfer must continue around all four radii. Sample
+    # both the foot and the drafted wall below the screw recesses.
+    draft = np.tan(np.deg2rad(.75))
+    for z in (.01, .6, 1.2, 3, 6, 40, 50, 53.35):
+        x,y,_ = case.section([0,0,1],[0,0,z]).vertices.T
+        expected = 10 - (RIM-z)*draft - max(1.2-z,0)
+        for sx,sy in b.corners(1,1):
+            dx,dy = x*sx-44,y*sy-68
+            arc = np.hypot(dx,dy)[(dx>0)&(dy>.01)]
+            # Allow for chord error on the 64-sided profiles.
+            assert arc.size
+            np.testing.assert_allclose(arc,expected,atol=.015,
+                                       err_msg=f"corner {sx,sy} at Z={z}")
+    for x,y in CORNER_CLAMPS:
+        skin = annulus(8.36,6.82,RIM-5.99,RIM-.01).apply_translation([x,y,0])
+        filled(case,skin,"material around lid socket")
+
+
 def check(parts):
     lid = shift(b.installed_lid(parts['lid']),TOP_SHIFT)
     gasket = shift(b.installed_gasket(parts),TOP_SHIFT)
-    screws = shift(b.fasteners(),TOP_SHIFT)
+    screws = shift(b.fasteners(clamps=LID_CLAMPS),TOP_SHIFT)
+    assert screws.body_count == 8 and screws.is_volume
+    clear(lid,screws,"blind lid threads")
+    clear(gasket,screws,"clamp positions outside tube")
+    for xy in LID_CLAMPS:
+        clear(lid,cylinder(2.62,RIM-6,RIM+1.78,*xy),"upward M3 pilot")
+        filled(lid,cylinder(6,RIM+1.81,72.99,*xy),"closed skin above pilot")
+        filled(lid,annulus(6,3.8,RIM-5.69,RIM).apply_translation([*xy,0]),"lid boss")
+    for xy in b.SOLAR_SCREWS:
+        filled(lid,cylinder(3.6,RIM+.01,72.99,*xy),"closed former lid hole")
     pcb = shift(b.pcb_gauge(),BOARD_SHIFT)
     insertion = shift(b.pcb_gauge(95),BOARD_SHIFT)
     # 21.7 mm cells/holder, 0.8 tape, and 5 mm reserved above the pack.
@@ -194,12 +225,15 @@ def check(parts):
             clear(item,obs,"solar harness")
     for key in BASES:
         case = parts[key]
+        check_corner_profiles(case)
         # The end walls turn into the corner radii at |X| = 44.
         # Check the full receiver outline below the lid on all four corners.
         vx,vy,vz = case.vertices.T
         for sx in (-1,1):
             for sy in (-1,1):
-                edge = sx*vx[(sx*vx>32.5)&(sy*vy>78)&(vz<61)]
+                # The new corner recess also intersects the sloping rim.
+                recess = np.hypot(sx*vx-CORNER_XY[0],sy*vy-CORNER_XY[1]) < 3.31
+                edge = sx*vx[(sx*vx>32.5)&(sy*vy>78)&(vz<61)&~recess]
                 np.testing.assert_allclose([edge.min(),edge.max()],
                                            [RECEIVER_X-5.25,RECEIVER_X+5.25],atol=.002)
                 assert edge.max()<44
@@ -220,7 +254,7 @@ def check(parts):
             # Allow for STL rounding when moving the sample back onto the case.
             delta = section.volume + b.overlap(sample,zone) - 2*b.overlap(sample,section)
             np.testing.assert_allclose(delta,0,atol=.08,err_msg=name+" sample profile")
-        for item in (lid,gasket,screws,corner_screws(),pack,insertion,
+        for item in (lid,gasket,screws,pack,insertion,
                      b.ring(22.36,27.64,RIM-3.19,RIM+.1),
                      cylinder(70,5,90),cylinder(48.96,-13,5),plug,wire):
             clear(case,item,key+" stack")
@@ -246,8 +280,19 @@ def check(parts):
             else:
                 filled(case,cylinder(16.7,.36,1.999,*xy),"solid spare pad")
                 clear(case,cylinder(.25,-.1,.15,*xy),"underside drill mark")
-        for x,y in b.CLAMPS:
-            clear(case,cylinder(6.1,-25,RIM-9,x,y),"lid driver")
+        for inner,outer in ((21.36,22.24),(27.76,28.35)):
+            filled(case,b.ring(inner,outer,RIM-3.3,RIM-.01),"continuous gasket land")
+        for x,y in LID_CLAMPS:
+            clear(case,cylinder(6.1,-25,RIM-9,x,y),"lid driver and head")
+            clear(case,cylinder(3.55,RIM-9,RIM,x,y),"shank")
+            clear(case,cylinder(6.7,RIM-6,RIM,x,y),"lid boss clearance")
+            filled(case,annulus(6.5,3.7,RIM-8.5,RIM-6).apply_translation([x,y,0]),
+                   "clamp web")
+        # Verify an open vertical route between the rim and the skirt.
+        for xy in [*b.corners(60.5,61),*b.corners(23,85)]:
+            drain = cylinder(1.8,RIM-7,RIM-.01,*xy)
+            clear(case,drain,"drain outlet")
+            clear(lid,drain,"skirt clearance")
         for radio,x,side in CONNECTORS:
             if radio=="WiFi" and "lora" in key:
                 continue
@@ -297,11 +342,6 @@ TURNS = (0,90,-90)
 
 def turn(obj, degrees):
     return obj.copy().apply_transform(tm.transformations.rotation_matrix(np.deg2rad(degrees),[0,0,1]))
-
-
-def corner_screws():
-    # M3 × 10. Keep the same 6.8 mm engagement without the old 6 mm feet.
-    return shift(b.fasteners(True,foot=0),TOP_SHIFT)
 
 
 def shoe(parts, side):
@@ -409,7 +449,7 @@ def check_support(beam,rotation,ring,locks,shoes,fittings):
 def check_solar(parts):
     case=parts['base']
     lid=shift(b.installed_lid(parts['lid']),TOP_SHIFT)
-    cover=tm.util.concatenate([lid,corner_screws(),shift(b.fasteners(),TOP_SHIFT)])
+    cover=tm.util.concatenate([lid,shift(b.fasteners(clamps=LID_CLAMPS),TOP_SHIFT)])
     tray=deck(parts)
     check_joint_samples(parts)
     anchors=deck_locks()

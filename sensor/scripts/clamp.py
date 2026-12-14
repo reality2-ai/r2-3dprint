@@ -49,7 +49,7 @@ def tool(side,upper):
     return tm.boolean.union([head,tm.convex.convex_hull(corners)])
 
 
-def check(parts):
+def check(parts, bases=c.BASES):
     studs = c.shift(b.welded_bolts(),-c.DROP)
     plate = c.shift(b.bracket_mesh(parts,'welded-plate'),-c.DROP)
     heads = c.shift(b.bridge_heads('welded-plate'),-c.DROP)
@@ -80,7 +80,7 @@ def check(parts):
                     b.clear(item,tool_at,'spanner near adjacent fasteners')
                 for travel in [0,TAKEUP]:
                     b.clear(c.advance(parts['base'],travel),tool_at,'spanner swing')
-    for key in c.BASES:
+    for key in bases:
         case = parts[key]
         seated = c.advance(case,TAKEUP)
         for item in [studs,plate,heads,*strips,*nuts,pin,*latch]:

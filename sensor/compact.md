@@ -14,8 +14,11 @@ before adding the solar panel. The base prints flat with the radar removed.
 
 ## Enclosure and bridge mount
 
+The same bracket accepts the [RAK holder](rak-cage.md).
+[Switch to the RAK box](view/MarikoNode-73.html#RAK).
+
 The lid has a bevel around the flat logo face and a smaller bevel on the skirt.
-The logo, gasket and fastening pattern stay the same. The shell has a chamfer
+All eight screws enter from underneath, outside the tube gasket. The shell has a chamfer
 at the bed and flared feet on the four PCB posts. The rails have rounded edges
 and curved transitions into the wall. The 10 mm roofs over the bolt heads are unchanged. Both lower eyes now
 have 14 mm wide, 24 mm high roots. Their Ø7 bores run at Z = 7 mm,
@@ -27,6 +30,17 @@ Try the [bracket fit test](bracket-fit.md) before ordering the steel plate.
 Start with the [trial thread](print/bracket-fit/trial.3mf), then print the
 [full A1 mini kit](print/bracket-fit/kit.3mf) or the [individual STLs](stl/bracket-fit).
 The printed bracket is for checking fit and removal only.
+
+The [steel layout](fabrication/welded-bracket.svg) marks the four weld
+centres separately from the 12 holes in the cut file. To check both holders
+and package the two-page drawing, DXFs and bench kit from the repository
+root, run the following with the sensor Python environment, `rsvg-convert`
+and `pdfunite` installed.
+
+```sh
+python3 sensor/scripts/bracket_fit.py --check-only
+python3 sensor/scripts/preview/fabricator.py ~/Downloads
+```
 
 ### Full-length keeper pin
 
@@ -203,16 +217,33 @@ and [STEP model](https://dfimg.dfrobot.com/wiki/19280/SEN0676_80ghz-high-precisi
 provide the radar dimensions. The viewer simplifies the hardware. The seal,
 load capacity and radar performance still need physical testing.
 
-## Independent solar mount
+## Lid and seal
 
 Print one [bevelled lid](print/compact-lid.3mf) ([STL](stl/compact-lid.stl))
-logo face down. Reuse the existing router insert and tube gasket. The
-earlier [lid](stl/lid.stl) still fits.
+logo face down. Allow about 94 g of PETG and 3 h 12 min on the A1 mini.
+**Print the lid and base as a pair.** The corner screws now sit
+at X = ±54.25 mm and Y = ±76.25 mm from the case centre. The matching
+16.8 mm rim radius keeps the screw recesses clear of the curved walls.
+Reuse the router insert and 4 mm hollow tube.
 
-Use **eight M3 × 10** lid screws. The four perimeter screws come from below
-and the four corner screws come from above into the original blind base
-pilots. The solar supports no longer share the corner screws. Do not use
-the former M3 × 16 screws in these holes.
+[Inspect the eight screws from below](view/MarikoNode-73.html#Fasteners) · [Inspect the gasket](view/MarikoNode-73.html#Seal) · [See a cross-section through a lid screw](images/compact-lid-section.png)
+
+![Eight withdrawn screws and blind bosses around the gasket](images/compact-fasteners.png)
+
+1. Use an M3 tap in the eight Ø2.65 mm lid pilots. Limit the depth to the
+   7.5 mm blind holes. Each leaves 1.4 mm of plastic above it.
+2. Seat the tube in the continuous 5.4 × 3.2 mm groove. Keep the eight
+   drain channels along the outside of the rim clear. Each opens below
+   the skirt and widens the gap from 0.5 to 2 mm at its centre.
+3. Insert **eight M3 × 10** socket screws upwards through the base flange.
+   Tighten opposing pairs gradually until the lid seats evenly. The screws
+   engage 6.7 mm into the lid. Longer screws can pierce the top.
+4. Before fitting electronics, place dry paper inside, fit the actual
+   seals and fittings, and spray the closed case from above and the sides.
+   Dry the exterior before opening. Check the paper and the inside edge
+   of the gasket for moisture. This bench check does not establish an IP rating.
+
+## Independent solar mount
 
 [See the interlocks](view/MarikoNode-73.html#Joints) · [Inspect the slides](view/MarikoNode-73.html#Slides) · [Compare directions](view/MarikoNode-73.html#Solar)
 
@@ -253,7 +284,7 @@ stay clear of the lid on the printed case before tightening the locks.
 
 M8 and LoRa stay at X = −20 and +20 mm respectively. Wi-Fi moves 1.75 mm
 towards LoRa to X = −12.25 mm. All three stay at Z = 49.5 mm. Keep the
-lid, logo insert, bridge plate, ribbed carrier and P105 spacers. Check the socket spacing before using an older base.
+logo insert, bridge plate, ribbed carrier and P105 spacers. Check the socket spacing before using an older base.
 
 | Print one of each | A1 mini project | Mesh |
 | --- | --- | --- |
@@ -293,8 +324,8 @@ sample are open. Only the full parts have travel stops.
 
 ### Bench assembly
 
-1. Close and test the lid independently. Tap the blind M3 base pilots
-   outside the gasket, the upper shoe pilots and the low-end foot pilots.
+1. Close and test the lid independently. Tap the two blind M3 solar
+   socket pilots, the upper shoe pilots and the low-end foot pilots.
    Leave the carrier untapped. Print the carrier flat, ribs upwards.
 2. Turn the second shoe 180° about the vertical axis. Start 10 mm outside
    the end wall with both keys 8.25 mm short of their seats. Move inward,
@@ -364,7 +395,7 @@ version needs membranes in all four holes.
 | All four | [3MF](print/compact-four.3mf) · [STL](stl/compact-four.stl) | [3MF](print/compact-lora-four.3mf) · [STL](stl/compact-lora-four.stl) |
 
 Open the 3MF as a project and slice for the A1 mini with the floor down.
-The standard base estimate is 313 g of generic PETG and 12 h 2 min at
+The standard base estimate is 310 g of generic PETG and 11 h 57 min at
 0.20 mm layers with a 0.4 mm nozzle and supports off. Inspect the track
 ceilings, connector recesses and overhangs before assembly.
 

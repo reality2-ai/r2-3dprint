@@ -77,15 +77,31 @@ const presets={
 const hidden={Lugs:['Solar','Bracket','Pin','Lock','M8','LoRa','WiFi','Radar','Board','Battery','Entry','Lead'],Entries:[],Wiring:['Lid','Solar','Bracket','Pin','Lock','M8','LoRa','WiFi'],Rim:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Board','Radar'],Tracks:[],Ports:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Radar','Board'],Assembled:[],Antennas:[],Lid:['LoRa','WiFi','Solar','Lead','Pin','Lock'],Seal:[],Solar:[],Lens:['M8','Gasket','LoRa','WiFi','Radar','Board','Battery','Solar','Pin','Bracket','Lock'],Open:['Pin','Lid','Solar','Bracket','Lock','Battery','Board'],Exploded:['Pin','Lock','Bracket'],Section:[],Socket:[],Lift:['Pin','Lock'],Bracket:Object.keys(labels).filter(id=>id!=='Bracket')};
 const offsets={Entry:0,Lead:0,M8:0,Inlay:303,Gasket:246,LoRa:0,WiFi:0,Solar:340,Lid:275,Battery:195,Board:144,Pin:0,Radar:102,Body:0,Bracket:0,Lock:0};
 let insideEntries=false;
+// The RAK enclosure and the 73 mm case share one plate and clamp assembly.
+const rakUrl=glbs[15]&&URL.createObjectURL(new Blob([glbs[15]],{type:'model/gltf-binary'}));
+const rakTabs={RAK:'Mounted',RAKSolar:'Solar lid',RAKBelow:'Underneath',RAKCage:'Holder only',RAKParts:'Exploded',RAKLift:'Lift off'};
+const rakLabels={Body:'RAK holder',Box:'RAK box & solar lid',Bolts:'Eight M3 screws',Radar:'Radar envelope',M8:'M8 connector',LoRa:'LoRa antenna',Bracket:'Bridge bracket & clamps',Pin:'Keeper pin',Lock:'Padlock'};
 const compact=document.documentElement.dataset.compact==='true';
 if(compact){
+ presets.RAK=[[365,215,435],22,238,15,'Unify 150 × 100 × 45 · Same bridge plate, clamps and keeper pin'];
+ presets.RAKSolar=[[1,600,0],40,254,15,'Solar face unobstructed · All four corner guards stop below the lid seam'];
+ presets.RAKBelow=[[170,-500,90],1,312,15,'Eight M3 screws into existing inserts · Centred Ø80 mm clearance in holder'];
+ presets.RAKCage=[[310,350,310],24,221,15,'Print one holder · Flat face down · No changes to the steel bracket'];
+ presets.RAKParts=[[310,160,515],55,378,15,'Box and radar lift together · Screws enter from underneath the holder'];
+ presets.RAKLift=[[-350,140,480],67,354,15,'Pin removed · Clamp nuts backed off · Lift holder and case together'];
+ for(const k of Object.keys(rakTabs)){
+   const show=k==='RAKCage'?['Body']:Object.keys(rakLabels).filter(id=>!['RAKLift','RAKParts'].includes(k)||!['Pin','Lock'].includes(id));
+   hidden[k]=Object.keys({...labels,...rakLabels}).filter(id=>!show.includes(id));
+ }
  presets.Assembled=[[420,295,-530],106,465,0,'Voltaic P105 · 5 W · Slide-in edge rails · Two M3 release screws'];
  presets.P105=[[120,-420,290],156,404,0,'P105 slide-in frame'];
  hidden.P105=Object.keys(labels).filter(k=>k!=='Solar');
  presets.Lift[2]=485;
  presets.Antennas[2]=408;
  presets.Exploded=[[345,212,590],283,830,0,''];
- presets.Lid[4]='Roots towards the bridge · Eight independent lid screws';
+ presets.Lid[4]='Roots towards the bridge · All eight screws fit from below';
+ presets.Fasteners=[[315,-450,58],54,210,0,'Lid underside · Eight M3 × 10 screws withdrawn · Blind holes outside the gasket'];
+ hidden.Fasteners=Object.keys(labels).filter(k=>!['Lid','Gasket'].includes(k));
  labels.Pin='Full-length pin';
  labels.Bracket='Bracket & clamps';
  presets.Bracket=[[285,132,440],26,154,14,''];
@@ -195,13 +211,14 @@ function explode(p,id){
    if(id==='Board')offset.y=184;
    if(id==='Battery')offset.y=name==='Battery_base'?227:name==='Battery_frame'?301:263;
    if(id==='Gasket')offset.y=345;
-   if(id==='Lid')offset.y=name==='Lid_Cover'?400:464;
+   if(id==='Lid')offset.y=name==='Lid_Cover'?400:-103;
    if(id==='Inlay')offset.y=490;
  }
  if(!explodeStep)offset.addScaledVector(new T.Vector3(.864,0,-.505),solar?233:-202);
  p.position.addScaledVector(offset,.001);
 }
 function lift(id,name){
+ if(view==='Fasteners'&&id==='Lid'&&name!=='Lid_Cover')return -.033;
  if(compact&&view==='Exploded')return 0;
  if(compact&&id==='Radar'){
    if(view==='Socket')return name==='Radar_Nut'?-.015:name==='Radar_FaceSeal'?.006:.020;
@@ -218,7 +235,7 @@ function resize(){
  if(!h||!w)return;
  renderer.setSize(w,h,false);
  const v=view==='Seal'&&raised?40:presets[view][2];
- const width={P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
+ const width={RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
  // Reserve space for the controls below the model, including wrapped panel buttons.
  const inset=compact&&['Solar','P105','Assembled','Lift','Exploded','Slides','Remove','Joints','Lid','Antennas','Lugs','Clamp','Bracket','Entries'].includes(view)
    ?Math.min(.52*h,(w<=620?165:view==='Assembled'?44:96)):0;
@@ -253,7 +270,10 @@ function project(){
 function pose(){
  const [dir,z]=presets[view];
  camera.zoom=1;
- if(compact&&view==='Exploded'){
+ if(rakTabs[view]){
+   controls.target.set(view==='RAKCage'?-16:-28,z,view==='RAKCage'?0:-17);
+   camera.position.set(...dir);
+ }else if(compact&&view==='Exploded'){
    controls.target.set(0,[318,234,366][explodeStep],0);
    camera.position.set(...dir);
  }else if(compact&&view==='Bracket'){
@@ -379,6 +399,10 @@ function apply(){
    el('#download').href=bracketUrl;
    el('#download').download='MarikoNode-73-bracket.glb';
  }
+ if(rakTabs[view]){
+   el('#download').href=rakUrl;
+   el('#download').download='MarikoNode-73-rak.glb';
+ }
  if(view==='Clamp'){
    el('#download').href=clampUrls[clampStep];
    el('#download').download='MarikoNode-73-'+['clamp','released-section','clamped-section'][clampStep]+'.glb';
@@ -391,6 +415,15 @@ function apply(){
    // transform when changing views so the fitted position is repeatable.
    const nut=p.name.startsWith('Bracket_Nut');
    p.position.x=p.position.z=0;
+   if(view==='RAKParts'){
+     if(['Box','Radar','M8','LoRa'].includes(id))p.position.y+=.098;
+     if(id==='Bolts')p.position.y-=.058;
+     if(id==='Bracket')p.position.x=-.076;
+   }
+   if(view==='RAKLift'){
+     if(id!=='Bracket'){p.position.y+=.09;p.position.x=-.0008}
+     else if(nut||p.name.startsWith('Bracket_Strip'))p.position.x=-.0015;
+   }
    if(view==='Lift'){
      if(id!=='Bracket')p.position.x=-.0008;
      else if(nut||p.name.startsWith('Bracket_Strip'))p.position.x=-.0015;
@@ -455,6 +488,13 @@ function select(k,inside=false){
    Clamp:['Body','Bracket','Pin','Lock']
  };
  if(compact){
+   const rak=Boolean(rakTabs[k]);
+   if(rak)available[k]=Object.keys(rakLabels);
+   document.documentElement.classList.toggle('rak',rak);
+   document.querySelectorAll('#cases button').forEach((b,i)=>b.setAttribute('aria-pressed',String(rak===Boolean(i))));
+   el('h1 span').textContent=rak?'RAK Unify · 150 × 100 × 45':'73 mm · SEN0676';
+   el('footer span').textContent=rak?'RAK, fittings and radar shown for fit · Radar projection is illustrative.':caseNote;
+   available.Fasteners=['Lid','Gasket'];
    available.Bracket=['Bracket'];
    available.P105=['Solar'];
    available.Entries.push('Radar');
@@ -462,11 +502,13 @@ function select(k,inside=false){
  }
  for(const [key,input] of Object.entries(inputs)){
    input.checked=!hidden[k].includes(key) && (key!=='Lead'||!['Open','Exploded','Rim'].includes(k));
-   input.parentNode.style.display=available[k]&&!available[k].includes(key)?'none':'';
+   input.parentNode.lastChild.textContent=(rakTabs[k]?rakLabels[key]:labels[key])||'';
+   input.parentNode.style.display=(available[k]?!available[k].includes(key):!labels[key])?'none':'';
  }
  if(insideEntries)inputs.Lid.checked=false;
  apply();pose();
 }
+const caseNote=el('footer span').textContent;
 async function init(){
  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -492,8 +534,15 @@ async function init(){
  if(p.geometry.index)p.geometry=p.geometry.toNonIndexed();p.geometry.computeVertexNormals();
  if(!p.material.userData.converted){p.material.color.convertSRGBToLinear();p.material.userData.converted=true}p.userData.y=p.position.y;
  });scene.add(m);return m;}));
- for(const [k,t] of Object.entries(labels)){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';inputs[k]=i;i.onchange=apply;l.append(i,t);el('details').append(l);}
- for(const k in presets){const b=document.createElement('button');b.textContent=k;b.onclick=()=>select(k);el('nav').append(b);buttons[k]=b;}
+ if(compact){
+   const nav=el('nav');
+   nav.id='caseViews';
+   nav.insertAdjacentHTML('beforebegin','<div id="cases" role="group" aria-label="Enclosure"><button>73 mm case</button><button>RAK holder</button></div>');
+   nav.insertAdjacentHTML('afterend','<nav id="rakViews" aria-label="RAK views"></nav>');
+   el('#cases').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>select(i?'RAK':'Assembled'));
+ }
+ for(const [k,t] of Object.entries(compact?{...rakLabels,...labels}:labels)){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';inputs[k]=i;i.onchange=apply;l.append(i,t);el('details').append(l);}
+ for(const k in presets){const b=document.createElement('button');b.textContent=rakTabs[k]||k;b.onclick=()=>select(k);el(rakTabs[k]?'#rakViews':'nav').append(b);buttons[k]=b;}
  for(const b of el('#tilt').querySelectorAll(':scope > button'))b.onclick=()=>{angle=parseInt(b.textContent);apply()};
  el('#ports').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
    radioEnd=Boolean(i);
@@ -512,7 +561,7 @@ async function init(){
  });
  el('#reset').onclick=pose;
  for(const [q,f] of [['#minus',.8],['#plus',1.25]])el(q).onclick=()=>zoomTo(magnification()*f);
- if(compact){buttons.Solar.after(buttons.P105,buttons.Slides,buttons.Remove,buttons.Joints);buttons.Lugs.after(buttons.Clamp)}
+ if(compact){buttons.Solar.after(buttons.P105,buttons.Slides,buttons.Remove,buttons.Joints);buttons.Lugs.after(buttons.Clamp);buttons.Lid.after(buttons.Fasteners)}
  const start=location.hash.slice(1);
  radioEnd=compact && start==='RadioPorts';
  if(compact&&start==='EntryClearance')select('Entries',true);

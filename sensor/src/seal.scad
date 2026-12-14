@@ -1,4 +1,4 @@
-// Rounded rectangular face seal inside the four clamps and four solar mounts. All offsets
+// Rounded rectangular face seal inside the fasteners. All offsets
 // use the same arc centres, so the groove width stays constant around corners.
 seal_xy = [25,49];
 seal_r = 25;
@@ -18,9 +18,11 @@ tube_length = 4*(seal_xy.x+seal_xy.y) + 2*PI*seal_r;
 assert(rim_depth-groove_d>=1 && rim_inset-groove_w/2>=1);
 assert(tube_od>groove_d && groove_d>tube_od-tube_id);
 
-// One dedicated clamp at each edge midpoint. Rotate the local X axis outwards.
+// The compact corner clamps clear the walls and the sliding solar shoes.
 // All eight screws sit inside the continuous rounded outline.
+corner_clamp = [54.25,76.25];
 module clamps() {
+    if (compact) four(corner_clamp) children();
     for (a=[0,180]) rotate([0,0,a]) {
         translate([57,0,0]) children();
         translate([0,81.5,0]) rotate([0,0,90]) children();
@@ -72,13 +74,20 @@ module cap_screw(foot=0) {
     }
 }
 
-// Keep the solar screw centres and the same footprint on the print bed.
+// Both versions use the same footprint on the print bed.
 rim_size = [122,171];
-rim_radius = 17.5;
+// Slightly fuller corners keep material around the relocated sockets.
+rim_radius = compact ? 16.8 : 17.5;
 flare_z = height - 16.4; // flare starts above collars and clears the Ø24 plug
 flare_top = height-8.6;
 assert(flare_top-flare_z >= max((rim_size-body)/2)+(height-flare_z)*draft);
 assert(lid_t+clamp_drop-clamp_pilot >= 1.3);
+if (compact) {
+    // Keep the head recess clear of the drafted wall below the flare.
+    assert(norm(corner_clamp-(body/2-[corner,corner]))-3.3 >
+           corner-(height-flare_z)*draft);
+    assert(rim_radius-norm(corner_clamp-(rim_size/2-[rim_radius,rim_radius])) >= 3.4+.8);
+}
 
 module outline(extra=0) {
     offset(r=rim_radius+extra) square(rim_size-[2*rim_radius,2*rim_radius],center=true);
@@ -114,6 +123,13 @@ module seal_rim() {
         }
         translate([0,0,ledge]) linear_extrude(rim_depth+eps) seal_path(-rim_inset);
     }
+}
+
+// Widen the 0.5 mm skirt gap to 2 mm locally. Each vertical flute
+// opens below the skirt, clear of the gasket, slide sockets and tracks.
+module skirt_drains() {
+    for (xy=[[rim_size.x/2+1.5,61],[23,rim_size.y/2+1.5]])
+        four(xy) translate([0,0,flare_z]) cylinder(r=3,h=height-flare_z+eps);
 }
 
 module runnel() {
