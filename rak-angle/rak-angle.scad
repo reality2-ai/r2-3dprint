@@ -1,7 +1,7 @@
 // Quick RAK Unify 150 x 100 shelf. Dimensions in mm.
-// Print with the box contact face on the bed. The wall leg hangs DOWN in use.
+// Print with the radar seating face on the bed. The wall leg hangs DOWN in use.
 thickness = 4;
-radar_d = 80;
+radar_d = 49;             // SEN0676 threaded neck, same clearance as the compact case
 wall_t = 5.5;
 wall_hole = 5.5;          // through clearance
 head_d = 11;              // 90 degree countersink on the driver side
@@ -45,7 +45,7 @@ difference() {
         web(width/2,width,4);
         for(y=[width/2,-width/2+thickness]) web(y,thickness,36);
     }
-    translate([0,0,-1]) cylinder(d=radar_d,h=thickness+2,$fn=160);
+    translate([0,0,-1]) cylinder(d=radar_d,h=thickness+2,$fn=192);
     for(x=[-1,1],y=[-1,1])
         translate([x*box_pitch.x/2,y*box_pitch.y/2,-1]) cylinder(d=box_hole,h=thickness+2);
     for(s=[-1,1],row=[0,1])
