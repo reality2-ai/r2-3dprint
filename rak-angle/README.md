@@ -1,6 +1,6 @@
 # RAK Unify 150 × 100 × 45 · standalone angle mount
 
-[OpenSCAD bracket](rak-angle.scad) · [A1 mini project](rak-angle.3mf) · [STL](rak-angle.stl) · [Installed fit preview](fit.scad)
+[OpenSCAD bracket](rak-angle.scad) · [A1 mini project](rak-angle.3mf) · [H2S ASA project](../sensor/print/h2s/rak-angle.3mf) · [STL](rak-angle.stl) · [Installed fit preview](fit.scad)
 
 Print one bracket as supplied. The face touching the bed faces up in use.
 The short leg and both side ribs hang below the shelf. Open `fit.scad`

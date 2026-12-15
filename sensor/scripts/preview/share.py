@@ -30,6 +30,11 @@ def parts():
     for source, target in bracket_parts():
         yield source, 'Bracket fit test/' + target
     yield HERE / 'printing.txt', 'Start here.txt'
+    for file in sorted((SENSOR / 'print/h2s').iterdir()):
+        if file.suffix in ('.3mf', '.json', '.md', '.csv'):
+            yield file, 'H2S ASA/' + file.name
+    for file in sorted((SENSOR / 'stl/compact/h2s').glob('*.stl')):
+        yield file, 'H2S ASA/STL/' + file.name
     yield SENSOR / 'view' / (NAME + '.glb'), NAME + '.glb'
     for picture in ('compact-rak','compact-rak-below'):
         yield SENSOR / 'images' / (picture+'.png'), 'RAK holder/images/'+picture+'.png'
@@ -67,6 +72,7 @@ def load_study(bundle, prefix):
 
 def holder_guide(bundle,prefix,offline=False):
     text = (SENSOR/'rak-cage.md').read_text().split('From the repository root')[0]
+    text = text.replace('(print/h2s/', '(../H2S%20ASA/')
     if not offline:
         text = '\n'.join(line for line in text.splitlines() if not line.startswith('[Inspect the holder]'))
     for old,new in [('(view/','(../'),('(src/','(../sensor/src/'),('(print/','('),('(stl/','(')]:
@@ -131,8 +137,8 @@ main:has(#msg) .tools,main:has(#msg) details,main:has(#msg) #hint{display:none}
 }
 """
     poster = b64encode((SENSOR / 'images/compact-assembled.png').read_bytes()).decode()
-    link = (f'<a id="cad" href="{ARCHIVE}" download title="OpenSCAD, STL, 3MF, DXF and GLB">'
-            f'Download CAD <span>· ZIP · {size}</span> ↓</a>')
+    link = (f'<a id="cad" href="{ARCHIVE}" download title="H2S ASA and A1 mini projects, OpenSCAD, STL, DXF and GLB">'
+            f'Download CAD <span>· H2S + A1 mini · {size}</span> ↓</a>')
     edits = [
         ('</style>', style + '</style>'),
         ('<a id="download"', '<div class="downloads"><a id="download"'),

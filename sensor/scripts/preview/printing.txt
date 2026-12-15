@@ -3,6 +3,13 @@ MarikoNode  |  73 mm bridge sensor  |  CAD and print files
 Extract the entire folder before opening the files. The GLB is a reference
 assembly with the 25° solar panel. Use the individual parts for printing.
 
+For H2S printing, open H2S ASA/README.md and start with fit-plate.3mf.
+The viewer and GLB use the reinforced spacers, carrier and joint samples.
+For raw meshes, substitute the six parts in H2S ASA/STL for their namesakes
+in STL. The remaining parts are shared. The A1 mini files are unchanged.
+The H2S rail prints straight across the bed with a brim. In OpenSCAD,
+set asa_webs=true to reproduce the H2S parts.
+
 For the existing RAK Unify solar box, see RAK holder/Read me.md.
 Print just rak-cage.3mf or rak-cage.stl from that folder. Reuse the
 bridge plate, studs, strips, nuts, pin and padlock. The assembled
@@ -18,7 +25,7 @@ To try the bracket before fabrication, open Bracket fit test/Read me.md.
 Start with trial.3mf, then kit.3mf. These use 0.15 mm layers and matched
 plastic threads. Support the case separately during the bench test.
 
-Printing the compact prototype
+Printing the compact prototype on the A1 mini
 
 Use millimetres, 100% scale. Choose either the Bambu Studio 3MF projects or
 the matching STL files. The projects were sliced for an A1 mini, 0.4 mm

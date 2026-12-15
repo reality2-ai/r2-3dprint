@@ -1,5 +1,10 @@
 # MarikoNode · 73 mm case for the intact DFRobot SEN0676
 
+**Bambu Lab H2S** — [ASA print guide](print/h2s/README.md) · [Eight fit samples](print/h2s/fit-plate.3mf) · [Four-entry base](print/h2s/compact-four.3mf)
+
+The viewer and H2S projects use [reinforced solar spacers, carrier and joint samples](stl/compact/h2s/).
+The original A1 mini PETG projects and STLs are linked below.
+
 [Open the 3D viewer](view/MarikoNode-73.html) · [Structural tests](strength.md) · [Inspect the wiring](view/MarikoNode-73.html#Access) · [See the radar seat](view/MarikoNode-73.html#Socket) · [Download the assembly](view/MarikoNode-73.glb)
 
 The closed case is 73 mm high, 18.1 mm shorter than the [bare-board version](README.md).
@@ -415,7 +420,6 @@ Run from the repository root.
 python3 sensor/scripts/p105.py
 python3 sensor/scripts/compact.py
 python3 sensor/scripts/compact.py --check-only
-sh sensor/scripts/preview/pack.sh --compact
 ```
 
 The reference mesh in view/Voltaic-P105-R7.glb comes from the manufacturer's
@@ -426,6 +430,28 @@ The import checks the exact STEP revision before using its solid order.
 The 3MF projects are separate snapshots. Replace their meshes and reslice
 after changing the geometry.
 
+### H2S projects
+
+After rebuilding the compact and RAK STLs, use the sensor environment with
+SciPy, OpenSCAD and the Linux Bambu Studio Flatpak (tested with 2.9.2.62).
+Set `OPENSCAD` if the executable is outside your path. Studio runs in a
+temporary profile directory. To inspect the thicker webs in OpenSCAD,
+set `asa_webs=true` in [compact_details.scad](src/compact_details.scad)
+or pass `-D 'asa_webs=true'` when rendering [compact.scad](src/compact.scad).
+
+```sh
+python3 sensor/scripts/h2s.py --jobs 2
+python3 sensor/scripts/h2s.py --check-only --jobs 2
+sh sensor/scripts/preview/pack.sh --compact
+```
+
+The second command re-slices the saved projects, checks their meshes and
+presets, measures bridge spans over the tree and samples the bolt stops
+and narrow outer returns in all four bases.
+The viewer uses the six checked H2S meshes in `stl/compact/h2s` and the
+remaining shared parts in `stl/compact`. To refresh the viewer from the
+committed meshes, run just the last command.
+
 ## Share the model
 
 After rebuilding the viewer and checking the print projects, run
@@ -433,4 +459,5 @@ After rebuilding the viewer and checking the print projects, run
 Keep the generated `index.html` and `MarikoNode-73-CAD.zip` together in the
 same private web directory. The page opens the interactive model directly.
 **Download CAD** includes all three panel angles, the print guide and editable
-sources. **GLB** saves the selected assembly for a separate 3D viewer.
+sources. Find the 26 H2S print projects in `H2S ASA` and the original A1 mini
+projects in `Bambu Studio`. **GLB** saves the selected assembly for a separate 3D viewer.

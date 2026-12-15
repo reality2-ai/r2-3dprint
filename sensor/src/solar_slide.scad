@@ -89,6 +89,12 @@ module foot_channel() {
     yz_profile(-51,145,[[-6.4,-5.5],[6.4,-5.5],[6.4,-2.8],
                         [3.6,0],[3.6,1],[-3.6,1],[-3.6,0],[-6.4,-2.8]]);
 }
+// With a 12 mm deck and a 6 mm foot the M3 x 16 tip stops at Z=2.
+// Retain 0.5 mm tip clearance and the same socket on the trial piece.
+module foot_socket() {
+    floor = asa_webs ? 1.5 : 1;
+    translate([0,0,floor]) cylinder(d=3.8,h=8-floor);
+}
 module carrier() {
     difference() {
         union() {
@@ -119,7 +125,7 @@ module carrier() {
                 foot_channel();
                 // Reversing the side tilt swaps the low end of the spacer.
                 for(x=turn==0 ? [post_xy.x] : [-post_xy.x,post_xy.x])
-                    translate([x,0,-11]) cylinder(d=3.8,h=7);
+                    translate([x,0,-deck_t]) foot_socket();
             }
     }
 }
@@ -171,7 +177,7 @@ module joint_sample(which) {
             carrier();
             block(-16,16,60,89,-1,13);
         }
-        translate([9.5,70.5,1]) cylinder(d=3.8,h=7);
+        translate([9.5,70.5,0]) foot_socket();
     }
     if(which=="joint-foot") translate([-37,height+lid_t+6,6]) rotate([90,0,0])
         intersection() {

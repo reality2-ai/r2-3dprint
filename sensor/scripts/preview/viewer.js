@@ -413,14 +413,14 @@ function apply(){
    el('#panelSteps').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(panelStep===i)));
    presets.P105[2]=[355,254,400,390,345][panelStep];
    presets.P105[4]=['Two 78 mm dovetails · Slide the empty frame onto both supports',
-     'Two recessed M3 × 16 screws · One into each tilted support before the panel goes on',
+     'Two recessed M3 × 16 screws · 2 mm of material behind each blind pilot',
      'Fit two identical rails over the long edges · Turn one end for end',
      'Slide the panel and rails together towards the bridge · Guide the lead clear',
      'One M3 release screw on each side · Slide the panel out with both rails'][panelStep];
    el('#trial').hidden=view!=='Joints';
    el('#trial').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===trialStep)));
    presets.Joints[2]=trialStep===2?85:54;
-   presets.Joints[4]=['32 mm samples · 6 mm lower shelf · M3 locks stop sliding','Shoe lip captures the carrier · Dovetail captures the foot','Screws removed · The two joints slide along the rails'][trialStep];
+   presets.Joints[4]=['32 mm samples · 1.5 mm floor under the vertical lock socket','Shoe lip captures the carrier · Dovetail captures the foot','Screws removed · The two joints slide along the rails'][trialStep];
    el('#explode').hidden=view!=='Exploded';
    el('#explode').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(explodeStep===i)));
    presets.Exploded[2]=[933,799,862][explodeStep];
@@ -551,7 +551,7 @@ function select(k,inside=false){
    if(rak)available[k]=Object.keys(rakLabels);
    document.documentElement.classList.toggle('rak',rak);
    document.querySelectorAll('#cases button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(kit?2:rak?1:0))));
-   el('h1 span').textContent=kit?'Bracket fit test':rak?'RAK Unify · 150 × 100 × 45':'73 mm · SEN0676';
+   el('h1 span').textContent=kit?'Bracket fit test':rak?'RAK Unify · 150 × 100 × 45':caseTitle;
    el('footer span').textContent=kit?'Bench fit only · Print at 100% · Keep plastic hardware off the bridge.':rak?'RAK, fittings and radar shown for fit · Radar projection is illustrative.':caseNote;
    available.Fasteners=['Lid','Gasket'];
    available.Bracket=['Bracket'];
@@ -567,6 +567,7 @@ function select(k,inside=false){
  if(insideEntries)inputs.Lid.checked=false;
  apply();pose();
 }
+const caseTitle=el('h1 span').textContent;
 const caseNote=el('footer span').textContent;
 async function init(){
  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});

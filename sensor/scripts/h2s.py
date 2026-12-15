@@ -1,0 +1,427 @@
+"""Build and slice MarikoNode H2S projects with Bambu Studio's own machine templates."""
+
+import argparse
+import csv
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from zipfile import ZipFile
+
+import compact
+import manifold3d as md
+import numpy as np
+import p105
+import trimesh as tm
+from build import BEAMS, COMPACT_STL, ROOT, beam_mesh, clear, corners, cylinder, filled
+
+OUT = ROOT / 'print/h2s'
+MACHINE = 'Bambu Lab H2S 0.4 nozzle'
+FILAMENT = 'Generic ASA @BBL H2S 0.4 nozzle'
+PROCESS = '0.20mm Standard @BBL H2S'
+PLATE = 'Textured PEI Plate'
+ASA_STL = COMPACT_STL / 'h2s'
+APP = 'com.bambulab.BambuStudio'
+# Leave space for independent 8 mm brims. The taller track uses a separate profile.
+TRIALS = {
+    'receiver-test': (82, 185),
+    'key-test': (82, 133),
+    'joint-shoe': (131, 185),
+    'joint-deck': (131, 133),
+    'joint-foot': (131, 86),
+    'seat-test': (226, 142),
+    'port-test': (202, 217),
+    'antenna-test': (260, 217),
+}
+FIT = 'fit-plate'
+
+
+def preset(folder, name):
+    data = json.loads((folder / (name + '.json')).read_text())
+    result = {}
+    if 'inherits' in data:
+        result.update(preset(folder, data.pop('inherits')))
+    for template in data.pop('include', []):
+        result.update(preset(folder, template))
+    result.update(data)
+    return result
+
+
+def settings(profiles, part):
+    machine = preset(profiles / 'machine', MACHINE)
+    machine['curr_bed_type'] = PLATE
+    filament = preset(profiles / 'filament', FILAMENT)
+    process = preset(profiles / 'process', PROCESS)
+    # H2S presets store values for the standard, high flow and E3D hotends.
+    filament.update(
+        filament_colour=['#FFFFFF'],
+        filament_density=['1.02'],
+        nozzle_temperature=['255'] * 3,
+        nozzle_temperature_initial_layer=['260'] * 3,
+        filament_max_volumetric_speed=['9'] * 3,
+        fan_min_speed=['0'],
+        fan_max_speed=['0'],
+        additional_cooling_fan_speed=['0'],
+        overhang_fan_speed=['25'],
+    )
+    base = part in (
+        'compact',
+        'compact-four',
+        'compact-lora',
+        'compact-lora-four',
+        'compact-track-test',
+        'rak-cage',
+    )
+    logo = part.startswith('logo-')
+    process.update(
+        curr_bed_type=PLATE,
+        wall_generator='arachne',
+        wall_loops='5',
+        top_shell_layers='90' if base else '6',
+        bottom_shell_layers='6',
+        sparse_infill_pattern='gyroid',
+        sparse_infill_density='25%',
+        enable_support='0',
+        brim_type='no_brim' if logo else 'outer_only',
+        brim_width='8',
+        brim_object_gap='0.15',
+        initial_layer_speed=['25'] * 3,
+        initial_layer_infill_speed=['40'] * 3,
+        outer_wall_speed=['60'] * 3,
+        inner_wall_speed=['90'] * 3,
+        top_surface_speed=['50'] * 3,
+    )
+    label = 'Track' if base else 'Inlay' if logo else 'Parts'
+    if part == 'compact-lid':
+        # Cross the tree branches at an angle, keeping the longest span under 30 mm.
+        label = 'Lid'
+        process.update(bridge_angle='154', bridge_speed=['30'] * 3)
+    process.update({'name': f'Mariko {label} 0.20 @BBL H2S', 'from': 'user', 'inherits': PROCESS})
+    filament.update(
+        {
+            'name': 'Mariko PolyLite ASA @BBL H2S 0.4 nozzle',
+            'from': 'user',
+            'inherits': FILAMENT,
+            'filament_vendor': ['Polymaker'],
+        }
+    )
+    return machine, filament, process
+
+
+def on_bed(model):
+    mesh = tm.load_mesh(model)
+    assert mesh.is_volume and mesh.body_count == 1
+    if model.stem == 'compact-p105-rail':
+        mesh.apply_transform(tm.transformations.rotation_matrix(-np.pi / 4, [0, 0, 1]))
+    mesh.apply_translation([170, 160, mesh.extents[2] / 2] - mesh.bounds.mean(axis=0))
+    return mesh
+
+
+def layout(folder, name):
+    if name == FIT:
+        for part, (x, y) in sorted(TRIALS.items()):
+            model = folder / f'compact-{part}.stl'
+            yield model, on_bed(model).apply_translation([x - 170, y - 160, 0])
+    else:
+        model = folder / (name + '.stl')
+        yield model, on_bed(model)
+
+
+def write_project(work, profiles, mesh, name, check_only):
+    (work / 'config').mkdir(parents=True, exist_ok=True)
+    cmd = [
+        'flatpak',
+        'run',
+        APP,
+        '--datadir',
+        str(work / 'config'),
+        '--orient',
+        '0',
+        '--arrange',
+        '0',
+        '--outputdir',
+        str(work),
+    ]
+    if check_only:
+        shutil.copyfile(OUT / (name + '.3mf'), work / (name + '.3mf'))
+    else:
+        for obj in settings(profiles, name):
+            (work / (obj['type'] + '.json')).write_text(json.dumps(obj))
+        paths = []
+        for model, placed in layout(mesh, name):
+            placed.export(work / model.name)
+            paths.append(str(work / model.name))
+        subprocess.run(
+            cmd
+            + [
+                '--load-settings',
+                f'{work}/machine.json;{work}/process.json',
+                '--load-filaments',
+                str(work / 'filament.json'),
+                '--export-3mf',
+                name + '.3mf',
+                *paths,
+            ],
+            cwd=work,
+            check=True,
+        )
+    subprocess.run(cmd + ['--slice', '0', str(work / (name + '.3mf'))], cwd=work, check=True)
+
+
+def geometry(folder):
+    """Override only the ASA webs. Use the same gauges as the original compact assembly."""
+    for model in COMPACT_STL.glob('*.stl'):
+        shutil.copyfile(model, folder / model.name)
+    for part in compact.ASA_PARTS:
+        subprocess.run(
+            [
+                os.getenv('OPENSCAD', 'openscad'),
+                '--hardwarnings',
+                '--export-format',
+                'binstl',
+                '-D',
+                'asa_webs=true',
+                '-D',
+                f'part="{part}"',
+                '-o',
+                folder / f'compact-{part}.stl',
+                ROOT / 'src/compact.scad',
+            ],
+            check=True,
+        )
+    models = compact.load(folder)
+    for angle in BEAMS:
+        beam = compact.shift(beam_mesh(models, 0, angle), compact.RISE)
+        # Upper pilot starts 6 mm above the inclined plane and ends 7.5 mm below it.
+        filled(beam, p105.fit(cylinder(2.5, -9.49, -7.51, -18, 0), angle), 'upper pilot floor')
+        clear(beam, p105.fit(cylinder(2.6, -7.49, 6, -18, 0), angle), 'upper pilot depth')
+    for x, y in [(46.5, s * 70.5) for s in (-1, 1)] + list(corners(70.5, 46.5)):
+        filled(models['carrier'], cylinder(3.6, 0.01, 1.49, x, y), 'retainer floor')
+        clear(models['carrier'], cylinder(3.6, 1.51, 7, x, y), 'retainer clearance')
+    p105.check_plate(p105.adapter())
+    compact.check(models)
+    shutil.copyfile(ROOT / 'stl/rak-cage.stl', folder / 'rak-cage.stl')
+    shutil.copyfile(ROOT.parent / 'rak-angle/rak-angle.stl', folder / 'rak-angle.stl')
+
+
+def extrusions(gcode, start_z, end_z):
+    """Read XY extrusion moves and feature labels from Studio's relative-E output."""
+    x = y = z = 0
+    feature = ''
+    with gcode.open() as lines:
+        for line in lines:
+            if line.startswith('; Z_HEIGHT:'):
+                z = round(float(line.split()[2]), 2)
+                if z > end_z:
+                    break
+            if z < start_z:
+                continue
+            if line.startswith('; FEATURE:'):
+                feature = line.split(': ', 1)[1].strip()
+            if not line.startswith(('G1 X', 'G1 Y', 'G2 X', 'G3 X')):
+                continue
+            p = dict(re.findall(r'([XYE])([-0-9.]+)', line))
+            u, v = x, y
+            x, y = float(p.get('X', x)), float(p.get('Y', y))
+            if float(p.get('E', 0)) > 0:
+                yield z, feature, u, v, x, y
+
+
+def check_logo_paths(gcode):
+    """Measure open gaps under bridge strokes across the 0.8 mm tree recess."""
+    mesh = on_bed(COMPACT_STL / 'compact-lid.stl')
+    solid = md.Manifold(
+        md.Mesh64(np.ascontiguousarray(mesh.vertices), np.ascontiguousarray(mesh.faces, dtype=np.uint64))
+    )
+    longest = 0
+    for _, feature, u, v, x, y in extrusions(gcode, 1, 1):
+        length = np.hypot(x - u, y - v)
+        if feature != 'Bridge' or length < 1:
+            continue
+        # Project onto the preceding layer. Count only air between solid islands.
+        start = 0
+        for hit in solid.ray_cast([u, v, 0.7], [x, y, 0.7]):
+            if np.dot(hit.normal, [x - u, y - v, 0]) > 0:
+                start = hit.distance
+            else:
+                longest = max(longest, length * (hit.distance - start))
+                start = None
+        if start is not None:
+            longest = max(longest, length * (1 - start))
+    print(f'Longest projected bridge over the tree: {longest:.2f} mm')
+    assert 0 < longest < 30, longest
+
+
+def check_stop_paths(gcode):
+    """Check the two bearing roofs and four narrow midpoint returns in a centred base."""
+    returns = set()
+    roof_layers = set()
+    for z, feature, u, v, x, y in extrusions(gcode, 52.8, 69.8):
+        # The shell centre is 15 mm outboard of its bounding-box centre.
+        u, v, x, y = u - 185, v - 160, x - 185, y - 160
+        if z <= 62.6 and -69 < x < -53 and 20 < abs(y) < 54:
+            if feature == 'Sparse infill':
+                raise ValueError(f'{gcode}: sparse material in stop at {x, y, z}')
+            roof_layers.add((y > 0, z))
+        if 64 <= z <= 69.8:
+            for axis, a, b, c, d, edge in [('X', x, u, y, v, 61), ('Y', y, v, x, u, 85.5)]:
+                if c * d <= 0 and c != d:
+                    r = a + (b - a) * c / (c - d)
+                    if edge - 0.6 < abs(r) < edge:
+                        returns.add((axis, r > 0, z))
+    assert len(roof_layers) == 2 * 50, (gcode, len(roof_layers))
+    assert len(returns) == 4 * 30, (gcode, len(returns))
+
+
+def verify(project, mesh, profiles):
+    """Cross-check embedded presets and the printable meshes before release."""
+    from xml.etree import ElementTree as ET
+
+    from scipy.spatial import cKDTree
+
+    with ZipFile(project) as archive:
+        assert archive.testzip() is None
+        config = json.loads(archive.read('Metadata/project_settings.config'))
+        assert config['printer_settings_id'] == MACHINE
+        assert config['curr_bed_type'] == PLATE and config['nozzle_diameter'] == ['0.4']
+        _, filament, process = settings(profiles, project.stem)
+        assert config['filament_settings_id'] == [filament['name']]
+        assert config['print_settings_id'] == process['name']
+        if project.stem == 'compact-lid':
+            assert config['bridge_angle'] == process['bridge_angle']
+            assert config['bridge_speed'] == process['bridge_speed']
+        for source, keys in [
+            (
+                filament,
+                (
+                    'filament_type nozzle_temperature nozzle_temperature_initial_layer '
+                    'textured_plate_temp textured_plate_temp_initial_layer chamber_temperatures '
+                    'filament_max_volumetric_speed fan_min_speed fan_max_speed filament_density'
+                ),
+            ),
+            (
+                process,
+                (
+                    'wall_generator wall_loops layer_height top_shell_layers bottom_shell_layers '
+                    'brim_type sparse_infill_density sparse_infill_pattern enable_support'
+                ),
+            ),
+        ]:
+            for key in keys.split():
+                assert config[key] == source[key], (project, key, config[key], source[key])
+        xml = ET.fromstring(archive.read('3D/3dmodel.model'))
+        components = xml.findall('.//{*}component')
+        items = xml.findall('.//{*}item')
+        for (model, expected), component, item in zip(
+            layout(mesh, project.stem), components, items, strict=True
+        ):
+            assert item.get('printable') == '1'
+            path = next(v for k, v in component.attrib.items() if k.endswith('}path'))
+            obj = ET.fromstring(archive.read(path.lstrip('/')))
+            vertices = np.array([[float(v.get(k)) for k in 'xyz'] for v in obj.iterfind('.//{*}vertex')])
+            for elem in (component, item):
+                transform = np.fromstring(elem.get('transform'), sep=' ').reshape(4, 3)
+                vertices = vertices @ transform[:3] + transform[3]
+            triangles = [[int(t.get(k)) for k in ('v1', 'v2', 'v3')] for t in obj.iterfind('.//{*}triangle')]
+            actual = tm.Trimesh(vertices, triangles, process=False)
+            assert actual.is_volume and len(actual.faces) == len(expected.faces), model
+            for a, b in ((expected, actual), (actual, expected)):
+                delta = cKDTree(a.triangles_center).query(b.triangles_center)[0]
+                assert delta.max() < 0.001, (model, delta.max())
+
+
+def inspect_slice(work, name):
+    result = json.loads((work / 'result.json').read_text())
+    assert result['return_code'] == 0, result['error_string']
+    (plate,) = result['sliced_plates']
+    (spool,) = plate['filaments']
+    expected = {f'compact-{key}.stl' for key in TRIALS} if name == FIT else {name + '.stl'}
+    assert {obj['name'] for obj in plate['objects']} == expected
+    assert not plate['warning_message'], (name, plate['warning_message'])
+    assert not any('Support' in key for key in plate['feature_type_times'])
+    assert plate['total_predication'] > 0 and spool['total_used_g'] > 0
+    if name in [compact.FILES[key] for key in compact.BASES]:
+        check_stop_paths(work / 'plate_1.gcode')
+    if name == 'compact-lid':
+        check_logo_paths(work / 'plate_1.gcode')
+    return (name, round(spool['total_used_g'], 1), round(plate['total_predication'] / 60))
+
+
+def profile_files(profiles):
+    """Keep user presets small. All motion and start/end code comes from Bambu Studio."""
+    for example in ['compact-four', 'compact-shoe', 'compact-lid', 'logo-inlay']:
+        _, filament, process = settings(profiles, example)
+        for item in [filament, process] if example == 'compact-four' else [process]:
+            parent = preset(profiles / item['type'], item['inherits'])
+            delta = {k: v for k, v in item.items() if parent.get(k) != v}
+            delta.update(
+                type=item['type'], instantiation='true', version='02.09.02.62', compatible_printers=[MACHINE]
+            )
+            yield item['name'] + '.json', json.dumps(delta, indent=4) + '\n'
+
+
+def jobs(mesh):
+    return [FIT, *sorted(f.stem for f in mesh.glob('*.stl'))]
+
+
+def release(mesh, work, profiles, check_only=False):
+    rows = []
+    projects = []
+    for name in jobs(mesh):
+        folder = work / name
+        project = folder / (name + '.3mf')
+        verify(project, mesh, profiles)
+        rows.append(inspect_slice(folder, name))
+        projects.append(project)
+    presets = dict(profile_files(profiles))
+    reinforced = [compact.FILES[key] + '.stl' for key in compact.ASA_PARTS]
+    if check_only:
+        for filename in reinforced:
+            # Compare the viewer's solids with the same projects as the fresh CAD renders.
+            verify(OUT / Path(filename).with_suffix('.3mf'), ASA_STL, profiles)
+        for filename, data in presets.items():
+            assert json.loads((OUT / filename).read_text()) == json.loads(data), filename
+        assert {p.name for p in projects} == {p.name for p in OUT.glob('*.3mf')}
+        return
+    OUT.mkdir(parents=True, exist_ok=True)
+    ASA_STL.mkdir(parents=True, exist_ok=True)
+    for filename in reinforced:
+        shutil.copyfile(mesh / filename, ASA_STL / filename)
+    for project in projects:
+        shutil.copyfile(project, OUT / project.name)
+    for filename, data in presets.items():
+        (OUT / filename).write_text(data)
+    with (OUT / 'estimates.csv').open('w', newline='') as f:
+        writer = csv.writer(f, lineterminator='\n')
+        writer.writerow(['Project', 'Grams per print', 'Minutes per print'])
+        writer.writerows(rows)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check-only', action='store_true', help='Re-slice existing H2S projects')
+    parser.add_argument('--jobs', type=int, default=1)
+    args = parser.parse_args()
+    install = subprocess.check_output(['flatpak', 'info', '--show-location', APP], text=True)
+    profiles = Path(install.strip()) / 'files/share/BambuStudio/profiles/BBL'
+    with tempfile.TemporaryDirectory(dir=Path.home() / '.cache') as temp:
+        work = Path(temp)
+        mesh = work / 'mesh'
+        mesh.mkdir()
+        geometry(mesh)
+
+        def build(name):
+            write_project(work / name, profiles, mesh, name, args.check_only)
+            print('Sliced', name, flush=True)
+
+        with ThreadPoolExecutor(args.jobs) as pool:
+            list(pool.map(build, jobs(mesh)))
+        release(mesh, work, profiles, args.check_only)
+
+
+if __name__ == '__main__':
+    main()

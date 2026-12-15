@@ -33,7 +33,7 @@ if '--compact' in sys.argv:
     for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-snap'):
         (out/f'MarikoNode-73-{part}.glb').write_bytes(Path(part+'.glb').read_bytes())
     page=page.replace('<html lang="en">','<html lang="en" data-compact="true">')
-    page=page.replace('Sensor enclosure','73 mm · SEN0676').replace('MarikoNode · 3D','MarikoNode 73 · 3D')
+    page=page.replace('Sensor enclosure','73 mm · SEN0676 · H2S ASA').replace('MarikoNode · 3D','MarikoNode 73 · H2S ASA · 3D')
     page=page.replace('Bare PCBs, panel and lock simplified · Seal and lens performance unverified.', 'Factory radar and lock shown as envelopes · Confirm fittings and seals on the bench.')
 (out/(name+'.html')).write_text(page)
 (out/(name+'.glb')).write_bytes(Path('fitted.glb' if '--compact' in sys.argv else 'MarikoNode.glb').read_bytes())

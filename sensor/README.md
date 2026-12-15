@@ -1,5 +1,8 @@
 # MarikoNode · Bridge sensor enclosure
 
+For the 73 mm case, P105 solar mount and RAK holders, see the
+[H2S ASA print guide and fit plate](print/h2s/README.md).
+
 Choose the STL folder for your radar. Both case folders include the
 matching lid, Mariko tree inlay and root-fit sample.
 

@@ -11,7 +11,7 @@ import clamp
 import p105
 
 compact = '--compact' in sys.argv
-parts=short.load() if compact else load()
+parts=short.load(reinforced=True) if compact else load()
 if compact:
     # Share the installed hardware and section helpers with the taller case.
     # Both cutaway helpers work in their original coordinates.

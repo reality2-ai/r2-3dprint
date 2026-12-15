@@ -1,0 +1,39 @@
+{
+    "name": "Mariko PolyLite ASA @BBL H2S 0.4 nozzle",
+    "from": "user",
+    "fan_max_speed": [
+        "0"
+    ],
+    "fan_min_speed": [
+        "0"
+    ],
+    "filament_density": [
+        "1.02"
+    ],
+    "filament_max_volumetric_speed": [
+        "9",
+        "9",
+        "9"
+    ],
+    "filament_vendor": [
+        "Polymaker"
+    ],
+    "nozzle_temperature": [
+        "255",
+        "255",
+        "255"
+    ],
+    "overhang_fan_speed": [
+        "25"
+    ],
+    "filament_colour": [
+        "#FFFFFF"
+    ],
+    "inherits": "Generic ASA @BBL H2S 0.4 nozzle",
+    "type": "filament",
+    "instantiation": "true",
+    "version": "02.09.02.62",
+    "compatible_printers": [
+        "Bambu Lab H2S 0.4 nozzle"
+    ]
+}

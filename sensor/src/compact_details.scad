@@ -1,4 +1,6 @@
 // Finish the compact parts without rounding any gasket or fitting surfaces.
+// Optional H2S print variant. Keep the A1 mini meshes and mating faces unchanged.
+asa_webs = false;
 // The front corners ease into the square lower portion that joins the eyes.
 module track_blank() {
     top = track_seat+track_roof;
@@ -55,6 +57,9 @@ module compact_cap() {
 // Keep the full bearing strip between the panel bolts, inside both drivers.
 module compact_beam_blank() {
     foot = height+lid_t;
+    // The 13.5 mm blind pilot starts on the 6 mm head. Leave 2 mm
+    // behind the tapped end instead of 0.5 mm in the original spacer.
+    web = asa_webs ? 9.5 : 8;
     function line_z(x,depth=0) = panel_z-x*tan(tilt)-depth/cos(tilt);
     module radiused(r) { offset(r=r) offset(delta=-r) children(); }
     rotate([90,0,0]) linear_extrude(12,center=true,convexity=8)
@@ -67,7 +72,7 @@ module compact_beam_blank() {
             for (s=[-1,1]) {
                 a = s*4.5;
                 b = s*31.5;
-                radiused(4) polygon([[a,foot+6],[b,foot+6],[b,line_z(b,8)],[a,line_z(a,8)]]);
+                radiused(4) polygon([[a,foot+6],[b,foot+6],[b,line_z(b,web)],[a,line_z(a,web)]]);
             }
         }
 }

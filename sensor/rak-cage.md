@@ -11,6 +11,8 @@ The holder stops below the solar lid, leaving the full panel exposed.
 
 ## Print and fit
 
+For ASA, use the [H2S project](print/h2s/rak-cage.3mf) and [print guide](print/h2s/README.md).
+
 Print one [A1 mini project](print/rak-cage.3mf) or [STL](stl/rak-cage.stl).
 The CAD ZIP puts both files together in the **RAK holder** folder.
 The [assembly GLB](view/MarikoNode-73-rak.glb) shows how the purchased

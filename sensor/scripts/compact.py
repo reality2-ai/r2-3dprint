@@ -13,6 +13,7 @@ import p105
 from build import box, cylinder, clear, filled, blocked, ROOT
 
 BASES = ("base", "base-lora", "base-four", "base-lora-four")
+ASA_PARTS = ("carrier", *b.BEAMS.values(), "joint-deck", "joint-foot")
 FILES = {key: "compact"+key[4:] for key in BASES}
 FILES.update({key: "compact-"+key for key in ["lid","carrier","shoe","key-test","receiver-test",
                   "joint-shoe","joint-deck","joint-foot", *b.BEAMS.values()]})
@@ -81,10 +82,11 @@ def hardware():
     yield "Lens", tm.boolean.intersection([dome,box([40,40,10],[0,0,-17])]), "879bad"
 
 
-def load(directory=b.COMPACT_STL):
+def load(directory=b.COMPACT_STL, *, reinforced=False):
     parts = b.load(shared_only=True)
     for key, filename in FILES.items():
-        m = tm.load_mesh(directory/(filename+".stl"))
+        folder = directory / "h2s" if reinforced and key in ASA_PARTS else directory
+        m = tm.load_mesh(folder/(filename+".stl"))
         if not m.is_volume or m.body_count != 1:
             raise ValueError(filename+" must be a single watertight solid")
         size = {"joint-shoe":[32,20,17.8], "joint-deck":[32,27,12],"joint-foot":[32,11,12],
