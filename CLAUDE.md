@@ -214,6 +214,26 @@ orientations with 0.15 mm inward quadrant shifts. Actual oval dimensions,
 spring force and strain are not measured; do not describe this as qualified
 elastic simulation or a weatherproof seal. The full build includes this export.
 
+### MarikoNode sensor case
+
+`sensor/src/sensor_box.scad` uses the B16 board centre as XY origin with
+the antenna at +Y. Preserve the 75 × 97 mm seat pattern and the open waist
+for the 61.5 mm holder. The bare SEN0676 drops into four corner guides and
+two spring catches above a DFRobot-section-derived integral lens with a flat inner face and a recessed convex outer face. The tip and flat base share Z = 0. Keep the 22.4 mm board gap and the open flare below the lens. No second window. Keep the floor continuous
+and retain the same socket and lens in the test sample. The vertical bridge
+bracket engages the long side only. The default plate carries four M10 × 40 bolts with 16 mm hex heads
+and closed-ended tracks. Preserve the −Y M8 service opening on every base, the +Y antenna seats,
+their outside hex pockets, the connector test piece, the LoRa-only shell option, the recessed
+80 mm Mariko tree shared with the Heltec router lid and antenna clearance
+with all three spacer pairs (15°, 25°, 35°). Keep the open-ended rail base for the earlier
+brackets. Preserve the independent keeper and lock, vertical release and
+long-edge solar tilt away from the bridge. Keep the four dedicated M3 × 10 midpoint clamps
+and four M3 × 16 solar pilots outside the continuous tube groove. Preserve the 6 mm wraparound skirt and
+3 mm inner lip. Reuse the optional Heltec router insert STL and root trial directly.
+The two gasket meshes represent purchased tubing. Rebuild with
+`python3 sensor/scripts/build.py` after geometry changes. See `sensor/README.md`
+for the physical checks and unverified interfaces.
+
 ### Compact radar battery holders
 
 **Two protected cells, two parts (current):** dropped with cells in, the
@@ -225,7 +245,7 @@ proposed two parts: bottom clips plus a separate upper contact part.
 a clip base (thermistor post, snap lugs at X=27..33 on both edges) and a
 contact frame printed upside down without supports (end bars, edge rails,
 roof), 71.8 mm long, top 20.7 mm. Edge rails become legs between the clip
-sections (X=24.2..35.8) bearing on the clip ends, with windows that snap onto
+sections bearing on the clip ends, with windows that snap onto
 the lugs; beyond the foot nothing is below 9.6 mm. User tape is 5–6 mm: band
 10.2..16.2 mm, 1.5 mm open slot to 16.5 mm in the left rail, right rail solid.
 Keep length 71.8 mm (tight fit). The print part must be a rotation
@@ -261,8 +281,15 @@ nothing may cover it from above (the build probes this). `slim=false` /
 identical to its last committed STLs. Build the frame from exact polyhedra
 (`box`, `prism_y`): mixing quantised 2D extrusions with cubes left slivers.
 The user printed the 61.5 mm three-cell holder with the open groove and
-reports it good (2026-12-12): treat it as the working geometry. Drop
-strength, snap force and tape fit are physical checks.
+reports it good (2026-12-12, fit reference `b4f3984`). The next slim revision
+adds recessed −/+ marks in each lane and two stops on the +Y edge. Its shorter
++Y leg (X=25.6..34.4) fits between the stops. The −Y leg (X=24.2..35.8)
+strikes both stops during reversed straight-down insertion before the tape
+reaches the cells. Print the keyed base and frame as a pair. The builder
+checks each hook independently and measures roof retention away from the end
+bars. For custom slim sizes, pass `--fit-d` in millimetres. The deck outline
+uses the same 2D grid as the clip profile to avoid slivers at decimal widths.
+The keyed fit, drop strength, snap force and tape fit need physical checks.
 
 **Two protected cells, taped end bars on arms (one piece, superseded):** the terminals would not take
 solder, so the user wants end walls back for two 69 mm protected 18650s, but

@@ -146,6 +146,10 @@ rail_ys = concat([[0,cy(0)-fit_d/2-rail_clearance]], // right, solid to the bar
 n_rails = len(rail_ys);
 filled = occupied_cells<0 ? cells : occupied_cells;
 leg_x = [clip_ends[0]+fit,clip_ends[1]-fit];
+// Two stops on the tape-exit edge catch the longer, opposite leg on reversal.
+key_length = 1.4;
+key_top = lip_top-0.4;
+keyed_leg_x = [leg_x[0]+key_length,leg_x[1]-key_length];
 roof_edge_z = frame_top-roof_edge;
 assert(cells>=2 && filled<=cells && probe_cell<cells);
 assert(divider_lip_angle>=0 && divider_lip_angle<lip_angle, "Divider lips smaller than the outer lips");
@@ -163,6 +167,7 @@ assert(!slim || cy(1)-cy(0)-2*roof_w(rail_z)>=1.2, "Roof between cells too thin"
 assert(window[0]<lug_x[0]-0.1 && window[1]>lug_x[1]+0.1 &&
        window[2]<hook_bottom && window[3]>hook_top);
 assert(lug_x[0]>leg_x[0] && lug_x[1]<leg_x[1]);
+assert(!slim || min(window[0]-keyed_leg_x[0],keyed_leg_x[1]-window[1]) >= 1.2-1e-9);
 assert(thermistor_x-post_l/2>clip_ends[0] && thermistor_x+post_l/2<clip_ends[1]);
 assert(post_top<bead_z && post_top>bead_z-thermistor_d/2/sqrt(2)+0.2);
 assert(cone_apex>deck_top+0.6, "Keep a floor under the bead cup");
@@ -194,8 +199,11 @@ module slim_profile() {
 
 module rounded_cap(d,h) {
     r = (pow(d/2,2)+pow(h,2))/(2*h);
+    // On a smaller slim cell the dimple meets the lead-in chamfer. Bury its
+    // cylindrical root behind that face so the tangent point cannot leave a sliver.
+    embed = slim && axis_z-d/2 < under_z+chamfer ? chamfer+0.1 : 0.1;
     rotate([0,90,0]) rotate_extrude($fn=96) polygon(concat(
-        [[0,-0.1],[d/2,-0.1]],
+        [[0,-embed],[d/2,-embed]],
         [for(j=[0:24]) let(rad=d/2*(1-j/24))
             [rad,h-r+sqrt(r*r-rad*rad)]]));
 }
@@ -221,10 +229,21 @@ module lug() {
                  [hook_bottom+0.3,face-hook_depth],[hook_top,face+0.05]]);
 }
 
+module polarity_cut(x,y,z,positive) {
+    box(x-mark_stroke/2,x+mark_stroke/2,y-mark_size/2,y+mark_size/2,z-mark_depth,z+1);
+    if(positive) box(x-mark_size/2,x+mark_size/2,y-mark_stroke/2,y+mark_stroke/2,z-mark_depth,z+1);
+}
+
 module base() {
     difference() {
-        cube([foot_l,base_w,deck_top]);
+        // Use the same 2D coordinate grid as slim_profile for the deck edges.
+        if(slim) rotate([90,0,90]) linear_extrude(foot_l) offset(delta=0) square([base_w,deck_top]);
+        else cube([foot_l,base_w,deck_top]);
         if(wire_channel) wire_cut();
+        if(slim) for(i=[0:cells-1]) {
+            polarity_cut(clip_ends[0]+3,cy(i),deck_top,false);
+            polarity_cut(clip_ends[1]-3,cy(i),deck_top,true);
+        }
     }
     if(slim) for(x=stations) translate([x-rib_w/2,0,0]) rotate([90,0,90])
         linear_extrude(rib_w) slim_profile();
@@ -232,6 +251,8 @@ module base() {
         for(i=[0:cells-1]) for(x=stations)
             translate([x-rib_w/2,cy(i),0]) rotate([90,0,90])
                 linear_extrude(rib_w) section_profile();
+    if(slim) for(x=[clip_ends[0],clip_ends[1]-key_length])
+        box(x,x+key_length,base_w-1.35,base_w-0.05,deck_top-0.1,key_top);
     difference() {
         union() {
             difference() {
@@ -321,7 +342,8 @@ module rails(spread=0) {
             box(x0,-fit,a[0],a[1],under_z,frame_top); // beyond the foot, to the bar bottoms
             box(foot_l+fit,x1,a[0],a[1],under_z,frame_top);
             // Between the clip sections: edge legs to the deck, centre over the bead.
-            box(leg_x[0],leg_x[1],a[0],a[1],low,frame_top);
+            ends = slim && k==n_rails-1 ? keyed_leg_x : leg_x;
+            box(ends[0],ends[1],a[0],a[1],low,frame_top);
         }
         roof(x0,x1); }
         // Open tape slots beside the bars in the centre and left rails.
@@ -337,12 +359,8 @@ module rails(spread=0) {
                 linear_extrude(leg_x[1]-leg_x[0]+2)
                     polygon([[0.01,0.01],[0.01,-leg_chamfer],[-leg_chamfer,0.01]]);
         // Polarity recessed into the centre rail's top: minus at -X, plus at +X.
-        for(x=[ni+mark_offset,pi-mark_offset]) {
-            box(x-mark_stroke/2,x+mark_stroke/2,mid_y-mark_size/2,mid_y+mark_size/2,
-                frame_top-mark_depth,frame_top+1);
-            if(x>foot_l/2) box(x-mark_size/2,x+mark_size/2,mid_y-mark_stroke/2,
-                               mid_y+mark_stroke/2,frame_top-mark_depth,frame_top+1);
-        }
+        polarity_cut(ni+mark_offset,mid_y,frame_top,false);
+        polarity_cut(pi-mark_offset,mid_y,frame_top,true);
     }
 }
 
@@ -406,7 +424,8 @@ module below_ends() {
 
 module slab() translate([section_x-0.2,-1,-1]) cube([0.4,base_w+2,30]);
 
-if(part=="base") base();
+if(part=="build-parameters") echo([fit_d,thermistor_gap]);
+else if(part=="base") base();
 else if(part=="frame") frame();
 // Turned over (a rotation, not a mirror, so the slots stay on the left after installing).
 else if(part=="frame-print") translate([0,base_w,frame_top]) rotate([180,0,0]) frame();
@@ -416,7 +435,17 @@ else if(part=="frame-taped") {
     color([0.72,0.38,0.18]) tape_preview();
 }
 else if(part=="base-frame") intersection() { base(); frame(); }
-else if(part=="snap-retention") intersection() { base(); translate([0,0,0.3]) frame(); }
+// Straight-down, centred insertion. Even the bottom of the end bars is still
+// 0.5 mm above the cell tops at this height. A reversed frame must already foul.
+else if(part=="reversed-before-contact") intersection() {
+    base();
+    translate([foot_l,base_w,deck_top+fit_d+0.5-under_z]) rotate([0,0,180]) frame();
+}
+else if(part=="snap-retention") intersection() {
+    base(); translate([0,0,0.3]) frame();
+    union() for(k=[0,n_rails-1])
+        box(window[0],window[1],rail_ys[k][0],rail_ys[k][1],hook_bottom,hook_top);
+}
 else if(part=="interference") intersection() { union() { base(); frame(); } probe_cells(); }
 else if(part=="unexpected-interference") difference() {
     intersection() { union() { base(); frame(); } probe_cells(); }
@@ -429,7 +458,12 @@ else if(part=="relieved-interference") intersection() {
 else if(part=="retention") intersection() {
     base(); probe_cells(0.8);
 }
-else if(part=="frame-retention") intersection() { frame(); probe_cells(0.8); }
+else if(part=="frame-retention") intersection() {
+    frame(); probe_cells(0.8);
+    // Only material above the clip sections can contribute. Exclude both bars
+    // and the central snap legs, and measure the roof in the installed frame.
+    box(0,rib_w,0,base_w,rail_z,frame_top+1);
+}
 else if(part=="footprint") intersection() {
     union() { base(); frame(); } translate([-50,-1,0]) cube([foot_l+100,base_w+2,0.01]);
 }

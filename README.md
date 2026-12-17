@@ -12,16 +12,18 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 
 | Device | Description | Status |
 |--------|-------------|--------|
+| [MarikoNode sensor](sensor/) | 73 mm R16 case with intact SEN0676, P105 mount, A2 pod and bridge bracket | Bench prototype. See the [STL checklist](sensor/stl/) and [port sample](sensor/stl/compact/r16/port-test.stl). |
 | [Xiao + LoRa](xiao/) | Phone-mount case for Seeed Xiao + LoRa board | ✅ Production |
 | [Heltec router](router-heltec/) | Pi 3 + Heltec V4R8, GPS holder and two antenna mounts; optional DFR1195 holder with a clip-in screen blank or lid without a screen opening | Digital prototype; physical fit pending |
 | [Home router](router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |
-| [Compact battery holders](battery-holder/) | Reinforced curved holders; single protected-cell versions with copper tape or recessed wired contacts; two-cell clip, open-ended, with copper-tape end bars on side arms, or as a clip base plus separate taped contact frame for protected cells (two-cell in 41.5 mm, three-cell in 61.5 mm) | Short-cell version user-tested; 69 mm protected-cell STLs available for fit trials; wired contacts experimental; open-ended version untested |
+| [Compact battery holders](battery-holder/) | Reinforced curved holders; single protected-cell versions with copper tape or recessed wired contacts; two-cell clip, open-ended, with copper-tape end bars on side arms, or as a keyed clip base plus separate taped contact frame for protected cells (two-cell in 41.5 mm, three-cell in 61.5 mm) | Short-cell version and 61.5 mm fit reference user-tested. The 69 mm protected-cell STLs include the CAD-checked keyed pair for fit trials. Wired contacts experimental. Open-ended version untested. |
 
 ## Project Structure
 
 ```
 mariko-xiao-case/
 ├── branding/           # Shared branding assets (logos, images)
+├── sensor/             # MarikoNode radar enclosure and lens test piece
 ├── xiao/              # Xiao + LoRa device case
 ├── router/            # Pi + DFR1195 home router enclosure
 ├── router-heltec/     # Pi 3 + Heltec V4R8 + GPS variant

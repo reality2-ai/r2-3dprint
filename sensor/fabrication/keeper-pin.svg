@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1188 840" role="img" aria-labelledby="name">
+<title id="name">MarikoNode 73 full-length keeper pin for prototype fit testing</title>
+<defs>
+  <marker id="arrow" orient="auto-start-reverse" markerWidth="9" markerHeight="7" refX="9" refY="3.5"><path fill="#096b61" d="M0 0L9 3.5 0 7Z"/></marker>
+  <style>
+    text{font:20px sans-serif;fill:#17364a}
+    .cap{font:bold 16px sans-serif;letter-spacing:2px;fill:#096b61}
+    .title{font:bold 38px sans-serif}
+    .dim{font:bold 21px sans-serif;fill:#096b61}
+    .line,.measure,.lead{fill:none;stroke:#096b61;stroke-width:1.6}
+    .measure{marker-start:url(#arrow);marker-end:url(#arrow)}
+    .lead{marker-end:url(#arrow)}
+    .metal{fill:#e1e9eb;stroke:#17364a;stroke-width:2.4}
+    .axis{stroke:#516e7a;stroke-width:1.2;stroke-dasharray:18 4 3 4}
+  </style>
+</defs>
+<rect width="1188" height="840" fill="white"/>
+<text x="64" y="64" class="cap">MARIKONODE 73   /   BRIDGE MOUNT</text>
+<text x="64" y="118" class="title">Full-length keeper pin</text>
+<text x="1124" y="70" text-anchor="end" class="dim">Prototype   ·   Qty 1</text>
+<text x="1124" y="113" text-anchor="end">316 stainless steel   /   mm</text>
+<path d="M64 149H1124M64 565H1124M64 756H1124" stroke="#a1b9bb" stroke-width="2"/>
+<text x="64" y="194" class="cap">ANTENNA END</text>
+<text x="1124" y="194" class="cap" text-anchor="end">M8 END</text>
+<!-- Elevation normal to the cross-drill axis. Six drawing units per mm. -->
+<path class="metal" d="M120 314h24v18h900v36H144v18h-24Z"/>
+<circle cx="1002" cy="350" r="10.5" fill="white" stroke="#17364a" stroke-width="2"/>
+<path class="axis" d="M100 350H1064M1002 319V380"/>
+<path class="line" d="M144 308V243M1044 326V243M120 393V458M144 393V458M1002 384V458M1044 375V458"/>
+<path class="measure" d="M144 255H1044"/><path class="measure" d="M1002 441H1044"/>
+<text class="dim" x="594" y="240" text-anchor="middle">150 under head</text>
+<path class="lead" d="M72 442H120"/><path class="lead" d="M191 442H144"/><path class="lead" d="M282 500H85V386L120 368"/><path class="lead" d="M502 460H430L385 368"/><path class="lead" d="M839 504H860L995 358"/>
+<text class="dim" x="132" y="432" text-anchor="middle">4</text>
+<text class="dim" x="1023" y="432" text-anchor="middle">7</text>
+<text class="dim" x="294" y="507">Ø12 fixed head</text>
+<text class="dim" x="515" y="467">Ø6 smooth shaft</text>
+<text class="dim" x="828" y="511" text-anchor="end">Ø3.5 through</text>
+<text x="64" y="615" class="cap">MACHINING</text>
+<text x="64" y="657">Turn in one piece. Overall length 154 mm.</text>
+<text x="64" y="691">Centre the cross-hole on the shaft axis.</text>
+<text x="64" y="725">Deburr both sides and break sharp edges.</text>
+<text x="623" y="615" class="cap">FIT CHECK</text>
+<text x="623" y="657">Slide through both Ø7 eyes under the studs.</text>
+<text x="623" y="691">Trial Ø3 shackle or 3.2 × 16 split pin (316).</text>
+<text x="623" y="725">Check retention, play and removal on the plate.</text>
+<text x="64" y="800">Nominal dimensions for quotation and trial fit. Do not scale.</text>
+<text x="1124" y="800" text-anchor="end" class="cap">73   /   KEEPER   /   B</text>
+</svg>

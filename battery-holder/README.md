@@ -9,6 +9,11 @@ notches was very difficult. As the user suggested, it is now two parts.
 - [Base](stl/battery-2-protected-two-part-base.stl) ·
   [contact frame](stl/battery-2-protected-two-part-frame.stl) ·
   [parametric source](src/two_part_cradle.scad)
+- **Keyed base and frame, two or three cells.** Print both parts from the same
+  revision. Two stops on the tape-exit edge of the base fit around the shorter
+  frame leg. Lowered straight down backwards, the long leg hits both stops
+  while the copper tape is still above the cells. The keyed pair has been
+  checked in CAD and awaits a physical fit test.
 - **Third revision: the same design as the three-cell version** (user request).
   Base 60 × 41.5 × 17.0 mm; frame 71.8 × 41.5 mm, top 20.7 mm.
   - One cradle block per clip section, drawn for 18.5 mm cells (`fit_d`).
@@ -24,7 +29,7 @@ notches was very difficult. As the user suggested, it is now two parts.
     1.5 × 1.5 mm groove in the floor. The groove jogs beside the snap lug
     (between the lug and the clip section), not under it, and runs out to the
     −Y edge. Fit the thermistor before the cells.
-  - The earlier separate-shell design (60 × 43.4 mm, user-printed) still
+  - The earlier separate-shell design (60 × 43.4 mm, user-printed, unkeyed) still
     builds with `slim=false`, or `build_two_part_cradle.py --shells` (written
     to `*-shells-*.stl`); its STLs are in git history before this revision.
 - **Second revision, after the first print:**
@@ -42,7 +47,9 @@ notches was very difficult. As the user suggested, it is now two parts.
   right rail stays solid. Keep the tape about 0.5 mm above the bars' bottom
   edges, clear of the small lead-in chamfer.
 - **Fitting:** press the thermistor leads into the groove and the bead into
-  its cup, clip the cells in (they drop past the bead), then press the frame straight down over the cell ends until both side legs click
+  its cup. Follow the recessed − and + in each lane when clipping in the cells.
+  All positive terminals face the same end. Match the signs on the frame to the
+  base, then press the frame straight down over the cell ends until both side legs click
   onto their lugs. The legs flex outward about 0.4 mm as they pass the hooks.
   To remove, pull both legs outward and lift.
 - **Drop strength:** in an end-on knock, the side legs bear directly on the
@@ -54,8 +61,9 @@ notches was very difficult. As the user suggested, it is now two parts.
   end, 68.6 mm taped gap (0.4 mm nominal preload).
 
 Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py`. It
-checks both meshes, footprint, frame-to-base clearance (none overlapping), both
-snap hooks catching with the frame lifted 0.3 mm, bars, dimples, roof, slots
+checks both meshes, footprint, frame-to-base clearance, the reversed frame
+against both stops with the bars still above the cells, each snap hook catching
+with the frame lifted 0.3 mm, the polarity marks, bars, dimples, roof, slots
 (including their side in the turned-over print STL), legs,
 the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
 
@@ -63,7 +71,10 @@ the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
 ![Assembled](images/two-part-assembly.png)
 ![Empty holder with frame fitted](images/two-part-empty.png)
 ![Frame with tape laid in, before fitting](images/two-part-frame-taped.png)
-![Base from above: thermistor cup, post slot and the open wire groove beside the lug](images/two-part-base-wires.png)
+
+The base detail shows the two stops in orange, the wire groove in yellow, and the recessed polarity marks in each lane.
+
+![Keyed base with polarity marks, both stops, and the open thermistor wire groove](images/two-part-base-wires.png)
 
 ### Three-cell version (61.5 mm wide)
 
@@ -74,9 +85,9 @@ cells are often fatter (the protection strip runs down the side). In one solid
 block the excess adds up across three cells and spreads the outer walls. The
 cradle is now drawn for **18.5 mm cells**, using 1.5 mm of the spare width.
 
-**Printed (2026-12-12):** the user printed this revision (61.5 mm, divider lips,
-open wire groove) and reports it good. Keep this geometry as the working
-three-cell holder.
+**Print reference (2026-12-12).** The user successfully printed the 61.5 mm
+revision with divider lips and an open wire groove at commit `b4f3984`. The
+keyed revision uses its lane dimensions, thermistor route and contact spacing.
 
 - [Base](stl/battery-3-protected-two-part-base.stl) ·
   [contact frame](stl/battery-3-protected-two-part-frame.stl) · same source,
@@ -115,11 +126,15 @@ three-cell holder.
 - **Measured cells:** `fit_d` in the source (18.5 mm) sets the lanes, lips,
   roof and bead together. If you measure your cells, set it to the largest
   diameter (across the protection strip) plus about 0.2 mm for the print.
+  For example, append `--fit-d 18.6` to the build command to produce
+  `*-18.6mm-base.stl` and `*-18.6mm-frame.stl` alongside the default pair.
 
 Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py --cells 3`.
 It runs the same checks as the two-cell version, plus the outer and
-divider lips. It also checks that the roof holds each cell lifted 0.8 mm,
-and that the base clips every cell.
+divider lips. It checks roof engagement above a clip section for each cell
+lifted 0.8 mm, clear of both end bars, and checks that the base clips every cell.
+Run `python3 battery-holder/test/test_two_part_diameters.py` for complete
+three-cell regression builds at 18.2 and 18.6 mm.
 
 ![Three cells, exploded](images/three-cell-two-part-exploded.png)
 ![Three cells, assembled](images/three-cell-two-part-assembly.png)

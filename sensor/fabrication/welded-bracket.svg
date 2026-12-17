@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="297mm" height="210mm" viewBox="0 0 1188 840" role="img" aria-labelledby="name">
+<title id="name">MarikoNode 73 and RAK cage shared bridge bracket. Steel prototype for quotation.</title>
+<defs>
+  <style>
+    text{font:18px sans-serif;fill:#17364a}
+    .cap{font:bold 16px sans-serif;letter-spacing:2px;fill:#096b61}
+    .title{font:bold 38px sans-serif}
+    .dim{font:bold 19px sans-serif;fill:#096b61}
+    .line{fill:none;stroke:#096b61;stroke-width:1.5}
+    .metal{fill:#e1e9eb;stroke:#17364a;stroke-width:.7}
+    .axis{fill:none;stroke:#516e7a;stroke-width:.4;stroke-dasharray:5 2 1 2}
+    .hole{fill:white;stroke:#17364a;stroke-width:.6}
+  </style>
+  <circle id="anchor" class="hole" r="4.3"/>
+  <circle id="a2" r="1.25" fill="#147566" stroke="#004941" stroke-width=".35"/>
+  <g id="stud">
+    <circle r="5" fill="#ffda86" stroke="#90520b" stroke-width=".6"/>
+    <path d="M-8 0H8M0-8V8" stroke="#90520b" stroke-width=".5"/>
+  </g>
+</defs>
+<rect width="1188" height="840" fill="white"/>
+<text x="64" y="56" class="cap">MARIKONODE 73   /   RAK CAGE</text>
+<text x="64" y="107" class="title">Shared bridge bracket</text>
+<text x="1124" y="56" text-anchor="end" class="dim">Steel prototype   ·   Quote and trial fit</text>
+<text x="1124" y="103" text-anchor="end">Nominal dimensions in mm   /   Do not scale</text>
+<path d="M64 130H1124M64 523H1124M64 756H1124" stroke="#a1b9bb" stroke-width="2"/>
+<text x="64" y="165" class="cap">PLATE   /   1 × 208 × 72 × 8</text>
+<text x="724" y="165" text-anchor="end">Case side   ·   Top edge up</text>
+<!-- Datum at lower left, +Y up. Gold crosses are weld centres only. -->
+<g transform="translate(100 410) scale(3 -3)">
+  <rect class="metal" width="208" height="72"/>
+  <path class="axis" d="M14 11H194M14 61H194M67 26H141V55H67Z"/>
+  <use xlink:href="#anchor" x="14" y="11"/><use xlink:href="#anchor" x="14" y="36"/><use xlink:href="#anchor" x="14" y="61"/>
+  <use xlink:href="#anchor" x="44" y="11"/><use xlink:href="#anchor" x="44" y="61"/>
+  <use xlink:href="#anchor" x="104" y="11"/><use xlink:href="#anchor" x="104" y="61"/>
+  <use xlink:href="#anchor" x="164" y="11"/><use xlink:href="#anchor" x="164" y="61"/>
+  <use xlink:href="#anchor" x="194" y="11"/><use xlink:href="#anchor" x="194" y="36"/><use xlink:href="#anchor" x="194" y="61"/>
+  <use xlink:href="#a2" x="88" y="16"/><use xlink:href="#a2" x="119" y="16"/>
+  <use xlink:href="#a2" x="88" y="67"/><use xlink:href="#a2" x="119" y="67"/>
+  <use xlink:href="#stud" x="67" y="26"/><use xlink:href="#stud" x="141" y="26"/>
+  <use xlink:href="#stud" x="67" y="55"/><use xlink:href="#stud" x="141" y="55"/>
+</g>
+<path d="M64 410H100V441" class="line"/>
+<text x="68" y="435" class="dim">0</text>
+<text x="412" y="295" text-anchor="middle" class="dim">74 × 29</text>
+<text x="118" y="433" style="font-weight:bold;fill:#90520b">4 weld centres   ·   X 67, 141   /   Y 26, 55   ·   Leave solid</text>
+<text x="64" y="460">10 × Ø8.6 through   ·   X 14, 44, 104, 164, 194 at Y 11 and 61</text>
+<text x="64" y="485">2 × Ø8.6 through   ·   X 14, 194 at Y 36. Datum at lower left.</text>
+<text x="64" y="510" style="font-size:16px;font-weight:bold;fill:#096b61">A2 · 4 × Ø2.5 drill and tap M3 × 0.5 through · X 88, 119 at Y 16 and 67</text>
+<text x="791" y="165" class="cap">STRIPS   /   2 × 28 × 54 × 3</text>
+<g transform="translate(812 410) scale(4 -4)">
+  <rect width="28" height="54" class="metal"/>
+  <circle class="hole" cx="14" cy="12.5" r="5.5"/>
+  <circle class="hole" cx="14" cy="41.5" r="5.5"/>
+  <path d="M14 -2V56M4 12.5H29M4 41.5H29" class="axis"/>
+</g>
+<path class="line" d="M929 194H958M929 244H958M929 360H958M929 410H958M947 194V410"/>
+<text x="963" y="226" class="dim">12.5</text>
+<text x="963" y="309" class="dim">29</text>
+<text x="963" y="392" class="dim">12.5</text>
+<text x="791" y="445">2 × Ø11 through per strip</text>
+<text x="791" y="473">Centred at X 14.</text>
+<text x="791" y="500">Keep flat and deburr.</text>
+<text x="64" y="560" class="cap">HARDWARE   /   HEADS OUT</text>
+<text x="64" y="595">4 × fully threaded M10 × 1.5 × 40 hex bolts.</text>
+<text x="64" y="623">Head 16 across flats × 6.4 high. One flat up.</text>
+<text x="64" y="651">Plate face to underside of head 40.</text>
+<text x="64" y="679">4 × M10 × 1.5 thin nuts, 16 across flats × 5.</text>
+<text x="64" y="707">No washers in this trial. Use one keeper pin</text>
+<text x="64" y="735">per bracket. See separate pin drawing.</text>
+<text x="600" y="560" class="cap">CAPTURE HARDWARE BEFORE WELDING</text>
+<text x="600" y="595">1. Pass each bolt pair through a strip. Fit nuts.</text>
+<text x="600" y="623">2. Fixture threaded ends against the solid plate.</text>
+<text x="600" y="651">3. Confirm weld method and thread protection.</text>
+<text x="600" y="679">4. After welding, check free nut and strip travel.</text>
+<text x="600" y="707">From wall outwards, the fitted order is plate,</text>
+<text x="600" y="735">nut, strip, case lip and bolt head.</text>
+<text x="64" y="799">Confirm grade, finish, tolerances, retention and site loads before use.</text>
+<text x="1124" y="799" text-anchor="end" class="cap">73   /   BRACKET   /   B</text>
+</svg>

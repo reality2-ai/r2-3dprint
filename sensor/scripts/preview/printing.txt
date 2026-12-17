@@ -1,0 +1,192 @@
+MarikoNode  |  73 mm bridge sensor  |  CAD and print files
+
+Start with r16.md and bom.md. The R16 board and 73 mm case are one build.
+The case and lid are in STL. See STL/Solar for the panel mount and
+STL/Fit tests for accessory samples.
+For the A2 pod see A2 slide pod/Read me.md. Print a sleeve, cap and
+two keys. Use four M3 x 10 for the plate and two M3 x 10 for the cap.
+Tap all four A2 positions M3 x 0.5. The steel drawings show a 2.5 mm
+tap drill. Printed bench plates have 2.65 mm pilots.
+Keep the M3 x 10 screws for the lid (8) and PCB (4). Use M3 x 16 for
+the P105 mount (10) or the RAK cage (8). Use the recessed shoes and
+the frame or cage marked M3x16. Check all blind holes before tightening.
+
+Extract the entire folder before opening the files. The GLB is a reference
+assembly with the 25° solar panel. Use the individual parts for printing.
+
+For H2S printing, start with H2S ASA/compact-port-test.3mf or print all
+nine fit samples together with H2S ASA/fit-plate.3mf. Both include the
+same USB-C and sensor socket sample.
+The viewer and GLB use the reinforced spacers, carrier and joint samples.
+For raw meshes, substitute the six parts in H2S ASA/STL for their namesakes
+in STL/Solar and STL/Fit tests. The remaining parts are shared.
+The H2S rail prints straight across the bed with a brim. In OpenSCAD,
+set asa_webs=true to reproduce the H2S parts.
+
+For the existing RAK Unify solar box, see RAK holder/Read me.md.
+Print just rak-cage.3mf or rak-cage.stl from that folder. Reuse the
+bridge plate, studs, strips, nuts, keeper and chosen retainer. The assembled
+reference is MarikoNode-73-rak.glb. The Ø80 clearance is in the holder.
+
+The two plates that clamp the case to the mount are identical.
+Print Bracket fit test/STL/clamp-plate.stl twice for the bench, or
+use Fabrication/pressure-strip.dxf twice for the steel parts.
+The complete printed bracket kits already include both plates.
+
+Choose Printed bracket in the viewer. In Bracket fit test start with
+H2S ASA/thread-trial.3mf then bracket-16.3mf for the 16-piece H2S kit.
+For the 18-piece A1 mini kit use Bambu Studio/trial.3mf then kit.3mf.
+MarikoNode-73-bracket-full.glb and MarikoNode-73-bracket-fit.glb show
+the fitted H2S and A1 mini assemblies. Each bolt takes two identical
+printed nuts. In Lock nut, turn the red nut against the plate. The gold
+nut adjusts the pressure strip. Read Bracket fit test/Read me.md.
+Support the case independently. Keep printed hardware off the bridge.
+Printing the 73 mm R16 prototype
+
+Use millimetres, 100% scale. Use H2S ASA projects or slice the STL files
+for your printer. A1 mini projects are for shared accessories only.
+Open as projects, check material and printer settings and slice again.
+
+Start with compact-joint-shoe, compact-joint-deck and compact-joint-foot.
+The revised shoe sample uses about 11 g. Tap the 2.65 mm pilots M3
+in the shoe and foot. Leave the larger sockets in the deck smooth.
+Slide both joints together and align their ends. Check that neither
+joint lifts off. Fit the M3 x 16 side screw and M3 x 16 top screw.
+Check withdrawal and release. The 32 mm samples omit the end stops.
+The full deck has stops and its foot sockets match the full spacers.
+
+1. Try the six compact-*-test pieces on the actual hardware first.
+   port-test     USB-C and sensor socket, 37 mm apart
+   antenna-test  LoRa or Wi-Fi fitting
+   seat-test     Intact DFRobot SEN0676, gasket and underside locknut
+   track-test    Sliding bolt-head fit and the unsupported slot ceiling
+   receiver-test and key-test    Front solar slide and M3 lock, about 12 g
+   Tap the blind receiver pilot M3. Slide the key in from the open end
+   and check the lip and the sloping surfaces for sag or binding.
+
+2. Print ONE base, flat floor down. Choose one of these file stems.
+   compact             One solar bore and three solid pads, LoRa and Wi-Fi
+   compact-four        Solar bore and three open spare entries, LoRa and Wi-Fi
+
+   The B16E2 Y31 assembly has a fixed Phoenix 1727010 at J18.
+   Keep the P105 intact. Protect its connection to W045 outside.
+   Feed the W045 free end through the PG7. Isolate power. Before seating
+   the PCB, insert the wires from the antenna edge and tighten both
+   screws from above. No separate plug is needed at J18.
+   Verify the seal against a single round cable jacket on the test strip.
+   See fittings.md for loose parts and r16.md for wiring and fit checks.
+   Blank all unused openings. Test the connector seats before assembly.
+
+3. Print ONE lid, logo face down. For a flush two-colour print open
+   compact-lid-two-colour.3mf as a project. Use green ASA in slot 1
+   and white ASA in slot 2, mapped to the appropriate AMS trays.
+   Keep the 0.20 mm first layer and tree-first sequence. Check Preview
+   for one change. The aligned compact-lid-tree and compact-lid-body
+   STLs are alternatives. Load together as one object with two parts.
+
+   For a recessed lid choose compact-lid. The optional contrasting logo
+   uses STL/logo-inlay.stl, identical to the router insert. Try
+   STL/logo-root-fit.stl before printing the whole tree. Orient the roots towards
+   the bridge plate. Fit the gasket before clamping the lid.
+
+   Use the matching base and lid with 108.5 x 152.5 mm corner screw
+   spacing. Tap the eight 2.65 mm blind lid pilots M3. Keep within
+   the 7.5 mm pilot depth to preserve the 1.4 mm roof.
+   Fit all eight M3 x 10 screws from below through the base flange.
+   Tighten opposing pairs gradually. Longer screws can pierce the lid.
+   Keep the eight outer drain channels clear. Spray-test the closed case
+   with dry paper inside before installing electronics.
+
+4. For solar, print TWO identical compact-shoe parts and ONE compact-carrier.
+   Print TWO matching supports, broad sides down.
+   compact-beam-15 = 15°    compact-beam = 25°    compact-beam-35 = 35°
+
+   Use the matching 76 mm socket spacing on both base and shoes.
+   Both lips are 88 mm long. The 6 mm shelf clears the lid by 3 mm.
+   Fit two matching 63.2 mm high shoes with recessed screw seats.
+   Pair them with the marked frame for the M3 x 16 rail screws.
+   Each takes about 43 g PETG and 1 h 46 min without supports.
+   The Wi-Fi centre is at X = -12.25 mm, 1.75 mm closer to LoRa.
+   Turn the second shoe 180° about vertical.
+   Print the carrier flat with ribs upwards. Tap M3 pilots as above,
+   including the two blind base lock pilots. Leave the deck untapped.
+   Keep the solar cable clear until the slides are seated.
+
+   Lower each shoe 10 mm outside the end wall, 8.25 mm from its seat.
+   Push inward. Slide the antenna shoe towards the bridge and the service
+   shoe away from it. Seat both legs on each shoe together.
+   Fit one M3 x 16 screw per end through the lower leg into the base.
+   Slide the carrier under both 88 mm lips towards the bridge, bevels
+   leading. Stop at the shoulders. Fit one M3 x 16 through each upper
+   shoe into the matching socket. The deck stays in this orientation.
+
+   Facing the bridge, select one slope and install two matching spacers.
+   Away    Slide from the front towards the bridge, high ends leading.
+   Left    Slide from the antennas towards USB-C, low ends leading.
+   Right   Slide from the antennas towards USB-C, high ends leading.
+   Use one M3 x 16 per low foot into the carrier after full engagement.
+
+   Print ONE compact-p105-frame and TWO identical compact-p105-rail
+   pieces. On the A1 mini use the diagonal orientation without a brim.
+   On the H2S use the straight orientation with a brim. Slide the empty frame onto both
+   top dovetails. Fit an M3 x 16 recessed screw into each spacer from
+   above (P105 > Frame locks). Fit the rails to the panel and
+   slide them on as a unit. See P105 mounting.md for the fitting sequence.
+   Support the panel and disconnect the lead before undoing the two
+   M3 x 16 side screws. Withdraw the panel with the rails still fitted.
+   Alternatively, support the whole assembly, disconnect and free the lead,
+   then remove only the two upper M3 x 16 screws at the shoe centres.
+   Slide the carrier with panel and supports 150 mm away from the bridge.
+   Both shoes stay on the case. See Remove and Exploded > Solar mount.
+
+5. Optional B16 battery holder pieces are in battery-holder/stl.
+   Leave this holder off B14 boards because it obstructs J6.
+
+Fit the radar and service sockets first. Leave both antenna fittings out until the board is seated.
+Connect rear J10 before lowering the board. Fit the battery last. Check the wiring, gland seals, lid seal and lock.
+The lens extends 21.65 mm below the enclosure.
+
+Fabrication and editing
+
+The compact assembly includes the vibration clamp. Read
+Fabrication/vibration.md before making the bracket. The metal strips
+and nuts must go on before the studs are fixed to the welded plate.
+Use MarikoNode-73-clamp.glb to inspect the mount and MarikoNode-73-bracket.glb
+for the fitted metalwork alone. In OpenSCAD, mounted includes the clamps.
+Use bracket, released or unclamped to inspect other configurations.
+The pressure-strip part is metal.
+
+The Fabrication folder contains alternative metal plates. welded-plate.dxf
+uses four welded M10 studs. bridge-plate.dxf uses four M6 tap pilots.
+See Fabrication/keeper-pin.svg for the one-piece metal pin. Use a smooth
+Ø6 x 150 mm shaft under a fixed Ø12 x 4 mm head. The Ø3.5 mm cross-hole
+is centred 7 mm from the tip. Allow 154 mm plus hand clearance at the
+antenna end. Tighten the four nuts. Insert the pin from the antenna end
+through both eyes under both lower studs. At the service end, close a Ø3 mm
+padlock shackle through the pin. For retention without a lock, trial
+a 3.2 x 16 mm 316 split pin through the same hole. Insert from above,
+spread the legs underneath and check for rattle. Use a fresh split pin
+on each refit. Remove the retainer and keeper, then release
+both strips before lifting the case. Verify opening
+travel, retention and the nominal 0.6 mm gap under the studs on a bench.
+The lock is a closed ABUS 165/20 envelope with 14 mm depth allowance.
+The OpenSCAD keeper-pin and keeper-lock parts are for reference only.
+The plate STLs and gasket meshes in Reference are for inspection only.
+Use real sealing tube, hardware and glands. The panel and electronics
+are separate purchases.
+
+To edit the compact enclosure open sensor/src/compact.scad in OpenSCAD.
+Keep the folders together so the logo and insert references resolve.
+For part exports use base, lid, beam, beam-15, beam-35, port-test,
+antenna-test, radar-test, track-test, shoe, carrier, key-test,
+receiver-test, joint-shoe, joint-deck or joint-foot as the part parameter.
+Use p105-frame for the one-piece P105 frame and
+p105-rail for the diagonal rail. For the mounted preview
+set solar_turn to 0, -90 (service) or 90 (antennas) and panel_tilt to 15, 25 or 35.
+The case source also supports the older bare-board design. The print
+files supplied here are for the compact case with the factory radar only.
+
+See Load study.md for simulated results and bench checks.
+This is a fit prototype. Field strength, mounting and weather sealing
+have not been physically verified. Review the actual anchors and loads
+for the installation. For feedback include the view name and a screenshot.
