@@ -1,12 +1,14 @@
 # MarikoNode · Bridge sensor enclosure
 
+[Mechanical bill of materials](bom.md) · [R16 service ports and assembly checks](r16.md) · [Earlier M8 batch calculator](MarikoNode-73-BOM.xlsx)
+
 For the 73 mm case, P105 solar mount and RAK holders, see the
 [H2S ASA print guide and fit plate](print/h2s/README.md).
 
 Choose the STL folder for your radar. Both case folders include the
 matching lid, Mariko tree inlay and root-fit sample.
 
-- [Compact, 73 mm](stl/compact/) for the intact SEN0676.
+- [Compact, 73 mm](stl/compact/r16/) for B16E2 and the intact SEN0676. Use the [shared compact lid](stl/compact/compact-lid.stl).
 - [Tall, 91.1 mm](stl/tall/) for the bare radar board and integral lens.
 - [Shared references](stl/shared/) for the metal plates and gasket.
 - [Printable bracket](stl/bracket-fit/) for the bench fit test.
@@ -389,10 +391,11 @@ viewed from the case.
 |---|---|---|---|
 | Flat blank | 208 × 72 × 8 | | |
 | Top and bottom rows | Ø8.6 clearance for nominal M8 | 14, 44, 104, 164, 194 | 11, 61 |
+| A2 pod | Ø2.5 drill, tap M3 × 0.5 through | 88, 119 | 16, 67 |
 | End midpoints | Ø8.6 clearance for nominal M8 | 14, 194 | 36 |
 | Four bolt ends | M10 × 40 with heads outwards | 67, 141 | 26, 55 |
 
-The [12 mounting positions](view/MarikoNode.html#Bracket) keep the original
+The [12 anchor positions](view/MarikoNode.html#Bracket) keep the original
 180 × 50 mm corner pattern and add a centred 120 × 50 mm rectangle.
 The centre column gives a 50 mm vertical pair. Each end column has a
 25 mm vertical pitch. Both flat plates use this layout.

@@ -2,10 +2,11 @@
 // Board centre = XY origin, +Y toward antenna, Z=0 on the flat print bed.
 use <../../router-heltec/src/router_heltec_case.scad>
 
-part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,base-three,base-lora-three,base-four,base-lora-four,p105-frame,p105-rail,track-test,port-test,lid,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,shoe,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
+part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,base-three,base-lora-three,base-four,base-lora-four,p105-frame,p105-rail,track-test,port-test,gland-test,lid,lid-colour,lid-body,lid-tree,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,shoe,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
 compact = !is_undef(factory_radar) && factory_radar;
+r16_case = compact && (is_undef(legacy_service) || !legacy_service);
 panel_tilt = 25; // [15,25,35]
-solar_turn = 0; // [0:Away,90:Towards antennas,-90:Towards M8]
+solar_turn = 0; // [0:Away,90:Towards antennas,-90:Towards service ports]
 show_inlay = true; // Assembly preview only. Print the router insert separately.
 body = [108,156];
 draft_angle = 0.75;   // preliminary draw angle, confirm with toolmaker
@@ -34,6 +35,7 @@ pcb_top = seat + board_t;
 draft = tan(draft_angle);
 include <mount.scad>
 include <seal.scad>
+include <r16_ports.scad>
 include <ports.scad>
 include <antenna.scad>
 include <radar.scad>
@@ -115,18 +117,32 @@ logo_depth = lid_logo_spec()[1];
 logo_turn = -90; // Rotate the roots from -Y to the bridge plate at -X.
 assert(logo_depth>0 && lid_t-logo_depth>=2.4);
 
-module lid() {
+module lid(recess=logo_depth) {
     difference() {
         lid_blank();
         if (!compact) four(post_xy) translate([0,0,-eps]) cylinder(d=3.6,h=lid_t+2*eps);
         clamps() lid_pilot();
-        translate([0,0,lid_t-logo_depth]) rotate([0,0,logo_turn])
-            linear_extrude(logo_depth+eps) lid_logo_profile();
+        translate([0,0,lid_t-recess]) rotate([0,0,logo_turn])
+            linear_extrude(recess+eps) lid_logo_profile();
+    }
+}
+
+// Flush, face-down two-colour alternative. Both exports share the bed
+// datum and the exact tree contour, without the separate insert's grips.
+module colour_lid(piece, depth=0.2) {
+    assert(depth>0 && depth<=logo_depth);
+    translate([0,0,lid_t]) rotate([180,0,0]) {
+        if (piece!="lid-tree") color("White") lid(depth);
+        if (piece!="lid-body") color("#107853")
+            translate([0,0,lid_t-depth]) rotate([0,0,logo_turn])
+                linear_extrude(depth) lid_logo_profile();
     }
 }
 
 module assembly(lift=0) {
     color("LightSlateGray") base();
+    if (r16_case) r16_hardware();
+    else if (compact) pg7_preview();
     color("DarkOrange") translate([0,0,height-groove_d]) gasket(lift==0);
     color("Ivory") translate([0,0,height+lift]) lid();
     if (show_inlay) color("#10783e")
@@ -159,11 +175,13 @@ else if (part=="base-lora") base(wifi=false);
 else if (part==(compact ? "base-four" : "base-three")) base(spares=true);
 else if (part==(compact ? "base-lora-four" : "base-lora-three")) base(wifi=false,spares=true);
 else if (part=="rail-base") base(false);
+else if (compact && (part=="lid-colour" || part=="lid-body" || part=="lid-tree")) colour_lid(part);
 else if (part=="lid") translate([0,0,lid_t]) rotate([180,0,0]) lid();
 else if (part=="gasket" || part=="gasket-closed") gasket(part=="gasket-closed");
 else if (part=="track-test") translate([60.5,0,0]) bolt_track();
+else if (compact && part=="gland-test") gland_test();
 else if (part=="port-test") {
-    if (compact) compact_port_test(true); else port_test();
+    if (r16_case) r16_test(); else if (compact) compact_port_test(true); else port_test();
 }
 else if (part=="antenna-test" && compact) compact_port_test(false);
 else if (part=="radar-test") {

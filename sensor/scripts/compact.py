@@ -1,5 +1,6 @@
 """Build the 73 mm MarikoNode and gauge a shoulder-mounted factory SEN0676."""
 import argparse
+from functools import lru_cache
 import os
 from pathlib import Path
 import subprocess
@@ -15,7 +16,7 @@ from build import box, cylinder, clear, filled, blocked, ROOT
 BASES = ("base", "base-lora", "base-four", "base-lora-four")
 ASA_PARTS = ("carrier", *b.BEAMS.values(), "joint-deck", "joint-foot")
 FILES = {key: "compact"+key[4:] for key in BASES}
-FILES.update({key: "compact-"+key for key in ["lid","carrier","shoe","key-test","receiver-test",
+FILES.update({key: "compact-"+key for key in ["lid","carrier","shoe","gland-test","key-test","receiver-test",
                   "joint-shoe","joint-deck","joint-foot", *b.BEAMS.values()]})
 FILES.update({"port-test": "compact-port-test", "antenna-test": "compact-antenna-test",
               "track-test": "compact-track-test", "radar-test": "compact-seat-test"})
@@ -48,16 +49,34 @@ def radio_port(mesh, name):
     return advance(mesh,dx,-1 if name=="M8" else 1,PORT-b.PORT_Z)
 
 
-def membrane(xy):
-    # WISKA envelope. The flange seats against the underside at Z = 0.
-    return tm.boolean.union([cylinder(16,0,9.5,*xy),cylinder(21,-1.5,0,*xy)])
+@lru_cache(maxsize=1)
+def gland_parts():
+    # Trial PG7 envelope only. Jaycar specifies cable range, not panel dimensions.
+    # Model a 7 mm thread through 1 mm of seal, 2 mm of case and a 3.5 mm nut.
+    hex_d = 16 / np.cos(np.pi/6)
+    body = tm.boolean.union([b.hex_prism(hex_d,-6,-1),cylinder(12.5,-2,6),
+                             cylinder(14,-13,-5)])
+    body = tm.boolean.difference([body,cylinder(5,-14,7)])
+    # A fluted compression cap with a rounded nose and a continuous cable bore.
+    cap = tm.creation.revolve([[2.2,-23],[5.5,-23],[7,-22.5],[8,-21],
+                               [8,-20],[8.6,-19.5],[8.6,-10.5],[8,-10],
+                               [7.1,-10],[7.1,-13.1],[2.2,-13.1],[2.2,-23]],sections=96)
+    ribs = [cylinder(1.1,-19.4,-10.6,8.5*np.cos(a),8.5*np.sin(a))
+            for a in np.arange(24)*np.pi/12]
+    nut = tm.boolean.difference([b.hex_prism(hex_d,2,5.5),cylinder(12.6,1,7)])
+    return [('Body',body,'343e49'),('Cap',tm.boolean.union([cap,*ribs]),'242d36'),
+            ('Washer',annulus(18,12.6,-1,0),'dd963c'),('Locknut',nut,'536270')]
+
+
+def gland(xy):
+    return tm.util.concatenate([advance(m,*xy) for _,m,_ in gland_parts()])
 
 
 def harness():
     plug = shift(b.harness()[0], BOARD_SHIFT)
     # Pass between the radar and antenna-side post, then up the outer PCB edge.
     y = b.J1[1]
-    wire = b.lead([(*SOLAR,0),(*SOLAR,23),(47,y,23),(47,y,46),
+    wire = b.lead([(*SOLAR,0),(*SOLAR,12),(*SOLAR,23),(47,y,23),(47,y,46),
                    (38,y,59),(-30.5,y,59),(*b.J1,51.3)])
     return plug, wire
 
@@ -89,7 +108,7 @@ def load(directory=b.COMPACT_STL, *, reinforced=False):
         m = tm.load_mesh(folder/(filename+".stl"))
         if not m.is_volume or m.body_count != 1:
             raise ValueError(filename+" must be a single watertight solid")
-        size = {"joint-shoe":[32,20,17.8], "joint-deck":[32,27,12],"joint-foot":[32,11,12],
+        size = {"gland-test":[90,40,2.4], "joint-shoe":[32,20,17.8], "joint-deck":[32,27,12],"joint-foot":[32,11,12],
                 "key-test":[10,30.2,18.1],"receiver-test":[20,17,52],
                 "carrier":[160,176,20],"shoe":[88,63.2,18.1],
                 "lid": [127,176,9.2], "beam": [106,97.956,12],
@@ -119,6 +138,13 @@ def keeper_lock():
     return tm.boolean.union([bend,*legs]),box([14,23,29],[-82,-80,-18.5])
 
 
+def split_pin_access():
+    """Swept gauges for a vertical 3.2 × 16 split pin, not a load model."""
+    # Allow for the eye above the shaft and the splayed legs below.
+    return (cylinder(3.2,-10,45,-82,-74), cylinder(6,LOCK_Z+3,45,-82,-74),
+            box([29,3.2,12],[-82,-74,LOCK_Z-9]))
+
+
 def check_mount(parts):
     case = parts["base"]
     track = parts["track-test"]
@@ -141,6 +167,10 @@ def check_mount(parts):
     head_path = b.end_axis(cylinder(12,69,223),-82,LOCK_Z)
     # Free shackle leg drops through the vertical hole, pivot leg outside.
     drop = box([3,15,32],[-82,-80,14])
+    split = split_pin_access()
+    for gauge in split:
+        clear(keeper,gauge,'split pin insertion and leg clearance')
+    access = (path,head_path,lock,body,drop,*split)
     for key in BASES:
         for sign in (-1,1):
             base = parts[key]
@@ -150,8 +180,8 @@ def check_mount(parts):
             np.testing.assert_allclose(diff,0,atol=.04,rtol=0)
             filled(base,box([17,14,24],[-60.5,61*sign,12]),"joined lug")
             clear(base,shift(b.pin(6.98,61*sign-8,61*sign+8),LOCK_Z-10),"lug bore")
-        for item in (path,head_path,lock,body,drop):
-            clear(base,item,'pin and padlock access')
+        for item in access:
+            clear(base,item,'keeper and retainer access')
         blocked(base,shift(keeper,0,-2),'head stops travel towards M8')
         blocked(base,shift(lock,0,5.5),'shackle stops travel towards antennas')
         for side in (-1,1):
@@ -167,9 +197,9 @@ def check_mount(parts):
         for travel in (0,.5,3,10,20,35,50,57,65,90):
             clear(studs,shift(case,travel),"slide")
         blocked(studs,shift(case,-1),"bearing stops")
-        for m in (path,head_path,lock,body,drop):
+        for m in access:
             for ob in (studs,heads,wall):
-                clear(ob,m,"full pin travel and padlock fit")
+                clear(ob,m,"keeper travel and retainer clearance")
         for side in (-1,1):
             lower = tm.boolean.intersection([studs,box([14,18,16],[-82,37*side,15.6])])
             clear(lower,shift(keeper,.59),'running gap under lower stud')
@@ -215,6 +245,15 @@ def check(parts):
     pack = box([61.5,72,27.5],[0,-17.2,56.05])
     clear(pack,lid,"5 mm pack headroom")
     np.testing.assert_allclose(RIM-(PCB+1.6+22.5),5)
+    # Allow four M3 x 10 socket caps for the unpopulated B14/B16 gauge.
+    # Check the 3 mm clearance shanks and use thread roots in the posts.
+    board_top = PCB + 1.6
+    board_screws = tm.util.concatenate([
+        cylinder(d,lo,hi,x,y) for x,y in b.PCB_MOUNTS.values()
+        for d,lo,hi in [(2.6,board_top-10,PCB), (3,PCB,board_top), (5.5,board_top,board_top+3)]
+    ])
+    for obstacle in (shift(b.main_pcb(),BOARD_SHIFT),pack,lid):
+        clear(board_screws,obstacle,"PCB socket cap clearance")
     trial = parts['radar-test']
     filled(trial,annulus(75.9,49.04,.001,3.999),"trial shoulder")
     clear(trial,cylinder(48.96,-1,5),"trial bore")
@@ -222,8 +261,15 @@ def check(parts):
     radar = cylinder(70,5,32)
     clear(radar,shift(pcb,-2.5),"board leads above radar")
     plug,wire = harness()
-    for item in (plug,wire,*map(membrane,ENTRIES)):
-        for obs in (pcb,pack,lid,gasket,screws,radar):
+    glands = {xy:gland(xy) for xy in ENTRIES}
+    clear(wire,glands[SOLAR],"inside gland lead")
+    for x,d in [(-30,12.4),(0,12.8),(30,13.2)]:
+        test = parts['gland-test']
+        clear(test,cylinder(d-.04,-1,3,x,3),"test bore")
+        filled(test,advance(annulus(24.9,d+.04,.001,1.999),x,3),"test seat")
+        clear(test,cylinder(24.95,2.001,3,x,3),"test recess")
+    for item in (plug,wire,*glands.values()):
+        for obs in (pcb,pack,lid,gasket,screws,board_screws,radar):
             clear(item,obs,"solar harness")
     for key in BASES:
         case = parts[key]
@@ -256,7 +302,7 @@ def check(parts):
             # Allow for STL rounding when moving the sample back onto the case.
             delta = section.volume + b.overlap(sample,zone) - 2*b.overlap(sample,section)
             np.testing.assert_allclose(delta,0,atol=.08,err_msg=name+" sample profile")
-        for item in (lid,gasket,screws,pack,insertion,
+        for item in (lid,gasket,screws,board_screws,pack,insertion,
                      b.ring(22.36,27.64,RIM-3.19,RIM+.1),
                      cylinder(70,5,90),cylinder(48.96,-13,5),plug,wire):
             clear(case,item,key+" stack")
@@ -272,13 +318,13 @@ def check(parts):
         for y in b.ENTRIES:
             filled(case,b.across(24,51,53.4,y,40.9),"closed former side seat")
         for xy in ENTRIES:
-            filled(case,annulus(24.9,16.63,.001,1.999).apply_translation([*xy,0]),
-                   "2 mm membrane seat")
-            clear(case,cylinder(24.95,2.001,10,*xy),"snap lip clearance")
+            filled(case,annulus(24.9,12.84,.001,1.999).apply_translation([*xy,0]),
+                   "2 mm PG7 seat")
+            clear(case,cylinder(24.95,2.001,10,*xy),"locknut tool clearance")
             clear(case,cylinder(21,-2,-.001,*xy),"flat outer seat")
             if xy==SOLAR or key.endswith("-four"):
-                clear(case,cylinder(16.54,-1,3,*xy),"floor bore")
-                clear(case,membrane(xy),"floor membrane")
+                clear(case,cylinder(12.76,-1,3,*xy),"floor bore")
+                clear(case,glands[xy],"PG7 fitting")
             else:
                 filled(case,cylinder(16.7,.36,1.999,*xy),"solid spare pad")
                 clear(case,cylinder(.25,-.1,.15,*xy),"underside drill mark")
@@ -325,7 +371,7 @@ def check(parts):
             if not service:
                 clear(*installed,radio+" coupling")
             for m in [exit_path,plug_space,*installed]:
-                for obstacle in (case,lid,gasket,pcb,pack,screws):
+                for obstacle in (case,lid,gasket,pcb,pack,screws,board_screws):
                     clear(m,obstacle,key+" "+radio)
         print("Passed",key,"floor entries, ports, lid, fasteners, wiring, PCB, pack and factory radar gauges.")
     # Shared checks expect the taller lid plane. Translate the installed
@@ -362,10 +408,14 @@ def m3_head(seat):
     return tm.boolean.difference([cap,socket])
 
 
+LOCK_SEAT = 97  # 2 mm counterbore in the outer face of the shoe
+LOCK_TIP = LOCK_SEAT - 16
+
+
 def slide_lock(side):
-    # Ø2.6 root is a gauge for the threaded portion of the M3 × 18.
-    return b.end_axis(tm.boolean.union([cylinder(2.6,81,89),cylinder(3,88.55,99),
-                                      m3_head(99)]),side*RECEIVER_X,57.5,side)
+    # Ø2.6 root gauges the portion threaded into the case.
+    return b.end_axis(tm.boolean.union([cylinder(2.6,LOCK_TIP,89),cylinder(3,88.55,LOCK_SEAT),
+                                      m3_head(LOCK_SEAT)]),side*RECEIVER_X,57.5,side)
 
 
 def deck_locks(feet=False):
@@ -374,7 +424,7 @@ def deck_locks(feet=False):
         seat=p105.SUPPORT_Z+6
         pin=tm.boolean.union([cylinder(3,seat-16,seat-11.2),cylinder(2.6,seat-11.2,seat),m3_head(seat)])
         return tm.util.concatenate([pin.copy().apply_translation([46.5,y,0]) for y in [-70.5,70.5]])
-    pin=tm.boolean.union([cylinder(3,81,88.2),cylinder(2.6,88.2,99),m3_head(99)])
+    pin=tm.boolean.union([cylinder(3,LOCK_TIP,88.2),cylinder(2.6,88.2,LOCK_SEAT),m3_head(LOCK_SEAT)])
     return tm.util.concatenate([b.end_axis(pin.copy(),0,p105.DECK_Z+4,s) for s in (-1,1)])
 
 
@@ -487,6 +537,12 @@ def check_solar(parts):
     print('Passed assembly slides, free lift and both lower rail stops.')
     for side,runner in zip((-1,1),shoes):
         lock=slide_lock(side)
+        # Both M3 x 16 caps must seat on the shoe. Check driver access and
+        # positive bearing, not just clearance around the shank.
+        for x,z in [(side*RECEIVER_X,57.5),(0,p105.DECK_Z+4)]:
+            clear(runner,b.end_axis(cylinder(6.45,LOCK_SEAT+.01,110),x,z,side),'cap recess')
+            blocked(runner,b.end_axis(cylinder(5.5,LOCK_SEAT-.25,LOCK_SEAT),x,z,side),'cap seat')
+        np.testing.assert_allclose(np.abs(lock.bounds[:, 1]).min(), 81, atol=0.001)
         # The shelf passes over the lid, while the two legs straddle it.
         shelf=runner.vertices[np.abs(runner.vertices[:,1])<88.5]
         np.testing.assert_allclose(shelf[shelf[:,2]>62,2].min()-lid.bounds[1,2],3,atol=.001)
@@ -525,6 +581,7 @@ def check_solar(parts):
             bolts=turn(deck_locks(True),rotation)
             supports=[turn(beam,rotation) for beam in beams]
             wire=p105.cable(angle,rotation,SOLAR)
+            clear(wire,gland(SOLAR),"outside gland lead")
             hardware=turn(plane(p105.beam_bolts()),rotation)
             mount,skin,jbox,pins=[p105.fit(m,angle,rotation) for m in (plate,panel,box_back,screws)]
             frame=p105.fit(rails,angle,rotation)
@@ -595,7 +652,7 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         for key,name in FILES.items():
             subprocess.run([os.getenv('OPENSCAD','openscad'),'--hardwarnings','-o',
-                            str(Path(work)/(name+'.stl')),'-D',f'part="{key}"',
+                            str(Path(work)/(name+'.stl')),'-D','legacy_service=true','-D',f'part="{key}"',
                             str(ROOT/'src/compact.scad')],check=True)
         parts = load(Path(work))
         check(parts)

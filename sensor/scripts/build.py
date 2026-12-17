@@ -28,6 +28,7 @@ BEAMS = {15: "beam-15", 25: "beam", 35: "beam-35"}
 PLATES = {"welded-plate": -111, "plate": -108}
 SHARED = {*PLATES, "gasket", "gasket-closed"}
 # Case-side view, measured from the bottom left of the flat plate.
+POD_TAPS = tuple(product((88,119),(16,67)))
 BRIDGE_HOLES = tuple(product((14,44,104,164,194),(11,61))) + ((14,36),(194,36))
 CENTRES = {"port-test": (0, -2), "base": (-15, 0), "bracket": (-81.5, 0), "metal-bracket": (-81.5, 0),
            "base-lora": (-15,0), "base-three": (-15,0), "base-lora-three": (-15,0), "rail-base": (-15,0), **{name: (-30,0) for name in PLATES},
@@ -633,7 +634,7 @@ def check_tracks(parts):
 def check_bridge_holes(plate,name,studs):
     # Check every option with the case removed for socket access.
     assert len(set(BRIDGE_HOLES))==12
-    assert plate.euler_number==2-2*(len(BRIDGE_HOLES)+(4 if name=="plate" else 0))
+    assert plate.euler_number==2-2*(len(BRIDGE_HOLES)+len(POD_TAPS)+(4 if name=="plate" else 0))
     face = PLATES[name]+8
     for u,v in BRIDGE_HOLES:
         def place(m):

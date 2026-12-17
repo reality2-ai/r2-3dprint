@@ -2,7 +2,7 @@
 
 The **bridge mount stays in place**. The one-piece cage replaces the 73 mm
 case on the four existing M10 studs. It uses the same pressure strips, nuts,
-through-pin and padlock. The long side of the RAK box faces the bridge.
+through-pin and choice of padlock or split pin. The long side of the RAK box faces the bridge.
 The holder stops below the solar lid, leaving the full panel exposed.
 
 [Inspect the holder](view/MarikoNode-73.html#RAK) · [Underside](view/MarikoNode-73.html#RAKBelow) · [Holder only](view/MarikoNode-73.html#RAKCage) · [Lift off](view/MarikoNode-73.html#RAKLift)
@@ -20,8 +20,8 @@ hardware fits. The enclosure, fittings and radar are simplified.
 
 - Print flat, open side upwards, with the two stud tracks standing upright.
   The part is 146 × 160 × 62.6 mm. The A1 mini slice with generic PETG,
-  0.4 mm nozzle, 0.20 mm layers and supports off estimates 246 g and
-  9 h 6 min. Check the short bridges over the screw heads and stud channels.
+  0.4 mm nozzle, 0.20 mm layers and supports off estimates 248 g and
+  9 h 9 min. Check the short bridges over the screw heads and stud channels.
 - Lower the 150 × 100 × 45 mm RAK box into the cage. Feed the protruding
   radar through the middle. The holder clears a centred Ø80 mm cylinder
   all the way down. This dimension applies only to the holder.
@@ -33,14 +33,17 @@ hardware fits. The enclosure, fittings and radar are simplified.
   Y ±59.315 mm. The four innermost side inserts remain clear of the cage.
   The two ends leave room for the M8 and antenna. Their positions in the
   preview are illustrative.
-- Trial fit eight M3 × 12 socket screws from below, without washers.
-  A 6 mm web leaves 6 mm beyond the pad, including 2.6 mm of setback
-  to the nominal insert face. Check actual thread depth before tightening.
+- Trial fit eight M3 × 16 socket screws from below, without washers.
+  A 10 mm web leaves 6 mm beyond the pad, including 2.6 mm of setback
+  to the nominal insert face. This gives 3.4 mm of nominal engagement.
+  Look for the M3x16 mark underneath. Check insert depth before tightening.
   Stop if a screw bottoms out. Check that the feet seat without rocking.
 - With the plate nuts backed off, lower both tracks over the studs.
   Tighten the four clamp nuts evenly, then fit the same Ø6 × 150 mm
-  pin and padlock. For removal, unlock, withdraw the pin, release the
-  clamps and lift the box and cage together. The padlock retains the cage.
+  keeper. Secure it with a padlock or a 3.2 × 16 mm 316 stainless split
+  pin through the Ø3.5 mm hole. Spread the legs and check for rattle.
+  For removal, remove the retainer, withdraw the keeper, release the
+  clamps and lift the box and cage together. Use a fresh split pin on refit.
   The eight underside screws remain accessible.
 
 ![Bottom view showing the radar opening and eight fasteners](images/compact-rak-below.png)

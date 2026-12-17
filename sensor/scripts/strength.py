@@ -174,7 +174,8 @@ def local_conditions(nodes,h,part,angle):
         assert lip.sum()>30
         force[lip,1]=40/lip.sum()
         # Separate 40 N withdrawal and screw-axis sensitivity checks.
-        bore=(np.hypot(x,y-(rail_top-10))<1.33+h*.8)&(z>=.5)&(z<=10.5)
+        # Exclude the recessed head and the pilot lead-in from thread loading.
+        bore=(np.hypot(x,y-(rail_top-10))<1.33+h*.8)&(z>=2.5)&(z<=10.5)
         assert bore.sum()>8
         return np.repeat(root[:,None],3,axis=1),{
             'lip':force,'reverse':bore_load(nodes,bore,0,40),'axial':bore_load(nodes,bore,2,-40)}

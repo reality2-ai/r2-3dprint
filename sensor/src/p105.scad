@@ -9,6 +9,11 @@ module p105_track(x,length) {
 // P105 R9C, long dimension outboard. Print the frame with the panel face down.
 // Both in-plane headings share one ring and the same keyed spacer pair.
 // One rail turned end-for-end fits the opposite edge.
+// Recess the screw size in the underside, clear of the dovetails and pads.
+module screw_mark() {
+    translate([0,0,.4]) rotate([180,0,90]) linear_extrude(.4+eps)
+        text("M3x16",size=3.5,font="Liberation Sans:style=Bold",halign="center",valign="center");
+}
 module p105_sides() {
     for(a=[0,180]) translate([18,0,0]) rotate([0,0,a]) translate([-18,0,0]) children();
 }
@@ -27,8 +32,10 @@ module p105_frame() {
         }
         for(s=[-1,1]) scale([1,s,1])
             yz_profile(-47,133,[[80,-1],[88,-1],[88,5],[84,5],[80,9]]);
-        // External M3 stops. Keep the pilot clear of the beam slot.
-        p105_sides() translate([42,87,10]) rotate([-90,0,0]) blind_pilot(0,9.6);
+        // M3 x 16 side locks cross 4.5 mm before the thread. Leave 2 mm
+        // beyond the tip. The pilot passes above the dovetail roof.
+        p105_sides() translate([42,87,10]) rotate([-90,0,0]) blind_pilot(0,13.5);
+        translate([-80.5,0,0]) screw_mark();
     }
 }
 
@@ -64,7 +71,7 @@ module p105_plate(turn) {
             cylinder(d=5.5,h=3);
             translate([0,0,-16]) cylinder(d=3,h=16);
         }
-        p105_sides() translate([42,91.5,10]) rotate([-90,0,0]) retainer(12,4.5);
+        p105_sides() translate([42,91.5,10]) rotate([-90,0,0]) through_retainer(4.5);
     }
     color("MidnightBlue") translate([18,0,22]) linear_extrude(3.6)
         offset(r=12.7) square([197.6,122.6],center=true);

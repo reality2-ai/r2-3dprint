@@ -36,6 +36,7 @@ TRIALS = {
     'seat-test': (226, 142),
     'port-test': (202, 217),
     'antenna-test': (260, 217),
+    'gland-test': (226, 63),
 }
 FIT = 'fit-plate'
 
@@ -114,7 +115,7 @@ def settings(profiles, part):
 
 def on_bed(model):
     mesh = tm.load_mesh(model)
-    assert mesh.is_volume and mesh.body_count == 1
+    assert mesh.is_volume and mesh.body_count == (2 if model.stem == 'solar-clip-pair' else 1)
     if model.stem == 'compact-p105-rail':
         mesh.apply_transform(tm.transformations.rotation_matrix(-np.pi / 4, [0, 0, 1]))
     mesh.apply_translation([170, 160, mesh.extents[2] / 2] - mesh.bounds.mean(axis=0))

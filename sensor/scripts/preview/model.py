@@ -13,6 +13,10 @@ import p105
 compact = '--compact' in sys.argv
 parts=short.load(reinforced=True) if compact else load()
 if compact:
+    import r16, pod
+    for key in ('base','base-four'):
+        parts[key]=tm.load_mesh(ROOT/'stl/compact/r16'/(key+'.stl'))
+        assert parts[key].is_volume and parts[key].body_count==1
     # Share the installed hardware and section helpers with the taller case.
     # Both cutaway helpers work in their original coordinates.
     section_parts = dict(parts, base=short.shift(parts['base'],-short.TOP_SHIFT),
@@ -55,13 +59,29 @@ add('Body_Shell',parts['base-four' if compact else 'base-three'],'397888',target
 add('Lid_Cover',installed_lid(parts['lid']),'e9ece6',target=entries)
 add('Lid_Clamps',fasteners(),'455869',target=entries)
 add('Inlay_RouterTree',router_inlay(),'10783e',target=entries)
-seals = list(map(short.membrane,short.ENTRIES)) if compact else list(map(membrane,ENTRIES))
-for i,seal_mesh in enumerate(seals):
-    add('Entry_Seal'+str(i),seal_mesh,'efad40' if i==0 else 'c2cfce',target=entries)
-add('Entry_SolarSeal',seals[0],'efad40')
-plug,wire=short.harness() if compact else harness()
-add('Lead_J1',plug,'fff6dd')
-add('Lead_Solar',wire,'dd7136')
+if compact:
+    # Separate, exploded hardware reference. The case STLs contain no fittings.
+    detail=tm.Scene()
+    for name,mesh,color in short.gland_parts():
+        dz={'Locknut':10,'Washer':0,'Body':-9,'Cap':-16}[name]
+        add('Entry_'+name,short.shift(mesh,dz),color,target=detail)
+    add('Entry_Cable',cylinder(4,-43,18),'dd7136',target=detail)
+    detail.export('pg7.glb',include_normals=False)
+    for i,xy in enumerate(short.ENTRIES):
+        for name,mesh,color in short.gland_parts():
+            fitting=short.advance(mesh,*xy)
+            add(f'Entry_{name}{i}',fitting,color,target=entries)
+        # Short cable samples through the optional four-entry floor.
+        add(f'Entry_Cable{i}',cylinder(4,-35,17,*xy),'8798a6',target=entries)
+else:
+    seals = list(map(membrane,ENTRIES))
+    for i,seal_mesh in enumerate(seals):
+        add('Entry_Seal'+str(i),seal_mesh,'efad40' if i==0 else 'c2cfce',target=entries)
+    add('Entry_SolarSeal',seals[0],'efad40')
+if not compact:
+    plug,wire=harness()
+    add('Lead_J1',plug,'fff6dd')
+    add('Lead_Solar',wire,'dd7136')
 add('Body_Shell',parts['base'],'397888',True)
 add('Lid_Cover',installed_lid(parts['lid']),'e9ece6',True)
 add('Inlay_RouterTree',router_inlay(),'10783e',True)
@@ -125,11 +145,10 @@ else:
     add('Bracket_Plate',bracket_mesh(parts),'35475c')
     add('Bracket_M10x40',welded_bolts(),'adbdc7',False,.35)
 add('Pin_Retainer',short.keeper_pin() if compact else pin(),'dba33d',False,.55)
-add('M8_Service',m8_fitting(2.4 if compact else 4),'a5acb3',False,.55)
-if compact:
-    for name,x,side in short.CONNECTORS:
-        # Centreline of the first 10 mm (M8) or 12 mm (radio), before the turns.
-        add(name+'_Tail',short.b.end_axis(cylinder(4,55 if side<0 else 53,65),x,short.PORT,side),'db8233')
+if not compact:
+    add('M8_Service',m8_fitting(4),'a5acb3',False,.55)
+else:
+    add('LoRa_Tail',short.b.end_axis(cylinder(4,53,65),20,short.PORT,1),'db8233')
 for radio in ANTENNAS:
     fitting,whip=antenna(radio,2.4 if compact else 4)
     add(radio+"_RPSMA",fitting,"dba33d",False,.55)
@@ -137,7 +156,7 @@ for radio in ANTENNAS:
 metal,body=short.keeper_lock() if compact else padlock()
 add('Lock_Body',body,'ec9b30',False,.28)
 add('Lock_Shackle',metal,'cfdae1' if compact else 'eab458',False,.54)
-add('Board_PCB',main_pcb(),'128365',True)
+if not compact: add('Board_PCB',main_pcb(),'128365',True)
 z=49.1
 for part in ('base','frame'):
     h=tm.load_mesh(ROOT.parent / f'battery-holder/stl/battery-3-protected-two-part-{part}.stl')
@@ -191,7 +210,7 @@ def assembly(angle, extra_leads=False):
     if compact:
         for turn,suffix in [(0,'Away'),(-90,'M8'),(90,'RF')]:
             if not turn or extra_leads:
-                add('Solar_Lead'+suffix,p105.cable(angle,turn,short.SOLAR),'dd7136',target=model)
+                add('Solar_Lead'+suffix,r16.panel_cable(angle,turn),'dd7136',target=model)
     else:
         add('Solar_Lead',panel_lead(angle),'dd7136',target=model)
     for i,y in enumerate([-70.5,70.5]):
@@ -216,6 +235,7 @@ def assembly(angle, extra_leads=False):
                 add('Solar_P105'+label,p105.fit(part,angle),tint,target=model)
         add('Solar_BeamBolts',p105.fit(p105.beam_bolts(),angle),'dd9e31',metal=.5,target=model)
         for node,mesh in bracket.geometry.items():
+            if node=='Bracket_Plate': continue  # four A2 taps
             np.testing.assert_array_equal(model.geometry[node].vertices,mesh.vertices)
         # Verify the exported assembly coordinates, including the per-angle copies.
         lid_top = model.geometry['Lid_Cover'].bounds[1,1]
@@ -230,16 +250,28 @@ def assembly(angle, extra_leads=False):
 
 if compact:
     import bracket_fit
-    kit = tm.Scene()
-    for name, mesh, tint in bracket_fit.preview_parts():
-        # Plate X runs left to right, Y up, Z towards the observer.
-        add(name, bracket_fit.spin(mesh, .25, (1, 0, 0)), tint, target=kit)
-    kit.export('bracket-fit.glb', include_normals=False)
-    snap = tm.Scene()
+    import pod_slide
+    # Same pod as the case views, rotated to the printed plate datum.
+    back=tm.Scene()
+    fitted=[]
+    for n,m,t in pod_slide.units():
+        label='TestBolts' if n.startswith('Lugs_') else 'TestBack'
+        fitted.append((label+'_'+n,short.advance(m,0,6,8),t))
+        add(label+'_'+n,bracket_fit.spin(m,.25,(1,0,0)),t,target=back)
+    back.export('a2-pod.glb',include_normals=False)
+    for whole in (False,True):
+        kit=tm.Scene()
+        for name,mesh,tint in [*bracket_fit.preview_parts(),*fitted]:
+            if whole and name.startswith('Ends_'):
+                continue
+            if whole and name=='Plate_Centre':
+                mesh=tm.load_mesh(bracket_fit.OUTPUT/'plate.stl')
+            add(name,bracket_fit.spin(mesh,.25,(1,0,0)),tint,target=kit)
+        kit.export('bracket-full.glb' if whole else 'bracket-fit.glb',include_normals=False)
+    seat = tm.Scene()
     for name, mesh, tint in bracket_fit.socket_section():
-        add(name, mesh, tint, target=snap)
-    snap.export('bracket-snap.glb', include_normals=False)
-
+        add(name, mesh, tint, target=seat)
+    seat.export('bracket-seat.glb', include_normals=False)
     # Trial mount and matched cutaways through one lip. Hold the plate
     # fixed to show the 0.8 mm take-up when switching between sections.
     for mode in ('clamp','loose','tight'):
@@ -274,6 +306,19 @@ if compact:
     trial.export('joints.glb',include_normals=False)
 
 if compact:
+    # All case views use the same printed base, populated board and ports.
+    # The RAK cage uses the same steel plate without the sensor fitted.
+    r16.export(parts['base'],add)
+    full=pod.export(parts["base"],scene,bracket_parts(),add)
+    scene.delete_geometry('Bracket_Plate')
+    for name,m in full.geometry.items():
+        if name in scene.geometry: continue
+        scene.add_geometry(m.copy(),node_name=name,geom_name=name)
+        if name.startswith(('Board_', 'Entry_', 'Lead_', 'RadarWire_')):
+            world=pod.turn(m.copy().apply_scale(1000),0,90)
+            if world.bounds[1,1]>0:
+                half=world if world.bounds[0,1]>=0 else tm.boolean.intersection([world,slice_box],check_volume=False)
+                if not half.is_empty: add(name,half,m.visual.material.name,target=sections)
     assembly(25).export('fitted.glb',include_normals=False)
 
 for sc,name in [(assembly(25,True),'MarikoNode.glb'),(sections,'cut.glb'),(socket,'socket.glb'),

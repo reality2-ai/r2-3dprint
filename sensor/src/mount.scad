@@ -161,6 +161,9 @@ module plate(welded=false) {
         // and mid-height end holes. The four stud lands remain solid.
         for (z=[5,30,55], y=(z==30 ? [-90,90] : [-90,-60,0,60,90]))
             translate([rear-2,y,z]) rotate([0,90,0]) cylinder(d=8.6,h=12);
+        // A2 pod. Drill for a cutting tap, then tap through M3 x 0.5.
+        for(u=[88,119],v=[16,67])
+            translate([rear-2,u-104,v-6]) rotate([0,90,0]) cylinder(d=2.5,h=12);
         if (!welded) at_studs() translate([0,0,-109]) cylinder(d=5,h=10);
     }
 }
@@ -293,7 +296,7 @@ module mounted_case(withdraw,locked) {
         rotate([-90,0,0]) cylinder(d=6,h=50);
     translate([0,0,withdraw]) {
         assembly();
-        m8_fitting();
+        if (!r16_case) m8_fitting();
         antenna(lora_x,150);
         antenna(wifi_x,110);
         if (compact) factory_unit(); else radar_unit();

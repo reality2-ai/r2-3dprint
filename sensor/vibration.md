@@ -3,7 +3,7 @@
 **Bench prototype for the welded M10 plate.** The case hangs from the
 existing studs. Two blue metal strips press the track lips against the
 undersides of all four heads. The strips and nuts stay with the plate
-when the case comes off. The keeper pin and padlock still prevent lift-off.
+when the case comes off. The retained keeper pin limits lift-off.
 No new enclosure holes, supports or printed parts are needed.
 
 In the viewer choose **Clamp**. The overview hides the backing plate.
@@ -56,8 +56,12 @@ before welding the captive hardware.
    The CAD gauge allows a slim 4 mm thick spanner with 32 mm head
    diameter and 14 mm handle width over a 36° arc. Check the real
    tool, jaw engagement, ability to re-index and anchor clearances.
-   Fit the transverse pin and padlock after adjusting.
-4. Support the case for removal. Remove the lock and pin, release all
+   Fit the transverse keeper and secure it through its Ø3.5 mm cross-hole.
+   Use the Ø3 mm padlock shackle shown or, where security is unnecessary,
+   trial a 3.2 × 16 mm 316 split pin. Insert from above and spread the legs
+   below the shaft. Check for axial movement, snagging and rattle under
+   vibration. Use a new split pin after each removal.
+4. Support the case for removal. Remove the retainer and keeper, release all
    four nuts, push the strips back and lift clear. No lid access is needed.
 
 The clamped model checks contact at eight lip faces. Contact alone
@@ -72,7 +76,7 @@ has been established. The previous static study excludes this preload.
 The B14 layout places the ADXL355 near the middle of the PCB, about
 52 mm from the nearest mounting screw. The PCB sits on four posts with
 seats 40.7 mm above the case floor. Inspect the posts and fasteners, and
-secure the battery, leads, pin and padlock against independent motion.
+secure the battery, leads, keeper and chosen retainer against independent motion.
 The board and housing can flex even if there is no visible play at the
 tracks. See [Analog Devices on mounting and enclosure resonances](https://www.analog.com/en/resources/technical-articles/design-a-good-vibration-sensor-enclosure.html).
 

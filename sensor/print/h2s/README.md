@@ -1,7 +1,33 @@
 # MarikoNode 73 mm · Bambu Lab H2S · ASA
 
-**Start with [fit-plate.3mf](fit-plate.3mf)** before printing the case. The eight
-samples together take about 47 g and 3 h 16 min. Keep the actual connectors,
+**Current B16E2 R16 case** · [Test the side ports](r16/compact-port-test.3mf) first. Use the [single solar entry base](r16/compact.3mf) or [four open entries](r16/compact-four.3mf) and the shared lid. See [assembly checks](../../r16.md). The fit plate below includes the earlier M8 sample.
+
+## Two-colour lid in one print
+
+Open [compact-lid-two-colour.3mf](r16/compact-lid-two-colour.3mf) **as a project**.
+Map filament 1 to green ASA and 2 to white ASA. If your spool colours differ,
+update them and check the flushing volume. Print face down on textured PEI.
+Keep the 0.20 mm first layer. The tree and removable brim print first, then
+the white lid starts on the same layer. All subsequent layers are white.
+In Preview check for **one filament change**, a clear prime tower and no
+supports. The H2S slice estimates 3 h 47 min, 1.61 g green and 67.05 g white.
+Opacity and colour carryover depend on the actual spools.
+
+The flush version needs no separate inlay. For another slicer, load the
+[tree](../../stl/compact/r16/compact-lid-tree.stl) and
+[body](../../stl/compact/r16/compact-lid-body.stl) together as one object
+with two parts. Preserve the shared origin and assign colours manually.
+These files only match each other. The recessed lid below takes the
+original router insert.
+
+To regenerate, run `python3 sensor/scripts/colour_lid.py` from the repository
+root with OpenSCAD and the Bambu Studio Flatpak installed. Use `--check-only`
+to re-slice the existing project and check the tool sequence.
+
+## Earlier M8 base and shared accessories
+
+**Start with [fit-plate.3mf](fit-plate.3mf)** before printing the case. The nine
+samples together take about 54 g and 3 h 41 min. Keep the actual connectors,
 radar, M3 screws and a tap handy. These are bench prototypes.
 
 ## Set up the first print
@@ -32,12 +58,17 @@ radar, M3 screws and a tap handy. These are bench prototypes.
 
 ## Check the fits
 
+- **PG7 gland** — [test strip alone](compact-gland-test.3mf) takes 43 min
+  and 7.5 g. Try the Jaycar HP0720 in the middle Ø12.8 mm hole first.
+  Compare Ø12.4 and Ø13.2 mm. Check the washer outside and full locknut
+  engagement inside on the 2 mm seat. Confirm the cable is round and
+  3–6.5 mm in diameter. Leak-test with the real cable before fitting electronics.
 - **Connectors and radar** — seat the M8 and antenna hexes, screw the mating
   plugs fully home and try the intact SEN0676 with its gasket and locknut.
 - **Lower slide** — tap the receiver's blind Ø2.65 mm pilot M3. Check the
-  key slides in, locks with an M3 × 18 and releases without force.
+  key slides in, locks with an M3 × 16 and releases without force.
 - **Upper slide** — tap the shoe and dovetail foot M3. Leave the deck sockets
-  smooth. Align the ends, try lifting the parts apart, then check the M3 × 18
+  smooth. Align the ends, try lifting the parts apart, then check the M3 × 16
   side lock and M3 × 16 foot lock. Neither screw tip should bottom out.
   These samples omit the end stops. The individual projects let you reprint
   just the sample you need.
@@ -51,13 +82,19 @@ radar, M3 screws and a tap handy. These are bench prototypes.
 
 ## Print one case with the Voltaic P105
 
-The four-entry, dual-antenna case with a 25° mount totals **about 770 g and
-42 h 28 min** for ten separate prints. This excludes samples, logo, hardware
+Allow 12 M3 × 10 socket caps (eight lid, four PCB) and ten M3 × 16 for
+the whole solar mount. Check head clearance on the assembled PCB.
+Use the shoes with two head recesses and the frame marked M3x16.
+For the RAK cage marked M3x16, use eight M3 × 16 from below and check
+the actual inserts. The separate angle bracket uses different hardware.
+
+The single-entry, dual-antenna case with a 25° mount totals **about 772 g and
+42 h 31 min** for ten separate prints. This excludes samples, logo, hardware
 and failed prints. See [individual estimates](estimates.csv).
 
 | Qty | Project | Notes |
 | ---: | --- | --- |
-| 1 | [Four-entry base](compact-four.3mf) | LoRa and Wi-Fi. Fit four WISKA EMT 16 LG membranes, piercing only those in use. |
+| 1 | [Standard base](compact.3mf) | LoRa and Wi-Fi. Fit one HP0720 for solar and leave the spare pads solid. |
 | 1 | [Lid](compact-lid.3mf) | Logo face down. Use the 9.2 mm lid that keeps the case 73 mm tall. |
 | 2 | [End shoe](compact-shoe.3mf) | Turn the second shoe 180° during assembly. |
 | 1 | [Carrier](compact-carrier.3mf) | Ribs up. Leave the lock sockets smooth. |
@@ -65,9 +102,9 @@ and failed prints. See [individual estimates](estimates.csv).
 | 1 | [P105 frame](compact-p105-frame.3mf) | Slide onto both spacers and retain with two M3 × 16 screws. |
 | 2 | [Edge rail](compact-p105-rail.3mf) | The long rail fits straight across the H2S bed with a brim. |
 
-Choose just one base. [Dual antenna with one entry](compact.3mf),
+Choose just one base. [Dual antenna with four entries](compact-four.3mf),
 [LoRa with one entry](compact-lora.3mf) and [LoRa with four entries](compact-lora-four.3mf)
-are alternatives. The single-entry bases leave three spare positions solid.
+are alternatives. The single-entry bases leave three spare positions solid. Seal all unused openings on four-entry bases with blanking plugs.
 
 For a contrasting tree, try the [root sample](logo-root-fit.3mf) before
 printing the [inlay](logo-inlay.3mf) on a separate spool. Point the roots
@@ -94,7 +131,7 @@ not reassessed the revised parts.
 - Tap the eight blind lid pilots M3 within the 7.5 mm depth. Fit 4 mm hollow
   gasket tube and eight M3 × 10 screws from below. Keep the external drains
   clear. Check for uniform compression. Spray-test with dry paper inside
-  before installing electronics. Use the actual membranes, fittings and cables.
+  before installing electronics. Use the actual glands, fittings and cables.
 
 Bambu Studio 2.9.2.62 completed all 26 slices with no plate warnings. The
 command-line log included graphics preview errors, some internal infill

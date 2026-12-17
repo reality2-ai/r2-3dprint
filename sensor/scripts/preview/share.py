@@ -9,10 +9,13 @@ SENSOR = HERE.parents[1]
 ROOT = SENSOR.parent
 NAME = 'MarikoNode-73'
 ARCHIVE = NAME + '-CAD.zip'
+BOM = NAME + '-BOM.xlsx'
 
 
 def bracket_parts():
     yield SENSOR / 'bracket-fit.md', 'Read me.md'
+    for name in ('thread-trial.3mf', 'bracket-16.3mf'):
+        yield SENSOR / 'print/bracket-fit/h2s' / name, 'H2S ASA/' + name
     for folder, ext, target in [('stl', 'stl', 'STL'), ('print', '3mf', 'Bambu Studio')]:
         for file in sorted((SENSOR / folder / 'bracket-fit').glob('*.' + ext)):
             yield file, target + '/' + file.name
@@ -27,9 +30,38 @@ def bracket_bundle(destination):
 
 
 def parts():
+    # The old M8 projects and the stored A1 sample plate still embed the old wall.
+    replacements = {'base': 'compact', 'base-four': 'compact-four', 'port-test': 'compact-port-test'}
+    old_names = {*replacements.values(), 'compact-lora', 'compact-lora-four', 'fit-plate'}
+    for source, target in shared_parts():
+        if ((source.stem in old_names and source.suffix in ('.stl', '.3mf')) or
+                target in (BOM, 'H2S ASA/estimates.csv', 'H2S ASA/README.md')):
+            target = 'Legacy/' + target
+        yield source, target
+    for part, name in replacements.items():
+        yield SENSOR / 'stl/compact/r16' / (part + '.stl'), 'STL/' + name + '.stl'
+        yield SENSOR / 'print/h2s/r16' / (name + '.3mf'), 'H2S ASA/' + name + '.3mf'
+    for piece in ('body', 'tree'):
+        name = f'compact-lid-{piece}.stl'
+        yield SENSOR / 'stl/compact/r16' / name, 'STL/' + name
+    project = 'compact-lid-two-colour.3mf'
+    yield SENSOR / 'print/h2s/r16' / project, 'H2S ASA/' + project
+    for key in ('body','cap','key'):
+        part='a2-slide-'+key
+        yield SENSOR / 'stl/compact/r16' / (part+'.stl'), 'A2 slide pod/STL/'+part+'.stl'
+        yield SENSOR / 'print/h2s/r16' / (part+'.3mf'), 'A2 slide pod/H2S ASA/'+part+'.3mf'
+    yield SENSOR / 'a2-slide.md', 'A2 slide pod/Read me.md'
+    yield SENSOR / 'fabrication/a2-slide-seal-trial.dxf', 'A2 slide pod/a2-slide-seal-trial.dxf'
+    for name in ('r16.md', 'a2-slide.md', 'bracket-fit.md', 'vibration-pod.md', 'fittings.md', 'fittings.csv'):
+        yield SENSOR / name, name
+
+
+def shared_parts():
     for source, target in bracket_parts():
         yield source, 'Bracket fit test/' + target
     yield HERE / 'printing.txt', 'Start here.txt'
+    for name in ('bom.md', BOM):
+        yield SENSOR / name, name
     for file in sorted((SENSOR / 'print/h2s').iterdir()):
         if file.suffix in ('.3mf', '.json', '.md', '.csv'):
             yield file, 'H2S ASA/' + file.name
@@ -40,7 +72,7 @@ def parts():
         yield SENSOR / 'images' / (picture+'.png'), 'RAK holder/images/'+picture+'.png'
     yield SENSOR / 'stl/rak-cage.stl', 'RAK holder/rak-cage.stl'
     yield SENSOR / 'print/rak-cage.3mf', 'RAK holder/rak-cage.3mf'
-    for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-snap'):
+    for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a2-pod','solar-gland','bracket-full','a2-slide','a2-slide-open'):
         file = NAME + '-' + part + '.glb'
         yield SENSOR / 'view' / file, file
     yield SENSOR / 'p105.md', 'P105 mounting.md'
@@ -55,6 +87,8 @@ def parts():
                     'battery-holder/stl/battery-3-protected-two-part-*.stl',
                     'battery-holder/src/two_part_cradle.scad']:
         for file in sorted(ROOT.glob(pattern)):
+            if file.name == "solar_clip.scad":  # retired entry experiment
+                continue
             yield file, file.relative_to(ROOT).as_posix()
     for name in ['welded-plate.dxf', 'bridge-plate.dxf', 'keeper-pin.svg', 'welded-bracket.svg', 'pressure-strip.dxf']:
         yield SENSOR / 'fabrication' / name, 'Fabrication/' + name
@@ -89,7 +123,7 @@ def offline_bundle(destination):
         for source, target in parts():
             if target == 'Start here.txt':
                 guide = ("Open MarikoNode-73.html in a WebGL 2 browser after extraction.\n"
-                         "Joints shows the trial pieces. Facing the bridge, Left slopes towards M8,\n"
+                         "Joints shows the trial pieces. Facing the bridge, Left slopes towards USB-C,\n"
                          "Right towards the antennas. Use GLB to save the chosen pose.\n\n")
                 bundle.writestr(prefix + target, guide + source.read_text())
             else:
@@ -121,13 +155,8 @@ nav button{flex:auto;justify-content:center;padding:9px;font-size:13px}
 #cad span{font-weight:400;opacity:.9}
 details{max-height:calc(100% - 24px);overflow:auto;z-index:2}
 nav:empty{display:none}
-/* Show only the model in the assembly screenshot, without its viewer controls. */
-#poster{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);
-  width:min(180%,146vh);clip-path:inset(22% 24% 21%);pointer-events:none;
-  mask-image:linear-gradient(transparent 22%,black 25% 76%,transparent 79%),
-    linear-gradient(90deg,transparent 24%,black 27% 73%,transparent 76%);mask-composite:intersect}
 #msg{top:auto;bottom:6%;width:max-content;max-width:90%;transform:translateX(-50%);background:white;padding:10px;border-radius:8px}
-main:not(:has(#msg)) #poster,#download:not([href]){display:none}
+#download:not([href]){display:none}
 main:has(#msg) .tools,main:has(#msg) details,main:has(#msg) #hint{display:none}
 @media(max-width:580px){
   header{padding:10px;gap:8px}
@@ -136,14 +165,18 @@ main:has(#msg) .tools,main:has(#msg) details,main:has(#msg) #hint{display:none}
   .downloads a{padding:8px}
 }
 """
-    poster = b64encode((SENSOR / 'images/compact-assembled.png').read_bytes()).decode()
-    link = (f'<a id="cad" href="{ARCHIVE}" download title="H2S ASA and A1 mini projects, OpenSCAD, STL, DXF and GLB">'
-            f'Download CAD <span>· H2S + A1 mini · {size}</span> ↓</a>')
+    sheet = b64encode((SENSOR / 'bom.md').read_bytes()).decode()
+    bom_link = (f'<a id="bom" href="data:text/markdown;base64,{sheet}" download="MarikoNode-73-BOM.md" '
+                'title="Bill of materials and print quantities (Markdown)">BOM ↓</a>')
+    fittings = b64encode((SENSOR / 'fittings.csv').read_bytes()).decode()
+    bom_link += (f'<a id="fittings" href="data:text/csv;charset=utf-8;base64,{fittings}" '
+                 'download="MarikoNode-73-fittings.csv" title="Loose fittings and wires for one or two units">Fittings ↓</a>')
+    link = (f'<a id="cad" href="{ARCHIVE}" download title="R16 H2S ASA projects, OpenSCAD, STL, DXF and GLB">'
+            f'Download CAD <span>· R16 · H2S + STL · {size}</span> ↓</a>')
     edits = [
         ('</style>', style + '</style>'),
         ('<a id="download"', '<div class="downloads"><a id="download"'),
-        ('Download GLB ↓</a></header>', 'GLB ↓</a>' + link + '</div></header>'),
-        ('<main>', f'<main><img id="poster" alt="Assembled MarikoNode" src="data:image/png;base64,{poster}">'),
+        ('Download GLB ↓</a></header>', 'GLB ↓</a>' + bom_link + link + '</div></header>'),
         ('3D preview needs WebGL 2. Use Download GLB to open the model in a 3D viewer.',
          'Interactive view needs WebGL 2. Download CAD to open the model locally.'),
     ]

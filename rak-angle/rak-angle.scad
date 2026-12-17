@@ -8,8 +8,6 @@ head_d = 11;              // 90 degree countersink on the driver side
 sink_depth = (head_d-wall_hole)/2;
 assert(sink_depth > 0 && wall_t-sink_depth >= 2);
 wall_pitch = [80,30];
-box_pitch = [68.63,74];   // four RAK underside inserts
-box_hole = 3.6;
 width = 112;
 depth = 103;
 rear = -55;
@@ -46,8 +44,6 @@ difference() {
         for(y=[width/2,-width/2+thickness]) web(y,thickness,36);
     }
     translate([0,0,-1]) cylinder(d=radar_d,h=thickness+2,$fn=192);
-    for(x=[-1,1],y=[-1,1])
-        translate([x*box_pitch.x/2,y*box_pitch.y/2,-1]) cylinder(d=box_hole,h=thickness+2);
     for(s=[-1,1],row=[0,1])
         translate([rear-1,s*wall_pitch.x/2,17+row*wall_pitch.y])
             rotate([0,90,0]) {

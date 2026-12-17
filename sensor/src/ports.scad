@@ -11,8 +11,10 @@ radio_corners = 13;           // measured across opposite points
 radio_hex = radio_corners*cos(30) + 2*flat_clearance;
 radio_depth = 1.6;
 m8_x = -20;
-// WISKA EMT 16 LG (10062559). The TPE membrane is a bought part.
-entry_bore = 16.6;
+entry_bore = 16.6; // WISKA side entries on the tall case only
+pg7_bore = 12.8;   // Jaycar HP0720 trial through-hole. Check the printed gauge first.
+pg7_land = 2;
+pg7_recess = 25;   // inside clearance for the locknut and tool
 entry_z = 59; // side entries on the taller bare-board case
 solar_y = 26.25; // opposite J1 on both B14 and B16
 pad_y = [-47,-17];
@@ -111,13 +113,58 @@ module compact_port_test(service) {
     block(-16,16,-8,8,0,2);
 }
 
-// Keep the bed face flush. Relieve only the inside of the 2.4 mm floor
-// for the 2 mm membrane grip. Blind pads get a small external drill mark.
-module floor_entry(open) {
-    translate([0,0,2]) cylinder(d=25,h=floor_t-2+eps);
+// Flat washer face on the bed. Keep the grip short for the PG7 locknut.
+// The spare pads have only a shallow drill centre on the outside.
+module floor_entry(open,bore=pg7_bore) {
+    translate([0,0,pg7_land]) cylinder(d=pg7_recess,h=floor_t-pg7_land+eps);
     translate([0,0,-eps])
-        if (open) cylinder(d=entry_bore,h=floor_t+2*eps);
+        if (open) cylinder(d=bore,h=floor_t+2*eps,$fn=96);
         else cylinder(d1=.7+2*eps,d2=0,h=.35+eps);
+}
+
+// Purchased hardware shown only in compact assembly views. Trial PG7 sizes.
+module pg7_preview() {
+    translate(solar_xy) {
+        color("#343e49") difference() {
+            union() {
+                translate([0,0,-1]) cylinder(d=12.5,h=7);
+                translate([0,0,-6]) cylinder(d=16/cos(30),h=5,$fn=6);
+                translate([0,0,-11]) cylinder(d=14,h=6);
+            }
+            translate([0,0,-12]) cylinder(d=5,h=19);
+        }
+        color("#dd963c") translate([0,0,-1]) difference() {
+            cylinder(d=18,h=1);
+            translate([0,0,-eps]) cylinder(d=12.6,h=1+2*eps);
+        }
+        color("#536270") translate([0,0,pg7_land]) difference() {
+            cylinder(d=16/cos(30),h=3.5,$fn=6);
+            translate([0,0,-eps]) cylinder(d=12.6,h=3.5+2*eps);
+        }
+        color("#242d36") difference() {
+            union() {
+                translate([0,0,-23]) cylinder(d1=11,d2=17.2,h=3);
+                translate([0,0,-20]) cylinder(d=17.2,h=10);
+                for (a=[0:15:345]) rotate(a) translate([8.5,0,-19.4]) cylinder(d=1.1,h=8.8,$fn=12);
+            }
+            translate([0,0,-24]) cylinder(d=4.4,h=15);
+            translate([0,0,-12]) cylinder(d=14.2,h=3);
+        }
+        color("#d77c39") translate([0,0,-35]) cylinder(d=4,h=52);
+    }
+}
+
+// Same pitch, recess and print orientation as the floor. Labels face inside.
+module gland_test() {
+    difference() {
+        linear_extrude(floor_t) offset(r=3) square([84,34],center=true);
+        for(i=[-1:1]) translate([30*i,0,0]) {
+            d=pg7_bore+.4*i;
+            translate([0,3,0]) floor_entry(true,d);
+            translate([0,-15,floor_t-.4]) linear_extrude(.4+eps)
+                text(str(d),size=4,halign="center",valign="center",font="Liberation Sans:style=Bold");
+        }
+    }
 }
 
 module wall_ports(radios, cut=false, spares=false) {
@@ -129,7 +176,8 @@ module wall_ports(radios, cut=false, spares=false) {
     } else for (y=concat([solar_y],pad_y))
         translate([body.x/2,y,entry_z]) rotate([0,0,-90])
             membrane_seat(cut, y==solar_y || spares);
-    translate([m8_x,-body.y/2,port_z]) rotate([0,0,180]) end_port(true,cut);
+    if (r16_case) r16_ports(cut);
+    else translate([m8_x,-body.y/2,port_z]) rotate([0,0,180]) end_port(true,cut);
     for (x=radios) translate([x,body.y/2,port_z]) end_port(false,cut);
     // Where the Wi-Fi relief meets the lid driver bore, a thin wedge of
     // the flare starts in mid-air. Trim just that outer quadrant and

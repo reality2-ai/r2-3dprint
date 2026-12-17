@@ -40,6 +40,13 @@ shelf_gap = 3; // lowest surface of the shelf above the closed lid
 deck_z = height+lid_t+shelf_gap+shelf_t;
 deck_t = 12;
 deck_rise = deck_z+deck_t-(height+lid_t);
+// Recess both horizontal M3 x 16 heads into the bed face. Their tips stay
+// at |Y| = 81. The lower head follows the shank through 1 mm of seating travel.
+lock_seat = 97;
+module lock_pocket(x,z,travel=0) {
+    hull() for(dz=[0,-travel])
+        translate([x,lock_seat,z+dz]) rotate([-90,0,0]) cylinder(d=6.6,h=2+eps);
+}
 module solar_shoe() {
     difference() {
         union() {
@@ -73,9 +80,11 @@ module solar_shoe() {
             }
         }
         // Let the case keys rise to their seats before the shaft takes load.
+        lock_pocket(slide_lock_x,57.5,1);
         hull() for(z=[56.5,57.5]) translate([slide_lock_x,101,z]) rotate([90,0,0]) cylinder(d=3.6,h=15);
         // Tap the shoe only. The full screw tip enters the deck socket.
-        translate([0,99,deck_z+4]) rotate([-90,0,0]) blind_pilot(0,12);
+        lock_pocket(0,deck_z+4);
+        translate([0,lock_seat,deck_z+4]) rotate([-90,0,0]) blind_pilot(0,10);
     }
 }
 
@@ -136,11 +145,17 @@ module retainer(length,tapped) {
         translate([0,0,-length]) cylinder(d=3,h=length-tapped);
     }
 }
+// Screw passes through a smooth clearance hole before reaching a tapped part.
+module through_retainer(clearance) {
+    cylinder(d=5.5,h=3);
+    translate([0,0,-16]) cylinder(d=2.6,h=16-clearance);
+    translate([0,0,-clearance]) cylinder(d=3,h=clearance);
+}
 module cartridge() {
     for(s=[-1,1]) scale([s,s,1]) {
         color("Teal") solar_shoe();
-        translate([0,99,deck_z+4]) rotate([-90,0,0]) retainer(18,10.8);
-        translate([slide_lock_x,99,57.5]) rotate([-90,0,0]) retainer(18,10.6);
+        translate([0,lock_seat,deck_z+4]) rotate([-90,0,0]) retainer(16,8.8);
+        translate([slide_lock_x,lock_seat,57.5]) rotate([-90,0,0]) through_retainer(8.5);
     }
     color("DarkSlateGray") translate([0,0,deck_z]) carrier();
 }

@@ -30,8 +30,10 @@ def build(directory):
         bundle.write(SENSOR / 'images/compact-bracket.png', root + 'Steel/Bracket.png')
         bundle.write(SENSOR / 'vibration.md', root + 'Steel/Clamp notes.md')
         bench = root + 'Bench print only/'
-        bundle.write(SENSOR / 'view' / (NAME + '-bracket-fit.glb'), bench + 'Printed assembly.glb')
-        bundle.write(SENSOR / 'view' / (NAME + '-bracket-snap.glb'), bench + 'Socket section.glb')
+        bundle.write(SENSOR / 'view' / (NAME + '-bracket-fit.glb'), bench + 'A1 mini assembly.glb')
+        bundle.write(SENSOR / 'view' / (NAME + '-bracket-full.glb'), bench + 'H2S assembly.glb')
+        bundle.write(SENSOR / 'view' / (NAME + '-a2-pod.glb'), bench + 'A2 pod.glb')
+        bundle.write(SENSOR / 'view' / (NAME + '-bracket-seat.glb'), bench + 'Thread section.glb')
         for source, name in bracket_parts():
             bundle.write(source, bench + name)
         bundle.write(SENSOR / 'src/bracket_fit.scad', bench + 'bracket_fit.scad')

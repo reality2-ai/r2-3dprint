@@ -1,6 +1,34 @@
 # MarikoNode · 73 mm case for the intact DFRobot SEN0676
 
-**Bambu Lab H2S** — [ASA print guide](print/h2s/README.md) · [Eight fit samples](print/h2s/fit-plate.3mf) · [Four-entry base](print/h2s/compact-four.3mf)
+## Current R16 case
+
+[View both side ports](view/MarikoNode-73.html#Ports) · [Assembly and seal checks](r16.md) · [Print list](bom.md)
+
+Start with the [H2S port sample](print/h2s/r16/compact-port-test.3mf).
+Use the [single solar entry base](print/h2s/r16/compact.3mf) or [four open entries](print/h2s/r16/compact-four.3mf).
+The [new STLs](stl/compact/r16) replace the service base and sample below.
+The lid, slides and panel carrier are shared. For the ordered B16E2 use the [Phoenix solar harness](r16.md#solar-through-the-floor).
+
+For a flush logo, the [two-colour H2S lid](print/h2s/r16/compact-lid-two-colour.3mf)
+prints the tree first with one change to the lid colour. See the
+[printing notes](print/h2s/README.md#two-colour-lid-in-one-print).
+
+### A2 vibration pod
+
+[Slide-in pod](view/MarikoNode-73.html#SlidePod) · [Cutaway](view/MarikoNode-73.html#PodOpen) · [Mounting and fit](a2-slide.md)
+
+![Recessed heartbeat and four mounting lugs](images/compact-a2.png)
+![A2 PCB retained on rails inside the ASA sleeve](images/compact-a2-open.png)
+
+### Earlier M8 service build
+
+[Print and hardware quantities](bom.md) and [batch calculator](MarikoNode-73-BOM.xlsx)
+
+Use **M3 × 10** for the eight lid screws and allow four more for the PCB.
+Check screw head clearance on the populated board. Use **M3 × 16** for
+all ten solar fasteners. Keep the longer screws away from the lid.
+
+**Bambu Lab H2S** — [ASA print guide](print/h2s/README.md) · [Nine fit samples](print/h2s/fit-plate.3mf) · [Standard base](print/h2s/compact.3mf)
 
 The viewer and H2S projects use [reinforced solar spacers, carrier and joint samples](stl/compact/h2s/).
 The original A1 mini PETG projects and STLs are linked below.
@@ -31,10 +59,14 @@ have 14 mm wide, 24 mm high roots. Their Ø7 bores run at Z = 7 mm,
 
 ### Printable bracket for bench testing
 
-[Printed bracket](view/MarikoNode-73.html#PrintBracket) · [Exploded](view/MarikoNode-73.html#PrintExploded) · [Bolt and nut](view/MarikoNode-73.html#PrintBolt) · [Thread travel](view/MarikoNode-73.html#PrintThread) · [Plate and keys](view/MarikoNode-73.html#PrintPlate) · [Snap fit cutaway](view/MarikoNode-73.html#PrintSnap) · [Fitted GLB](view/MarikoNode-73-bracket-fit.glb)
+![Printed test bracket with the four-lug ASA pod](images/compact-printed.png)
+
+[Printed bracket](view/MarikoNode-73.html#PrintBracket) · [Exploded](view/MarikoNode-73.html#PrintExploded) · [Bolt and nut](view/MarikoNode-73.html#PrintBolt) · [Thread travel](view/MarikoNode-73.html#PrintThread) · [Screw into plate](view/MarikoNode-73.html#PrintPlate) · [Lock nut](view/MarikoNode-73.html#PrintJam) · [Thread section](view/MarikoNode-73.html#PrintSeat) · [Fitted GLB](view/MarikoNode-73-bracket-fit.glb)
 
 Try the [bracket fit test](bracket-fit.md) before ordering the steel plate.
-Start with the [trial thread](print/bracket-fit/trial.3mf), then print the
+On H2S print [thread-trial](print/bracket-fit/h2s/thread-trial.3mf) then
+[the one-piece plate kit](print/bracket-fit/h2s/bracket-16.3mf).
+On A1 mini start with the [trial thread](print/bracket-fit/trial.3mf), then print the
 [full A1 mini kit](print/bracket-fit/kit.3mf) or the [individual STLs](stl/bracket-fit).
 The printed bracket is for checking fit and removal only.
 
@@ -58,18 +90,22 @@ python3 sensor/scripts/preview/fabricator.py ~/Downloads
 Use one **metal** pin for both eyes. The trial drawing specifies a smooth
 Ø6 × 150 mm shaft under a fixed Ø12 × 4 mm head, in 316 stainless.
 The Ø3.5 mm cross-hole is centred 7 mm from the tip. It stays outside the
-two bearing points. The head and closed shackle limit endwise movement.
+two bearing points. Use a padlock for security or a split pin for retention alone.
 
 1. Seat the case on all four studs and tighten the four clamp nuts evenly.
    Allow at least 154 mm clear beyond
    the antenna-side eye, plus space for your hand. Slide the pin from
    that end beneath **both** lower shanks and through both eyes.
-2. Rotate the hole upright at the M8 end. Pass one Ø3 mm shackle leg
-   through the pin and close the lock with the other leg beyond the tip.
+2. Rotate the hole upright at the service end. For the padlock shown, pass one
+   Ø3 mm shackle leg through the pin and close the lock beyond the tip.
+   Alternatively, insert a 3.2 × 16 mm 316 stainless split pin from above
+   and spread its legs below the shaft. Keep the ends clear of the eye.
    Confirm that neither end can pass back through its eye. Under uplift
    the eyes bear on the shaft, which bears under the studs.
-3. To remove the case, support its weight, remove the padlock, pull
+3. To remove the case, support its weight, remove the padlock or split pin, pull
    the whole pin out towards the antennas, release both strips and lift clear.
+   Replace the split pin each time. Check for play and rattling on the bench
+   as the Ø3.5 mm hole is oversize for a nominal 3.2 mm split pin.
 
 The viewer uses the [ABUS 165/20 dimensions](https://www.abus.com/uk/abusproductsheet.pdf/203071/eng-GB#page=2)
 with depth rounded up to 14 mm. The shackle has 9 mm of clear width and
@@ -87,7 +123,7 @@ on a bench. Pin bending, shackle security and load capacity are untested.
 
 The compact assembly uses the welded layout and the same printed base. The strips
 and nuts must be installed before the studs are fixed to the plate.
-The existing keeper and padlock remain independent of the clamping force.
+The keeper and its retainer remain independent of the clamping force.
 The test plan covers mounting play, board response and repeatable refitting.
 
 ### Bridge fixing options
@@ -101,7 +137,9 @@ after releasing the nuts by one turn. The strips stay with the plate.
 
 Both flat plates have 12 Ø8.6 mm mounting holes, including the original
 180 × 50 mm rectangle, a 120 × 50 mm rectangle, a vertical centre pair and
-mid-height end holes. The case studs stay at 74 mm centres. See the
+mid-height end holes. The case studs stay at 74 mm centres.
+The [A2 pod](a2-slide.md) uses four additional M3 taps at X88 and 119,
+Y16 and 67 from the lower left. Leave both X104 anchor holes unused with the pod. See the
 [hole coordinates and tool clearances](README.md#flat-plate-with-four-welded-bolts).
 The shell simulation excludes the plate and its anchors.
 
@@ -109,7 +147,17 @@ The shell simulation excludes the plate and its anchors.
 
 ## Underside cable entries
 
-[Standard floor](view/MarikoNode-73.html#Lens) · [Four membranes](view/MarikoNode-73.html#Entries) · [Solar lead to J1](view/MarikoNode-73.html#Wiring)
+The current [R16 case](r16.md) uses a [PG7 solar gland](view/MarikoNode-73.html#SolarGland).
+Protect the P105 to W045 joint outside the housing. Feed the free end
+through the gland to J18. Open spare entries only when needed.
+
+![PG7 and W045 in the R16 floor section](images/compact-solar-gland.png)
+
+> **B16E1 solar wiring** — Use **J18** for one Voltaic P105 or P110
+> with a W045 lead. **Never connect the panel to J1.** J1 is reserved
+> for the original 5 V lid. The viewer's J1 route is legacy lid routing only.
+
+[Standard floor](view/MarikoNode-73.html#Lens) · [PG7 detail](view/MarikoNode-73.html#PG7) · [Four entries](view/MarikoNode-73.html#Entries) · [R16 wiring to J18](view/MarikoNode-73.html#Wiring)
 
 The four seats form a 30 × 114 mm rectangle centred on the radar.
 The outward wall is continuous. With the radar axis as the origin,
@@ -119,41 +167,66 @@ The outward wall is continuous. With the radar axis as the origin,
 | --- | --- | --- | --- |
 | Solar, antenna end · outer side | +15, +57 | Open | Open |
 | Spare, antenna end · bridge side | −15, +57 | Solid | Open |
-| Spare, M8 end · outer side | +15, −57 | Solid | Open |
-| Spare, M8 end · bridge side | −15, −57 | Solid | Open |
+| Spare, service end · outer side | +15, −57 | Solid | Open |
+| Spare, service end · bridge side | −15, −57 | Solid | Open |
 
-![Four floor membranes around the factory radar with the solar entry in gold](images/compact-entries.png)
+![Optional four-gland floor around the factory radar with all four glands fitted](images/compact-entries.png)
 
 Use [Entries → Inside](view/MarikoNode-73.html#EntryClearance) to inspect the
 four seats beside the PCB posts. Each recess centre is 24.05 mm from its
 nearest post centre. The 12.5 mm recess radius and 7 mm flared foot radius
 leave 4.55 mm between their edges in plan.
 
-![Four membrane seats and the flared PCB posts viewed from inside](images/compact-clearance.png)
+![Four PG7 locknuts and the flared PCB posts viewed from inside](images/compact-clearance.png)
 
-Each Ø16.6 mm opening takes one [WISKA EMT 16 LG](https://www.wiska.com/en/30/pde/10062559/emt-16-lg.html)
-membrane from below. The Ø25 mm recess on the inside leaves a flat 2 mm
-seat. Leave unused pads solid. To add a sensor later, empty the case and
-use the small underside centre mark to open only the required pad.
-Remove burrs and check that the flange sits flat.
+Use one [Jaycar HP0720](https://www.jaycar.co.nz/3-6-5mm-dia-waterproof-cable-glands-pack-of-2/p/HP0720) per active cable. One pack contains two glands.
+Measure the round jacket where the cap grips it. It must be 3–6.5 mm across.
+The 4 mm lead in the model is illustrative. Feed a free cable end through
+the fitting. Keep any moulded plug outside on a sealed extension.
 
-In New Zealand, [Mardag lists EMT16 individually](https://www.mardag.co.nz/product/membrane-push-in-gland-m16-2/).
-Its [datasheet](https://www.mardag.co.nz/wp-content/uploads/2024/02/EMT16-DS.pdf)
-identifies WISKA QUIXX EMT 16 LG, part **10062559**. Allow one per standard
-base or four per four-entry base. [WISKA Australia](https://www.wiskaaustralia.com.au/contact.html)
-is another contact for stock enquiries.
+![PG7 detail with compression cap, body, washer and locknut](images/compact-pg7.png)
 
-Route the solar cable down the outside, below the inlet, then up into
-the membrane so water can drip off at the low point. Keep it clear of
-the radar face. Feed the free end before fitting the PCB. Pass it between
-the radar and the outer antenna-side post, then up beside the PCB to J1.
-Check the actual bend radius, strain relief and seals before installation.
+**Test the actual fitting before printing the case.** The PG7 dimensions are
+provisional. Jaycar does not specify a panel cutout or thread length.
+Print the [H2S ASA](print/h2s/compact-gland-test.3mf) or
+[A1 mini PETG](print/compact-gland-test.3mf) [test strip](stl/compact/compact-gland-test.stl).
+Start with the middle Ø12.8 mm hole. The others are Ø12.4 and Ø13.2 mm.
+Each reproduces the Ø25 mm inside recess and 2 mm floor seat. Check the
+barrel slips through, the outside washer covers the hole and the inside
+locknut engages fully. The model assumes a 7 mm thread, a 1 mm compressed
+washer and a 3.5 mm thick nut with 16 mm flats. Check these against the pack.
+If needed, adjust pg7_bore in src/ports.scad and regenerate before printing.
 
-![Trial route from the floor around the board edge to J1, with the PCB hidden](images/compact-wiring.png)
+Fit the gland from below with a suitable sealing washer against the flat
+underside. Tighten the locknut before installing the PCB. Leave unused
+pads solid. To add a cable later, empty the enclosure, drill a marked
+pad to the verified diameter and deburr. Seal every unused open hole
+with a suitable blanking plug. Leak-test the empty enclosure with the
+actual cables installed. The complete case has no verified IP rating.
+
+### B16E1 external solar connection
+
+Leave the P105 or P110 panel plug intact and connect it to the Voltaic
+W045 extension outside the case. Form a drip loop below the inlet clear
+of the radar face. Feed the stripped end of the W045 through the gland
+before fitting the PCB. Seal on the intact round jacket. Check polarity
+and insulation before connecting the conductors to **J18 at the top edge
+of the board**. Pin 1 is GND and pin 2 is PV_RAW (positive). Check the
+actual route, bend radius and strain relief at J18. The P110 requires a
+separate panel mount.
 
 ## Wiring from above
 
-![Open case with the M8 lead on the left and both antenna leads on the right](images/compact-access.png)
+The R16 case uses USB-C and the A2 socket at the service end.
+See the [assembly order](r16.md) before fitting the antenna hardware.
+The W045 leads run up the board edge to the fixed J18 screw terminal.
+
+![Y31 solar terminal with two slotted screws](images/compact-j18.png)
+
+![Solar harness to J18](images/compact-wiring.png)
+![R16 board with cover and battery removed](images/compact-access.png)
+
+### Legacy M8 installation
 
 The M8 and both antenna centres remain 49.5 mm above the floor, **7.2 mm above the PCB top**.
 The orange stubs show 10 mm of M8 lead and 12 mm of each antenna lead.
@@ -178,8 +251,12 @@ Check the actual cable bends, connector bodies and tool access on the bench.
 
 ## Low-profile connector mounts
 
-Inspect the [M8 pocket](view/MarikoNode-73.html#Ports) or the
+Inspect the [R16 USB-C and A2 sockets](view/MarikoNode-73.html#Ports) or the
 [LoRa and Wi-Fi pockets](view/MarikoNode-73.html#RadioPorts). Use **Parts** to show the installed connectors.
+
+![USB-C and vibration sockets under the rim](images/compact-service.png)
+
+### Legacy M8 and antenna pockets
 
 ![M8 seat and coupling clearance under the rim](images/compact-m8.png)
 
@@ -282,10 +359,9 @@ centres are at X = ±38 mm. The outer edges stop 0.75 mm before the end
 walls start to curve. Each 10 mm leg has a 7.6 mm key offset towards its closed stop.
 
 The 6 mm green shelf clears the lid by 3 mm. It matches the upper lip
-over its full 88 mm length and 17.8 mm depth. Both shoes are 8 mm shorter,
-lowering the carrier, tilted supports and panel together. For a base with
-76 mm socket spacing, print only the two revised shoes. The carrier,
-locks and tilted supports still fit. Each shoe takes about 43 g of PETG
+over its full 88 mm length and 17.8 mm depth. Use both recessed shoes
+and the marked P105 frame with the 76 mm socket spacing. The carrier
+and tilted supports still fit. Each shoe takes about 43 g of PETG
 and 1 h 46 min on the A1 mini without supports. Check that the shelves
 stay clear of the lid on the printed case before tightening the locks.
 
@@ -293,7 +369,7 @@ stay clear of the lid on the printed case before tightening the locks.
 
 ![Inset sockets on the flat part of the end wall](images/compact-sockets.png)
 
-M8 and LoRa stay at X = −20 and +20 mm respectively. Wi-Fi moves 1.75 mm
+On the earlier M8 case, M8 and LoRa stay at X = −20 and +20 mm respectively. Wi-Fi moves 1.75 mm
 towards LoRa to X = −12.25 mm. All three stay at Z = 49.5 mm. Keep the
 logo insert, bridge plate, ribbed carrier and P105 spacers. Check the socket spacing before using an older base.
 
@@ -310,7 +386,7 @@ logo insert, bridge plate, ribbed carrier and P105 spacers. Check the socket spa
 The receiver and key samples use about 12 g combined. Tap the blind
 Ø2.65 pilot M3. Slide the key in from the open end, with the wide end
 inside the channel. Check the return lip, the sloping faces and the
-M3 × 18 lock screw for fit without forcing. Check the steep lower
+M3 × 16 lock screw for fit without forcing. Check the steep lower
 edge for curl or droop. The sample covers the front key only.
 
 ### Test the two upper joints
@@ -328,41 +404,45 @@ sample are open. Only the full parts have travel stops.
 2. Slide the shelf under the hook and slide the foot into the dovetail.
    Align the ends and check that neither joint lifts straight off, even
    without its screw. Hold the pieces over the bench.
-3. Fit an M3 × 18 horizontally through the shoe and an M3 × 16 vertically
+3. Fit two M3 × 16 screws, one horizontally through the shoe and one vertically
    through the foot. Each tip must enter its socket without bottoming.
    Check that withdrawal is blocked and both joints slide out freely
    after fully removing both screws. Do not force a tight print.
 
 ### Bench assembly
 
+Use the shoes with two 2 mm head recesses and the P105 frame marked
+M3x16 underneath. Each shoe's lower recess allows 1 mm of vertical travel.
+Keep the screw heads clear of the recess edges while seating the slides.
+
 1. Close and test the lid independently. Tap the two blind M3 solar
    socket pilots, the upper shoe pilots and the low-end foot pilots.
    Leave the carrier untapped. Print the carrier flat, ribs upwards.
 2. Turn the second shoe 180° about the vertical axis. Start 10 mm outside
    the end wall with both keys 8.25 mm short of their seats. Move inward,
-   then slide the **antenna shoe towards the bridge** and the **M8 shoe
+   then slide the **antenna shoe towards the bridge** and the **service shoe
    away from the bridge**. Each shoe has two legs that slide together.
-   Fit one M3 × 18 through each lower locking leg into the case.
+   Fit one M3 × 16 through each lower locking leg into the case.
    Check the slide with your actual connectors. The nominal gap to the
    Ø24 mm Wi-Fi coupling envelope is 0.5 mm at the start of travel.
 3. Keep the panel and cable out of the slide path. Feed the carrier
    towards the bridge from the open side, chamfered edges first.
-   Both 88 mm lips must engage. Seat both stops, then fit one M3 × 18
+   Both 88 mm lips must engage. Seat both stops, then fit one M3 × 16
    through the centre of each upper shoe into the carrier. The side
    pockets have vertical play so the lips engage before the shafts.
 4. Print a matching pair of spacers on their broad faces. Each foot
    has a 102 mm dovetail. For an outward slope, feed both spacers from
    the open side towards the bridge. For either lateral slope, feed
-   **both from the antenna end towards M8**. Use the same pair of side
+   **both from the antenna end towards the service ports**. Use the same pair of side
    tracks for both directions and turn both spacers end-for-end to reverse
    the slope. Slide to both blind ends. Fit one M3 × 16 from above
    through each low foot into the corresponding smooth socket.
-5. Facing the bridge, **Left** slopes to M8 and **Right** slopes to the
+5. Facing the bridge, **Left** slopes to the service ports and **Right** slopes to the
    antennas. Keep the P105 junction box outboard in all three positions.
 6. Slide the empty frame over both upper dovetails. Fit one recessed
    **M3 × 16 into the top of each spacer**. [Inspect the frame locks](view/MarikoNode-73.html#FrameLocks).
    Fit the two edge rails to the panel, slide them onto the frame together
-   and secure with two M3 × 12 side screws. See the [P105 guide](p105.md).
+   and secure with two M3 × 16 side screws. See the [P105 guide](p105.md).
 
 ![Recessed screws between frame and spacers](images/compact-frame-locks.png)
 
@@ -371,10 +451,10 @@ sample are open. Only the full parts have travel stops.
 Support the assembly and disconnect the solar lead first. Free the cable
 from its route or disconnect an external plug so it cannot pull on the seal.
 
-- **Panel only** — undo both M3 × 12 side screws. Slide the panel and rails
+- **Panel only** — undo both M3 × 16 side screws. Slide the panel and rails
   out together, leaving the frame on its supports.
-- **Whole solar assembly** — remove the M3 × 18 from the centre of each
-  upper shoe. Leave both lower M3 × 18 screws in place. Slide the carrier,
+- **Whole solar assembly** — remove the M3 × 16 from the centre of each
+  upper shoe. Leave both lower M3 × 16 screws in place. Slide the carrier,
   supports, frame and panel 150 mm away from the bridge as a unit.
   Both shoes stay on the enclosure. [See removal](view/MarikoNode-73.html#Remove).
 
@@ -384,7 +464,7 @@ The upper assembly is a prototype. Retention, bolt preload, cyclic loads,
 the actual supporting structure and the seal need physical checks. See
 [the load study](strength.md) before assessing a site.
 
-![Side slope towards M8](images/compact-side.png)
+![Side slope towards service ports](images/compact-side.png)
 
 | Panel tilt | A1 mini project | Mesh |
 | --- | --- | --- |
@@ -397,10 +477,10 @@ the actual supporting structure and the seal need physical checks. See
 
 ## Base options
 
-The standard base leaves all three spare membrane pads solid. The four-entry
-version needs membranes in all four holes.
+The standard base leaves all three spare pads solid. The four-entry
+version needs cables in all four glands or sealed blanks.
 
-| Membrane openings | LoRa and Wi-Fi | LoRa only |
+| PG7 openings | LoRa and Wi-Fi | LoRa only |
 | --- | --- | --- |
 | Solar only | [3MF](print/compact.3mf) · [STL](stl/compact/compact.stl) | [3MF](print/compact-lora.3mf) · [STL](stl/compact/compact-lora.stl) |
 | All four | [3MF](print/compact-four.3mf) · [STL](stl/compact/compact-four.stl) | [3MF](print/compact-lora-four.3mf) · [STL](stl/compact/compact-lora-four.stl) |

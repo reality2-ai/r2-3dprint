@@ -16,6 +16,7 @@ SRC = b.ROOT/'src/rak_cage.scad'
 STL = b.ROOT/'stl/rak-cage.stl'
 SEATS = [*b.corners(34.315,37),*b.corners(9,59.315)]
 BOX_Z = 20
+HEAD_SEAT = BOX_Z - 10
 PROJECTION = 44.65  # Example only. The actual floor modification is not in RAK's STEP.
 
 
@@ -26,10 +27,10 @@ def rounded(width,length,r,z0,z1):
 
 
 def screw():
-    # M3 x 12 with the bearing face 6 mm below the box floor.
+    # M3 x 16, through 10 mm of plastic, 2.6 mm setback, 3.4 mm nominal thread.
     socket = tm.creation.cylinder(radius=1.25/np.cos(np.pi/6),height=2,sections=6)
-    head = tm.boolean.difference([b.cylinder(5.5,11,14),c.shift(socket,11.5)])
-    return tm.boolean.union([head,b.cylinder(3,14,26)])
+    head = tm.boolean.difference([b.cylinder(5.5,HEAD_SEAT-3,HEAD_SEAT),c.shift(socket,HEAD_SEAT-2.5)])
+    return tm.boolean.union([head,b.cylinder(3,HEAD_SEAT,HEAD_SEAT+16)])
 
 
 def check(cage, vendor=None):
@@ -41,8 +42,8 @@ def check(cage, vendor=None):
     parts['welded-plate'] = tm.load_mesh(b.stl_path(b.STL, 'welded-plate'))
     clamp.check(parts, bases=('base',))
     pin = c.keeper_pin()
-    for obstacle in (pin,*c.keeper_lock(),b.end_axis(b.cylinder(6.5,-81,219),-82,c.LOCK_Z)):
-        b.clear(cage,obstacle,'keeper and padlock')
+    for obstacle in (pin,*c.keeper_lock(),*c.split_pin_access(),b.end_axis(b.cylinder(6.5,-81,219),-82,c.LOCK_Z)):
+        b.clear(cage,obstacle,'keeper and retainer clearance')
     b.blocked(c.shift(cage,1),pin,'keeper retained')
     for side in (-1,1):
         b.filled(cage,b.box([17,14,24],[-60.5,61*side,12]),'keeper root')
@@ -53,11 +54,13 @@ def check(cage, vendor=None):
     for side in (-1,1):
         b.clear(cage,b.end_axis(b.cylinder(24,75,135),25,BOX_Z+18,side),'end connector')
     bolt = screw()
+    np.testing.assert_allclose(bolt.bounds[1,2]-BOX_Z,6,atol=.001)
     for x,y in SEATS:
         b.clear(cage,c.advance(bolt,x,y),'installed M3')
-        b.clear(cage,b.cylinder(7.8,-50,13.99,x,y),'driver')
-        b.clear(cage,b.cylinder(3.55,14,21,x,y),'shank')
-        b.filled(cage,c.advance(c.annulus(18.9,8.1,14.5,20),x,y),'load pad')
+        b.clear(cage,b.cylinder(7.8,-50,HEAD_SEAT-.01,x,y),'driver')
+        b.clear(cage,b.cylinder(3.55,HEAD_SEAT,21,x,y),'shank')
+        b.filled(cage,c.advance(c.annulus(18.9,4,HEAD_SEAT+.41,20),x,y),'load pad')
+        b.blocked(cage,c.advance(bolt,x,y,.5),'head seated on pad')
     print('Passed eight M3 seats, open lid, end fittings and 80 mm radar path.')
     if vendor:
         check_vendor(cage, bolt, vendor)

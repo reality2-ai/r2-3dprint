@@ -41,8 +41,13 @@ def fitted_nut(mesh, h):
     return spin(mesh, (h - .1 - 6.38) / 1.5)
 
 
+def plate_nut(mesh):
+    # Top of head at 54.4, plate face at 8. Same 5 mm nut as the clamp.
+    return c.shift(spin(fitted_nut(mesh, 41.4), .5, (1, 0, 0)), 13)
+
+
 def preview_parts():
-    """The 14 kit meshes in plate coordinates, with the nuts seated."""
+    """The 18 split kit meshes in plate coordinates, with the nuts seated."""
     parts = {k: tm.load_mesh(OUTPUT / (k + '.stl')) for k in PARTS}
     yield 'Plate_Centre', parts['centre'], '236d68'
     for side, x in enumerate((-37, 37)):
@@ -54,18 +59,21 @@ def preview_parts():
             stud = spin(parts['stud'], .5, (1, 0, 0))
             nut = spin(fitted_nut(parts['nut'], 14.6), .5, (1, 0, 0))
             yield f'Studs_{index}', c.advance(stud, x, y, 54.4), 'a6b6c3'
+            yield f'Jam_{index}', c.advance(plate_nut(parts['nut']), x, y), 'd55b3d'
             yield f'Nuts_{index}', c.advance(nut, x, y, 39.8), 'e5a02e'
     flat = spin(parts['pin'], .5, (0, 1, 0))
     yield 'Pin_Keeper', c.advance(spin(flat, .25, (1, 0, 0)), -4, -20.8, 29.8), 'c47b36'
 
 
 def socket_section():
-    """Cut the printed trial pair along the bolt axis, centred on the ridge."""
+    """Cut the printed trial joint along the bolt axis, through the screw-in end."""
     sample = tm.load_mesh(OUTPUT / 'check.stl')
     bolt = c.shift(spin(tm.load_mesh(OUTPUT / 'stud.stl'), .5, (1, 0, 0)), 54.4)
-    window = b.box([16, 8, 14], [0, 4, 5])
+    nut = plate_nut(tm.load_mesh(OUTPUT / 'nut.stl'))
+    window = b.box([22, 10, 18], [0, 5, 7])
     for name, mesh, tint in [('Plate_Socket', sample, '236d68'),
-                             ('Studs_Key', bolt, 'a6b6c3')]:
+                             ('Jam_Plate', nut, 'd55b3d'),
+                             ('Studs_Thread', bolt, 'a6b6c3')]:
         section = tm.boolean.intersection([mesh, window])
         # Convert plate depth to horizontal and show the cut face towards -Y.
         section.apply_transform([[0, 0, 1, -6], [0, 1, 0, 0],
@@ -75,8 +83,11 @@ def socket_section():
 
 def check_projects(pieces):
     """Check the actual Bambu plate meshes, including the internal threads."""
-    for name, counts in [('trial', dict(stud=1, nut=1, check=1)),
-                         ('kit', dict(centre=1, end=2, stud=4, nut=4, strip=2, pin=1))]:
+    trial = dict(stud=1, nut=2, check=1)
+    kit = dict(stud=4, nut=8, strip=2, pin=1)
+    for name, counts in [('trial', trial), ('h2s/thread-trial', trial),
+                         ('kit', dict(kit, centre=1, end=2)),
+                         ('h2s/bracket-16', dict(kit, plate=1))]:
         with ZipFile(b.ROOT / 'print/bracket-fit' / (name + '.3mf')) as project:
             model = ElementTree.fromstring(project.read('3D/Objects/object_1.model'))
         vertices = [[v.attrib[k] for k in 'xyz'] for v in model.iterfind('.//{*}vertex')]
@@ -91,9 +102,12 @@ def check_projects(pieces):
                 if body.faces.shape != source.faces.shape or not body.is_volume:
                     continue
                 # Each copy was translated onto the plate in its STL orientation.
-                tree = cKDTree(source.vertices - source.bounds.mean(0))
-                errors, indices = tree.query(body.vertices - body.bounds.mean(0))
-                if errors.max() < .0001 and len(np.unique(indices)) == len(source.vertices):
+                # A pair of vertices at a thread runout can round to the
+                # same nearest neighbour in the 3MF. Check both directions.
+                reference = source.vertices - source.bounds.mean(0)
+                actual = body.vertices - body.bounds.mean(0)
+                if (reference.shape == actual.shape and cKDTree(reference).query(actual)[0].max() < .0001
+                        and cKDTree(actual).query(reference)[0].max() < .0001):
                     found[key] += 1
                     break
             else:
@@ -114,21 +128,13 @@ def check(directory):
         check_projects(pieces)
 
     stud = pieces['stud']
-    # The wider, last-printed face receives the key.
+    # Spin the bolt out through the plate on its smaller 1.25 mm helix.
     sample = c.shift(spin(pieces['check'], .5, (1, 0, 0)), 54.4)
-    b.clear(stud, sample, 'trial socket')
-    # The ridge clears the groove at rest but cannot escape a rigid mouth.
-    # This checks geometric capture, not the force needed to flex the arms.
-    b.clear(stud, c.shift(sample, .2), 'seated axial clearance')
-    for dz in (1, 2, 3, 4):
-        contact = tm.boolean.intersection([stud, c.shift(sample, dz)])
-        patches = sorted(contact.split(), key=lambda p: p.centroid[0])
-        if len(patches) != 2:
-            raise ValueError('The ridge should engage only the two flexible walls')
-        for side, patch in zip((-1, 1), patches):
-            np.testing.assert_allclose(sorted(side * patch.bounds[:, 0]),
-                                       [3, 3.3], atol=.001)
-    # The raised corners must pass through the nut even before it threads on.
+    for travel in np.linspace(0, 7.8125, 51):
+        moved = c.shift(spin(stud, -travel / 1.25), -travel)
+        b.clear(moved, sample, 'plate thread travel')
+    b.blocked(stud, c.shift(sample, -.2), 'shoulder stop')
+    b.blocked(stud, c.shift(sample, .625), 'plate thread retention')
     tip = stud.vertices[stud.vertices[:, 2] > 46.41, :2]
     bore = np.linalg.norm(pieces['nut'].vertices[:, :2], axis=1).min()
     assert np.linalg.norm(tip, axis=1).max() + .4 < bore
@@ -138,7 +144,7 @@ def check(directory):
             nut = c.shift(fitted_nut(pieces['nut'], h), h)
             b.clear(stud, nut, 'thread engagement')
         b.blocked(stud, spin(nut, .5), 'thread retention')
-    print('Trial snap fit, nut passage and matched thread travel passed.')
+    print('Plate thread, nut passage and matched thread travel passed.')
 
     # Transform plate coordinates to the case frame, with the case seated.
     def mounted(m, x=0, y=0, z=0):
@@ -155,10 +161,10 @@ def check(directory):
     np.testing.assert_allclose(plate.bounds, mounted(pieces['plate']).bounds, atol=.001)
     flat = spin(pieces['pin'], .5, (0, 1, 0))
     pin = mounted(spin(flat, .25, (1, 0, 0)), -4, -20.8, 29.8)
-    for path in (b.COMPACT_STL / 'compact.stl', b.STL / 'rak-cage.stl'):
+    for path in (b.COMPACT_STL / 'r16/base.stl', b.COMPACT_STL / 'compact.stl', b.STL / 'rak-cage.stl'):
         case = tm.load_mesh(path)
         check_holder(case, pieces, mounted, plate, pin)
-        print(f'{path.stem}: both plates, keyed studs, strips, nuts, pin and travel passed.')
+        print(f'{path.stem}: both plates, screw-in studs, strips, nuts, pin and travel passed.')
 
 
 def check_holder(case, pieces, mounted, plate, pin):
@@ -173,9 +179,14 @@ def check_holder(case, pieces, mounted, plate, pin):
         b.blocked(case, c.advance(strip, .2), 'pressure contact')
         for row in (-10, 19):
             bolt = mounted(spin(stud, .5, (1, 0, 0)), column, row, 54.4)
+            jam = mounted(plate_nut(pieces['nut']), column, row)
+            for obstacle in (bolt, strip, case, pin):
+                b.clear(jam, obstacle, 'seated plate nut')
             for back in (plate, mounted(pieces['plate'])):
-                b.clear(back, bolt, 'ridge seated')
-                b.blocked(back, c.advance(bolt, 2), 'ridge retained')
+                b.clear(back, jam, 'nut at plate face')
+                b.blocked(back, c.advance(jam, -.1), 'nut bearing')
+                b.clear(back, bolt, 'shoulder seated')
+                b.blocked(back, c.advance(bolt, .625), 'thread retained')
             for obstacle in (strip, pin, case):
                 b.clear(obstacle, bolt, 'stud seated')
             b.blocked(case, c.advance(bolt, -.2), 'head contact')
@@ -183,10 +194,11 @@ def check_holder(case, pieces, mounted, plate, pin):
                 h = 14.6 + gap
                 nut = fitted_nut(pieces['nut'], h)
                 fitted = mounted(spin(nut, .5, (1, 0, 0)), column, row, 54.4 - h)
-                for obstacle in (case, pin, c.advance(strip, -gap)):
+                for obstacle in (jam, case, pin, c.advance(strip, -gap)):
                     b.clear(obstacle, fitted, 'nut clearance')
             for dz in (0, 5, 15, 30, 45, 65):
                 moving = c.advance(case, -clamp.TAKEUP, z=dz)
+                b.clear(moving, jam, 'slide past plate nut')
                 b.clear(moving, bolt, 'slide past head')
                 b.clear(moving, c.advance(strip, -clamp.RELEASE), 'slide past strip')
 

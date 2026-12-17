@@ -9,7 +9,8 @@ with `rak-angle.stl` alongside it and select `mounted`, `section` or
 with simplified hardware and box geometry.
 
 The A1 mini project uses a 0.4 mm nozzle, 0.28 mm layers, generic PETG,
-four walls, 20% gyroid and no supports. The slice estimates 65 g and 2 h 21 min.
+four walls, 20% gyroid and no supports. The slice estimates 65 g and 2 h 20 min.
+The H2S ASA project estimates 60 g and 3 h 13 min without supports.
 
 ## Fit the existing radar and box
 
@@ -22,7 +23,7 @@ four walls, 20% gyroid and no supports. The slice estimates 65 g and 2 h 21 min.
    wall, lower the threaded neck through the centred Ø49 mm hole.
 3. Rest the flat underside of the hex on the shelf. The 18.5 mm hex height
    sets the nominal gap between box and shelf. The centred box clears the
-   wall by 5 mm. Leave the four small shelf holes unused in this setup.
+   wall by 5 mm. The radar opening is the only hole in the shelf.
 4. Fit the radar nut from below. The 17 mm threaded neck projects 13 mm
    below the 4 mm shelf before any washers. The model assumes a nut 8 mm
    thick and 68 mm across corners. Check actual thread engagement, seating

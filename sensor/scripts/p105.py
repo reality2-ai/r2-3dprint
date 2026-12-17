@@ -106,7 +106,7 @@ def side_pair(profile):
 
 def fasteners():
     # Opposite corners give the screwdriver a straight approach past the antennas.
-    return side_pair(tm.util.concatenate([b.cylinder(2.6,79.5,87),
+    return side_pair(tm.util.concatenate([b.cylinder(2.6,91.5-16,87),
         b.cylinder(3,87,91.5),b.cylinder(5.5,91.5,94.5)]))
 
 
@@ -121,7 +121,7 @@ def cable(angle,heading,solar):
     # Pass over the outer crossbar, with a drip loop at the floor.
     local=[[120,0,-12],[120,0,20],[68.1,0,20]]
     path=tm.transform_points(local,transform(angle,heading))
-    return b.lead([(*solar,0),(*solar,-17),(52,57,-17),(128,25,-17),
+    return b.lead([(*solar,0),(*solar,-30),(*solar,-45),(52,57,-45),(128,25,-25),
                    (128,0,34),*path])
 
 
@@ -130,6 +130,11 @@ def check_plate(plate):
     np.testing.assert_allclose(plate.bounds,[[-84,-87,0],[84,87,14]],atol=.001)
     rails=[rail(s) for s in (-1,1)]
     pins=fasteners()
+    # The 16 mm release screws engage 11.5 mm, leaving 2 mm at the tip.
+    b.clear(plate,side_pair(b.cylinder(2.6,73.51,87)), 'deep side pilots')
+    b.filled(plate,side_pair(b.cylinder(2.6,72.5,73.49)), 'blind pilot ends')
+    b.filled(plate,side_pair(b.cylinder(2,73.55,76.8)).apply_translation([0,0,-2.5]),
+             'web above dovetail')
     skin=rim().apply_translation([0,0,.002])
     vendor=[m for n,m,_ in display_parts() if n in ('Junction','Board','Cells','Skin')]
     # R9C outline +1 mm, datasheet thickness +0.5 mm. Lift just off the seat.

@@ -10,7 +10,7 @@ radar_projection = 44.65; // illustrative distance from case underside to lens t
 side_pad = [34.315,37];
 end_pad = [9,59.315];
 pad_d = 19;
-web = 6;
+web = 10; // M3 x 16 leaves 6 mm above the pad, including the insert setback.
 seat_z = box_floor-web;
 assert(norm(side_pad)-pad_d/2>radar_clearance/2);
 
@@ -73,6 +73,7 @@ module rak_cage() {
             rak_returns();
         }
         rak_mounts() rak_bore();
+        translate([47,0,0]) screw_mark();
     }
 }
 
@@ -100,7 +101,7 @@ module rak_box() {
 module rak_screws() {
     color("Silver") rak_mounts() translate([0,0,seat_z]) {
         translate([0,0,-3]) cylinder(d=5.5,h=3);
-        cylinder(d=3,h=12);
+        cylinder(d=3,h=16);
     }
 }
 if (rak_part=="cage") rak_cage();

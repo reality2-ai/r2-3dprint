@@ -57,7 +57,7 @@ seated position. Any travel to engage a keeper must be added separately.
 | --- | ---: | ---: |
 | Previous 8 mm keeper eye, 50 N | 0.0356 | 3.57 |
 | Revised 14 mm keeper eye, 50 N | 0.0157 | 1.70 |
-| End shoe lip, 40 N uplift | 0.2190 | 2.37 |
+| End shoe lip, 40 N uplift | 0.2265 | 2.44 |
 | Ribbed carrier, 80 N uplift, panel slopes outwards | 0.0438 | 1.04 |
 | Ribbed carrier, 80 N uplift, panel slopes along bridge | 0.3947 | 6.19 |
 | 15° earlier dovetail spacer, 40 N uplift | 0.0125 | 0.70 |
@@ -94,14 +94,14 @@ along the track and then along the screw axis. These loads are assumptions.
 
 | Part | Along track, mm / MPa | Along screw, mm / MPa |
 | --- | ---: | ---: |
-| Upper shoe | 0.0687 / 5.43 | 0.7016 / 7.98 |
+| Upper shoe | 0.0709 / 5.43 | 0.7270 / 7.98 |
 | 35° spacer | 0.0021 / 0.78 | 0.0023 / 1.03 |
 
 The figures give maximum displacement and peak stress in the printed part.
-Shortening the legs by 8 mm kept the 6 mm shelf and 76 mm receiver spacing.
-At 40 N uplift, simulated lip travel fell from 0.2795 to 0.2190 mm and
-the peak stress changed from 2.33 to 2.37 MPa. In the separate axial
-pull trial, travel fell from 1.0680 to 0.7016 mm and peak stress from
+The shoe has 2 mm screw head recesses, a 6 mm shelf and 76 mm receiver spacing.
+At 40 N uplift, simulated lip travel fell from 0.2795 to 0.2265 mm and
+the peak stress changed from 2.33 to 2.44 MPa. In the separate axial
+pull trial, travel fell from 1.0680 to 0.7270 mm and peak stress from
 9.42 to 7.98 MPa. These comparisons use the same 1 mm grid. Inspect the
 key roots and check that the shelf stays clear of the lid during testing.
 The shell comparison above retains the original 190 mm load height.

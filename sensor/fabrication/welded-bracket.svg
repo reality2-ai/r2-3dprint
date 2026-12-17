@@ -12,6 +12,7 @@
     .hole{fill:white;stroke:#17364a;stroke-width:.6}
   </style>
   <circle id="anchor" class="hole" r="4.3"/>
+  <circle id="a2" r="1.25" fill="#147566" stroke="#004941" stroke-width=".35"/>
   <g id="stud">
     <circle r="5" fill="#ffda86" stroke="#90520b" stroke-width=".6"/>
     <path d="M-8 0H8M0-8V8" stroke="#90520b" stroke-width=".5"/>
@@ -34,15 +35,18 @@
   <use xlink:href="#anchor" x="104" y="11"/><use xlink:href="#anchor" x="104" y="61"/>
   <use xlink:href="#anchor" x="164" y="11"/><use xlink:href="#anchor" x="164" y="61"/>
   <use xlink:href="#anchor" x="194" y="11"/><use xlink:href="#anchor" x="194" y="36"/><use xlink:href="#anchor" x="194" y="61"/>
+  <use xlink:href="#a2" x="88" y="16"/><use xlink:href="#a2" x="119" y="16"/>
+  <use xlink:href="#a2" x="88" y="67"/><use xlink:href="#a2" x="119" y="67"/>
   <use xlink:href="#stud" x="67" y="26"/><use xlink:href="#stud" x="141" y="26"/>
   <use xlink:href="#stud" x="67" y="55"/><use xlink:href="#stud" x="141" y="55"/>
 </g>
 <path d="M64 410H100V441" class="line"/>
 <text x="68" y="435" class="dim">0</text>
 <text x="412" y="295" text-anchor="middle" class="dim">74 × 29</text>
-<text x="118" y="438" style="font-weight:bold;fill:#90520b">4 weld centres   ·   X 67, 141   /   Y 26, 55   ·   Leave solid</text>
-<text x="64" y="473">10 × Ø8.6 through   ·   X 14, 44, 104, 164, 194 at Y 11 and 61</text>
-<text x="64" y="500">2 × Ø8.6 through   ·   X 14, 194 at Y 36. Datum at lower left.</text>
+<text x="118" y="433" style="font-weight:bold;fill:#90520b">4 weld centres   ·   X 67, 141   /   Y 26, 55   ·   Leave solid</text>
+<text x="64" y="460">10 × Ø8.6 through   ·   X 14, 44, 104, 164, 194 at Y 11 and 61</text>
+<text x="64" y="485">2 × Ø8.6 through   ·   X 14, 194 at Y 36. Datum at lower left.</text>
+<text x="64" y="510" style="font-size:16px;font-weight:bold;fill:#096b61">A2 · 4 × Ø2.5 drill and tap M3 × 0.5 through · X 88, 119 at Y 16 and 67</text>
 <text x="791" y="165" class="cap">STRIPS   /   2 × 28 × 54 × 3</text>
 <g transform="translate(812 410) scale(4 -4)">
   <rect width="28" height="54" class="metal"/>
@@ -72,5 +76,5 @@
 <text x="600" y="707">From wall outwards, the fitted order is plate,</text>
 <text x="600" y="735">nut, strip, case lip and bolt head.</text>
 <text x="64" y="799">Confirm grade, finish, tolerances, retention and site loads before use.</text>
-<text x="1124" y="799" text-anchor="end" class="cap">73   /   BRACKET   /   A</text>
+<text x="1124" y="799" text-anchor="end" class="cap">73   /   BRACKET   /   B</text>
 </svg>
