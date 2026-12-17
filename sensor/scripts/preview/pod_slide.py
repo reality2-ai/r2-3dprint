@@ -18,7 +18,7 @@ CAP = FACE-3.3
 EAR = 3.2
 SEAT = p.PCB_SEAT
 FAST = (-18.3,18.3)
-STL = b.COMPACT_STL/'r16'
+STL = b.STL/'a2-pod'
 NAMES = ("a2-slide-body","a2-slide-cap","a2-slide-key")
 
 
@@ -152,6 +152,7 @@ def extras():
 
 
 def build_prints():
+    STL.mkdir(parents=True, exist_ok=True)
     import h2s
     with TemporaryDirectory(dir=Path.home()) as tmp:
         d=Path(tmp)

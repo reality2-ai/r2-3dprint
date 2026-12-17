@@ -1,17 +1,20 @@
 # MarikoNode · Bridge sensor enclosure
 
-[Mechanical bill of materials](bom.md) · [R16 service ports and assembly checks](r16.md) · [Earlier M8 batch calculator](MarikoNode-73-BOM.xlsx)
+[Mechanical bill of materials](bom.md) · [R16 service ports and assembly checks](r16.md)
 
 For the 73 mm case, P105 solar mount and RAK holders, see the
 [H2S ASA print guide and fit plate](print/h2s/README.md).
 
+The [pre-cleanup archive](https://github.com/reality2-ai/r2-3dprint/tree/sensor-pre-cleanup-20261217/sensor) preserves the older compact M8 projects, batch calculator and split solar entry.
+
 Choose the STL folder for your radar. Both case folders include the
 matching lid, Mariko tree inlay and root-fit sample.
 
-- [Compact, 73 mm](stl/compact/r16/) for B16E2 and the intact SEN0676. Use the [shared compact lid](stl/compact/compact-lid.stl).
+- [Compact, 73 mm](stl/compact/r16/) for B16E2 and the intact SEN0676. Use the [shared compact lid](stl/compact/r16/compact-lid.stl).
 - [Tall, 91.1 mm](stl/tall/) for the bare radar board and integral lens.
 - [Shared references](stl/shared/) for the metal plates and gasket.
-- [Printable bracket](stl/bracket-fit/) for the bench fit test.
+- [Printable bracket](stl/bracket-fit/) for the bench fit test. Print **two** [clamp plates](stl/bracket-fit/clamp-plate.stl) and **one** [full backplate](stl/bracket-fit/plate.stl) on the H2S.
+- [STL checklist](stl/) for the split A1 mini backplate, A2 pod and solar mount. For steel, cut two [pressure strips](fabrication/pressure-strip.dxf).
 
 For an existing **RAK Unify solar box**, print the [removable holder](rak-cage.md)
 and keep the same steel mount. [View the RAK assembly](view/MarikoNode-73.html#RAK).

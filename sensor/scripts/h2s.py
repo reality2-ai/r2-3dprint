@@ -34,7 +34,7 @@ TRIALS = {
     'joint-deck': (131, 133),
     'joint-foot': (131, 86),
     'seat-test': (226, 142),
-    'port-test': (202, 217),
+    'port-test': (183, 222),
     'antenna-test': (260, 217),
     'gland-test': (226, 63),
 }
@@ -72,8 +72,6 @@ def settings(profiles, part):
     base = part in (
         'compact',
         'compact-four',
-        'compact-lora',
-        'compact-lora-four',
         'compact-track-test',
         'rak-cage',
     )
@@ -115,7 +113,7 @@ def settings(profiles, part):
 
 def on_bed(model):
     mesh = tm.load_mesh(model)
-    assert mesh.is_volume and mesh.body_count == (2 if model.stem == 'solar-clip-pair' else 1)
+    assert mesh.is_volume and mesh.body_count == 1
     if model.stem == 'compact-p105-rail':
         mesh.apply_transform(tm.transformations.rotation_matrix(-np.pi / 4, [0, 0, 1]))
     mesh.apply_translation([170, 160, mesh.extents[2] / 2] - mesh.bounds.mean(axis=0))
@@ -130,6 +128,13 @@ def layout(folder, name):
     else:
         model = folder / (name + '.stl')
         yield model, on_bed(model)
+
+
+def project_path(name):
+    # Keep the service-end sample and both R16 bases together.
+    if name in {compact.FILES[key] for key in (*compact.BASES, 'port-test')}:
+        return OUT / 'r16' / (name + '.3mf')
+    return OUT / (name + '.3mf')
 
 
 def write_project(work, profiles, mesh, name, check_only):
@@ -148,7 +153,7 @@ def write_project(work, profiles, mesh, name, check_only):
         str(work),
     ]
     if check_only:
-        shutil.copyfile(OUT / (name + '.3mf'), work / (name + '.3mf'))
+        shutil.copyfile(project_path(name), work / (name + '.3mf'))
     else:
         for obj in settings(profiles, name):
             (work / (obj['type'] + '.json')).write_text(json.dumps(obj))
@@ -175,7 +180,10 @@ def write_project(work, profiles, mesh, name, check_only):
 
 def geometry(folder):
     """Override only the ASA webs. Use the same gauges as the original compact assembly."""
-    for model in COMPACT_STL.glob('*.stl'):
+    for key, name in compact.FILES.items():
+        shutil.copyfile(compact.compact_path(key), folder / (name + '.stl'))
+    for model in [*(COMPACT_STL / 'solar').glob('compact-p105-*.stl'),
+                  *(COMPACT_STL / 'r16').glob('logo-*.stl')]:
         shutil.copyfile(model, folder / model.name)
     for part in compact.ASA_PARTS:
         subprocess.run(
@@ -234,7 +242,7 @@ def extrusions(gcode, start_z, end_z):
 
 def check_logo_paths(gcode):
     """Measure open gaps under bridge strokes across the 0.8 mm tree recess."""
-    mesh = on_bed(COMPACT_STL / 'compact-lid.stl')
+    mesh = on_bed(compact.compact_path('lid'))
     solid = md.Manifold(
         md.Mesh64(np.ascontiguousarray(mesh.vertices), np.ascontiguousarray(mesh.faces, dtype=np.uint64))
     )
@@ -386,14 +394,18 @@ def release(mesh, work, profiles, check_only=False):
             verify(OUT / Path(filename).with_suffix('.3mf'), ASA_STL, profiles)
         for filename, data in presets.items():
             assert json.loads((OUT / filename).read_text()) == json.loads(data), filename
-        assert {p.name for p in projects} == {p.name for p in OUT.glob('*.3mf')}
+        expected = {project_path(p.stem) for p in projects}
+        assert {p for p in expected if p.parent == OUT} == set(OUT.glob('*.3mf'))
+        assert all(p.is_file() for p in expected)
         return
     OUT.mkdir(parents=True, exist_ok=True)
     ASA_STL.mkdir(parents=True, exist_ok=True)
     for filename in reinforced:
         shutil.copyfile(mesh / filename, ASA_STL / filename)
     for project in projects:
-        shutil.copyfile(project, OUT / project.name)
+        dest = project_path(project.stem)
+        dest.parent.mkdir(exist_ok=True)
+        shutil.copyfile(project, dest)
     for filename, data in presets.items():
         (OUT / filename).write_text(data)
     with (OUT / 'estimates.csv').open('w', newline='') as f:

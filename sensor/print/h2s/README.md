@@ -1,6 +1,6 @@
 # MarikoNode 73 mm · Bambu Lab H2S · ASA
 
-**Current B16E2 R16 case** · [Test the side ports](r16/compact-port-test.3mf) first. Use the [single solar entry base](r16/compact.3mf) or [four open entries](r16/compact-four.3mf) and the shared lid. See [assembly checks](../../r16.md). The fit plate below includes the earlier M8 sample.
+**Current B16E2 R16 case** · [Test the side ports](r16/compact-port-test.3mf) first. Use the [single solar entry base](r16/compact.3mf) or [four open entries](r16/compact-four.3mf) and the shared lid. See [assembly checks](../../r16.md). The fit plate includes the current USB-C and A2 socket sample.
 
 ## Two-colour lid in one print
 
@@ -24,10 +24,10 @@ To regenerate, run `python3 sensor/scripts/colour_lid.py` from the repository
 root with OpenSCAD and the Bambu Studio Flatpak installed. Use `--check-only`
 to re-slice the existing project and check the tool sequence.
 
-## Earlier M8 base and shared accessories
+## R16 fit samples and shared accessories
 
 **Start with [fit-plate.3mf](fit-plate.3mf)** before printing the case. The nine
-samples together take about 54 g and 3 h 41 min. Keep the actual connectors,
+samples together take about 55 g and 3 h 45 min. Keep the actual connectors,
 radar, M3 screws and a tap handy. These are bench prototypes.
 
 ## Set up the first print
@@ -53,7 +53,7 @@ radar, M3 screws and a tap handy. These are bench prototypes.
 | All four processes | 0.20 mm layers, 5 Arachne walls, 6 bottom layers, 25% gyroid, supports off |
 | Mariko Parts | 6 top layers, 8 mm outer brim, 0.15 mm gap |
 | Mariko Lid | Same as Parts with bridges at 154° and 30 mm/s |
-| Mariko Track | 90 top layers for solid bolt stops on the four bases, track sample and RAK cage |
+| Mariko Track | 90 top layers for solid bolt stops on both bases, track sample and RAK cage |
 | Mariko Inlay | 6 top layers, no brim |
 
 ## Check the fits
@@ -63,7 +63,7 @@ radar, M3 screws and a tap handy. These are bench prototypes.
   Compare Ø12.4 and Ø13.2 mm. Check the washer outside and full locknut
   engagement inside on the 2 mm seat. Confirm the cable is round and
   3–6.5 mm in diameter. Leak-test with the real cable before fitting electronics.
-- **Connectors and radar** — seat the M8 and antenna hexes, screw the mating
+- **Connectors and radar** — check the USB-C and A2 flats, seat the antenna hexes, fit the mating
   plugs fully home and try the intact SEN0676 with its gasket and locknut.
 - **Lower slide** — tap the receiver's blind Ø2.65 mm pilot M3. Check the
   key slides in, locks with an M3 × 16 and releases without force.
@@ -88,13 +88,13 @@ Use the shoes with two head recesses and the frame marked M3x16.
 For the RAK cage marked M3x16, use eight M3 × 16 from below and check
 the actual inserts. The separate angle bracket uses different hardware.
 
-The single-entry, dual-antenna case with a 25° mount totals **about 772 g and
-42 h 31 min** for ten separate prints. This excludes samples, logo, hardware
+The single-entry, dual-antenna case with a 25° mount totals **about 770 g and
+42 h 28 min** for ten separate prints. This excludes samples, logo, hardware
 and failed prints. See [individual estimates](estimates.csv).
 
 | Qty | Project | Notes |
 | ---: | --- | --- |
-| 1 | [Standard base](compact.3mf) | LoRa and Wi-Fi. Fit one HP0720 for solar and leave the spare pads solid. |
+| 1 | [Standard base](r16/compact.3mf) | LoRa and Wi-Fi. Fit one HP0720 for solar and leave the spare pads solid. |
 | 1 | [Lid](compact-lid.3mf) | Logo face down. Use the 9.2 mm lid that keeps the case 73 mm tall. |
 | 2 | [End shoe](compact-shoe.3mf) | Turn the second shoe 180° during assembly. |
 | 1 | [Carrier](compact-carrier.3mf) | Ribs up. Leave the lock sockets smooth. |
@@ -102,9 +102,8 @@ and failed prints. See [individual estimates](estimates.csv).
 | 1 | [P105 frame](compact-p105-frame.3mf) | Slide onto both spacers and retain with two M3 × 16 screws. |
 | 2 | [Edge rail](compact-p105-rail.3mf) | The long rail fits straight across the H2S bed with a brim. |
 
-Choose just one base. [Dual antenna with four entries](compact-four.3mf),
-[LoRa with one entry](compact-lora.3mf) and [LoRa with four entries](compact-lora-four.3mf)
-are alternatives. The single-entry bases leave three spare positions solid. Seal all unused openings on four-entry bases with blanking plugs.
+Choose just one base. The standard base leaves three spare positions solid.
+For the [four-entry base](r16/compact-four.3mf), seal all unused openings with blanking plugs.
 
 For a contrasting tree, try the [root sample](logo-root-fit.3mf) before
 printing the [inlay](logo-inlay.3mf) on a separate spool. Point the roots
@@ -133,7 +132,7 @@ not reassessed the revised parts.
   clear. Check for uniform compression. Spray-test with dry paper inside
   before installing electronics. Use the actual glands, fittings and cables.
 
-Bambu Studio 2.9.2.62 completed all 26 slices with no plate warnings. The
+Bambu Studio reported no plate warnings for the R16 bases, service sample or fit plate. The
 command-line log included graphics preview errors, some internal infill
 diagnostics and a T65535 message at the stock H2S unload sequence. Check
 Preview on your installation. The projects contain no pre-sliced G-code.

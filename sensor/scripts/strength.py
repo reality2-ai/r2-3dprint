@@ -278,10 +278,10 @@ if __name__=='__main__':
     ANGLE = np.deg2rad(args.angle)
     folder = Path(__file__).resolve().parents[1]/'stl/compact'
     if args.part in ('shoe','carrier'):
-        filename = folder/f'compact-{args.part}.stl'
+        filename = folder/'solar'/f'compact-{args.part}.stl'
     elif args.part=='beam':
-        filename = folder/('compact-beam'+('' if args.angle==25 else '-'+str(args.angle))+'.stl')
+        filename = folder/'solar'/('compact-beam'+('' if args.angle==25 else '-'+str(args.angle))+'.stl')
     else:
-        filename = args.shell or folder/'compact.stl'
+        filename = args.shell or folder/'r16/base.stl'
     with threadpool_limits(limits=1):
         solve(filename,args.step,args.young,args.output,args.part,ANGLE)

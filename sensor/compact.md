@@ -6,7 +6,8 @@
 
 Start with the [H2S port sample](print/h2s/r16/compact-port-test.3mf).
 Use the [single solar entry base](print/h2s/r16/compact.3mf) or [four open entries](print/h2s/r16/compact-four.3mf).
-The [new STLs](stl/compact/r16) replace the service base and sample below.
+See the [STL checklist](stl/) for the case, solar mount, pod and bench bracket.
+Print two identical [clamp plates](stl/bracket-fit/clamp-plate.stl) for the bench bracket.
 The lid, slides and panel carrier are shared. For the ordered B16E2 use the [Phoenix solar harness](r16.md#solar-through-the-floor).
 
 For a flush logo, the [two-colour H2S lid](print/h2s/r16/compact-lid-two-colour.3mf)
@@ -20,18 +21,18 @@ prints the tree first with one change to the lid colour. See the
 ![Recessed heartbeat and four mounting lugs](images/compact-a2.png)
 ![A2 PCB retained on rails inside the ASA sleeve](images/compact-a2-open.png)
 
-### Earlier M8 service build
+### Fasteners and print projects
 
-[Print and hardware quantities](bom.md) and [batch calculator](MarikoNode-73-BOM.xlsx)
+[Print and hardware quantities](bom.md)
 
 Use **M3 × 10** for the eight lid screws and allow four more for the PCB.
 Check screw head clearance on the populated board. Use **M3 × 16** for
 all ten solar fasteners. Keep the longer screws away from the lid.
 
-**Bambu Lab H2S** — [ASA print guide](print/h2s/README.md) · [Nine fit samples](print/h2s/fit-plate.3mf) · [Standard base](print/h2s/compact.3mf)
+**Bambu Lab H2S** — [ASA print guide](print/h2s/README.md) · [Nine fit samples](print/h2s/fit-plate.3mf) · [Standard base](print/h2s/r16/compact.3mf)
 
 The viewer and H2S projects use [reinforced solar spacers, carrier and joint samples](stl/compact/h2s/).
-The original A1 mini PETG projects and STLs are linked below.
+A1 mini PETG projects for shared parts are linked below.
 
 [Open the 3D viewer](view/MarikoNode-73.html) · [Structural tests](strength.md) · [Inspect the wiring](view/MarikoNode-73.html#Access) · [See the radar seat](view/MarikoNode-73.html#Socket) · [Download the assembly](view/MarikoNode-73.glb)
 
@@ -155,7 +156,7 @@ through the gland to J18. Open spare entries only when needed.
 
 > **B16E1 solar wiring** — Use **J18** for one Voltaic P105 or P110
 > with a W045 lead. **Never connect the panel to J1.** J1 is reserved
-> for the original 5 V lid. The viewer's J1 route is legacy lid routing only.
+> for the original 5 V lid.
 
 [Standard floor](view/MarikoNode-73.html#Lens) · [PG7 detail](view/MarikoNode-73.html#PG7) · [Four entries](view/MarikoNode-73.html#Entries) · [R16 wiring to J18](view/MarikoNode-73.html#Wiring)
 
@@ -189,7 +190,7 @@ the fitting. Keep any moulded plug outside on a sealed extension.
 **Test the actual fitting before printing the case.** The PG7 dimensions are
 provisional. Jaycar does not specify a panel cutout or thread length.
 Print the [H2S ASA](print/h2s/compact-gland-test.3mf) or
-[A1 mini PETG](print/compact-gland-test.3mf) [test strip](stl/compact/compact-gland-test.stl).
+[A1 mini PETG](print/compact-gland-test.3mf) [test strip](stl/compact/fit-tests/compact-gland-test.stl).
 Start with the middle Ø12.8 mm hole. The others are Ø12.4 and Ø13.2 mm.
 Each reproduces the Ø25 mm inside recess and 2 mm floor seat. Check the
 barrel slips through, the outside washer covers the hole and the inside
@@ -226,26 +227,10 @@ The W045 leads run up the board edge to the fixed J18 screw terminal.
 ![Solar harness to J18](images/compact-wiring.png)
 ![R16 board with cover and battery removed](images/compact-access.png)
 
-### Legacy M8 installation
-
-The M8 and both antenna centres remain 49.5 mm above the floor, **7.2 mm above the PCB top**.
-The orange stubs show 10 mm of M8 lead and 12 mm of each antenna lead.
-The nominal M8 barrel ends 11.8 mm from the pack. Check that the leads can turn
-alongside it before securing the battery. The CAD checks allow an
-8 mm diameter cable exit, an 18 mm nut recess and 24 mm clearance for each external coupling.
-Check the actual cable bends, connector bodies and tool access on the bench.
-
-1. Fit the intact radar through the floor from inside. Retain it from below.
-   Bring its wire up beside the board before seating the PCB.
-2. Seat the PCB on the four posts **before fitting the M8 and antenna
-   sockets**. Their barrels extend about 3.5 mm over the board edges.
-3. Feed the leads from outside. Fit the seals and nuts from the open top
-   and attach the leads. Keep them clear of the gasket. Remove the sockets
-   before lifting the board straight out.
-4. Fit the battery last. The B14/B16 mounting pattern remains 75 × 97 mm
-   with the PCB underside at 40.7 mm. The illustrated B16 pack and tape leave
-   5 mm under the lid. **Leave that holder off for B14 tests** because it
-   overlaps J6. Check the populated board and wiring before closing the lid.
+Seat the PCB before fitting the antennas. Remove the antenna hardware
+before lifting the board. Fit the battery last and check the populated
+board and wire bends before closing the lid. Keep the illustrated B16
+holder off B14 test boards because it overlaps J6.
 
 ![Section through the closed case and projecting factory radar](images/compact-section.png)
 
@@ -256,9 +241,7 @@ Inspect the [R16 USB-C and A2 sockets](view/MarikoNode-73.html#Ports) or the
 
 ![USB-C and vibration sockets under the rim](images/compact-service.png)
 
-### Legacy M8 and antenna pockets
-
-![M8 seat and coupling clearance under the rim](images/compact-m8.png)
+### Antenna pockets
 
 ![LoRa and Wi-Fi seats under the rim](images/compact-antennas.png)
 
@@ -268,30 +251,25 @@ shallow cut under the rim lets a 24 mm coupling reach the lip.
 
 | Fitting | Through hole | Hardware hex across corners | Pocket across flats | Lip diameter |
 | --- | --- | --- | --- | --- |
-| M8 | 8.4 mm | 11 mm | 10.13 mm | 14 mm |
 | LoRa and Wi-Fi | 6.5 mm | 13 mm | 11.66 mm | 16 mm |
 
-The M8 pocket allows 0.30 mm per flat after the first fit test. The antenna
-pockets allow 0.20 mm per flat. The preview assumes 3 mm thick
-external hexes and 6 mm of exposed M8 thread. Check the actual thread reach.
+The antenna pockets allow 0.20 mm per flat. The preview assumes 3 mm thick
+external hexes. Check the actual thread reach.
 
 ## Test prints and hardware
 
-- [M8 socket test](print/compact-port-test.3mf) · [STL](stl/compact/compact-port-test.stl) · about 50 minutes and 10 g of PETG.
-  Print upright on its foot. This is a section of the compact end wall
-  including the upper rim. Fit the actual socket, seal and nut. Check
-  that the hex holds, the plug can tighten fully without touching the
-  plastic and the seal seats evenly. Inspect the bridge under the rim.
-- [Antenna test](print/compact-antenna-test.3mf) · [STL](stl/compact/compact-antenna-test.stl) · about 50 minutes and 10 g of PETG.
+- [USB-C and A2 socket test](print/h2s/r16/compact-port-test.3mf) · [STL](stl/compact/r16/port-test.stl) · about 65 minutes and 8 g of ASA.
+  Check the connector flats, seals, nuts, plug and tool access on both ports.
+- [Antenna test](print/compact-antenna-test.3mf) · [STL](stl/compact/fit-tests/compact-antenna-test.stl) · about 50 minutes and 10 g of PETG.
   The same sample fits both antenna types. Try each pigtail and check
   that the antenna screws fully home and pivots clear of the rim.
-- [Radar seat test](print/compact-seat-test.3mf) · [STL](stl/compact/compact-seat-test.stl) · about 34 minutes.
+- [Radar seat test](print/compact-seat-test.3mf) · [STL](stl/compact/fit-tests/compact-seat-test.stl) · about 34 minutes.
   Try the actual shoulder and threaded neck in the 49 mm hole through the
   4 mm floor. The model assumes a face gasket under the shoulder inside
   (49 mm ID, 52 mm OD, 1 mm compressed) and an 8 mm thick G1½ retaining
   nut outside. Check the narrow sealing surface, thread engagement and
   lens clearance with your parts. Leak-test the joint without electronics.
-- [Slide test](print/compact-track-test.3mf) · [STL](stl/compact/compact-track-test.stl) · about 82 minutes.
+- [Slide test](print/compact-track-test.3mf) · [STL](stl/compact/fit-tests/compact-track-test.stl) · about 82 minutes.
   Check the unsupported bridge above the bolt head and slide fit. The case
   sits 4.4 mm higher on the same welded or tapped plate to retain 10 mm
   of material above the heads. Check the keeper and padlock on the full base.
@@ -303,14 +281,14 @@ load capacity and radar performance still need physical testing.
 
 ## Lid and seal
 
-Print one [bevelled lid](print/compact-lid.3mf) ([STL](stl/compact/compact-lid.stl))
+Print one [bevelled lid](print/compact-lid.3mf) ([STL](stl/compact/r16/compact-lid.stl))
 logo face down. Allow about 94 g of PETG and 3 h 12 min on the A1 mini.
 **Print the lid and base as a pair.** The corner screws now sit
 at X = ±54.25 mm and Y = ±76.25 mm from the case centre. The matching
 16.8 mm rim radius keeps the screw recesses clear of the curved walls.
 Use a 4 mm hollow tube for the seal. The [compact STL folder](stl/compact/)
-includes the same [tree inlay](stl/compact/logo-inlay.stl) and
-[root-fit sample](stl/compact/logo-root-fit.stl) as the Heltec router.
+includes the same [tree inlay](stl/compact/r16/logo-inlay.stl) and
+[root-fit sample](stl/compact/r16/logo-root-fit.stl) as the Heltec router.
 [Check the fit](README.md#recessed-lid-logo) at 100% scale and orient the
 roots towards the bridge plate.
 
@@ -348,8 +326,8 @@ without using its mounting holes. [See the fitting sequence](view/MarikoNode-73.
 
 | Upper mount | A1 mini project | Mesh |
 | --- | --- | --- |
-| One-piece frame | [3MF](print/compact-p105-frame.3mf) | [STL](stl/compact/compact-p105-frame.stl) |
-| Edge rail, print twice | [3MF](print/compact-p105-rail.3mf) | [STL](stl/compact/compact-p105-rail.stl) |
+| One-piece frame | [3MF](print/compact-p105-frame.3mf) | [STL](stl/compact/solar/compact-p105-frame.stl) |
+| Edge rail, print twice | [3MF](print/compact-p105-rail.3mf) | [STL](stl/compact/solar/compact-p105-rail.stl) |
 
 ![Fit the same rail to each long edge](images/compact-p105-edge-rails.png)
 ![Slide the panel and both rails onto the frame together](images/compact-p105-slide-panel.png)
@@ -369,19 +347,18 @@ stay clear of the lid on the printed case before tightening the locks.
 
 ![Inset sockets on the flat part of the end wall](images/compact-sockets.png)
 
-On the earlier M8 case, M8 and LoRa stay at X = −20 and +20 mm respectively. Wi-Fi moves 1.75 mm
-towards LoRa to X = −12.25 mm. All three stay at Z = 49.5 mm. Keep the
-logo insert, bridge plate, ribbed carrier and P105 spacers. Check the socket spacing before using an older base.
+The antenna centres are at X = +20 mm (LoRa) and X = −12.25 mm (Wi-Fi),
+both at Z = 49.5 mm. See the [service port drawing dimensions](r16.md).
 
 | Print one of each | A1 mini project | Mesh |
 | --- | --- | --- |
-| Trial receiver | [3MF](print/compact-receiver-test.3mf) | [STL](stl/compact/compact-receiver-test.stl) |
-| Trial key | [3MF](print/compact-key-test.3mf) | [STL](stl/compact/compact-key-test.stl) |
-| Trial shoe lip | [3MF](print/compact-joint-shoe.3mf) | [STL](stl/compact/compact-joint-shoe.stl) |
-| Trial carrier | [3MF](print/compact-joint-deck.3mf) | [STL](stl/compact/compact-joint-deck.stl) |
-| Trial dovetail foot | [3MF](print/compact-joint-foot.3mf) | [STL](stl/compact/compact-joint-foot.stl) |
-| Reversible end shoe, print twice | [3MF](print/compact-shoe.3mf) | [STL](stl/compact/compact-shoe.stl) |
-| Ribbed carrier | [Carrier](print/compact-carrier.3mf) | [STL](stl/compact/compact-carrier.stl) |
+| Trial receiver | [3MF](print/compact-receiver-test.3mf) | [STL](stl/compact/fit-tests/compact-receiver-test.stl) |
+| Trial key | [3MF](print/compact-key-test.3mf) | [STL](stl/compact/fit-tests/compact-key-test.stl) |
+| Trial shoe lip | [3MF](print/compact-joint-shoe.3mf) | [STL](stl/compact/fit-tests/compact-joint-shoe.stl) |
+| Trial carrier | [3MF](print/compact-joint-deck.3mf) | [STL](stl/compact/fit-tests/compact-joint-deck.stl) |
+| Trial dovetail foot | [3MF](print/compact-joint-foot.3mf) | [STL](stl/compact/fit-tests/compact-joint-foot.stl) |
+| Reversible end shoe, print twice | [3MF](print/compact-shoe.3mf) | [STL](stl/compact/solar/compact-shoe.stl) |
+| Ribbed carrier | [Carrier](print/compact-carrier.3mf) | [STL](stl/compact/solar/compact-carrier.stl) |
 
 The receiver and key samples use about 12 g combined. Tap the blind
 Ø2.65 pilot M3. Slide the key in from the open end, with the wide end
@@ -468,9 +445,9 @@ the actual supporting structure and the seal need physical checks. See
 
 | Panel tilt | A1 mini project | Mesh |
 | --- | --- | --- |
-| 15° | [Print one](print/compact-beam-15.3mf) | [STL](stl/compact/compact-beam-15.stl) |
-| 25° | [Print one](print/compact-beam.3mf) | [STL](stl/compact/compact-beam.stl) |
-| 35° | [Print one](print/compact-beam-35.3mf) | [STL](stl/compact/compact-beam-35.stl) |
+| 15° | [Print twice](print/compact-beam-15.3mf) | [STL](stl/compact/solar/compact-beam-15.stl) |
+| 25° | [Print twice](print/compact-beam.3mf) | [STL](stl/compact/solar/compact-beam.stl) |
+| 35° | [Print twice](print/compact-beam-35.3mf) | [STL](stl/compact/solar/compact-beam-35.stl) |
 
 ![Keyed supports seated in the carrier](images/compact-solar.png)
 
@@ -480,15 +457,13 @@ the actual supporting structure and the seal need physical checks. See
 The standard base leaves all three spare pads solid. The four-entry
 version needs cables in all four glands or sealed blanks.
 
-| PG7 openings | LoRa and Wi-Fi | LoRa only |
+| R16 base | H2S ASA | STL |
 | --- | --- | --- |
-| Solar only | [3MF](print/compact.3mf) · [STL](stl/compact/compact.stl) | [3MF](print/compact-lora.3mf) · [STL](stl/compact/compact-lora.stl) |
-| All four | [3MF](print/compact-four.3mf) · [STL](stl/compact/compact-four.stl) | [3MF](print/compact-lora-four.3mf) · [STL](stl/compact/compact-lora-four.stl) |
+| Solar only | [3MF](print/h2s/r16/compact.3mf) | [base.stl](stl/compact/r16/base.stl) |
+| All four | [3MF](print/h2s/r16/compact-four.3mf) | [base-four.stl](stl/compact/r16/base-four.stl) |
 
-Open the 3MF as a project and slice for the A1 mini with the floor down.
-The standard base estimate is 310 g of generic PETG and 11 h 57 min at
-0.20 mm layers with a 0.4 mm nozzle and supports off. Inspect the track
-ceilings, connector recesses and overhangs before assembly.
+Both versions have USB-C, a vibration sensor port and two antenna positions.
+Print with the floor down.
 
 ## Regenerate
 
@@ -500,7 +475,10 @@ Run from the repository root.
 python3 sensor/scripts/p105.py
 python3 sensor/scripts/compact.py
 python3 sensor/scripts/compact.py --check-only
+python3 sensor/scripts/r16_case.py --check-only
 ```
+
+The compact builder exports the bases and port sample to `sensor/stl/compact/r16/` alongside the lid.
 
 The reference mesh in view/Voltaic-P105-R7.glb comes from the manufacturer's
 [R7 model](https://voltaicsystems.com/content/P105_3D.stp). Regenerate with
@@ -527,7 +505,7 @@ sh sensor/scripts/preview/pack.sh --compact
 
 The second command re-slices the saved projects, checks their meshes and
 presets, measures bridge spans over the tree and samples the bolt stops
-and narrow outer returns in all four bases.
+and narrow outer returns in both R16 bases.
 The viewer uses the six checked H2S meshes in `stl/compact/h2s` and the
 remaining shared parts in `stl/compact`. To refresh the viewer from the
 committed meshes, run just the last command.
@@ -539,5 +517,5 @@ After rebuilding the viewer and checking the print projects, run
 Keep the generated `index.html` and `MarikoNode-73-CAD.zip` together in the
 same private web directory. The page opens the interactive model directly.
 **Download CAD** includes all three panel angles, the print guide and editable
-sources. Find the 26 H2S print projects in `H2S ASA` and the original A1 mini
+sources. Find the H2S print projects in `H2S ASA` and the original A1 mini
 projects in `Bambu Studio`. **GLB** saves the selected assembly for a separate 3D viewer.

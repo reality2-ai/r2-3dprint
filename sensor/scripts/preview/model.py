@@ -14,9 +14,6 @@ compact = '--compact' in sys.argv
 parts=short.load(reinforced=True) if compact else load()
 if compact:
     import r16, pod
-    for key in ('base','base-four'):
-        parts[key]=tm.load_mesh(ROOT/'stl/compact/r16'/(key+'.stl'))
-        assert parts[key].is_volume and parts[key].body_count==1
     # Share the installed hardware and section helpers with the taller case.
     # Both cutaway helpers work in their original coordinates.
     section_parts = dict(parts, base=short.shift(parts['base'],-short.TOP_SHIFT),

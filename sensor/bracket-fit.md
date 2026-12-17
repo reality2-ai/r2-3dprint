@@ -1,5 +1,11 @@
 # MarikoNode 73 · printable bracket fit test
 
+**Print two clamp-plate.stl parts**, one per vertical pair of bolts.
+These are the pressure strips that clamp the case against the bolt heads.
+Each is 28 × 54 × 3 mm with two Ø11 holes on 29 mm centres.
+Both complete print kits include them. The corresponding steel cutting file
+is pressure-strip.dxf.
+
 The same bracket fits the MarikoNode 73 case and the RAK cage.
 Each bolt takes two copies of the same printed nut. The inner **lock
 nut** bears directly on the plate to resist the bolt unwinding. The
@@ -53,7 +59,7 @@ For individual STLs, use millimetres, 100% scale and the supplied orientation.
 | --- | ---: | --- |
 | centre.stl | 1 | All four sockets on one 164 × 72 mm plate |
 | end.stl | 2 | Extend the plate to 208 mm for the outer anchor holes |
-| strip.stl | 2 | One pressure strip per column |
+| clamp-plate.stl | 2 | One pressure strip per column |
 | stud.stl | 4 | Print upright on the hex head |
 | nut.stl | 8 | Four plate lock nuts and four clamp nuts |
 | pin.stl | 1 | Keeper gauge with a flat for printing |

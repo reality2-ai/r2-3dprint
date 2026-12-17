@@ -13,13 +13,27 @@ import build as b
 import p105
 from build import box, cylinder, clear, filled, blocked, ROOT
 
-BASES = ("base", "base-lora", "base-four", "base-lora-four")
+BASES = ("base", "base-four")
 ASA_PARTS = ("carrier", *b.BEAMS.values(), "joint-deck", "joint-foot")
 FILES = {key: "compact"+key[4:] for key in BASES}
 FILES.update({key: "compact-"+key for key in ["lid","carrier","shoe","gland-test","key-test","receiver-test",
                   "joint-shoe","joint-deck","joint-foot", *b.BEAMS.values()]})
 FILES.update({"port-test": "compact-port-test", "antenna-test": "compact-antenna-test",
               "track-test": "compact-track-test", "radar-test": "compact-seat-test"})
+
+
+def compact_path(key):
+    if key in (*BASES, "port-test"):
+        return b.COMPACT_STL / "r16" / (key + ".stl")
+    if key == "lid":
+        folder = b.COMPACT_STL / "r16"
+    elif key.endswith("-test") or key.startswith("joint-"):
+        folder = b.COMPACT_STL / "fit-tests"
+    else:
+        folder = b.COMPACT_STL / "solar"
+    return folder / (FILES[key] + ".stl")
+
+
 CORNER_XY = (54.25,76.25)
 CORNER_CLAMPS = list(b.corners(*CORNER_XY))
 LID_CLAMPS = b.CLAMPS + CORNER_CLAMPS
@@ -29,7 +43,7 @@ PORT = 49.5
 WIFI_X = -12.25
 RECEIVER_X = 38
 SHOE_TRAVEL = 8.25
-CONNECTORS = (("M8",-20,-1), ("LoRa",20,1), ("WiFi",WIFI_X,1))
+CONNECTORS = (("LoRa",20,1), ("WiFi",WIFI_X,1))
 DROP = 4.4
 LOCK_Z = 7
 SOLAR = (15,57)
@@ -46,7 +60,7 @@ def shift(mesh, dz, dy=0):
 def radio_port(mesh, name):
     # The shared fittings are drawn at the tall enclosure's coordinates.
     dx = WIFI_X-b.ANTENNAS["WiFi"][0] if name=="WiFi" else 0
-    return advance(mesh,dx,-1 if name=="M8" else 1,PORT-b.PORT_Z)
+    return advance(mesh,dx,1,PORT-b.PORT_Z)
 
 
 @lru_cache(maxsize=1)
@@ -101,11 +115,15 @@ def hardware():
     yield "Lens", tm.boolean.intersection([dome,box([40,40,10],[0,0,-17])]), "879bad"
 
 
-def load(directory=b.COMPACT_STL, *, reinforced=False):
+def load(directory=None, *, reinforced=False):
     parts = b.load(shared_only=True)
     for key, filename in FILES.items():
-        folder = directory / "h2s" if reinforced and key in ASA_PARTS else directory
-        m = tm.load_mesh(folder/(filename+".stl"))
+        if directory is not None:
+            m = tm.load_mesh(directory / (filename + ".stl"))
+        elif reinforced and key in ASA_PARTS:
+            m = tm.load_mesh(b.COMPACT_STL / "h2s" / (filename + ".stl"))
+        else:
+            m = tm.load_mesh(compact_path(key))
         if not m.is_volume or m.body_count != 1:
             raise ValueError(filename+" must be a single watertight solid")
         size = {"gland-test":[90,40,2.4], "joint-shoe":[32,20,17.8], "joint-deck":[32,27,12],"joint-foot":[32,11,12],
@@ -113,7 +131,7 @@ def load(directory=b.COMPACT_STL, *, reinforced=False):
                 "carrier":[160,176,20],"shoe":[88,63.2,18.1],
                 "lid": [127,176,9.2], "beam": [106,97.956,12],
                 "beam-15": [106,77.183,12], "beam-35": [106,116.906,12],
-                "port-test": [32,21.29,36], "antenna-test": [32,21.29,36],
+                "port-test": [72,15,38], "antenna-test": [32,21.29,36],
                 "track-test": [17,34,62.6], "radar-test": [76,76,4]}.get(key, [152,177,RIM])
         np.testing.assert_allclose(m.extents,size,atol=.002)
         np.testing.assert_allclose(m.bounds[0,2],0,atol=.002)
@@ -182,7 +200,7 @@ def check_mount(parts):
             clear(base,shift(b.pin(6.98,61*sign-8,61*sign+8),LOCK_Z-10),"lug bore")
         for item in access:
             clear(base,item,'keeper and retainer access')
-        blocked(base,shift(keeper,0,-2),'head stops travel towards M8')
+        blocked(base,shift(keeper,0,-2),'head stops travel towards service ports')
         blocked(base,shift(lock,0,5.5),'shackle stops travel towards antennas')
         for side in (-1,1):
             eye = box([19,14,24],[-82,61*side,12])
@@ -227,6 +245,10 @@ def check_corner_profiles(case):
 
 
 def check(parts):
+    import r16_case
+
+    for part in r16_case.PARTS:
+        r16_case.check(part, parts[part])
     lid = shift(b.installed_lid(parts['lid']),TOP_SHIFT)
     gasket = shift(b.installed_gasket(parts),TOP_SHIFT)
     screws = shift(b.fasteners(clamps=LID_CLAMPS),TOP_SHIFT)
@@ -288,9 +310,7 @@ def check(parts):
         # Compare the actual end walls with the print samples above their feet.
         # Re-centre the same antenna coupon on each of the two radio axes.
         for name,x,side in CONNECTORS:
-            if name=="WiFi" and "lora" in key:
-                continue
-            sample = parts['port-test' if side<0 else 'antenna-test'].copy()
+            sample = parts['antenna-test'].copy()
             sample.apply_transform(np.diag([-np.sign(x),-side,1,1]))
             sample.apply_translation([x,side*78,RIM-36])
             zone = box([27.9,22.8,34],[x,side*78.5,RIM-16.9])
@@ -308,8 +328,6 @@ def check(parts):
             clear(case,item,key+" stack")
         filled(case,trial,"reinforced radar land")
         filled(case,b.ring(22.3,27.7,RIM-4.2,RIM-3.21),"continuous gasket floor")
-        if 'lora' in key:
-            filled(case,b.end_axis(cylinder(8,75,77),WIFI_X,PORT),"blank Wi-Fi position")
         for _,m,_ in hardware():
             clear(case,m,"installed radar")
         for x,y in b.PCB_MOUNTS.values():
@@ -342,34 +360,30 @@ def check(parts):
             clear(case,drain,"drain outlet")
             clear(lid,drain,"skirt clearance")
         for radio,x,side in CONNECTORS:
-            if radio=="WiFi" and "lora" in key:
-                continue
-            service = radio=="M8"
             face,land = 79,2.4
             rear = face-14
-            exit_path = b.end_axis(cylinder(8,rear-(10 if service else 12),rear),x,PORT,side)
-            seat = annulus(18.9,8.48 if service else 6.58,face-land,face)
+            exit_path = b.end_axis(cylinder(8,rear-12,rear),x,PORT,side)
+            seat = annulus(18.9,6.58,face-land,face)
             filled(case,b.end_axis(seat,x,PORT,side),radio+" connector land")
             nut_access = b.end_axis(cylinder(18,68,face-land),x,PORT,side)
             clear(case,nut_access,"nut recess")
-            clear(case,b.end_axis(cylinder(8.36 if service else 6.46,75,86),x,PORT,side),"bore")
+            clear(case,b.end_axis(cylinder(6.46,75,86),x,PORT,side),"bore")
             plug_space = b.end_axis(cylinder(24,80.01,125),x,PORT,side)
             # Gauge both limits of the pocket, then check a 30° turn is blocked.
-            corners,per_flat = (11,.30) if service else (13,.20)
+            corners,per_flat = 13,.20
             pocket = corners + 2*per_flat/np.cos(np.deg2rad(30))
             gauge = b.hex_prism(pocket-.03,79,80)
             clear(case,b.end_axis(gauge,x,PORT,side),radio+" hex clearance")
-            hex_wall = tm.boolean.difference([cylinder(13.9 if service else 15.9,79.01,79.99),
+            hex_wall = tm.boolean.difference([cylinder(15.9,79.01,79.99),
                                               b.hex_prism(pocket+.03,79,80)])
             filled(case,b.end_axis(hex_wall,x,PORT,side),radio+" anti-rotation lip")
             turned = b.hex_prism(corners,79,80,angle=0)
             blocked(case,b.end_axis(turned,x,PORT,side),radio+" anti-rotation")
-            fittings = [b.m8_fitting(land)] if service else b.antenna(radio,land)
+            fittings = b.antenna(radio,land)
             installed = [radio_port(o,radio) for o in fittings]
             # Fit bulkheads after the PCB. Their tails overhang the edges.
             blocked(installed[0],insertion,radio+" insertion order")
-            if not service:
-                clear(*installed,radio+" coupling")
+            clear(*installed,radio+" coupling")
             for m in [exit_path,plug_space,*installed]:
                 for obstacle in (case,lid,gasket,pcb,pack,screws,board_screws):
                     clear(m,obstacle,key+" "+radio)
@@ -514,7 +528,9 @@ def check_solar(parts):
     clear(key,coupon,'slider sample')
     clear(coupon,slide_lock(1),'trial stop pilot')
     blocked(shift(key,1),coupon,'trial uplift')
-    fittings=[radio_port(b.m8_fitting(2.4),"M8")]
+    # Include both external plug withdrawal envelopes at the R16 service end.
+    fittings = [b.end_axis(cylinder(d,78.51,140),x,18.5,-1)
+                for x,d in ((-18.5,30),(18.5,22))]
     for radio in b.ANTENNAS:
         fittings.extend(radio_port(p,radio) for p in b.antenna(radio,2.4))
     for _,x,s in CONNECTORS:
@@ -525,10 +541,9 @@ def check_solar(parts):
     # full Ø14 vertical whip envelopes back along the withdrawal axis.
     whip_sweeps=[]
     for name,x,side in CONNECTORS:
-        if name!='M8':
-            height=b.ANTENNAS[name][1]
-            whip_sweeps.append(box([14+WITHDRAWAL,14,height],
-                                   [x-WITHDRAWAL/2,119,PORT+height/2]))
+        height=b.ANTENNAS[name][1]
+        whip_sweeps.append(box([14+WITHDRAWAL,14,height],
+                               [x-WITHDRAWAL/2,119,PORT+height/2]))
     check_deck(tray,shoes,fittings)
     assert tray.bounds[0,0]+WITHDRAWAL > max(m.bounds[1,0] for m in shoes)
     for ob in (case,cover,slide_lock(-1),slide_lock(1)):
@@ -598,7 +613,7 @@ def check_solar(parts):
             for ob in [*fittings,*shoes,wire,case,cover,tray,*supports]:
                 clear(driver,ob,'P105 release screw access')
             # Retract along the tilted channels. Slide from the accessible
-            # outboard edge or M8 end. Lock the frame before loading the panel.
+            # outboard edge or service end. Lock the frame before loading the panel.
             mat=p105.transform(angle,rotation)[:3,:3]
             along=mat@np.array([1,0,0] if not rotation else [0,-1,0])
             normal=mat[:,2]
@@ -646,20 +661,21 @@ def main():
     parser.add_argument('--check-only',action='store_true')
     args = parser.parse_args()
     if args.check_only:
-        b.lid_inserts(b.COMPACT_STL)
+        b.lid_inserts(b.COMPACT_STL / "r16")
         check(load())
         return
     with tempfile.TemporaryDirectory() as work:
         for key,name in FILES.items():
             subprocess.run([os.getenv('OPENSCAD','openscad'),'--hardwarnings','-o',
-                            str(Path(work)/(name+'.stl')),'-D','legacy_service=true','-D',f'part="{key}"',
+                            str(Path(work)/(name+'.stl')),'-D',f'part="{key}"',
                             str(ROOT/'src/compact.scad')],check=True)
         parts = load(Path(work))
         check(parts)
-        b.COMPACT_STL.mkdir(parents=True, exist_ok=True)
-        for key,name in FILES.items():
-            parts[key].export(b.COMPACT_STL/(name+'.stl'))
-        b.lid_inserts(b.COMPACT_STL, copy=True)
+        for key in FILES:
+            dest = compact_path(key)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            parts[key].export(dest)
+        b.lid_inserts(b.COMPACT_STL / "r16", copy=True)
 
 
 if __name__=='__main__':

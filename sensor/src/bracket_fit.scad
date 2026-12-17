@@ -1,6 +1,6 @@
 // MarikoNode 73 bench mock-up. All dimensions in mm. No structural use.
 // Print separately at 100%. The threaded pieces are a matched plastic pair.
-part = "assembly"; // [assembly,centre,end,stud,nut,strip,pin,plate,check]
+part = "assembly"; // [assembly,centre,end,stud,nut,clamp-plate,pin,plate,check]
 slack = 0.25;      // radial relief in both female threads
 pitch = 1.5;
 mount_pitch = 1.25;
@@ -108,7 +108,7 @@ module sample() {
 if (part=="centre") back();
 else if (part=="plate") back(true);
 else if (part=="end") translate([-89.5,0,0]) wing();
-else if (part=="strip") strap();
+else if (part=="clamp-plate" || part=="strip") strap();
 else if (part=="stud") stud();
 else if (part=="nut") nut();
 else if (part=="pin") trial_pin();

@@ -9,7 +9,6 @@ SENSOR = HERE.parents[1]
 ROOT = SENSOR.parent
 NAME = 'MarikoNode-73'
 ARCHIVE = NAME + '-CAD.zip'
-BOM = NAME + '-BOM.xlsx'
 
 
 def bracket_parts():
@@ -30,25 +29,19 @@ def bracket_bundle(destination):
 
 
 def parts():
-    # The old M8 projects and the stored A1 sample plate still embed the old wall.
     replacements = {'base': 'compact', 'base-four': 'compact-four', 'port-test': 'compact-port-test'}
-    old_names = {*replacements.values(), 'compact-lora', 'compact-lora-four', 'fit-plate'}
-    for source, target in shared_parts():
-        if ((source.stem in old_names and source.suffix in ('.stl', '.3mf')) or
-                target in (BOM, 'H2S ASA/estimates.csv', 'H2S ASA/README.md')):
-            target = 'Legacy/' + target
-        yield source, target
+    yield from shared_parts()
     for part, name in replacements.items():
         yield SENSOR / 'stl/compact/r16' / (part + '.stl'), 'STL/' + name + '.stl'
         yield SENSOR / 'print/h2s/r16' / (name + '.3mf'), 'H2S ASA/' + name + '.3mf'
-    for piece in ('body', 'tree'):
-        name = f'compact-lid-{piece}.stl'
+    for stem in ('compact-lid', 'compact-lid-body', 'compact-lid-tree', 'logo-inlay', 'logo-root-fit'):
+        name = stem + '.stl'
         yield SENSOR / 'stl/compact/r16' / name, 'STL/' + name
     project = 'compact-lid-two-colour.3mf'
     yield SENSOR / 'print/h2s/r16' / project, 'H2S ASA/' + project
     for key in ('body','cap','key'):
         part='a2-slide-'+key
-        yield SENSOR / 'stl/compact/r16' / (part+'.stl'), 'A2 slide pod/STL/'+part+'.stl'
+        yield SENSOR / 'stl/a2-pod' / (part+'.stl'), 'A2 slide pod/STL/'+part+'.stl'
         yield SENSOR / 'print/h2s/r16' / (part+'.3mf'), 'A2 slide pod/H2S ASA/'+part+'.3mf'
     yield SENSOR / 'a2-slide.md', 'A2 slide pod/Read me.md'
     yield SENSOR / 'fabrication/a2-slide-seal-trial.dxf', 'A2 slide pod/a2-slide-seal-trial.dxf'
@@ -60,10 +53,9 @@ def shared_parts():
     for source, target in bracket_parts():
         yield source, 'Bracket fit test/' + target
     yield HERE / 'printing.txt', 'Start here.txt'
-    for name in ('bom.md', BOM):
-        yield SENSOR / name, name
+    yield SENSOR / 'bom.md', 'bom.md'
     for file in sorted((SENSOR / 'print/h2s').iterdir()):
-        if file.suffix in ('.3mf', '.json', '.md', '.csv'):
+        if file.suffix in ('.3mf', '.json', '.csv'):
             yield file, 'H2S ASA/' + file.name
     for file in sorted((SENSOR / 'stl/compact/h2s').glob('*.stl')):
         yield file, 'H2S ASA/STL/' + file.name
@@ -77,7 +69,11 @@ def shared_parts():
         yield SENSOR / 'view' / file, file
     yield SENSOR / 'p105.md', 'P105 mounting.md'
     yield SENSOR / 'vibration.md', 'Fabrication/vibration.md'
-    for folder, pattern, target in [('stl/compact', '*.stl', 'STL'), ('print', 'compact*.3mf', 'Bambu Studio')]:
+    for folder, pattern, target in [
+        ('stl/compact/solar', '*.stl', 'STL/Solar'),
+        ('stl/compact/fit-tests', '*.stl', 'STL/Fit tests'),
+        ('print', 'compact*.3mf', 'Bambu Studio'),
+    ]:
         for file in sorted((SENSOR / folder).glob(pattern)):
             yield file, target + '/' + file.name
     for pattern in ['sensor/src/*.scad', 'router-heltec/src/logo_inlay.scad',
@@ -87,8 +83,6 @@ def shared_parts():
                     'battery-holder/stl/battery-3-protected-two-part-*.stl',
                     'battery-holder/src/two_part_cradle.scad']:
         for file in sorted(ROOT.glob(pattern)):
-            if file.name == "solar_clip.scad":  # retired entry experiment
-                continue
             yield file, file.relative_to(ROOT).as_posix()
     for name in ['welded-plate.dxf', 'bridge-plate.dxf', 'keeper-pin.svg', 'welded-bracket.svg', 'pressure-strip.dxf']:
         yield SENSOR / 'fabrication' / name, 'Fabrication/' + name

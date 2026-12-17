@@ -6,3 +6,6 @@ __pycache__/
 .start-codex-state/
 .start-claude-state/
 .agent-handoff/
+
+# Bambu Studio command-line run summary
+/result.json

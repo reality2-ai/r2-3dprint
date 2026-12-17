@@ -2,9 +2,9 @@
 // Board centre = XY origin, +Y toward antenna, Z=0 on the flat print bed.
 use <../../router-heltec/src/router_heltec_case.scad>
 
-part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,base-three,base-lora-three,base-four,base-lora-four,p105-frame,p105-rail,track-test,port-test,gland-test,lid,lid-colour,lid-body,lid-tree,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,shoe,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
+part = is_undef(fixture) ? "mounted" : "fixture"; // [base,base-lora,base-three,base-lora-three,base-four,p105-frame,p105-rail,track-test,port-test,gland-test,lid,lid-colour,lid-body,lid-tree,gasket,gasket-closed,radar-test,welded-plate,plate,rail-base,bracket,metal-bracket,beam-15,beam,beam-35,shoe,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
 compact = !is_undef(factory_radar) && factory_radar;
-r16_case = compact && (is_undef(legacy_service) || !legacy_service);
+r16_case = compact;
 panel_tilt = 25; // [15,25,35]
 solar_turn = 0; // [0:Away,90:Towards antennas,-90:Towards service ports]
 show_inlay = true; // Assembly preview only. Print the router insert separately.
@@ -171,9 +171,9 @@ else if (compact && part=="carrier") carrier();
 else if (compact && (part=="shoe" || part=="shoe-m8"))
     translate([0,0,99]) rotate([-90,0,0]) solar_shoe();
 else if (part=="base") base();
-else if (part=="base-lora") base(wifi=false);
+else if (!compact && part=="base-lora") base(wifi=false);
 else if (part==(compact ? "base-four" : "base-three")) base(spares=true);
-else if (part==(compact ? "base-lora-four" : "base-lora-three")) base(wifi=false,spares=true);
+else if (!compact && part=="base-lora-three") base(wifi=false,spares=true);
 else if (part=="rail-base") base(false);
 else if (compact && (part=="lid-colour" || part=="lid-body" || part=="lid-tree")) colour_lid(part);
 else if (part=="lid") translate([0,0,lid_t]) rotate([180,0,0]) lid();
@@ -181,7 +181,7 @@ else if (part=="gasket" || part=="gasket-closed") gasket(part=="gasket-closed");
 else if (part=="track-test") translate([60.5,0,0]) bolt_track();
 else if (compact && part=="gland-test") gland_test();
 else if (part=="port-test") {
-    if (r16_case) r16_test(); else if (compact) compact_port_test(true); else port_test();
+    if (r16_case) r16_test(); else port_test();
 }
 else if (part=="antenna-test" && compact) compact_port_test(false);
 else if (part=="radar-test") {

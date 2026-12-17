@@ -1,6 +1,6 @@
 # MarikoNode 73 mm mechanical bill of materials
 
-See [the order checklist](fittings.md) for loose connectors and leads. Use r16.md for B16E2 assembly checks. The earlier spreadsheet covers the M8 build. Count one steel bracket per new mounting location. A Mariko case and a RAK cage can take turns on the same bracket.
+See [the order checklist](fittings.md) for loose connectors and leads. Use r16.md for B16E2 assembly checks. Count one steel bracket per new mounting location. A Mariko case and a RAK cage can take turns on the same bracket.
 
 | Build | Required prints | M3 × 10 | M3 × 16 |
 | --- | ---: | ---: | ---: |
@@ -98,7 +98,7 @@ Use [the A2 instructions](a2-slide.md) and a2-slide-seal-trial.dxf for the trial
 ## Printed bracket for bench fitting only
 
 **bracket-16.3mf** has 16 parts for H2S. **kit.3mf** has 18 parts for
-A1 mini. Both use two **strip**, four **stud**, eight **nut** and one
+A1 mini. Both use two **clamp-plate**, four **stud**, eight **nut** and one
 **pin**. Add one **plate** for H2S or one **centre** and two **end** for
 A1 mini. Seat one nut against the plate and use the other for the clamp
 on each bolt. For an existing screw-in kit, print four extra **nut**

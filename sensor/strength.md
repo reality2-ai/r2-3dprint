@@ -2,7 +2,7 @@
 
 [Assembly notes](compact.md) · [Inspect interlocks](view/MarikoNode-73.html#Joints) · [Inspect slides](view/MarikoNode-73.html#Slides) · [Keeper eyes](view/MarikoNode-73.html#Lugs)
 
-**Prototype only.** The shell, reversible shoes and carrier use the revised receiver positions and 88 mm lips. The panel loads and spacer results come from the earlier design. This study does not validate the P105 frame, edge rails or double-ended dovetail spacers.
+**Prototype only.** The saved shell results cover the earlier M8 base. New runs use the R16 base. The shell, reversible shoes and carrier use the revised receiver positions and 88 mm lips. The panel loads and spacer results come from the earlier design. This study does not validate the P105 frame, edge rails or double-ended dovetail spacers.
 
 The revised keeper eye showed less local bending under
 the same simulated load. The carrier flexed most with the panel facing

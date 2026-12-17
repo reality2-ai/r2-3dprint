@@ -26,7 +26,7 @@ def model(piece):
 
 def check_meshes(folder):
     tree, body = [tm.load_mesh(folder / model(p)) for p in PARTS]
-    original = tm.load_mesh(h2s.COMPACT_STL / 'compact-lid.stl')
+    original = tm.load_mesh(STL / 'compact-lid.stl')
     assert all(m.is_volume and m.body_count == 1 for m in (tree, body))
     np.testing.assert_allclose(body.bounds, original.bounds, atol=.001)
     np.testing.assert_allclose(tree.bounds[:, 2], [0, .2], atol=.001)

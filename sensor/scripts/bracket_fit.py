@@ -16,7 +16,7 @@ import build as b
 import clamp
 import compact as c
 
-PARTS = ('centre', 'end', 'plate', 'stud', 'nut', 'strip', 'check', 'pin')
+PARTS = ('centre', 'end', 'plate', 'stud', 'nut', 'clamp-plate', 'check', 'pin')
 OUTPUT = b.ROOT / 'stl' / 'bracket-fit'
 
 
@@ -53,7 +53,7 @@ def preview_parts():
     for side, x in enumerate((-37, 37)):
         end = spin(parts['end'], .5 if not side else 0)
         yield f'Ends_{side}', c.advance(end, 89.5 if side else -89.5), '4f9e91'
-        yield f'Strips_{side}', c.advance(parts['strip'], x, 4.5, 39.8), '497ca9'
+        yield f'Strips_{side}', c.advance(parts['clamp-plate'], x, 4.5, 39.8), '497ca9'
         for i, y in enumerate((19, -10)):
             index = 2 * side + i
             stud = spin(parts['stud'], .5, (1, 0, 0))
@@ -84,7 +84,7 @@ def socket_section():
 def check_projects(pieces):
     """Check the actual Bambu plate meshes, including the internal threads."""
     trial = dict(stud=1, nut=2, check=1)
-    kit = dict(stud=4, nut=8, strip=2, pin=1)
+    kit = {'stud':4, 'nut':8, 'clamp-plate':2, 'pin':1}
     for name, counts in [('trial', trial), ('h2s/thread-trial', trial),
                          ('kit', dict(kit, centre=1, end=2)),
                          ('h2s/bracket-16', dict(kit, plate=1))]:
@@ -161,7 +161,7 @@ def check(directory):
     np.testing.assert_allclose(plate.bounds, mounted(pieces['plate']).bounds, atol=.001)
     flat = spin(pieces['pin'], .5, (0, 1, 0))
     pin = mounted(spin(flat, .25, (1, 0, 0)), -4, -20.8, 29.8)
-    for path in (b.COMPACT_STL / 'r16/base.stl', b.COMPACT_STL / 'compact.stl', b.STL / 'rak-cage.stl'):
+    for path in (b.COMPACT_STL / 'r16/base.stl', b.COMPACT_STL / 'r16/base-four.stl', b.STL / 'rak-cage.stl'):
         case = tm.load_mesh(path)
         check_holder(case, pieces, mounted, plate, pin)
         print(f'{path.stem}: both plates, screw-in studs, strips, nuts, pin and travel passed.')
@@ -171,7 +171,7 @@ def check_holder(case, pieces, mounted, plate, pin):
     stud = pieces['stud']
     b.clear(case, pin, 'pin seated')
     for column in (-37, 37):
-        strip = mounted(pieces['strip'], column, 4.5, 39.8)
+        strip = mounted(pieces['clamp-plate'], column, 4.5, 39.8)
         np.testing.assert_allclose(strip.bounds, c.advance(
             clamp.strip(column), -clamp.TAKEUP).bounds, atol=.001)
         b.clear(case, strip, 'clamped strip')
