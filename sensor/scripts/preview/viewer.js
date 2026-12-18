@@ -109,7 +109,7 @@ const presets={
  Exploded:[[250,142,550],239,730,0,'Lens stays in the shell · Bare radar, main board, battery pack and lid lift out'],
  Lift:[[245,148,485],134,411,0,'Unlocked · Box lifted 90 mm from the bridge bracket'],
  Lugs:[[-500,-230,220],35,174,0,'Bridge side · Joined lugs at ±58 mm · Show the pin and padlock in Parts'],
- Tracks:[[0,0,460],0,53,8,'Left · 10 mm stop on upper flat     /     Right · 20 mm head channel and 13 mm throat'],
+ Tracks:[[0,0,460],0,53,8,'Left · 11.6 mm flat · 10 mm roof     /     Right · 20 mm channel · 13 mm throat'],
  Bracket:[[285,140,120],32,260,0,'12 M8 mounting positions · 180 or 120 mm spacing · Four welded M10 × 40 bolts']
 };
 const hidden={Lugs:['Solar','Bracket','Pin','Lock','M8','LoRa','WiFi','Radar','Board','Battery','Entry','Lead'],Entries:[],Wiring:['Lid','Solar','Bracket','Pin','Lock','M8','LoRa','WiFi'],Rim:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Board','Radar'],Tracks:[],Ports:['Solar','Pin','Lock','Bracket','M8','LoRa','WiFi','Battery','Radar','Board'],Assembled:[],Antennas:[],Lid:['LoRa','WiFi','Solar','Lead','Pin','Lock'],Seal:[],Solar:[],Lens:['M8','Gasket','LoRa','WiFi','Radar','Board','Battery','Solar','Pin','Bracket','Lock'],Open:['Pin','Lid','Solar','Bracket','Lock','Battery','Board'],Exploded:['Pin','Lock','Bracket'],Section:[],Socket:[],Lift:['Pin','Lock'],Bracket:Object.keys(labels).filter(id=>id!=='Bracket')};

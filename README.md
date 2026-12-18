@@ -12,7 +12,7 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 
 | Device | Description | Status |
 |--------|-------------|--------|
-| [MarikoNode sensor](sensor/) | 73 mm R16 case with intact SEN0676, P105 mount, A2 pod and bridge bracket | Bench prototype. See the [STL checklist](sensor/stl/) and [port sample](sensor/stl/case/port-test.stl). |
+| [MarikoNode sensor](sensor/) | 73 mm R16 case with intact SEN0676, P105 mount, A2 pod and bridge bracket | Bench prototype. [H2S ASA print plates](sensor/print/h2s/plates/) · [STL checklist](sensor/stl/) · [Port sample](sensor/stl/case/port-test.stl) |
 | [Xiao + LoRa](xiao/) | Phone-mount case for Seeed Xiao + LoRa board | ✅ Production |
 | [Heltec router](router-heltec/) | Pi 3 + Heltec V4R8, GPS holder and two antenna mounts; optional DFR1195 holder with a clip-in screen blank or lid without a screen opening | Digital prototype; physical fit pending |
 | [Home router](router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |

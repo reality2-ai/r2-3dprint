@@ -245,7 +245,9 @@ Inspect the [R16 USB-C and A2 sockets](view/MarikoNode-73.html#Ports) or the
 
 Each seating face stands 1 mm out from the nominal wall. The plastic between
 the clamping faces is 2.4 mm thick. A 1 mm lip captures the hex and a
-shallow cut under the rim lets a 24 mm coupling reach the lip.
+shallow cut under the rim lets a 24 mm coupling reach the lip. The recess
+closes on 45° slopes and the lip has a bevel underneath. The bore, hex and
+seating face retain their original sizes.
 
 | Fitting | Through hole | Hardware hex across corners | Pocket across flats | Lip diameter |
 | --- | --- | --- | --- | --- |
@@ -268,7 +270,10 @@ external hexes. Check the actual thread reach.
   nut outside. Check the narrow sealing surface, thread engagement and
   lens clearance with your parts. Leak-test the joint without electronics.
 - [Slide test](print/compact-track-test.3mf) · [STL](stl/fit-tests/track-test.stl) · about 82 minutes.
-  Check the unsupported bridge above the bolt head and slide fit. The case
+  The common B14, B16 and RAK tracks taper at 60° to an 11.6 mm flat for a
+  16 mm AF M10 head with one flat up. The shaft opening closes at 45°.
+  Check for sag and full bearing with the [H2S ASA trial](print/h2s/plates/Track-and-ports.3mf).
+  The case
   sits 4.4 mm higher on the same welded or tapped plate to retain 10 mm
   of material above the heads. Check the keeper and padlock on the full base.
 

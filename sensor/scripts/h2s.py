@@ -106,6 +106,9 @@ def settings(profiles, part):
         top_surface_speed=['50'] * 3,
     )
     label = 'Track' if base else 'Inlay' if logo else 'Parts'
+    if base:
+        # Let Studio span each closed track from cheek to cheek.
+        process.update(bridge_angle='0', bridge_speed=['30'] * 3)
     if part == 'compact-lid':
         # Cross the tree branches at an angle, keeping the longest span under 30 mm.
         label = 'Lid'
@@ -149,9 +152,9 @@ def project_path(name):
     return OUT / (name + '.3mf')
 
 
-def write_project(work, profiles, mesh, name, check_only):
+def studio_command(work):
     (work / 'config').mkdir(parents=True, exist_ok=True)
-    cmd = [
+    return [
         'flatpak',
         'run',
         APP,
@@ -164,30 +167,44 @@ def write_project(work, profiles, mesh, name, check_only):
         '--outputdir',
         str(work),
     ]
+
+
+def export_project(work, profiles, name, profile, models):
+    cmd = studio_command(work)
+    for obj in settings(profiles, profile):
+        (work / (obj['type'] + '.json')).write_text(json.dumps(obj))
+    paths = []
+    for model, placed in models:
+        placed.export(work / model.name)
+        paths.append(str(work / model.name))
+    subprocess.run(
+        cmd
+        + [
+            '--load-settings',
+            f'{work}/machine.json;{work}/process.json',
+            '--load-filaments',
+            str(work / 'filament.json'),
+            '--export-3mf',
+            name + '.3mf',
+            *paths,
+        ],
+        cwd=work,
+        check=True,
+    )
+
+
+def slice_project(work, name):
+    cmd = studio_command(work)
+    subprocess.run(cmd + ['--slice', '0', str(work / (name + '.3mf'))], cwd=work, check=True)
+
+
+def write_project(work, profiles, mesh, name, check_only):
     if check_only:
+        work.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(project_path(name), work / (name + '.3mf'))
     else:
-        for obj in settings(profiles, name):
-            (work / (obj['type'] + '.json')).write_text(json.dumps(obj))
-        paths = []
-        for model, placed in layout(mesh, name):
-            placed.export(work / model.name)
-            paths.append(str(work / model.name))
-        subprocess.run(
-            cmd
-            + [
-                '--load-settings',
-                f'{work}/machine.json;{work}/process.json',
-                '--load-filaments',
-                str(work / 'filament.json'),
-                '--export-3mf',
-                name + '.3mf',
-                *paths,
-            ],
-            cwd=work,
-            check=True,
-        )
-    subprocess.run(cmd + ['--slice', '0', str(work / (name + '.3mf'))], cwd=work, check=True)
+        export_project(work, profiles, name, name, layout(mesh, name))
+    slice_project(work, name)
 
 
 def geometry(folder):
@@ -253,9 +270,10 @@ def extrusions(gcode, start_z, end_z):
                 yield z, feature, u, v, x, y
 
 
-def check_logo_paths(gcode):
+def check_logo_paths(gcode, centre=(170, 160)):
     """Measure open gaps under bridge strokes across the 0.8 mm tree recess."""
     mesh = on_bed(compact.compact_path('lid'))
+    mesh.apply_translation([centre[0] - 170, centre[1] - 160, 0])
     solid = md.Manifold(
         md.Mesh64(np.ascontiguousarray(mesh.vertices), np.ascontiguousarray(mesh.faces, dtype=np.uint64))
     )
@@ -264,6 +282,8 @@ def check_logo_paths(gcode):
         length = np.hypot(x - u, y - v)
         if feature != 'Bridge' or length < 1:
             continue
+        if not np.all((mesh.bounds[0, :2] <= (x,y)) & ((x,y) <= mesh.bounds[1, :2])):
+            continue  # Another object on the plate.
         # Project onto the preceding layer. Count only air between solid islands.
         start = 0
         for hit in solid.ray_cast([u, v, 0.7], [x, y, 0.7]):
@@ -278,13 +298,32 @@ def check_logo_paths(gcode):
     assert 0 < longest < 30, longest
 
 
-def check_stop_paths(gcode):
-    """Check the two bearing roofs and four narrow midpoint returns in a centred base."""
+def check_track_bridges(gcode, centres):
+    """The first roof layer must bridge the 11.6 mm flat from shoulder to shoulder."""
+    paths = list(extrusions(gcode, 52.8, 52.8))
+    for cx, cy in centres:
+        crossings = []
+        for _, feature, u, v, x, y in paths:
+            if feature != 'Bridge' or abs((u+x)/2-cx) > 4 or abs((v+y)/2-cy) > 4:
+                continue
+            if np.hypot(x-u, y-v) < 8:
+                continue
+            # The preceding layer opens to about 11.72 mm at its midpoint.
+            if abs(u-x) > .1 or min(v,y) > cy-6 or max(v,y) < cy+6:
+                raise ValueError(f'{gcode}: check bridge landing near {cx,cy}')
+            crossings.append(x-cx)
+        assert crossings and min(crossings) < -2 and max(crossings) > 3, (gcode, cx, cy)
+
+
+def check_stop_paths(gcode, centre=(170, 160)):
+    """Check the two bearing roofs and four narrow midpoint returns in the base."""
     returns = set()
     roof_layers = set()
+    # The shell centre is 15 mm outboard of its bounding-box centre.
+    cx, cy = centre[0] + 15, centre[1]
+    check_track_bridges(gcode, [(cx-60.5, cy+dy) for dy in (-37, 37)])
     for z, feature, u, v, x, y in extrusions(gcode, 52.8, 69.8):
-        # The shell centre is 15 mm outboard of its bounding-box centre.
-        u, v, x, y = u - 185, v - 160, x - 185, y - 160
+        u, v, x, y = u - cx, v - cy, x - cx, y - cy
         if z <= 62.6 and -69 < x < -53 and 20 < abs(y) < 54:
             if feature == 'Sparse infill':
                 raise ValueError(f'{gcode}: sparse material in stop at {x, y, z}')
@@ -300,6 +339,10 @@ def check_stop_paths(gcode):
 
 
 def verify(project, mesh, profiles):
+    verify_models(project, profiles, project.stem, layout(mesh, project.stem))
+
+
+def verify_models(project, profiles, profile, models):
     """Cross-check embedded presets and the printable meshes before release."""
     from xml.etree import ElementTree as ET
 
@@ -310,10 +353,10 @@ def verify(project, mesh, profiles):
         config = json.loads(archive.read('Metadata/project_settings.config'))
         assert config['printer_settings_id'] == MACHINE
         assert config['curr_bed_type'] == PLATE and config['nozzle_diameter'] == ['0.4']
-        _, filament, process = settings(profiles, project.stem)
+        _, filament, process = settings(profiles, profile)
         assert config['filament_settings_id'] == [filament['name']]
         assert config['print_settings_id'] == process['name']
-        if project.stem == 'compact-lid':
+        if profile == 'compact-lid' or process['top_shell_layers'] == '90':
             assert config['bridge_angle'] == process['bridge_angle']
             assert config['bridge_speed'] == process['bridge_speed']
         for source, keys in [
@@ -339,7 +382,7 @@ def verify(project, mesh, profiles):
         components = xml.findall('.//{*}component')
         items = xml.findall('.//{*}item')
         for (model, expected), component, item in zip(
-            layout(mesh, project.stem), components, items, strict=True
+            models, components, items, strict=True
         ):
             assert item.get('printable') == '1'
             path = next(v for k, v in component.attrib.items() if k.endswith('}path'))
@@ -360,18 +403,27 @@ def inspect_slice(work, name):
     result = json.loads((work / 'result.json').read_text())
     assert result['return_code'] == 0, result['error_string']
     (plate,) = result['sliced_plates']
-    (spool,) = plate['filaments']
     expected = {f'compact-{key}.stl' for key in TRIALS} if name == FIT else {name + '.stl'}
     if name in B14_PLATES:
         expected = {key+'.stl' for key in B14_PLATES[name]}
-    assert {obj['name'] for obj in plate['objects']} == expected
+    row = plate_estimate(plate, name, expected)
+    if name == 'base-b14' or name in [compact.FILES[key] for key in compact.BASES]:
+        check_stop_paths(work / 'plate_1.gcode')
+    if name == 'rak-cage':
+        check_track_bridges(work / 'plate_1.gcode', [(127.5, 123), (127.5, 197)])
+    if name == 'compact-track-test':
+        check_track_bridges(work / 'plate_1.gcode', [(170, 160)])
+    if name == 'compact-lid':
+        check_logo_paths(work / 'plate_1.gcode')
+    return row
+
+
+def plate_estimate(plate, name, expected):
+    (spool,) = plate['filaments']
+    assert sorted(obj['name'] for obj in plate['objects']) == sorted(expected)
     assert not plate['warning_message'], (name, plate['warning_message'])
     assert not any('Support' in key for key in plate['feature_type_times'])
     assert plate['total_predication'] > 0 and spool['total_used_g'] > 0
-    if name == 'base-b14' or name in [compact.FILES[key] for key in compact.BASES]:
-        check_stop_paths(work / 'plate_1.gcode')
-    if name == 'compact-lid':
-        check_logo_paths(work / 'plate_1.gcode')
     return (name, round(spool['total_used_g'], 1), round(plate['total_predication'] / 60))
 
 

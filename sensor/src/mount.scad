@@ -24,7 +24,12 @@ track_roof = 10;
 track_width = 34;
 head_slot = 20;
 shaft_slot = 13;
-haunch = 3;
+// A 16 AF head has a 9.24 mm top flat. Leave room at both corners
+// for a sliding fit and for the tapped plate's Ø18 round stop washer.
+stop_flat = 11.6;
+haunch = (head_slot-stop_flat)/2*tan(60);
+shaft_flat = 1.8;
+shaft_rise = (shaft_slot-shaft_flat)/2;
 
 include <compact_details.scad>
 include <solar_slide.scad>
@@ -34,18 +39,22 @@ module bolt_track() {
     // corners while keeping straight shoulders on both sides of the shank.
     front = -63.8;
     back = -55.5;
-    module pocket_slice(z,w) {
-        translate([(front+back)/2,0,z]) rounded([back-front,w],.8,eps);
+    module pocket_slice(z,w,r=.8) {
+        translate([(front+back)/2,0,z]) rounded([back-front,w],r,eps);
     }
     difference() {
         track_blank();
-        block(-70,front+1,-shaft_slot/2,shaft_slot/2,-1,track_seat);
-        // Taper only the last 3 mm into the roof. A 14 mm flat remains
-        // above the 9.24 mm wide upper face of the hex.
+        // Close the shaft throat at 45° above the M10 shank. Keep the
+        // full-depth head pocket and the flat load stop behind it.
+        half = shaft_slot/2;
+        shoulder = track_seat-shaft_rise;
+        yz_profile(-70,front+71,[[-half,-1],[half,-1],[half,shoulder],
+            [shaft_flat/2,track_seat],[-shaft_flat/2,track_seat],[-half,shoulder]]);
+        // Parallel to both upper faces of a flat-up M10 hex head.
         hull() {
             pocket_slice(-1,head_slot);
             pocket_slice(track_seat-haunch-eps,head_slot);
-            pocket_slice(track_seat-eps,head_slot-2*haunch);
+            pocket_slice(track_seat-eps,stop_flat,.4);
         }
     }
 }

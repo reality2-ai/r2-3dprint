@@ -1,13 +1,13 @@
 Project,Grams per print,Minutes per print
 fit-plate,55.4,226
-base-b14,267.8,816
-compact,266.1,816
+base-b14,268.3,818
+compact,266.4,820
 compact-antenna-test,7.0,60
 compact-beam,33.4,126
 compact-beam-15,29.6,114
 compact-beam-35,37.0,137
 compact-carrier,96.5,315
-compact-four,265.4,816
+compact-four,265.7,819
 compact-gland-test,7.5,43
 compact-joint-deck,5.7,38
 compact-joint-foot,3.4,33
@@ -20,8 +20,8 @@ compact-port-test,8.0,65
 compact-receiver-test,6.5,73
 compact-seat-test,8.8,46
 compact-shoe,23.3,94
-compact-track-test,20.9,93
+compact-track-test,21.2,94
 logo-inlay,2.9,33
 logo-root-fit,1.3,24
 rak-angle,60.2,193
-rak-cage,241.3,644
+rak-cage,242.0,648

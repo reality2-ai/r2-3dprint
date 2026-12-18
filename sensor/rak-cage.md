@@ -11,7 +11,10 @@ The holder stops below the solar lid, leaving the full panel exposed.
 
 ## Print and fit
 
-For ASA, use the [H2S project](print/h2s/rak-cage.3mf) and [print guide](print/h2s/README.md).
+For ASA, use the [H2S project](print/h2s/rak-cage.3mf) (242 g, 10 h 48 min).
+The [track sample](print/h2s/compact-track-test.3mf) has the same tapered
+slot as the cage. Check the 11.6 mm bridge and seat a 16 mm AF M10 head
+with one flat facing upwards before printing the full holder.
 
 Print one [A1 mini project](print/rak-cage.3mf) or [STL](stl/rak-cage.stl).
 The CAD ZIP puts both files together in the **RAK holder** folder.

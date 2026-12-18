@@ -62,6 +62,9 @@ def shared_parts():
     for file in sorted((SENSOR / 'print/h2s').iterdir()):
         if file.suffix in ('.3mf', '.json', '.csv'):
             yield file, 'H2S ASA/' + file.name
+    for file in sorted((SENSOR / 'print/h2s/plates').iterdir()):
+        if file.suffix in ('.3mf', '.csv'):
+            yield file, 'H2S ASA/plates/' + file.name
     yield SENSOR / 'stl/solar/Print list.txt', 'STL/Solar/Print list.txt'
     yield SENSOR / 'view' / (NAME + '.glb'), NAME + '.glb'
     for picture in ('compact-rak','compact-rak-below'):

@@ -2,6 +2,8 @@
 
 [3D viewer](view/MarikoNode-73.html) · [STL checklist](stl/) · [H2S projects](print/h2s/) · [Hardware quantities](bom.md) · [Assembly](compact.md)
 
+**H2S print sets** · Open the [B14](print/h2s/plates/MarikoNode-B14-H2S.3mf) or [B16](print/h2s/plates/MarikoNode-B16-H2S.3mf) project in Bambu Studio. Each contains three arranged plates for ASA. See [layouts, fit test and individual plates](print/h2s/plates/) or use the separate [RAK holder](print/h2s/rak-cage.3mf).
+
 Choose one base for the factory DFRobot SEN0676. All three use the same lid, solar mount and bridge slides.
 
 | Board | STL | H2S ASA | Openings |

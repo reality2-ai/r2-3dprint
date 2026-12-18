@@ -23,6 +23,20 @@ compact_lip = 1;
 port_rim = 16;
 assert(port_z + port_rim/2 < height - skirt_depth, "Keep collars below the lid skirt");
 
+// Roof the coupling clearance with 45° side slopes tangent to Ø25.
+// Also ramp out from the lip to retain the material under the seal.
+// In the port coordinates -Y is up and +Z points out of the wall.
+module coupling_relief() {
+    r = 12.5;
+    translate([0,0,compact_lip]) intersection() {
+        linear_extrude(10) hull() {
+            circle(r=r);
+            translate([0,-r*sqrt(2)]) square(eps,center=true);
+        }
+        yz_profile(-14,28,[[-r,0],[r+1,0],[r+1,10],[-r-10,10]]);
+    }
+}
+
 // Clear the plug locally under the flare instead of standing the whole
 // connector out on a cone. Local cylinder axis points outwards.
 module compact_port(service,cut) {
@@ -34,10 +48,13 @@ module compact_port(service,cut) {
             translate([0,0,-6]) cylinder(d=bore,h=8);
             rotate([0,0,30]) cylinder(d=af/cos(30),h=compact_lip+eps,$fn=6);
             // Keep a Ø24 coupling clear down to the shallow hex lip.
-            translate([0,0,compact_lip]) cylinder(d=25,h=10);
+            coupling_relief();
         } else {
             translate([0,0,-2]) cylinder(d1=24,d2=20,h=2);
-            translate([0,0,-eps]) cylinder(d=service ? 14 : port_rim,h=compact_lip+eps);
+            // Slope the underside of the lip into the collar. Its front
+            // diameter, hex depth and flat seating face stay unchanged.
+            d = service ? 14 : port_rim;
+            translate([0,0,-eps]) cylinder(d1=d+2*(compact_lip+eps),d2=d,h=compact_lip+eps);
         }
     }
 }

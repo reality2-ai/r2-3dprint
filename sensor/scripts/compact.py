@@ -166,6 +166,13 @@ def check_mount(parts):
     # outside corners of the 34 mm wide track are rounded.
     filled(track,box([17,28,10],[0,0,57.6]),"10 mm bearing roof")
     filled(track,box([14,34,10],[1.5,0,57.6]),"full-width roof at root")
+    # Check the full 16 AF head contact patch and the two new haunches
+    # on a section halfway through the head. Keep the bolt flat upwards.
+    flat = 16 / np.sqrt(3)
+    clear(track,box([6.4,flat,.1],[.7,0,52.55]),"flat M10 seat")
+    for side in (-1,1):
+        filled(track,box([6.4,.2,1],[.7,side*6.6,52.1]),"hex shoulder")
+        clear(track,box([6.4,.2,.1],[.7,side*5.6,52.55]),"bridge opening")
     keeper = keeper_pin()
     lock, body = keeper_lock()
     assert keeper.is_volume and keeper.body_count==1 and lock.is_volume
@@ -185,7 +192,7 @@ def check_mount(parts):
     for gauge in split:
         clear(keeper,gauge,'split pin insertion and leg clearance')
     access = (path,head_path,lock,body,drop,*split)
-    for key in BASES:
+    for key in (*BASES, 'base-b14'):
         for sign in (-1,1):
             base = parts[key]
             profile = track.copy().apply_translation([-60.5,37*sign,0])

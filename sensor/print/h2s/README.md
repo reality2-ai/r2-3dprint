@@ -1,6 +1,10 @@
 # MarikoNode 73 mm · Bambu Lab H2S · ASA
 
-**B14** · Print [base-b14.3mf](r16/base-b14.3mf) with the shared lid. USB-C and LoRa stay open, Wi-Fi and RJ45 are solid. Allow about 268 g and 13 h 36 min for the base. [Harness and retrofit notes](../../b14-inserts.md).
+**Grouped projects** · [B14](plates/MarikoNode-B14-H2S.3mf) or [B16](plates/MarikoNode-B16-H2S.3mf) prints a complete case and P105 mount in three plates. B16 includes the A2 pod. See [plate contents and alternatives](plates/) for 15°, 25° and 35° tilts and reprints.
+
+## Individual projects
+
+**B14** · Print [base-b14.3mf](r16/base-b14.3mf) with the shared lid. USB-C and LoRa stay open, Wi-Fi and RJ45 are solid. Allow about 268 g and 13 h 38 min for the base. [Harness and retrofit notes](../../b14-inserts.md).
 
 **Current B16E2 R16 case** · [Test the side ports](r16/compact-port-test.3mf) first. Use the [single solar entry base](r16/compact.3mf) or [four open entries](r16/compact-four.3mf) and the shared lid. See [assembly checks](../../r16.md). The fit plate includes the current USB-C and A2 socket sample.
 
@@ -55,10 +59,20 @@ radar, M3 screws and a tap handy. These are bench prototypes.
 | All four processes | 0.20 mm layers, 5 Arachne walls, 6 bottom layers, 25% gyroid, supports off |
 | Mariko Parts | 6 top layers, 8 mm outer brim, 0.15 mm gap |
 | Mariko Lid | Same as Parts with bridges at 154° and 30 mm/s |
-| Mariko Track | 90 top layers for solid bolt stops on both bases, track sample and RAK cage |
+| Mariko Track | 90 top layers for solid stops, automatic bridge direction and 30 mm/s bridges on the bases, track sample and RAK cage |
 | Mariko Inlay | 6 top layers, no brim |
 
 ## Check the fits
+
+For the side openings and bolt stop, start with [Track and ports](plates/Track-and-ports.3mf)
+(36.9 g, 2 h 27 min). The larger nine-piece fit plate omits the tall track.
+The antenna relief now slopes at 45°. Automatic tree supports cleared the
+antenna sample in Studio, but still reached the flat stop and the USB-C/RJ45
+sample. The supplied ASA projects leave supports off for the trial.
+Check the cooled openings with the actual fittings. Keep the seals and flats
+intact. If a crown droops enough to obstruct a fitting or a bolt cannot sit
+flat, repeat the sample with local support under that area before printing a case.
+
 
 - **PG7 gland** — [test strip alone](compact-gland-test.3mf) takes 43 min
   and 7.5 g. Try the Jaycar HP0720 in the middle Ø12.8 mm hole first.
@@ -77,8 +91,9 @@ radar, M3 screws and a tap handy. These are bench prototypes.
   These samples omit the end stops. The individual projects let you reprint
   just the sample you need.
 - **Bridge fit** — print [the track separately](compact-track-test.3mf)
-  (21 g, 1 h 33 min). Check the 14.2 mm bridge for sag and try the
-  real M10 head. Check the fit again on the full plate under clamp pressure.
+  (21.2 g, 1 h 34 min). The 60° shoulders leave an 11.6 mm flat over
+  a 16 mm across-flats M10 head. Fit with a flat facing up. Check both
+  shoulders for rubbing and the centre for sag. Check the fit again on the full plate under clamp pressure.
 - **Lid** — keep the logo face down in the supplied orientation. At layer 5
   (1 mm), the longest measured gap under a bridge stroke drops from 42 mm
   with the automatic angle to 29 mm with Mariko Lid. Check for sag in the
@@ -93,7 +108,7 @@ For the RAK cage marked M3x16, use eight M3 × 16 from below and check
 the actual inserts. The separate angle bracket uses different hardware.
 
 The single-entry, dual-antenna case with a 25° mount totals **about 770 g and
-42 h 28 min** for ten separate prints. This excludes samples, logo, hardware
+42 h 32 min** for ten separate prints. This excludes samples, logo, hardware
 and failed prints. See [individual estimates](estimates.csv).
 
 | Qty | Project | Notes |

@@ -105,4 +105,4 @@ def check(parts, bases=c.BASES):
 
 
 if __name__=='__main__':
-    check(c.load())
+    check(c.load(), bases=(*c.BASES, "base-b14"))

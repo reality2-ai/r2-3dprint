@@ -20,9 +20,12 @@ the frame or cage marked M3x16. Check all blind holes before tightening.
 Extract the entire folder before opening the files. The GLB is a reference
 assembly with the 25° solar panel. Use the individual parts for printing.
 
-For H2S printing, start with H2S ASA/compact-port-test.3mf or print all
-nine fit samples together with H2S ASA/fit-plate.3mf. Both include the
-same USB-C and sensor socket sample.
+For H2S ASA, try H2S ASA/plates/Track-and-ports.3mf first. Check the
+antenna, USB-C and sensor openings with the real fittings after cooling.
+Try the 16 mm AF M10 head flat up. Check the stop for sag before a full
+print. H2S ASA/fit-plate.3mf has nine samples but omits the taller track.
+For a full set open MarikoNode-B14-H2S.3mf or MarikoNode-B16-H2S.3mf in
+H2S ASA/plates. Print each of the three beds once for a 25 degree mount.
 The viewer and GLB use the reinforced spacers, carrier and joint samples.
 STL/Solar and STL/Fit tests contain the reinforced H2S versions.
 The A1 mini subfolders contain the lighter PETG alternatives.
@@ -30,7 +33,7 @@ The H2S rail prints straight across the bed with a brim. In OpenSCAD,
 set asa_webs=true to reproduce the H2S parts.
 
 For the existing RAK Unify solar box, see RAK holder/Read me.md.
-Print just rak-cage.3mf or rak-cage.stl from that folder. Reuse the
+Use H2S ASA/rak-cage.3mf for ASA or the STL in RAK holder. Reuse the
 bridge plate, studs, strips, nuts, keeper and chosen retainer. The assembled
 reference is MarikoNode-73-rak.glb. The Ø80 clearance is in the holder.
 

@@ -1,0 +1,32 @@
+# MarikoNode 73 mm · H2S print sets
+
+Open **one** Bambu Studio project for your board. Each has three plates and includes all repeated parts. Print each plate once.
+
+| Project | 01 · Case and recessed lid | 02 · 25° solar mount | 03 · P105 frame and rails |
+| --- | --- | --- | --- |
+| [B14](MarikoNode-B14-H2S.3mf) · 10 parts | USB-C and LoRa, solid walls at Wi-Fi and RJ45 | Carrier, two shoes, two risers | Frame and two rails |
+| [B16E2](MarikoNode-B16-H2S.3mf) · 14 parts | USB-C, RJ45, Wi-Fi and LoRa | Carrier, two shoes, two risers | Frame and two rails, plus A2 body, cap and two keys |
+
+[B14 layout](B14-layout.png) · [B16 layout](B16-layout.png) · [RAK holder project](../rak-cage.3mf)
+
+After pulling the repository on Linux or macOS, open the 3MF directly from `sensor/print/h2s/plates/`. Each project includes its meshes and settings. No STL import, preset installation or build step is needed.
+
+Both bases have one solar opening and three solid spare pads. The B16 pod body is on the left of plate 03. Keep the two narrow keys on the right when removing the brims.
+
+Use **Open as project** to retain the H2S 0.4 mm printer, PolyLite ASA, textured PEI and 0.20 mm layers. Keep the layout and object settings. The lid prints logo down. The base has a separate 90-top-layer setting to fill the load-bearing stops. Supports are off. Check your spool assignment, then slice and review each plate before printing. Let it cool and clear the bed between plates. These are editable projects with no printer G-code.
+
+See [slicer estimates](estimates.csv), [H2S setup and fit checks](../README.md) and the [hardware list](../../../bom.md). Allow extra filament for calibration and purging. The bracket, seal, hardware and battery holder are separate.
+
+Before a full case, try [Track and ports](Track-and-ports.3mf) with the same ASA settings. It prints the common M10 slot, an antenna seat and the USB-C and RJ45 openings in about 2 h 27 min using 37 g. Check for sag after cooling. The base bridges across the bolt stops at 30 mm/s. The 154° bridge direction applies only to the lid.
+
+## Alternatives and reprints
+
+- For another tilt, replace plate 02 with [15°](02-Mount-15.3mf) or [35°](02-Mount-35.3mf). [25°](02-Mount-25.3mf) is the standard plate.
+- If only the two case attachments are missing, print [Shoes only](Shoes-only.3mf).
+- For a single case plate, use [B14](01-B14.3mf), [B16](01-B16.3mf) or [B16 with four open cable entries](01-B16-four.3mf). Seal all open entries.
+- For a flush two-colour logo, skip plate 01. Print the [B14](../r16/base-b14.3mf) or [B16](../r16/compact.3mf) base alone and the [two-colour lid](../r16/compact-lid-two-colour.3mf).
+- Reprint [the frame and rails](03-Frame-and-rails.3mf), [the A2 pod](B16-A2-pod.3mf) or [both together](03-B16-frame-and-pod.3mf).
+- The [optional three-cell holder](B16-three-cell-holder.3mf) is for B16. It obstructs J6 on B14.
+- The [16-part bracket](../../bracket-fit/h2s/bracket-16.3mf) uses a separate profile and is for supported bench tests only.
+
+Regenerate from the repository root with `python3 sensor/scripts/h2s_plates.py`. Add `--check-only` to verify and slice existing projects without rewriting them. Use the same dependencies as the [single-part projects](../../../compact.md#h2s-projects).
