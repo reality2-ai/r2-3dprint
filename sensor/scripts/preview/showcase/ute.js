@@ -4,8 +4,7 @@ import { sheepdog } from './sheepdog.js';
 import { grime } from './surface.js';
 
 // One dirt field across the separate body panels, in local millimetres.
-export const withDog=new URLSearchParams(location.search).get('dog')==='1';
-const scale=.925;
+const scale=.925,axle=1540;
 function used(material,kind,origin){
   material.customProgramCacheKey=()=>kind;
   material.onBeforeCompile=shader=>{
@@ -35,22 +34,29 @@ function used(material,kind,origin){
         diffuseColor.rgb+=vec3(.035,.048,.054)*smoothstep(1490.,1660.,p.y+45.*p.x/880.);
 
       `:`
-        // Splash fans trail the tyres. The lower paint picks up a second,
-        // heavier layer of dried silt and scattered coarse droplets.
-        float rear=min(abs(p.z-1000.),abs(p.z+2080.));
-        float arch=abs(length(vec2(abs(p.z)-1540.,p.y-403.))-450.);
-        float throwHeight=685.+260.*exp(-rear/360.)+230.*exp(-arch/110.);
-        float dirtLine=throwHeight+310.*(dust.r-.5)+250.*(blotch-.5)+115.*(streak-.5);
-        float splash=1.-smoothstep(dirtLine-350.,dirtLine+190.,p.y);
+        // Travel is +Z. Mud cakes the trailing lips and flaps, then fans
+        // up and back across the bodywork, thinning with distance.
+        vec2 behind=vec2(${axle}.,-${axle}.)-p.z;
+        vec2 trail=max(behind-440.,0.);
+        vec2 plume=smoothstep(vec2(85.),vec2(435.),behind)*exp(-trail/520.);
+        float spray=max(plume.x,plume.y)*smoothstep(460.,795.,abs(p.x));
+        float run=plume.x>plume.y?trail.x:trail.y;
+        float rise=235.*(1.-exp(-run/470.));
+        float dirtLine=735.+rise+300.*(dust.r-.5)+320.*(blotch-.5)+135.*(streak-.5);
+        float splash=1.-smoothstep(dirtLine-230.,dirtLine+185.,p.y);
         float speck=smoothstep(.56,.82,grit)*smoothstep(.38,.68,blotch);
-        float mud=splash*(.53+.33*blotch+.18*streak)+speck*(1.-smoothstep(540.,1170.,p.y));
+        float silt=.19*(1.-smoothstep(320.,650.,p.y));
+        float mud=silt+spray*splash*(.76+.37*blotch+.23*streak)
+                  +sqrt(spray)*speck*(1.-smoothstep(620.,1160.,p.y));
         vec3 earth=mix(vec3(.076,.045,.025),vec3(.32,.212,.115),dust.r);
-        float haze=.06+.19*blotch+.12*streak+.055*grit;
+        float haze=.04+.13*blotch+.09*streak+.045*grit;
         ${kind==='paint'?`
           diffuseColor.rgb*=.80+.23*dust.r+.10*streak;
           diffuseColor.rgb=mix(diffuseColor.rgb,earth,haze);
         `:`
-          mud*=.57;
+          // Turning tyres and rims carry a film around their full circumference.
+          float radius=length(vec2(abs(p.z)-${axle}.,p.y-380.));
+          mud=mix(.57*mud,.20+.23*blotch,1.-smoothstep(373.,394.,radius));
           diffuseColor.rgb+=.045*grit*vec3(.86,.68,.51);
         `}
         diffuseColor.rgb=mix(diffuseColor.rgb,earth,clamp(mud,0.,.95));
@@ -61,7 +67,38 @@ function used(material,kind,origin){
   };
 }
 
-// Illustrative NZ double-cab ute. Local +Z points along the left-hand lane.
+// A fictional front plate with a grubby bottom edge and two screw heads.
+function frontPlate(){
+  const canvas=document.createElement('canvas');
+  canvas.width=720;canvas.height=240;
+  const ctx=canvas.getContext('2d');
+  const enamel=ctx.createLinearGradient(0,0,0,240);
+  enamel.addColorStop(0,'#e0ddd0');enamel.addColorStop(.7,'#e7e4da');enamel.addColorStop(1,'#b7a588');
+  ctx.fillStyle=enamel;ctx.fillRect(0,0,720,240);
+  ctx.strokeStyle='#605e52';ctx.lineWidth=5;ctx.strokeRect(6,6,708,228);
+  ctx.fillStyle='#1a1b19';ctx.font='bold 204px sans-serif';ctx.textAlign='center';
+  for(const [i,c] of [...'CRUMPY'].entries())ctx.fillText(c,85+110*i,194,108);
+  for(const x of [166,554]){
+    ctx.beginPath();ctx.arc(x,24,7,0,Math.PI*2);ctx.fill();
+  }
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  return new T.MeshStandardMaterial({map,roughness:.59});
+}
+
+// Shallow, skewed creases in the near door and tray. Displace the skin
+// itself so highlights follow the dents when the camera moves.
+function dent(y,z){
+  function crease(cy,cz,width,height,tilt,depth){
+    const u=(z-cz)/width,v=(y-cy-tilt*(z-cz))/height;
+    const r=u*u+v*v;
+    return depth*(1-.65*r)*Math.exp(-r);
+  }
+  return crease(917,392,165,49,-.21,21)+crease(874,513,78,35,.05,8)
+        +crease(880,-792,101,122,.36,28)+crease(982,-1950,156,54,.14,17);
+}
+
+// Illustrative NZ single-cab ute. Local +Z points along the left-hand lane.
 export function ute(){
   const truck=new T.Group();
   const finish=(color,metalness=.08,roughness=.6)=>new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide});
@@ -98,7 +135,6 @@ export function ute(){
   }
   const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
   const sides=[-1,1];
-  const axle=1540;
   box(trim,0,509,0,1390,480,4840,100);
   box(trim,0,888,1104,1580,354,2744,110);
   for(const side of sides){
@@ -123,9 +159,11 @@ export function ute(){
         const low=402+Math.sqrt(Math.max(0,443**2-dist**2));
         const top=z<0?1250:1250-194*(z/2500)**3;
         const x=912+40*Math.exp(-(dist**2)/246000)-89*Math.max(0,(Math.abs(z)-2260)/370)**2;
-        return [[-57,low],[-11,low+19],[2,low+60],[-4,low+.35*(top-low)],
-          [0,top-143],[6,top-96],[2,top-67],[-26,top-14],[-70,top],[-150,top]]
-          .map(([dx,y])=>[side*(x+dx),y,z]);
+        const panel=range(side>0?32:2,u=>[
+          2*(1-u)-5*Math.sin(Math.PI*u),T.MathUtils.lerp(low+60,top-143,u)
+        ]);
+        return [[-57,low],[-11,low+19],...panel,[6,top-96],[2,top-67],[-26,top-14],[-70,top],[-150,top]]
+          .map(([dx,y])=>[side*(x+dx)-(side>0?dent(y,z):0),y,z]);
       }));
     }
   }
@@ -208,8 +246,8 @@ export function ute(){
     box(trim,s*898,619,2558,104,178,295,26);
     box(amber,s*636,616,2691,203,67,18,8);
     box(light,0,602,s>0?2708:-2664,359,124,14,7);
-    for(let i=0;i<6;i++)box(trim,-126+i*50,602,s>0?2716:-2672,25,65,4);
   }
+  mesh(new T.PlaneGeometry(353,118),frontPlate(),0,602,2716);
   // Soft tyre contact and occlusion beneath the chassis supplement the sun shadow.
   const shadow=new T.ShaderMaterial({
     transparent:true,depthWrite:false,
@@ -226,11 +264,7 @@ export function ute(){
   const contact=mesh(new T.PlaneGeometry(2950,6120),shadow,0,3,0);
   contact.rotation.x=-Math.PI/2;
   contact.castShadow=contact.receiveShadow=false;
-  if(withDog){
-    const dog=sheepdog();
-    dog.name='HeadingDog';
-    truck.add(dog);
-  }
+  truck.add(sheepdog());
   truck.scale.setScalar(scale);
   return truck;
 }

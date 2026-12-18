@@ -31,28 +31,30 @@ p{margin:0;color:#476260;line-height:1.58;font-size:clamp(15px,1.18vw,19px);text
 #eyebrow,#stamp{display:inline-block;font-size:11px;letter-spacing:1.8px;line-height:1.4;font-weight:700;color:var(--green);text-transform:uppercase}
 #eyebrow:before{content:"";display:inline-block;background:#d4742d;width:20px;height:2px;vertical-align:middle;margin-right:9px}
 #help{margin-top:28px;display:flex;align-items:center;gap:8px;font-size:13px;color:#59716e}
-#stamp{right:3.2vw;bottom:39px;background:#103f38ed;color:white;padding:8px 14px;border-radius:6px;pointer-events:none}
+#stamp{right:3.2vw;bottom:clamp(12px,4vh,39px);background:#103f38ed;color:white;padding:8px 14px;border-radius:6px;pointer-events:none}
 #state{left:50%;top:50%;text-align:center;transform:translate(-50%,-50%);color:var(--green);background:white;box-shadow:0 3px 30px #0001;padding:18px;border-radius:14px;max-width:90vw;width:max-content}
 [hidden]{display:none!important}
 .bridge .brand{background:#fffF;padding:6px 14px 6px 9px;border-radius:14px}
-.bridge .copy{display:none}
-@media(max-width:1050px){nav button{padding:12px}.copy{left:3.5%;width:26%}.tools{right:2%}#help{font-size:12px}.bridge #stamp{bottom:102px}}
+.bridge .copy,.bridge footer{display:none}
+@media(max-width:1050px){nav button{padding:12px}.copy{left:3.5%;width:26%}.tools{right:2%}#help{font-size:12px}}
 @media(max-width:800px),(max-aspect-ratio:5/6){
  header,footer{left:12px;right:12px}header{top:max(12px,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area-inset-bottom))}
  .brand{font-size:14px;gap:4px}.brand svg{width:35px;height:35px}.brand small{letter-spacing:1.4px;font-size:9px}
  .switch button{font-size:12px;padding:11px 10px}.switch button svg,#help{display:none}
  .switch{padding:3px}.bridge .brand{padding:5px}
+ .bridge .tools{top:auto;bottom:66px;transform:none}
  .tools{right:10px;top:43%;padding:2px}.tools button{width:36px;height:39px}.tools svg{width:17px}
  nav{justify-content:space-around;max-width:510px;width:100%;padding:4px;gap:0}nav button{flex:1;font-size:11px;gap:6px;flex-direction:column;padding:10px 2px}
  .copy{left:6vw;width:88%;max-width:none;top:auto;bottom:calc(102px + env(safe-area-inset-bottom));transform:none}
  h1{font-size:clamp(23px,4vh,32px);margin:6px 0 7px}p{font-size:14px;line-height:1.42;max-width:45em}#eyebrow{font-size:10px}
- .action{margin-top:10px;font-size:13px;padding:11px 15px}.bridge #stamp{bottom:94px;font-size:9px}
+ .action{margin-top:10px;font-size:13px;padding:11px 15px}.bridge #stamp{font-size:9px}
 }
 @media(max-height:630px) and (orientation:landscape){
  header,footer{left:12px;right:12px}header{top:9px}footer{bottom:8px}.brand{font-size:13px}.brand svg{width:34px;height:34px}.brand small{font-size:9px}
  .copy{bottom:auto;left:3%;width:26%;top:48%;transform:translateY(-50%)}#help,.switch svg,nav svg,#eyebrow{display:none}
  nav button,.switch button{font-size:12px;padding:10px 12px}nav{width:auto}h1{font-size:23px;margin:0 0 8px}p{font-size:12px}.action{padding:9px;font-size:12px;margin-top:9px}
- .tools button{width:34px;height:32px}.tools{top:50%}.bridge #stamp{font-size:9px;bottom:65px}
+ .bridge .tools{top:50%;bottom:auto;transform:translateY(-50%)}
+ .tools button{width:34px;height:32px}.tools{top:50%}.bridge #stamp{font-size:9px}
 }
 @media(max-width:380px){.brand svg{width:26px}.brand small{font-size:8px}.switch button{padding:10px 7px}nav button{font-size:10px}.copy{bottom:92px}p{font-size:13px}}
 
@@ -60,16 +62,6 @@ p{margin:0;color:#476260;line-height:1.58;font-size:clamp(15px,1.18vw,19px);text
 @media(max-width:800px) and (orientation:portrait){.copy{bottom:max(95px,14vh)}}
 @media(max-width:415px){.brand small{font-size:8px;letter-spacing:1px}.brand svg{width:26px}.brand{font-size:13px}.switch button{padding:10px 8px}.bridge .brand{padding:5px 6px}}
 @media(max-height:720px) and (orientation:portrait){#eyebrow{display:none}p{font-size:13px}.action{margin-top:6px;padding:9px 12px}.copy{bottom:90px}}
-#locate,#span{position:absolute;z-index:1;background:var(--green);color:white;border:1px solid #ffffffab;box-shadow:0 3px 12px #00110d3b}
-#locate:hover,#span:hover{background:#10423c}
-#locate{left:55%;top:calc(54% + 74px);transform:translateX(-50%)}
-#locate:before,#locate:after{content:"";position:absolute;background:white;box-shadow:0 1px 4px #00110d77;pointer-events:none}
-#locate:before{height:57px;bottom:100%;width:2px}
-#locate:after{bottom:calc(100% + 55px);border:2px solid white;background:#e88025;width:8px;height:8px;border-radius:50%}
-#locate.near:after,#locate.near:before{display:none}
-#locate.near,#span{top:100px;right:3.2vw;left:auto!important;transform:none}
-@media(max-width:800px){#locate.near,#span{top:72px;right:12px}#locate,#span{font-size:12px;padding:10px}}
-@media(max-height:515px){#locate:not(.near){top:calc(54% + 34px)}#locate:before{height:19px}#locate:after{bottom:calc(100% + 17px)}}
 </style></head>
 <body><main>
 <header>
@@ -80,8 +72,6 @@ p{margin:0;color:#476260;line-height:1.58;font-size:clamp(15px,1.18vw,19px);text
 </div>
 </header>
 <canvas aria-label="MarikoNode CAD assembly. Drag to orbit, scroll or pinch to zoom. Arrow keys rotate the view." tabindex="0"></canvas>
-<button id="locate" hidden>View B16<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></button>
-<button id="span" hidden>Show bridge span</button>
 <div id="state" role="status">Loading the CAD assembly…</div>
 <section class="copy" aria-live="polite" hidden><div id="eyebrow"></div><h1></h1><p></p>
 <button class="action" hidden></button>

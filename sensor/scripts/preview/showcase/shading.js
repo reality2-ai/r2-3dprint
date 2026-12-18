@@ -7,6 +7,7 @@ export function shading(renderer) {
     samples:4,type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),
   });
   const uniforms={
+    contactShadows:{value:true},
     colour:{value:target.texture},depth:{value:target.depthTexture},
     invP:{value:new T.Matrix4()},projectionY:{value:0},pixel:{value:new T.Vector2()},
   };
@@ -18,6 +19,7 @@ export function shading(renderer) {
     `,
     fragmentShader:`
       varying vec2 st;
+      uniform bool contactShadows;
       uniform sampler2D colour,depth;
       uniform mat4 invP;
       uniform float projectionY;
@@ -30,7 +32,7 @@ export function shading(renderer) {
         vec3 rgb=texture2D(colour,st).rgb;
         vec3 p=at(st);
         vec3 n=normalize(cross(dFdx(p),dFdy(p)));
-        if(-p.z<4000.){
+        if(contactShadows&&-p.z<4000.){
           float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
           float angle=noise*6.283;
           vec2 d=vec2(cos(angle),sin(angle));
@@ -55,10 +57,11 @@ export function shading(renderer) {
   const screen=new T.Mesh(new T.PlaneGeometry(2,2),material);
   screen.frustumCulled=false;
   const size=new T.Vector2();
-  return (scene,camera)=>{
+  return (scene,camera,contactShadows)=>{
     if(!renderer.extensions.has('EXT_color_buffer_float')){
       renderer.render(scene,camera);return;
     }
+    uniforms.contactShadows.value=contactShadows;
     renderer.getDrawingBufferSize(size);
     target.setSize(size.x,size.y);
     uniforms.pixel.value.set(1/size.x,1/size.y);

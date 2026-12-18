@@ -17,7 +17,7 @@ model.traverse(part=>{
   finish(part);
   const after=part.geometry.index?part.geometry.toNonIndexed():part.geometry;
   assert.deepEqual(after.attributes.position.array,vertices,name);
-  for(const view of ['assembly','span','installation','dog']){
+  for(const view of ['assembly','installation']){
     assert.deepEqual(pose(name,view,false).toArray(),[0,0,0],name);
   }
   for(const detail of [true,false])for(const view of ['solar','vibration','radar','exploded']){

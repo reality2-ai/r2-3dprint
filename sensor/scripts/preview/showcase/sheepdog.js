@@ -135,9 +135,9 @@ export function sheepdog(){
     oval(dog,solid(0xb99e79),s*71,23,246,39,27,63);
     oval(dog,solid(charcoal),s*107,126,-66,61,121,150);
   }
-  // A small turn toward the open side of the tray, nose lifted into the wind.
-  dog.position.set(374,936,-1950);dog.rotation.y=.18;
-  dog.add(head);head.position.set(0,677,266);head.rotation.set(-.16,.155,-.046,'YXZ');
+  // Look down towards the B16 with a curious tilt. The pose stays fixed as the viewer orbits.
+  dog.position.set(388,936,-2010);dog.rotation.y=.18;
+  dog.add(head);head.position.set(0,677,266);head.rotation.set(.16,.26,-.23,'YXZ');
   surface(head,'z',[
     [-111,0,-7,4,7],[-92,0,-5,59,61],[-51,0,-1,85,84],[-8,0,1,96,91],
     [23,0,1,91,83],[48,0,-1,76,64],[65,0,-5,60,44],[81,0,-12,52,36],

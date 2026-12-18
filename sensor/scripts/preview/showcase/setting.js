@@ -218,7 +218,7 @@ export function setting(scene,renderer,plate) {
   }
   return {
     loadBridge:()=>ready??=build(),
-    light(bridge,exploded,centre,span){
+    light(bridge,exploded,centre){
       site.visible=bridge;
       scene.background=bridge?null:backdrop;
       scene.environment=bridge?lake:studioEnv;
@@ -229,15 +229,16 @@ export function setting(scene,renderer,plate) {
       scene.fog=bridge?new T.FogExp2(0xa2bdc1,.0000115):null;
       key.intensity=bridge?3.15:2.05;
       sky.intensity=bridge?.59:.42;rim.intensity=bridge?.28:1.5;
-      key.shadow.normalBias=span?5:.15;
-      key.shadow.bias=span?-.00032:-.00012;
-      const half=span?18700:exploded?630:bridge?665:310;
+      // Keep the full bridge in the shadow map at every zoom level.
+      key.shadow.normalBias=bridge?5:.15;
+      key.shadow.bias=bridge?-.00032:-.00012;
+      const half=bridge?18700:exploded?630:310;
       const cam=key.shadow.camera;
-      Object.assign(cam,{left:-half,right:half,top:half,bottom:-half,near:100,far:span?58000:4500});
+      Object.assign(cam,{left:-half,right:half,top:half,bottom:-half,near:100,far:bridge?58000:4500});
       cam.updateProjectionMatrix();
-      key.target.position.copy(centre);
-      if(span)key.target.position.set(-4100,-750,0);
-      key.position.set(990,1450,bridge?560:920).multiplyScalar(span?16:1).add(key.target.position);
+      if(bridge)key.target.position.set(-4100,-750,0);
+      else key.target.position.copy(centre);
+      key.position.set(990,1450,bridge?560:920).multiplyScalar(bridge?16:1).add(key.target.position);
       renderer.toneMappingExposure=1.08;
     }
   };
