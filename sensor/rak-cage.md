@@ -64,7 +64,7 @@ From the repository root, use the existing sensor build environment.
 ```sh
 python3 sensor/scripts/rak_cage.py
 python3 sensor/scripts/rak_cage.py --check-only
-sh sensor/scripts/preview/pack.sh --compact
+sh sensor/scripts/preview/pack.sh
 ```
 
 For the optional reference check, install `cadquery-ocp-novtk` and pass

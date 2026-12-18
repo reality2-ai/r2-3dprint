@@ -17,14 +17,13 @@ import manifold3d as md
 import numpy as np
 import p105
 import trimesh as tm
-from build import BEAMS, COMPACT_STL, ROOT, beam_mesh, clear, corners, cylinder, filled
+from build import BEAMS, STL, ROOT, beam_mesh, clear, corners, cylinder, filled
 
 OUT = ROOT / 'print/h2s'
 MACHINE = 'Bambu Lab H2S 0.4 nozzle'
 FILAMENT = 'Generic ASA @BBL H2S 0.4 nozzle'
 PROCESS = '0.20mm Standard @BBL H2S'
 PLATE = 'Textured PEI Plate'
-ASA_STL = COMPACT_STL / 'h2s'
 APP = 'com.bambulab.BambuStudio'
 # Leave space for independent 8 mm brims. The taller track uses a separate profile.
 TRIALS = {
@@ -39,6 +38,17 @@ TRIALS = {
     'gland-test': (226, 63),
 }
 FIT = 'fit-plate'
+B14 = 'b14-inserts'
+B14_USB = 'b14-usbc-blanks'
+# Optional B14 conversion set, built separately by b14_inserts.py.
+B14_PARTS = {'b14-rj45-blank': (124,160), 'b14-usb-blank': (172,160), 'b14-usb-m8': (216,160),
+             'b14-wifi-blank': (84,160)}
+
+
+B14_PLATES = {
+    B14: B14_PARTS,
+    B14_USB: {'b14-rj45-blank': (150,160), 'b14-wifi-blank': (190,160)},
+}
 
 
 def preset(folder, name):
@@ -72,6 +82,7 @@ def settings(profiles, part):
     base = part in (
         'compact',
         'compact-four',
+        'base-b14',
         'compact-track-test',
         'rak-cage',
     )
@@ -121,9 +132,10 @@ def on_bed(model):
 
 
 def layout(folder, name):
-    if name == FIT:
-        for part, (x, y) in sorted(TRIALS.items()):
-            model = folder / f'compact-{part}.stl'
+    if name == FIT or name in B14_PLATES:
+        items = B14_PLATES[name] if name in B14_PLATES else {'compact-'+key: xy for key, xy in TRIALS.items()}
+        for part, (x, y) in sorted(items.items()):
+            model = folder / f'{part}.stl'
             yield model, on_bed(model).apply_translation([x - 170, y - 160, 0])
     else:
         model = folder / (name + '.stl')
@@ -131,8 +143,8 @@ def layout(folder, name):
 
 
 def project_path(name):
-    # Keep the service-end sample and both R16 bases together.
-    if name in {compact.FILES[key] for key in (*compact.BASES, 'port-test')}:
+    # Keep the service-end sample and the case bases together.
+    if name == 'base-b14' or name in B14_PLATES or name in {compact.FILES[key] for key in (*compact.BASES, 'port-test')}:
         return OUT / 'r16' / (name + '.3mf')
     return OUT / (name + '.3mf')
 
@@ -182,8 +194,9 @@ def geometry(folder):
     """Override only the ASA webs. Use the same gauges as the original compact assembly."""
     for key, name in compact.FILES.items():
         shutil.copyfile(compact.compact_path(key), folder / (name + '.stl'))
-    for model in [*(COMPACT_STL / 'solar').glob('compact-p105-*.stl'),
-                  *(COMPACT_STL / 'r16').glob('logo-*.stl')]:
+    for model in (STL / 'solar').glob('p105-*.stl'):
+        shutil.copyfile(model, folder / ('compact-' + model.name))
+    for model in (STL / 'case').glob('logo-*.stl'):
         shutil.copyfile(model, folder / model.name)
     for part in compact.ASA_PARTS:
         subprocess.run(
@@ -198,7 +211,7 @@ def geometry(folder):
                 f'part="{part}"',
                 '-o',
                 folder / f'compact-{part}.stl',
-                ROOT / 'src/compact.scad',
+                ROOT / 'src/sensor_box.scad',
             ],
             check=True,
         )
@@ -349,11 +362,13 @@ def inspect_slice(work, name):
     (plate,) = result['sliced_plates']
     (spool,) = plate['filaments']
     expected = {f'compact-{key}.stl' for key in TRIALS} if name == FIT else {name + '.stl'}
+    if name in B14_PLATES:
+        expected = {key+'.stl' for key in B14_PLATES[name]}
     assert {obj['name'] for obj in plate['objects']} == expected
     assert not plate['warning_message'], (name, plate['warning_message'])
     assert not any('Support' in key for key in plate['feature_type_times'])
     assert plate['total_predication'] > 0 and spool['total_used_g'] > 0
-    if name in [compact.FILES[key] for key in compact.BASES]:
+    if name == 'base-b14' or name in [compact.FILES[key] for key in compact.BASES]:
         check_stop_paths(work / 'plate_1.gcode')
     if name == 'compact-lid':
         check_logo_paths(work / 'plate_1.gcode')
@@ -387,11 +402,14 @@ def release(mesh, work, profiles, check_only=False):
         rows.append(inspect_slice(folder, name))
         projects.append(project)
     presets = dict(profile_files(profiles))
-    reinforced = [compact.FILES[key] + '.stl' for key in compact.ASA_PARTS]
+    reinforced = {compact.FILES[key] + '.stl': compact.compact_path(key, reinforced=True)
+                  for key in compact.ASA_PARTS}
     if check_only:
-        for filename in reinforced:
-            # Compare the viewer's solids with the same projects as the fresh CAD renders.
-            verify(OUT / Path(filename).with_suffix('.3mf'), ASA_STL, profiles)
+        # Compare the released STLs with the same projects as the fresh renders.
+        with tempfile.TemporaryDirectory() as scratch:
+            for filename, path in reinforced.items():
+                shutil.copyfile(path, Path(scratch) / filename)
+                verify(OUT / Path(filename).with_suffix('.3mf'), Path(scratch), profiles)
         for filename, data in presets.items():
             assert json.loads((OUT / filename).read_text()) == json.loads(data), filename
         expected = {project_path(p.stem) for p in projects}
@@ -399,9 +417,9 @@ def release(mesh, work, profiles, check_only=False):
         assert all(p.is_file() for p in expected)
         return
     OUT.mkdir(parents=True, exist_ok=True)
-    ASA_STL.mkdir(parents=True, exist_ok=True)
-    for filename in reinforced:
-        shutil.copyfile(mesh / filename, ASA_STL / filename)
+    for filename, path in reinforced.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(mesh / filename, path)
     for project in projects:
         dest = project_path(project.stem)
         dest.parent.mkdir(exist_ok=True)

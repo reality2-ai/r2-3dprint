@@ -47,7 +47,7 @@ def write_blank(directory, filename, w, h, holes):
 
 
 if __name__ == "__main__":
-    parts = load(shared_only=True)
+    parts = load()
     for name in PLATES:
         write_plate(ROOT / "fabrication", parts, name)
     write_strip(ROOT / 'fabrication')

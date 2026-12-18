@@ -23,10 +23,16 @@ html[data-compact] nav button{flex:auto;justify-content:center;padding:8px 2px;f
 @media(max-width:420px){.tools button{padding:5px 8px}#projection,.tools button:last-child{font-size:12px}summary{gap:8px;padding:10px}}
 @media(max-width:365px){.tools{right:5px}details{left:5px}.tools button{padding:5px 5px}#projection{padding:0 2px;margin:0}summary{padding:10px 6px}}
 @media(max-width:370px){#keeper button{padding:7px 4px;font-size:11px}}
+#serviceType:not([hidden]){display:flex;align-items:center;gap:3px}
+#serviceType{flex-wrap:wrap;justify-content:center;border-left:1px solid #c8d5d3;padding-left:5px}
+#serviceType[hidden]{display:none}
+@media(max-width:580px){#ports button{padding:7px 6px;font-size:12px}#ports{max-width:98%;width:max-content;flex-wrap:wrap;justify-content:center}}
 #cases{display:flex;gap:3px;background:#edf3f1;padding:4px;border-radius:10px}
 #cases button{font-size:13px;padding:8px 12px}
 #cases [aria-pressed=true]{background:#116758;color:white}
 html:not(.rak) #rakViews,html.rak #caseViews,html:not(.kit) #kitViews,html.kit #caseViews{display:none}
+#b14{max-width:96%;flex-wrap:wrap;justify-content:center;width:max-content}
+@media(max-width:580px){#b14 button{padding:7px 5px;font-size:11px}}
 #pcbTravel{padding:6px 10px;gap:8px;font-size:13px}
 #pcbTravel label{padding:4px}
 #pcbTravel output{min-width:47px;font-variant-numeric:tabular-nums;text-align:right}
@@ -37,7 +43,7 @@ html.study #hint{background:#ffffffde;padding:4px 9px;border-radius:8px}
 #travel{padding:6px 12px;font-size:13px}
 #travel label{padding:6px 6px 6px 0}
 #travel output{min-width:108px;text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:1100px){#cases{order:2;width:100%}#cases button{flex:1}}
+@media(max-width:1100px){#cases{order:2;width:100%}#cases button{flex:1 0 auto;justify-content:center}}
 @media(max-width:450px){#cases button{font-size:12px;padding:8px 2px;white-space:nowrap}}
 
 html[data-compact] #caseGroups{order:2;flex-wrap:nowrap;padding:0;background:transparent;gap:5px}

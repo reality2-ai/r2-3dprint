@@ -1,7 +1,7 @@
 // Short +Y wall. LoRa sits towards U10 and Wi-Fi towards U8. Measure
 // thread reach, connector keying and gasket before fabricating either seat.
 lora_x = 20;
-wifi_x = compact ? -12.25 : -20; // Clear the rear key during the 8.25 mm approach.
+wifi_x = -12.25; // Clear the rear key during the 8.25 mm approach.
 
 module coax(d,y1,y2,x) {
     translate([x,y1,port_z]) rotate([-90,0,0]) cylinder(d=d,h=y2-y1);

@@ -3,6 +3,12 @@ MarikoNode  |  73 mm bridge sensor  |  CAD and print files
 Start with r16.md and bom.md. The R16 board and 73 mm case are one build.
 The case and lid are in STL. See STL/Solar for the panel mount and
 STL/Fit tests for accessory samples.
+For a new B14 print use STL/base-b14.stl or H2S ASA/base-b14.3mf.
+Only LoRa and USB-C open through the ends. No Wi-Fi or RJ45 blanks
+are needed. For an existing B16 shell use B14 inserts/b14-usbc-blanks.3mf.
+See b14-inserts.md for retrofit details and the J12 and J15 harness.
+For the P105 mount start with STL/Solar/Print list.txt. Print shoe.stl
+twice and carrier.stl once to connect the assembly to the case.
 For the A2 pod see A2 slide pod/Read me.md. Print a sleeve, cap and
 two keys. Use four M3 x 10 for the plate and two M3 x 10 for the cap.
 Tap all four A2 positions M3 x 0.5. The steel drawings show a 2.5 mm
@@ -18,8 +24,8 @@ For H2S printing, start with H2S ASA/compact-port-test.3mf or print all
 nine fit samples together with H2S ASA/fit-plate.3mf. Both include the
 same USB-C and sensor socket sample.
 The viewer and GLB use the reinforced spacers, carrier and joint samples.
-For raw meshes, substitute the six parts in H2S ASA/STL for their namesakes
-in STL/Solar and STL/Fit tests. The remaining parts are shared.
+STL/Solar and STL/Fit tests contain the reinforced H2S versions.
+The A1 mini subfolders contain the lighter PETG alternatives.
 The H2S rail prints straight across the bed with a brim. In OpenSCAD,
 set asa_webs=true to reproduce the H2S parts.
 
@@ -67,7 +73,8 @@ tracks at both ends. Check the first full spacer before printing the second.
    Tap the blind receiver pilot M3. Slide the key in from the open end
    and check the lip and the sloping surfaces for sag or binding.
 
-2. Print ONE base, flat floor down. Choose one of these file stems.
+2. Print ONE base, flat floor down. Choose one of these H2S projects.
+   base-b14            B14, one solar bore, LoRa and USB-C only
    compact             One solar bore and three solid pads, LoRa and Wi-Fi
    compact-four        Solar bore and three open spare entries, LoRa and Wi-Fi
 
@@ -84,7 +91,7 @@ tracks at both ends. Check the first full spacer before printing the second.
    compact-lid-two-colour.3mf as a project. Use green ASA in slot 1
    and white ASA in slot 2, mapped to the appropriate AMS trays.
    Keep the 0.20 mm first layer and tree-first sequence. Check Preview
-   for one change. The aligned compact-lid-tree and compact-lid-body
+   for one change. The aligned lid-tree and lid-body
    STLs are alternatives. Load together as one object with two parts.
 
    For a recessed lid choose compact-lid. The optional contrasting logo
@@ -178,16 +185,15 @@ The plate STLs and gasket meshes in Reference are for inspection only.
 Use real sealing tube, hardware and glands. The panel and electronics
 are separate purchases.
 
-To edit the compact enclosure open sensor/src/compact.scad in OpenSCAD.
+To edit the compact enclosure open sensor/src/sensor_box.scad in OpenSCAD.
 Keep the folders together so the logo and insert references resolve.
-For part exports use base, lid, beam, beam-15, beam-35, port-test,
+For part exports use base, base-b14, base-four, lid, beam, beam-15, beam-35, port-test,
 antenna-test, radar-test, track-test, shoe, carrier, key-test,
 receiver-test, joint-shoe, joint-deck or joint-foot as the part parameter.
 Use p105-frame for the one-piece P105 frame and
 p105-rail for the diagonal rail. For the mounted preview
 set solar_turn to 0, -90 (service) or 90 (antennas) and panel_tilt to 15, 25 or 35.
-The case source also supports the older bare-board design. The print
-files supplied here are for the compact case with the factory radar only.
+All three bases use the factory SEN0676 radar unit.
 
 See Load study.md for simulated results and bench checks.
 This is a fit prototype. Field strength, mounting and weather sealing

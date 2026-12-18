@@ -161,7 +161,7 @@ def check(directory):
     np.testing.assert_allclose(plate.bounds, mounted(pieces['plate']).bounds, atol=.001)
     flat = spin(pieces['pin'], .5, (0, 1, 0))
     pin = mounted(spin(flat, .25, (1, 0, 0)), -4, -20.8, 29.8)
-    for path in (b.COMPACT_STL / 'r16/base.stl', b.COMPACT_STL / 'r16/base-four.stl', b.STL / 'rak-cage.stl'):
+    for path in (b.STL / 'case/base.stl', b.STL / 'case/base-four.stl', b.STL / 'rak-cage.stl'):
         case = tm.load_mesh(path)
         check_holder(case, pieces, mounted, plate, pin)
         print(f'{path.stem}: both plates, screw-in studs, strips, nuts, pin and travel passed.')

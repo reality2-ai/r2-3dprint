@@ -1,5 +1,7 @@
 # MarikoNode 73 mm · Bambu Lab H2S · ASA
 
+**B14** · Print [base-b14.3mf](r16/base-b14.3mf) with the shared lid. USB-C and LoRa stay open, Wi-Fi and RJ45 are solid. Allow about 268 g and 13 h 36 min for the base. [Harness and retrofit notes](../../b14-inserts.md).
+
 **Current B16E2 R16 case** · [Test the side ports](r16/compact-port-test.3mf) first. Use the [single solar entry base](r16/compact.3mf) or [four open entries](r16/compact-four.3mf) and the shared lid. See [assembly checks](../../r16.md). The fit plate includes the current USB-C and A2 socket sample.
 
 ## Two-colour lid in one print
@@ -14,8 +16,8 @@ supports. The H2S slice estimates 3 h 47 min, 1.61 g green and 67.05 g white.
 Opacity and colour carryover depend on the actual spools.
 
 The flush version needs no separate inlay. For another slicer, load the
-[tree](../../stl/compact/r16/compact-lid-tree.stl) and
-[body](../../stl/compact/r16/compact-lid-body.stl) together as one object
+[tree](../../stl/case/lid-tree.stl) and
+[body](../../stl/case/lid-body.stl) together as one object
 with two parts. Preserve the shared origin and assign colours manually.
 These files only match each other. The recessed lid below takes the
 original router insert.

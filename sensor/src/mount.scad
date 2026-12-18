@@ -1,6 +1,6 @@
 // The long -X wall faces the vertical bridge plane X=-111. Lift in +Z.
 // The case bottom remains completely unsupported and clear of the bracket.
-tilt = part=="beam-15" ? 15 : part=="beam-35" ? 35 : compact && (part=="mounted" || part=="clamped" || part=="released" || part=="unclamped") ? panel_tilt : 25;
+tilt = part=="beam-15" ? 15 : part=="beam-35" ? 35 : (part=="mounted" || part=="clamped" || part=="released" || part=="unclamped") ? panel_tilt : 25;
 include <p105.scad>
 // Legacy panel and common datum retained for the existing spacer STLs.
 panel = [180,200,6];
@@ -13,17 +13,13 @@ module block(x1,x2,y1,y2,z1,z2) {
     translate([x1,y1,z1]) cube([x2-x1,y2-y1,z2-z1]);
 }
 
-module lock_cut(d=7) {
-    translate([-82,-80,10]) rotate([-90,0,0]) cylinder(d=d,h=24);
-}
-
 // The upper M10 flats (or the tapped plate's upper washers) sit at Z=57.
 // The 10 mm roof spans both side walls and joins the shell over the full width.
 // The compact shell sits higher on the unchanged plate. Leave room
 // under the lid skirt while retaining the 10 mm load-bearing roof.
-plate_drop = compact ? 4.4 : 0;
+plate_drop = 4.4;
 track_seat = 57 - plate_drop;
-lock_z = compact ? 7 : 10;
+lock_z = 7;
 track_roof = 10;
 track_width = 34;
 head_slot = 20;
@@ -42,8 +38,7 @@ module bolt_track() {
         translate([(front+back)/2,0,z]) rounded([back-front,w],.8,eps);
     }
     difference() {
-        if (compact) track_blank();
-        else block(-69,-52,-track_width/2,track_width/2,0,track_seat+track_roof);
+        track_blank();
         block(-70,front+1,-shaft_slot/2,shaft_slot/2,-1,track_seat);
         // Taper only the last 3 mm into the roof. A 14 mm flat remains
         // above the 9.24 mm wide upper face of the hex.
@@ -55,83 +50,16 @@ module bolt_track() {
     }
 }
 
-module side_tracks(studs=true) {
+module side_tracks() {
     for (s=[-1,1]) translate([0,s*rail_pitch/2,0]) {
-        if (studs) {
-            bolt_track();
-            if (compact) track_roots();
-        }
-        else difference() {
-            // Keep the open-ended dovetail for the earlier rail brackets.
-            block(-69,-52,-17,17,0,57);
-            translate([0,0,-1]) linear_extrude(59)
-                polygon([[-70,-6.5],[-68,-6.5],[-63,-9],[-55.5,-12.75],
-                         [-55.5,12.75],[-63,9],[-68,6.5],[-70,6.5]]);
-        }
+        bolt_track();
+        track_roots();
     }
-    if (studs) {
-        // Join each lug to the track. The compact eye has a 14 × 24 mm root.
-        // On the compact case one headed pin passes through both bores.
-        edge = (rail_pitch + track_width)/2;
-        for (s=[-1,1]) translate([0,s*(edge+(compact?7:4)),0]) difference() {
-            if (compact) keeper_eye();
-            else block(-91,-51.8,-4,4,0,20);
-            translate([-82,compact?-8:-5,lock_z]) rotate([-90,0,0]) cylinder(d=7,h=compact?16:10);
-        }
-    } else difference() {
-        // The earlier rail brackets still need the single stacked lock eye.
-        block(-91,-51.8,-65,-57,0,20);
-        lock_cut();
-    }
-}
-
-// Male keys and stops are cantilevered from the vertical backplate.
-// Each lower stop bears ONLY on the outboard part of a side track.
-module bridge_bracket() {
-    difference() {
-        union() {
-            block(-108,-100,-104,104,-6,66);
-            for (s=[-1,1]) translate([0,s*rail_pitch/2,0]) {
-                translate([0,0,-6]) linear_extrude(63)
-                    polygon([[-101,-5.75],[-68,-5.75],[-56.25,-11.625],
-                             [-56.25,11.625],[-68,5.75],[-101,5.75]]);
-                block(-72,-55,-15,15,-6,0);
-            }
-            // Positive snap above the rear rail. Pull towards +Y to lift.
-            block(-70,-57,49,58,-6,0);
-            translate([-68,0,0]) rotate([90,0,90]) linear_extrude(10)
-                polygon([[54.8,-1],[57.6,-1],[57.6,64],[61,68],[61,73],
-                         [54.8,73],[54.8,65],[51.6,60],[51.6,57.6],[54.8,57.6]]);
-            block(-101,-73,-74,-66,-6,20);
-        }
-        lock_cut();
-        for(y=[-90,90],z=[5,55]) translate([-110,y,z])
-            rotate([0,90,0]) cylinder(d=8.6,h=12);
-    }
-}
-
-// Alternative fabrication from straight stock. Overlaps of 0.1 mm
-// join the solids for preview only. Cut lengths refer to mating faces.
-// Positive-Y web carries a removable transverse pin above the sliding shoe.
-module pin_bore(d=5.6) {
-    translate([-65,15,60.5]) rotate([-90,0,0]) cylinder(d=d,h=49);
-}
-
-module metal_bracket() {
-    difference() {
-        union() {
-            block(-108,-100,-104,104,-6,66);
-            for (s=[-1,1]) translate([0,s*rail_pitch/2,0]) {
-                block(-100.1,-59.9,-5,5,-6,66);
-                block(-60,-56,-10,10,0,66);
-                block(-72,-55,-15,15,-6,0);
-            }
-            block(-100.1,-73,-74,-66,-6,20);
-        }
-        pin_bore();
-        lock_cut();
-        for(y=[-90,90],z=[5,55]) translate([-110,y,z])
-            rotate([0,90,0]) cylinder(d=8.6,h=12);
+    // One headed pin passes through both bores.
+    edge = (rail_pitch + track_width)/2;
+    for (s=[-1,1]) translate([0,s*(edge+7),0]) difference() {
+        keeper_eye();
+        translate([-82,-8,lock_z]) rotate([-90,0,0]) cylinder(d=7,h=16);
     }
 }
 
@@ -190,45 +118,29 @@ module panel_plane() {
 module beam() {
     foot = height+lid_t;
     difference() {
-        if (compact) union() {
+        union() {
             compact_beam_blank();
             panel_plane() p105_head(-39,78);
             translate([0,0,foot]) spacer_key();
         }
-        else union() {
-            block(-53,53,-6,6,foot,foot+6);
-            for(x=[-35,0,35]) intersection() {
-                block(x-4,x+4,-6,6,foot+5,panel_z+100);
-                panel_plane() block(-200,200,-7,7,-250,-2);
-            }
-            intersection() {
-                panel_plane() block(-180,180,-6,6,-8,0);
-                block(-54,54,-8,8,foot,panel_z+100);
-            }
-        }
-        if (compact) translate([post_xy.x,0,foot]) blind_pilot(6,12);
+        translate([post_xy.x,0,foot]) blind_pilot(6,12);
         for(s=[-1,1]) {
-            if (!compact) translate([s*post_xy.x,0,foot-1]) cylinder(d=3.6,h=8);
             translate([s*post_xy.x,0,foot+7]) cylinder(d=8,h=250);
-            if (!compact) panel_plane() translate([s*24,0,-10]) cylinder(d=4.6,h=12);
         }
-        if (compact) panel_plane() translate([-18,0,0]) blind_pilot(6,13.5);
+        panel_plane() translate([-18,0,0]) blind_pilot(6,13.5);
         // Recess the angle into the up-facing web in print orientation.
-        translate([0,(compact?riser_half:6)-.6,foot+15]) rotate([-90,0,0]) rotate([0,0,90])
+        translate([0,(riser_half)-.6,foot+15]) rotate([-90,0,0]) rotate([0,0,90])
             linear_extrude(.6+eps) text(str(tilt,"°"),size=4,halign="center",valign="center");
     }
 }
 
 module solar() {
-    if (compact) cartridge(); else four(post_xy) cap_screw(6);
-    translate([0,0,compact?deck_rise:0]) rotate([0,0,compact?solar_turn:0]) {
+    cartridge();
+    translate([0,0,deck_rise]) rotate([0,0,solar_turn]) {
         color("DarkSlateGray") for(y=[-post_xy.y,post_xy.y]) translate([0,y,0]) beam();
-        if (compact) {
-            for(s=[-1,1]) translate([post_xy.x,s*post_xy.y,height+lid_t+6]) retainer(16,11.2);
-            // Undo the heading in the sloping plane. The cable end stays outboard.
-            panel_plane() rotate([0,0,-solar_turn]) p105_plate(solar_turn);
-        } else color("MidnightBlue") panel_plane()
-            block(-panel.x/2,panel.x/2,-panel.y/2,panel.y/2,0,panel.z);
+        for(s=[-1,1]) translate([post_xy.x,s*post_xy.y,height+lid_t+6]) retainer(16,11.2);
+        // Undo the heading in the sloping plane. The cable end stays outboard.
+        panel_plane() rotate([0,0,-solar_turn]) p105_plate(solar_turn);
     }
 }
 
@@ -275,33 +187,28 @@ module track_clamps(backoff=0) {
     }
 }
 module mounting_hardware(welded=true,clamp=false,locked=true) {
-    assert(!clamp || (compact && welded));
+    assert(!clamp || welded);
     translate([0,0,-plate_drop]) {
         color("DarkSlateGray") plate(welded);
         color("Silver") if (welded) welded_bolts(); else studs();
     }
     if (clamp) track_clamps(locked ? 0 : 1.5);
 }
-module mounted(withdraw=0,locked=true,welded=true,clamp=compact) {
+module mounted(withdraw=0,locked=true,welded=true,clamp=true,b14=false) {
     mounting_hardware(welded,clamp && welded,locked);
     translate([clamp && welded && locked ? .8 : 0,0,0])
-        mounted_case(withdraw,locked);
+        mounted_case(withdraw,locked,b14);
 }
-module mounted_case(withdraw,locked) {
-    if (locked && compact) {
+module mounted_case(withdraw,locked,b14=false) {
+    if (locked) {
         color("Goldenrod") through_pin();
         pin_lock();
     }
-    if (locked && !compact) color("Goldenrod") translate([-82,22,lock_z])
-        rotate([-90,0,0]) cylinder(d=6,h=50);
     translate([0,0,withdraw]) {
-        assembly();
-        if (!r16_case) m8_fitting();
+        assembly(b14=b14);
         antenna(lora_x,150);
-        antenna(wifi_x,110);
-        if (compact) factory_unit(); else radar_unit();
+        if (!b14) antenna(wifi_x,110);
+        factory_unit();
         solar();
     }
-    if(locked && !compact) color("Goldenrod")
-        for(z=[lock_z,lock_z+20]) translate([-82,-71,z]) rotate([-90,0,0]) cylinder(d=6,h=44);
 }

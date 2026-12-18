@@ -8,7 +8,8 @@ let camera=perspective, distance=1;
 const bytes=s=>Uint8Array.from(atob(s), c=>c.charCodeAt(0)).buffer;
 const glbs=data.map(bytes);
 const trialUrl=glbs[10]&&URL.createObjectURL(new Blob([glbs[10]],{type:'model/gltf-binary'}));
-const clampUrls=glbs.slice(11,14).map(g=>URL.createObjectURL(new Blob([g],{type:'model/gltf-binary'})));
+const clampModels=[11,12,13,28]; // The B14 shell shares both cutaways.
+const clampUrls=clampModels.map(i=>glbs[i]).map(g=>URL.createObjectURL(new Blob([g],{type:'model/gltf-binary'})));
 const bracketUrl=glbs[14]&&URL.createObjectURL(new Blob([glbs[14]],{type:'model/gltf-binary'}));
 const glandUrl=glbs[18]&&URL.createObjectURL(new Blob([glbs[18]],{type:'model/gltf-binary'}));
 const entryUrl=URL.createObjectURL(new Blob([glbs[9]],{type:'model/gltf-binary'}));
@@ -31,16 +32,45 @@ function panelPose(){
 // Rotate only the panel subassembly, with its fixing pattern, in downloaded
 // GLBs too. These nodes use world-space vertices and identity transforms.
 const exportsByPose=new Map();
-function panelUrl(){
+let useB14=false, service='usbc';
+const serviceNames={usbc:'USB-C',m8:'M8 adapter',blank:'USB blank'};
+const usbDetail=()=>useB14&&view==='USBC';
+const insertGroups=['RadioBlank','Blank','Insert','Fitting'];
+// The screen and the GLB download must use exactly the same alternatives.
+// Apply only to the combined case and section, never the RAK or study kits.
+function installed(name){
+ const id=name.split('_')[0];
+ if(name==='Body_B14' || name==='Body_Shell')return (name==='Body_B14')===useB14;
+ if(usbDetail())return ['USB','Cap','Body','Lid'].includes(id)&&(id!=='Cap'||inputs.Cap.checked);
+ if(id==='Board')return name.startsWith('Board_B14')===useB14;
+ if(useB14&&view==='R16')return id==='Body';
+ if(insertGroups.includes(id)){
+   if(!useB14)return false;
+   if(id==='Insert')return service===(name==='Insert_Blank'?'blank':'m8');
+   return id!=='Fitting'||service==='m8';
+ }
+ if(!useB14)return true;
+ if(id==='USB'||id==='Cap')return service==='usbc';
+ return name!=='Gasket_Pod'&&!e2Only.has(id);
+}
+function modelUrl(){
  if(!compact)return urls[angle];
  const panelOnly=view==='Solar';
- const key=angle+'-'+heading+(panelOnly?'-solar':'');
+ const b14=view==='B14';
+ const key=b14?'b14-'+insertStep:(useB14?'b14-'+service+'-'+(usbDetail()?'usb-'+inputs.Cap.checked:view==='R16'):'e2')+':'+angle+'-'+heading+(panelOnly?'-solar':'');
  if(!exportsByPose.has(key)){
-   const src=glbs[assemblies[angle]], words=new Uint32Array(src,0,5);
+   const src=glbs[b14?insertModel:assemblies[angle]], words=new Uint32Array(src,0,5);
    const sceneJSON=JSON.parse(new TextDecoder().decode(new Uint8Array(src,20,words[3])));
    const {rotation,move}=panelPose();
    sceneJSON.scenes[0].nodes=sceneJSON.scenes[0].nodes.filter(i=>{
      const node=sceneJSON.nodes[i];
+     if(b14){
+       const dz=insertOffset(node.name);
+       if(dz===null)return false;
+       if(dz)node.translation=[0,0,dz];
+       return true;
+     }
+     if(!installed(node.name))return false;
      if(panelOnly&&(!node.name.startsWith('Solar_')||/^Solar_(Lead|Inline)/.test(node.name)))return false;
      if(rotating.test(node.name))node.rotation=[0,Math.sin(heading/2),0,Math.cos(heading/2)];
      if(node.name.startsWith('Solar_P105')){
@@ -48,13 +78,11 @@ function panelUrl(){
      }
      return !node.name.startsWith('Solar_Lead')||node.name===leadName();
    });
-   if(panelOnly){
-     // These exports have one mesh per root and no child hierarchy.
-     const roots=sceneJSON.scenes[0];
-     sceneJSON.nodes=roots.nodes.map(i=>sceneJSON.nodes[i]);
-     sceneJSON.meshes=sceneJSON.nodes.map(node=>sceneJSON.meshes[node.mesh]);
-     roots.nodes=sceneJSON.nodes.map((node,i)=>node.mesh=i);
-   }
+   // These exports have one mesh per root and no child hierarchy.
+   const roots=sceneJSON.scenes[0];
+   sceneJSON.nodes=roots.nodes.map(i=>sceneJSON.nodes[i]);
+   sceneJSON.meshes=sceneJSON.nodes.map(node=>sceneJSON.meshes[node.mesh]);
+   roots.nodes=sceneJSON.nodes.map((node,i)=>node.mesh=i);
    const json=new TextEncoder().encode(JSON.stringify(sceneJSON)), padding=' '.repeat((4-json.length%4)%4);
    const header=words.slice();
    header[3]=json.length+padding.length;
@@ -94,6 +122,7 @@ const podUrl=glbs[21]&&URL.createObjectURL(new Blob([glbs[21]],{type:'model/gltf
 const podLabels={Hood:'Recessed cap',Pod:'ASA sleeve',Gasket:'Cap gasket',Lugs:'Four mounting screws',CapFix:'Cap screws',Keys:'Edge keys',Sensor:'A2 PCB',Wires:'Eight conductors',ADXL355:'ADXL355',LIS2DW12:'LIS2DW12',PodPort:'Pod gland',MainPort:'Case socket',Jumper:'Sensor lead',USB:'USB-C service',Cap:'USB cap',Tail:'J10 lead',Bracket:'208 mm plate & clamps',Pin:'Keeper',Lock:'Lock',WiFi:'Wi-Fi',LoRa:'LoRa',Lid:'Cover',Inlay:'Tree insert'};
 const sensorParts=['Sensor','ADXL355','LIS2DW12'];
 const fixedPod=['Pod','Gasket','Hood',...sensorParts,'PodPort','Wires','Lugs','Keys','CapFix'];
+const e2Only=new Set([...fixedPod.filter(id=>id!=='Gasket'),'Battery','WiFi','Jumper','Tail','MainPort','RadarWire','Lead']);
 const podTargets={Mount:[-85,0],Pod:[-25,43],Connectors:[-32,86],USBC:[16,83],PodOpen:[-93,0],Sensors:[-95,0],Disconnect:[-24,44],J10:[0,52],J15:[-35,33]};
 let podClosed=false,removalStep=0,socketEnd=0;
 const tags=[];
@@ -180,7 +209,38 @@ const terminalViews=[
  [[0,112,-415],46.4,17,19,'View from the antenna edge · Insert the bare wires horizontally · Tighten from above'],
  [[0,440,0.1],47,21,19,'Component side · J18 at top · Left screw 2 PV+ · Right screw 1 GND']
 ];
-const studyTabs={...podTabs,SlidePod:'ASA pod',R16:'Board fit',J15:'J15 relief',R16Outline:'Compare outlines',R16Gap:'Corner gap',J18:'J18 screws',SolarGland:'Solar gland',PVRoute:'Cable route',Edge:'Radar wires'};
+// The inserts share one GLB. Only the selected combination is displayed or exported.
+const insertModel=27;
+let insertStep=6;
+const insertViews=[
+ ['Blanks','blanks',[70,50,480],74,'B14 · RJ45 blank on the left · USB blank on the right'],
+ ['M8 insert','adapter',[70,50,480],74,'B14 · RJ45 blank and USB-to-M8 adapter · Ø8.4 mm bore with hex seat'],
+ ['With M8','fitted',[70,50,480],74,'B14 · Trial five-pin M8 · Check the nut, seal and thread reach'],
+ ['Exploded','exploded',[265,390,285],94,'Service end cutaway · Fit both inserts from outside · Nut on the inside'],
+ ['Grooves','grooves',[-85,180,-460],48,'Red shows the sealant path · Apply a continuous bead under each flange before fitting'],
+ ['Wi-Fi blank','wifi',[35,85,-450],62,'B14 · Close the Wi-Fi seat on the right · Leave the left opening for LoRa'],
+ ['USB-C fitted','usbc',[70,50,480],74,'B14 · RJ45 blank and USB-C · Print the Wi-Fi blank for the other end']
+];
+function insertOffset(name){
+ const apart=insertStep===3, grooves=insertStep===4;
+ if(name==='RadioBlank_WiFi')return apart||grooves?null:0;
+ if(name.startsWith('USB_'))return insertStep>=5?0:null;
+ if(name.startsWith('Cap_'))return insertStep===5?0:null;
+ if(insertStep>=5&&name.startsWith('Insert_'))return null;
+ if(name==='Blank_RJ45'||name==='Insert_Adapter'||name==='Insert_Blank'){
+   if((name==='Insert_Blank'&&insertStep!==0)||(name==='Insert_Adapter'&&insertStep===0))return null;
+   return apart ? .016 : 0;
+ }
+ if(name.startsWith('Fitting_')){
+   if(apart)return name==='Fitting_Nut' ? -.017 : .038;
+   return insertStep===2?0:null;
+ }
+ if(name.startsWith('Bead_'))return grooves?0:null;
+ if(name==='Body_Section')return apart?0:null;
+ return apart||grooves?null:0;
+}
+const insertLabels={RadioBlank:'Wi-Fi blank',Bead:'Sealant path',Blank:'RJ45 blank',Insert:'USB insert',Fitting:'M8 fitting'};
+const studyTabs={...podTabs,B14:'Retrofit blanks',SlidePod:'ASA pod',R16:'Board fit',J15:'J15 relief',R16Outline:'Compare outlines',R16Gap:'Corner gap',J18:'J18 screws',SolarGland:'Solar gland',PVRoute:'Cable route',Edge:'Radar wires'};
 const cutPodUrl=glbs[26]&&URL.createObjectURL(new Blob([glbs[26]],{type:'model/gltf-binary'}));
 const sleeveUrl=glbs[25]&&URL.createObjectURL(new Blob([glbs[25]],{type:'model/gltf-binary'}));
 const sleeveViews=[
@@ -212,6 +272,19 @@ const studyUrls=glbs.slice(19,21).map(g=>URL.createObjectURL(new Blob([g],{type:
 const gapArrows=new T.Group();
 function setupStudy(){
  setupPod();
+ hidden.B14=[];
+ const choices=document.createElement('div');
+ choices.className='choice';choices.id='b14';choices.hidden=true;
+ choices.setAttribute('role','group');choices.setAttribute('aria-label','B14 service inserts');
+ el('main').append(choices);
+ for(const [i,[title]] of insertViews.entries()){
+   const button=document.createElement('button');
+   button.textContent=title;
+   button.onclick=()=>{insertStep=i;select('B14')};
+   button.dataset.step=i;
+   if(i===6)choices.prepend(button);else choices.append(button);
+ }
+ presets.B14=[];
  presets.SlidePod=sleeveViews[0];hidden.SlidePod=[];
  podTargets.SlidePod=[-94,0];
  el('main').insertAdjacentHTML('beforeend','<div class="choice" id="sleeve" role="group" aria-label="ASA pod assembly" hidden><button>Pod</button><button>Plate</button><button>Insert</button><button>Rails</button><button>Seated PCB</button><button>Cap</button></div>');
@@ -455,8 +528,8 @@ function explode(p,id){
    if(id==='Lock')offset.set(-70,-93,0);
    if(id==='Entry')offset.y=-64;
    if(id==='Radar')offset.y=name==='Radar_Nut'?-62:name==='Radar_FaceSeal'?112:147;
-   if(['M8','USB','Cap','MainPort'].includes(id))offset.z=77;
-   if(id==='WiFi'||id==='LoRa')offset.z=name.endsWith('Whip')?-139:-75;
+   if(['M8','USB','Cap','MainPort','Blank','Insert','Fitting'].includes(id))offset.z=77;
+   if(id==='WiFi'||id==='LoRa'||id==='RadioBlank')offset.z=name.endsWith('Whip')?-139:-75;
    if(id==='Board')offset.y=184;
    if(id==='Battery')offset.y=name==='Battery_base'?227:name==='Battery_frame'?301:263;
    if(id==='Gasket')offset.y=345;
@@ -485,9 +558,9 @@ function resize(){
  if(!h||!w)return;
  renderer.setSize(w,h,false);
  const v=glandDetail?78:view==='Seal'&&raised?40:presets[view][2];
- const width={SlidePod:[100,245,102,75,82,106][sleeveStep],Mount:246,J10:110,J15:53,Pod:400,Connectors:socketEnd?95:163,USBC:155,PodOpen:76,Sensors:54,Disconnect:430,R16:210,PVRoute:206,R16Outline:115,J18:32,SolarGland:75,PrintBracket:259,PrintExploded:325,PrintBolt:109,PrintThread:73,PrintPlate:305,PrintJam:81,PrintSeat:27,RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:glandDetail?52:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
+ const width={B14:insertStep===3?110:94,SlidePod:[100,245,102,75,82,106][sleeveStep],Mount:246,J10:110,J15:53,Pod:400,Connectors:socketEnd?95:163,USBC:155,PodOpen:76,Sensors:54,Disconnect:430,R16:210,PVRoute:206,R16Outline:115,J18:32,SolarGland:75,PrintBracket:259,PrintExploded:325,PrintBolt:109,PrintThread:73,PrintPlate:305,PrintJam:81,PrintSeat:27,RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:glandDetail?52:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
  // Reserve space for the controls below the model, including wrapped panel buttons.
- const inset=compact&&['SlidePod','PodOpen','Connectors','Disconnect','USBC','R16','SolarGland','PrintBracket','PrintExploded','PrintThread','PrintPlate','Solar','P105','Assembled','Lift','Exploded','Slides','Remove','Joints','Lid','Antennas','Lugs','Clamp','Bracket','Entries'].includes(view)
+ const inset=compact&&['B14','SlidePod','PodOpen','Connectors','Disconnect','USBC','R16','SolarGland','PrintBracket','PrintExploded','PrintThread','PrintPlate','Solar','P105','Assembled','Lift','Exploded','Slides','Remove','Joints','Lid','Antennas','Lugs','Clamp','Bracket','Entries'].includes(view)
    ?Math.min(.52*h,(w<=620?165:view==='Assembled'?44:96)):0;
  const half=Math.max(v*h/(h-inset),width*h/w)*.5;
  // Match the two projections at the orbit target, including on narrow screens.
@@ -588,8 +661,18 @@ function apply(){
  else if(view==='Entries'||view==='Lens')detailLight.position.set(190,-370,225);
  else detailLight.position.set(270,240,radioEnd?-145:145);
  el('#ports').hidden=view!=='Ports';
- el('#ports').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(radioEnd===Boolean(i))));
+ el('#ports').querySelectorAll(':scope > button').forEach((b,i)=>b.setAttribute('aria-pressed',String(radioEnd===Boolean(i))));
  if(compact){
+   el('#ports button:nth-child(2)').textContent=useB14?'LoRa only':'LoRa & Wi-Fi';
+   el('#serviceType').hidden=!useB14||radioEnd;
+   el('#serviceType').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(service===b.dataset.service)));
+   el('#b14').hidden=view!=='B14';
+   if(view==='B14'){
+     const [,,dir,size,caption]=insertViews[insertStep];
+     presets.B14=[dir,insertStep===5?49.5:18.5,size,insertModel,caption];
+     podTargets.B14=insertStep===5?[3.875,-79]:[0,insertStep===3?90:79];
+     el('#b14').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(Number(b.dataset.step)===insertStep)));
+   }
    el('#socketEnds').hidden=view!=='Connectors';
    el('#socketEnds').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===socketEnd)));
    presets.PodOpen[3]=podClosed?25:26;
@@ -631,13 +714,13 @@ function apply(){
    el('#clamp').hidden=view!=='Clamp';
    el('#clamp').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===clampStep)));
    presets.Clamp[2]=clampStep?91:183;
-   presets.Clamp[3]=11+clampStep;
+   presets.Clamp[3]=clampModels[useB14&&!clampStep?3:clampStep];
    presets.Clamp[4]=['Vibration mount trial · Plate hidden · Two pressure strips and four M10 nuts',
      'Cut through one track lip · 0.7 mm behind the case · 0.8 mm under the heads',
      'Blue strip presses the green track against both stud heads · Nominal contact'][clampStep];
  }
  const whole=compact&&fullPlate&&presets[view][3]===16;
- const section=whole?24:glandDetail?18:joint&&raised?6:presets[view][3] || assemblies[angle];
+ const section=useB14&&(view==='R16'||view==='USBC')?assemblies[angle]:whole?24:glandDetail?18:joint&&raised?6:presets[view][3] || assemblies[angle];
  const free=!presets[view][3] && (!inputs.Lid.checked || view==='Exploded');
  el('#tree').hidden=view!=='Lid' || !inputs.Lid.checked;
  el('#tree').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(inputs.Inlay.checked===Boolean(i))));
@@ -684,10 +767,28 @@ function apply(){
  if(glandDetail)el('#caption').textContent='HP0720 trial fit · Locknut inside · Gold washer outside · Cap grips the cable';
  if(insideEntries)el('#caption').textContent='Four Ø25 mm recesses · 4.55 mm minimum gap to the PCB post feet';
  if(view==='Ports'&&radioEnd)el('#caption').textContent=compact?'LoRa and Wi-Fi · Solar cable enters underneath':'LoRa & Wi-Fi · Ø6.5 mm trial bores · 13 mm fittings across corners';
+ if(useB14&&!kitTabs[view]&&!rakTabs[view]){
+   const caption={
+     Assembled:'B14 · '+serviceNames[service]+' · LoRa antenna · Solid walls at RJ45 and Wi-Fi',
+     USBC:'B14 · USB-C panel socket · J12 power and J15 data need a separate harness',
+     Access:'B14 · ADXL355 near centre · LIS2DW12 near the service edge · ESP32 PCB antenna',
+     R16:'B14 · Submitted outline · 87 × 137 mm · 75 × 97 mm mounting pattern',
+     Antennas:'B14 · External LoRa only · Wi-Fi antenna on the PCB',
+     Ports:radioEnd?'B14 · LoRa on the left · Solid wall on the right':'B14 · Solid wall on the left · '+serviceNames[service]+' on the right',
+     Section:'B14 · Section through the enclosure · B16E2 battery holder omitted',
+     Remove:removeStep===0?'Disconnect solar at J1 and loosen the gland':null,
+   }[view];
+   if(caption)el('#caption').textContent=caption;
+ }
  for(const b of el('#tilt').querySelectorAll(':scope > button'))b.setAttribute('aria-pressed',String(parseInt(b.textContent)===angle));
- el('#download').href=view==='Entries'?entryUrl:view==='Joints'?trialUrl:panelUrl();
+ el('#download').href=view==='Entries'?entryUrl:view==='Joints'?trialUrl:modelUrl();
  el('#download').download=(compact?'MarikoNode-73-':'MarikoNode-')+(view==='Entries'?'entries':view==='Joints'?'joints':(compact&&view==='Solar'?'solar-':'')+angle+(heading<0?'-service':heading>0?'-antenna':''))+'.glb';
- if(view==='PodOpen'){
+ if(useB14&&!['Entries','Joints','Solar'].includes(view))el('#download').download='MarikoNode-73-B14-'+(view==='R16'?'fit':service+'-'+angle+(heading<0?'-service':heading>0?'-antenna':''))+'.glb';
+ if(view==='B14'){
+   el('#download').download='MarikoNode-73-b14-'+insertViews[insertStep][1]+'.glb';
+ }else if(usbDetail()){
+   el('#download').download='MarikoNode-73-B14-usbc-'+(inputs.Cap.checked?'capped':'open')+'.glb';
+ }else if(view==='PodOpen'){
    el('#download').href=podClosed?sleeveUrl:cutPodUrl;
    el('#download').download=podClosed?'MarikoNode-73-a2-slide.glb':'MarikoNode-73-a2-slide-open.glb';
  }else if(podTabs[view]){
@@ -699,7 +800,7 @@ function apply(){
  }else if(view==='SolarGland'){
    el('#download').href=solarGlandUrl;
    el('#download').download='MarikoNode-73-solar-gland.glb';
- }else if(studyTabs[view]){
+ }else if(studyTabs[view]&&!(useB14&&view==='R16')){
    const comparison=view==='R16Outline';
    el('#download').href=studyUrls[comparison?1:0];
    el('#download').download='MarikoNode-73-r16'+(comparison?'-compare':'')+'.glb';
@@ -721,24 +822,34 @@ function apply(){
    el('#download').download='MarikoNode-73-rak.glb';
  }
  if(view==='Clamp'){
-   el('#download').href=clampUrls[clampStep];
-   el('#download').download='MarikoNode-73-'+['clamp','released-section','clamped-section'][clampStep]+'.glb';
+   el('#download').href=clampUrls[useB14&&!clampStep?3:clampStep];
+   el('#download').download='MarikoNode-73-'+['clamp','released-section','clamped-section','clamp-b14'][useB14&&!clampStep?3:clampStep]+'.glb';
  }
  models.forEach((m,i)=>{m.visible=i===section || (free && i===7);if(!m.visible)return;
  m.traverse(p=>{if(!p.isMesh)return;const id=p.name.split('_')[0];
  p.visible=inputs[id].checked && (id!=='Inlay'||inputs.Lid.checked) && !(free && p.name==='Gasket_Closed');p.position.y=p.userData.y+lift(id,p.name);
  if(compact){
+   if((i===1||Object.values(assemblies).includes(i))&&!installed(p.name)){p.visible=false;return}
    if(view==='Solar'&&id!=='Solar')p.visible=false;
    if(id==='RadarWire'){
      p.visible=p.visible&&inputs.Radar.checked&&inputs.Board.checked&&view!=='Exploded';
    }
+   if(view==='B14'){
+     const dz=insertOffset(p.name);
+     p.visible=p.visible&&dz!==null;
+     p.position.z=dz??0;
+     return;
+   }
    if(view==='SlidePod'){placeSleeve(p,id);return}
+   if(usbDetail()){p.position.x=p.position.z=0;return}
    if(podTabs[view]){placePodPart(p,id);return}
    if(p.name==='Gasket_Pod'&&!inputs.Pod.checked)p.visible=false;
    if(id==='Jumper')placePodPart(p,id);
-   if(view==='Ports'&&['WiFi','LoRa','Lead'].includes(id)&&!radioEnd)p.visible=false;
-   if(view==='Ports'&&['USB','MainPort'].includes(id)&&radioEnd)p.visible=false;
+   if(view==='Ports'&&['WiFi','LoRa','Lead','RadioBlank'].includes(id)&&!radioEnd)p.visible=false;
+   if(view==='Ports'&&['USB','MainPort','Blank','Insert','Fitting'].includes(id)&&radioEnd)p.visible=false;
    if(studyTabs[view]){
+     // B14 fit reuses the assembly meshes after lift and exploded views.
+     if(view==='R16')p.position.x=p.position.z=0;
      if(view==='J18'&&id==='Lead'&&pvStep===1)p.visible=false;
      if(id==='Board'){
        if(view==='R16')p.position.y+=Number(el('#boardLift').value)/1000;
@@ -808,16 +919,21 @@ function apply(){
    if(compact&&view==='Exploded')explode(p,id);
  });});paint();
 }
-function select(k,inside=false,detail=false){
+function select(k,inside=false,detail=false,compare=false){
+ if(k==='B14')useB14=true;
+ if(k==='USBC'&&useB14)service='usbc';
+ if(!compatible(k))useB14=false;
  glandDetail=detail;
  view=k;
  insideEntries=compact&&k==='Entries'&&inside;
- if(compact&&k==='P105')panelStep=inside?1:4;
- if(compact&&k==='Exploded')explodeStep=inside?2:0;
- if(compact&&k==='Slides')slideStep=inside?0:3;
- if(compact&&k==='Remove')removeStep=2;
- if(compact&&k==='Lugs')keeperStep=0;
- if(compact&&k==='Bracket')bracketStep=0;
+ if(compact&&!compare){
+   if(k==='P105')panelStep=inside?1:4;
+   if(k==='Exploded')explodeStep=inside?2:0;
+   if(k==='Slides')slideStep=inside?0:3;
+   if(k==='Remove')removeStep=2;
+   if(k==='Lugs')keeperStep=0;
+   if(k==='Bracket')bracketStep=0;
+ }
  for(const [id,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(id===k));
  const available={
    Entries:['Body','Entry','Lid','Inlay'],Tracks:['Body','Bracket'],Seal:['Body','Lid','Gasket'],
@@ -830,6 +946,13 @@ function select(k,inside=false,detail=false){
    document.documentElement.classList.toggle('study',study);family(k);
    if(study){
      available[k]=k==='R16Outline'?['Board','Legacy']:['R16','R16Gap','J15'].includes(k)?['Body','Board']:['Body','Board','Radar','Entry','Lead','RadarWire'];
+     if(k==='B14'){
+       available[k]=insertStep>=5?['Blank','USB']:['Blank','Insert'];
+       if(insertStep===5)available[k].push('Cap');
+       available[k].push(insertStep===4?'Bead':'Body');
+       if(insertStep<3||insertStep>=5)available[k].push('Lid','Inlay','RadioBlank');
+       if(insertStep===2||insertStep===3)available[k].push('Fitting');
+     }
      if(k==='SolarGland'){
        available[k]=['Entry','Lead','Body'];
      }
@@ -838,7 +961,7 @@ function select(k,inside=false,detail=false){
        available[k]=[...fixedPod,'Bracket','Pin','Lock'];
      }
      if(k==='J18'){pvStep=0;available[k]=['Board','Lead']}
-     if(k==='R16')el('#boardLift').value=0;
+     if(k==='R16'&&!compare)el('#boardLift').value=0;
      if(podTabs[k]){
        podClosed=false;
        removalStep=0;
@@ -860,9 +983,13 @@ function select(k,inside=false,detail=false){
    document.documentElement.classList.toggle('kit',kit);
    if(rak)available[k]=Object.keys(rakLabels);
    document.documentElement.classList.toggle('rak',rak);
-   document.querySelectorAll('#cases button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(kit?2:rak?1:0))));
-   el('h1 span').textContent=kit?'Bracket fit test':rak?'RAK Unify · 150 × 100 × 45':caseTitle;
-   el('footer span').textContent=k==='SlidePod'?'ASA pod · Trial keys and gasket · Verify retention, sealing and vibration response on the bench.':podTabs[k]?'A2 fit study · Keep both centre anchor holes free · Verify fittings and seals before use.':study?'B16E2 · Y31 · Fixed J18 terminal · Lead routing and seals need a bench check.':kit?'Bench fit only · Print at 100% · Keep plastic hardware off the bridge.':rak?'RAK, fittings and radar shown for fit · Radar projection is illustrative.':caseNote;
+   const model=kit?'PrintBracket':rak?'RAK':useB14?'B14':'B16';
+   document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===model)));
+   el('h1 span').textContent=kit?'Bracket fit test':rak?'RAK Unify · 150 × 100 × 45':useB14?'73 mm · B14':'73 mm · B16E2';
+   el('footer span').textContent=k==='B14'?'B14 retrofit · Printed inserts shown at size · Panel fittings illustrative · Check fit and sealing.':k==='SlidePod'?'ASA pod · Trial keys and gasket · Verify retention, sealing and vibration response on the bench.':podTabs[k]?'A2 fit study · Keep both centre anchor holes free · Verify fittings and seals before use.':study?'B16E2 · Y31 · Fixed J18 terminal · Lead routing and seals need a bench check.':kit?'Bench fit only · Print at 100% · Keep plastic hardware off the bridge.':rak?'RAK, fittings and radar shown for fit · Radar projection is illustrative.':caseNote;
+   if(useB14&&!kit&&!rak&&k!=='B14'){
+     el('footer span').textContent='B14 · Panel fittings illustrative. Internal wiring omitted. The B16E2 holder fouls J6.';
+   }
    available.Fasteners=['Lid','Gasket'];
    available.Bracket=['Bracket'];
    available.Solar=available.P105=['Solar'];
@@ -872,19 +999,55 @@ function select(k,inside=false,detail=false){
      if(k==='Lens')group.push('MainPort','USB','Cap');
    }
  }
+ const retrofit=useB14&&!kitTabs[k]&&!rakTabs[k]&&k!=='B14';
+ const extras={Board:'B14 · PCB & accelerometers',Gasket:'Lid seal',Blank:'RJ45 blank',RadioBlank:'Wi-Fi blank',Insert:service==='blank'?'USB blank':'M8 insert',Fitting:'M8 fitting'};
  for(const [key,input] of Object.entries(inputs)){
-   input.checked=!hidden[k].includes(key) && (key!=='Lead'||!['Open','Exploded','Rim'].includes(k));
-   input.parentNode.lastChild.textContent=(k==='SolarGland'?{Entry:'PG7 gland',Lead:'P105 cable',Body:'Floor section'}[key]:k==='PrintSeat'?{Plate:'Socket section',Studs:'Bolt section',Jam:'Plate lock nut'}[key]:studyTabs[k]?studyLabels[key]:kitTabs[k]?kitLabels[key]:rakTabs[k]?rakLabels[key]:labels[key])||'';
-   input.parentNode.style.display=(available[k]?!available[k].includes(key):!labels[key])?'none':'';
+   if(!compare||e2Only.has(key)||insertGroups.includes(key))input.checked=!hidden[k].includes(key) && (key!=='Lead'||!['Open','Exploded','Rim'].includes(k));
+   input.parentNode.lastChild.textContent=(k==='B14'?insertLabels[key]||studyLabels[key]:k==='SolarGland'?{Entry:'PG7 gland',Lead:'P105 cable',Body:'Floor section'}[key]:k==='PrintSeat'?{Plate:'Socket section',Studs:'Bolt section',Jam:'Plate lock nut'}[key]:studyTabs[k]?studyLabels[key]:kitTabs[k]?kitLabels[key]:rakTabs[k]?rakLabels[key]:labels[key])||'';
+   let show=available[k]?available[k].includes(key):!!labels[key];
+   if(retrofit){
+     if(extras[key])input.parentNode.lastChild.textContent=extras[key];
+     if(e2Only.has(key)&&!(k==='SolarGland'&&key==='Lead'))show=false;
+     if((key==='USB'||key==='Cap')&&service!=='usbc')show=false;
+     if(insertGroups.includes(key)){
+       show=!usbDetail()&&!available[k]&&(key==='Fitting'?service==='m8':key==='Insert'&&service!=='usbc');
+       input.checked=show&&!(key==='RadioBlank'?hidden[k].includes('WiFi'):hidden[k].includes('USB'));
+     }
+   }
+   input.parentNode.style.display=show?'':'';
+
  }
  el('details').hidden=glandDetail;
  if(insideEntries)inputs.Lid.checked=false;
- apply();pose();
+ apply();if(!compare)pose();
 }
-const caseTitle=compact?'73 mm · R16':el('h1 span').textContent;
+// Common views keep their camera, panel pose and user-hidden parts on a
+// board change. Specific connector and pod studies return to a comparable view.
+function compatible(k){
+ return !useB14 || ((!studyTabs[k]||['R16','B14','USBC','SolarGland'].includes(k))&&!['Wiring','Entries'].includes(k));
+}
+function chooseModel(model){
+ if(model==='RAK'||model==='PrintBracket'){
+   useB14=false;
+   select(model);
+   return;
+ }
+ const sameBoard=useB14===(model==='B14');
+ useB14=model==='B14';
+ if(rakTabs[view]||kitTabs[view]||sameBoard){
+   select('Assembled');
+   return;
+ }
+ if(view==='B14'||!compatible(view)){
+   select(view==='B14'||view==='Connectors'?'Ports':podTabs[view]||view==='SlidePod'?'Assembled':'Access');
+   return;
+ }
+ select(view,insideEntries,glandDetail,true);
+}
+
 const families={
  'Enclosure':['Assembled','Rim','Open','Lid','Fasteners','Seal','Lens','Entries','Socket','Section','Exploded'],
- 'Board & ports':['Ports','USBC','R16','J15','J10','J18','SolarGland','PVRoute','Edge','Antennas','Access','R16Outline','R16Gap'],
+ 'Board & ports':['Ports','B14','USBC','R16','J15','J10','J18','SolarGland','PVRoute','Edge','Antennas','Access','R16Outline','R16Gap'],
  'Bridge & pod':['Mount','SlidePod','Pod','PodOpen','Sensors','Connectors','Disconnect','Bracket','Clamp','Lugs','Tracks','Lift'],
  'Solar panel':['Solar','P105','Slides','Remove','Joints','Wiring']
 };
@@ -893,7 +1056,8 @@ function family(k){
  const bar=el('#caseGroups');
  bar.hidden=index<0;
  bar.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
- for(const [,names] of groups)for(const n of names)buttons[n].hidden=index<0||!groups[index][1].includes(n);
+ for(const [,names] of groups)for(const n of names)buttons[n].hidden=index<0||!groups[index][1].includes(n)||!compatible(n);
+ bar.children[2].textContent=useB14?'Bridge':'Bridge & pod';
 }
 const caseNote=el('footer span').textContent;
 async function init(){
@@ -924,14 +1088,30 @@ async function init(){
  if(compact){
    const nav=el('nav');
    nav.id='caseViews';
-   nav.insertAdjacentHTML('beforebegin','<div id="cases" role="group" aria-label="Model"><button>73 mm case</button><button>RAK holder</button><button>Printed bracket</button></div>');
+   el('#ports').insertAdjacentHTML('beforeend','<div id="serviceType" role="group" aria-label="B14 service fitting" hidden></div>');
+   for(const [id,title] of Object.entries(serviceNames)){
+     const button=document.createElement('button');
+     button.textContent=id==='usbc'?'USB-C port':title;
+     button.dataset.service=id;
+     button.onclick=()=>{service=id;select('Ports',false,false,true)};
+     el('#serviceType').append(button);
+   }
+   const cases=document.createElement('div');
+   cases.id='cases';cases.setAttribute('role','group');cases.setAttribute('aria-label','Model');
+   for(const [model,title] of Object.entries({B14:'B14',B16:'B16',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
+     const button=document.createElement('button');
+     button.dataset.model=model;
+     button.textContent=title;
+     button.onclick=()=>chooseModel(model);
+     cases.append(button);
+   }
+   nav.before(cases);
    nav.insertAdjacentHTML('afterend','<nav id="caseGroups" aria-label="Case detail"></nav><nav id="rakViews" aria-label="RAK views"></nav><nav id="kitViews" aria-label="Printed bracket views"></nav>');
-   el('#cases').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>select(['Assembled','RAK','PrintBracket'][i]));
  }
- for(const [k,t] of Object.entries(compact?{...studyLabels,...kitLabels,...rakLabels,...labels}:labels)){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';inputs[k]=i;i.onchange=apply;l.append(i,t);el('details').append(l);}
+ for(const [k,t] of Object.entries(compact?{...insertLabels,...studyLabels,...kitLabels,...rakLabels,...labels}:labels)){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';inputs[k]=i;i.onchange=apply;l.append(i,t);el('details').append(l);}
  for(const k in presets){const b=document.createElement('button');b.textContent=studyTabs[k]||kitTabs[k]||rakTabs[k]||k;b.onclick=()=>select(k);el(kitTabs[k]?'#kitViews':rakTabs[k]?'#rakViews':'nav').append(b);buttons[k]=b;}
  for(const b of el('#tilt').querySelectorAll(':scope > button'))b.onclick=()=>{angle=parseInt(b.textContent);apply()};
- el('#ports').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+ el('#ports').querySelectorAll(':scope > button').forEach((b,i)=>b.onclick=()=>{
    radioEnd=Boolean(i);
    apply();pose();
  });
@@ -950,13 +1130,16 @@ async function init(){
  for(const [q,f] of [['#minus',.8],['#plus',1.25]])el(q).onclick=()=>zoomTo(magnification()*f);
  if(compact){
    for(const [title,names] of Object.entries(families)){
-     const b=document.createElement('button');b.textContent=title;b.onclick=()=>select(names[0]);el('#caseGroups').append(b);
+     const b=document.createElement('button');b.textContent=title;b.onclick=()=>select(names.find(compatible));el('#caseGroups').append(b);
      for(const n of names)el('#caseViews').append(buttons[n]);
    }
  }
  const start=location.hash.slice(1);
- radioEnd=compact && start==='RadioPorts';
- if(compact&&start==='PrintSnap')select('PrintSeat');
+ useB14=compact&&['B14Case','B14','B14WiFi','B14USB'].includes(start);
+ radioEnd=compact&&start==='RadioPorts';
+ if(compact&&start==='B14USB')select('Ports');
+ else if(compact&&start==='B14WiFi'){insertStep=5;select('B14')}
+ else if(compact&&start==='PrintSnap')select('PrintSeat');
  else if(compact&&start==='EntryClearance')select('Entries',true);
  else if(compact&&start==='SolarClip')select('SolarGland');
  else if(compact&&start==='PG7')select('Entries',false,true);

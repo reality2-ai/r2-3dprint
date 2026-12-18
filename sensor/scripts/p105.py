@@ -21,7 +21,7 @@ HOLES = [CENTRE+xy for xy in [*product((-103.6,103.6),(-66.6,66.6)),
 
 
 def printed(name):
-    return tm.load_mesh(b.COMPACT_STL/'solar'/f'compact-p105-{name}.stl')
+    return tm.load_mesh(b.STL/'solar'/f'p105-{name}.stl')
 
 
 def adapter():
@@ -165,15 +165,15 @@ def check_plate(plate):
 def build_frame():
     with tempfile.TemporaryDirectory() as folder:
         for name in ('frame','rail'):
-            file=Path(folder)/f'compact-p105-{name}.stl'
+            file=Path(folder)/f'p105-{name}.stl'
             subprocess.run([os.getenv('OPENSCAD','openscad'),'--hardwarnings','-D',
                             f'part="p105-{name}"','-o',file,
-                            b.ROOT/'src/compact.scad'],check=True)
+                            b.ROOT/'src/sensor_box.scad'],check=True)
             mesh=tm.load_mesh(file)
             assert mesh.is_volume and mesh.body_count==1
             assert max(mesh.extents)<180 and abs(mesh.bounds[0,2])<.001
-            (b.COMPACT_STL/'solar').mkdir(parents=True, exist_ok=True)
-            mesh.export(b.COMPACT_STL/'solar'/file.name)
+            (b.STL/'solar').mkdir(parents=True, exist_ok=True)
+            mesh.export(b.STL/'solar'/file.name)
     check_plate(adapter())
 
 

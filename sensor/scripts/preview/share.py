@@ -29,16 +29,21 @@ def bracket_bundle(destination):
 
 
 def parts():
-    replacements = {'base': 'compact', 'base-four': 'compact-four', 'port-test': 'compact-port-test'}
+    replacements = {'base-b14': 'base-b14', 'base': 'compact', 'base-four': 'compact-four', 'port-test': 'compact-port-test'}
     yield from shared_parts()
     for part, name in replacements.items():
-        yield SENSOR / 'stl/compact/r16' / (part + '.stl'), 'STL/' + name + '.stl'
+        yield SENSOR / 'stl/case' / (part + '.stl'), 'STL/' + part + '.stl'
         yield SENSOR / 'print/h2s/r16' / (name + '.3mf'), 'H2S ASA/' + name + '.3mf'
-    for stem in ('compact-lid', 'compact-lid-body', 'compact-lid-tree', 'logo-inlay', 'logo-root-fit'):
+    for stem in ('lid', 'lid-body', 'lid-tree', 'logo-inlay', 'logo-root-fit'):
         name = stem + '.stl'
-        yield SENSOR / 'stl/compact/r16' / name, 'STL/' + name
+        yield SENSOR / 'stl/case' / name, 'STL/' + name
     project = 'compact-lid-two-colour.3mf'
     yield SENSOR / 'print/h2s/r16' / project, 'H2S ASA/' + project
+    yield SENSOR / 'b14-inserts.md', 'b14-inserts.md'
+    for name in ('b14-rj45-blank.stl', 'b14-usb-blank.stl', 'b14-usb-m8.stl', 'b14-wifi-blank.stl'):
+        yield SENSOR / 'stl/case' / name, 'B14 inserts/' + name
+    for name in ('b14-usbc-blanks.3mf', 'b14-inserts.3mf'):
+        yield SENSOR / 'print/h2s/r16' / name, 'B14 inserts/' + name
     for key in ('body','cap','key'):
         part='a2-slide-'+key
         yield SENSOR / 'stl/a2-pod' / (part+'.stl'), 'A2 slide pod/STL/'+part+'.stl'
@@ -57,8 +62,7 @@ def shared_parts():
     for file in sorted((SENSOR / 'print/h2s').iterdir()):
         if file.suffix in ('.3mf', '.json', '.csv'):
             yield file, 'H2S ASA/' + file.name
-    for file in sorted((SENSOR / 'stl/compact/h2s').glob('*.stl')):
-        yield file, 'H2S ASA/STL/' + file.name
+    yield SENSOR / 'stl/solar/Print list.txt', 'STL/Solar/Print list.txt'
     yield SENSOR / 'view' / (NAME + '.glb'), NAME + '.glb'
     for picture in ('compact-rak','compact-rak-below'):
         yield SENSOR / 'images' / (picture+'.png'), 'RAK holder/images/'+picture+'.png'
@@ -70,8 +74,10 @@ def shared_parts():
     yield SENSOR / 'p105.md', 'P105 mounting.md'
     yield SENSOR / 'vibration.md', 'Fabrication/vibration.md'
     for folder, pattern, target in [
-        ('stl/compact/solar', '*.stl', 'STL/Solar'),
-        ('stl/compact/fit-tests', '*.stl', 'STL/Fit tests'),
+        ('stl/solar', '*.stl', 'STL/Solar'),
+        ('stl/fit-tests', '*.stl', 'STL/Fit tests'),
+        ('stl/solar/a1-mini', '*.stl', 'STL/Solar/A1 mini'),
+        ('stl/fit-tests/a1-mini', '*.stl', 'STL/Fit tests/A1 mini'),
         ('print', 'compact*.3mf', 'Bambu Studio'),
     ]:
         for file in sorted((SENSOR / folder).glob(pattern)):

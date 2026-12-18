@@ -14,19 +14,19 @@ import trimesh as tm
 
 import h2s
 
-STL = h2s.COMPACT_STL / 'r16'
+STL = h2s.STL / 'case'
 PROJECT = h2s.OUT / 'r16/compact-lid-two-colour.3mf'
 PARTS = ('tree', 'body')
 GREEN = '#107853'
 
 
 def model(piece):
-    return f'compact-lid-{piece}.stl'
+    return f'lid-{piece}.stl'
 
 
 def check_meshes(folder):
     tree, body = [tm.load_mesh(folder / model(p)) for p in PARTS]
-    original = tm.load_mesh(STL / 'compact-lid.stl')
+    original = tm.load_mesh(STL / 'lid.stl')
     assert all(m.is_volume and m.body_count == 1 for m in (tree, body))
     np.testing.assert_allclose(body.bounds, original.bounds, atol=.001)
     np.testing.assert_allclose(tree.bounds[:, 2], [0, .2], atol=.001)
@@ -98,7 +98,7 @@ def generate(folder, cmd):
         stl = raw / model(piece)
         subprocess.run([os.getenv('OPENSCAD', 'openscad'), '--hardwarnings', '--export-format',
                         'binstl', '-o', stl, '-D', f'part="lid-{piece}"',
-                        h2s.ROOT / 'src/compact.scad'], check=True)
+                        h2s.ROOT / 'src/sensor_box.scad'], check=True)
         # Use the same translation for both volumes, including the asymmetric tree.
         tm.load_mesh(stl).apply_translation([170, 160, 0]).export(folder / stl.name)
     check_meshes(raw)

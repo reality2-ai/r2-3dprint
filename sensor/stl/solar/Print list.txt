@@ -1,0 +1,23 @@
+MarikoNode 73 mm | P105 solar mount
+
+Print eight pieces. The first two rows attach the solar unit to the case.
+
+Qty    STL                     H2S ASA project
+ 2     shoe.stl                compact-shoe.3mf
+ 1     carrier.stl             compact-carrier.3mf
+ 2     beam.stl (25 degrees)   compact-beam.3mf
+ 1     p105-frame.stl          compact-p105-frame.3mf
+ 2     p105-rail.stl           compact-p105-rail.3mf
+
+For 15 or 35 degrees replace BOTH beams with beam-15 or beam-35.
+The 3MF projects contain one part each. The main STLs match the H2S
+projects. For A1 mini PETG use the lighter carrier and beams where supplied.
+
+Turn the second shoe 180 degrees about vertical. Seat both legs together.
+Slide the antenna shoe towards the bridge and the USB shoe away from it.
+Lock each lower leg into the case. Slide the carrier under the two lips
+towards the bridge, bevels first. Lock each upper lip to the carrier.
+
+Allow ten M3 x 16 socket cap screws for the full mount. Four secure the
+shoes and carrier as above. Two secure the beam feet, two the frame and
+two the edge rails. Use M3 x 10 for the lid, separately.

@@ -65,37 +65,62 @@ def xy(x,y):
     return x-43.5,68.5-y
 
 
-def components():
+def components(data=DATA, *, b14=False):
     groups = defaultdict(list)
     def put(colour,mesh):
         groups[colour].append(mesh)
-    for x,y,w,h,back,drill in DATA['pads']:
+    for x,y,w,h,back,drill in data['pads']:
         if drill==3.2:
             continue
         for side in ([0,1] if drill else [back]):
             put('dcb366',box([w,h,.04],[*xy(x,y),SEAT-.02 if side else TOP+.02]))
-    for x,y,u,v,w in DATA['tracks']:
+    for x,y,u,v,w in data['tracks']:
         length=np.hypot(u-x,v-y)
         if length<.01:
             continue
         m=box([length,w,.012],[0,0,0])
         m.apply_transform(tm.transformations.rotation_matrix(np.arctan2(y-v,u-x),[0,0,1]))
         put('3174aa',m.apply_translation([*xy((x+u)/2,(y+v)/2),TOP+.006]))
-    for ref,(px,py,theta,back,a,t,w,h,z) in DATA['items'].items():
-        if not w or ref in ('J10','J15','J18'):
+    for ref,(px,py,theta,back,a,t,w,h,z) in data['items'].items():
+        if not w or (not b14 and ref in ('J10','J15','J18')):
             continue
         x,y=xy(a,t)
         z=z or {'U60':1,'F1':.9}[ref]
         w,h=w-.1,h-.1
         def body(dx,dy,low,high,colour):
             put(colour,box([dx,dy,high-low],[x,y,SEAT-(low+high)/2 if back else TOP+(low+high)/2]))
-        if ref in ('U8','U10'):
+        if b14 and ref=='U8':
+            # Approximate shield and exposed PCB antenna end of WROOM-1.
+            body(w,h,0,.7,'1f3538')
+            put('bac4c7',box([w-1.6,h-7,z-.7],[x,y-3,TOP+(z+.7)/2]))
+            for i in range(6):
+                put('dcb366',box([.35,3.6,.04],[x-6+2.4*i,y+9.6,TOP+.72]))
+                if i<5:
+                    put('dcb366',box([2.4,.35,.04],[x-4.8+2.4*i,y+9.6+(-1)**i*1.625,TOP+.72]))
+        elif b14 and ref in ('U13','U20'):
+            name='LIS2DW12' if ref=='U13' else 'ADXL355'
+            yield 'Board_'+name,box([w,h,z],[x,y,TOP+z/2]),'25333c' if ref=='U13' else 'b6bec7'
+        elif b14 and ref=='J5':
+            body(w,h,0,.5,'efe8d7')
+            put('dcb366',b.cylinder(2,TOP+.5,TOP+z,x,y))
+        elif b14 and ref in ('J6','J15'):
+            # Vertical screw terminals on the submitted B14.
+            body(w,h,0,z-.45,'228257')
+            for i in range(4 if ref=='J6' else 3):
+                sx,sy=xy(px if ref=='J6' else px-3.5*i,py-3.5*i if ref=='J6' else py)
+                put('becad0',b.cylinder(2.6,TOP+z-.45,TOP+z,sx,sy))
+                put('263441',box([2.4,.4,.03],[sx,sy,TOP+z+.01]))
+        elif ref in ('U8','U10'):
             body(w,h,0,.7,'1f3538')
             body(w-1.6,h-2,.7,z,'bac4c7')
             for i in range(3):
                 put('7b8992',box([w*.4-i, .28, .04],[x,y+2-i,TOP+z+.02]))
         elif ref in ('J13','J14'):
             body(w,h,0,2.5,'273847')
+            if b14 and ref=='J13':
+                for i in range(8):
+                    put('e6bd68',box([.64,.64,z-2.5],[px-43.5+2.54*i,y,TOP+(z+2.5)/2]))
+                continue
             for i in range(4 if ref=='J13' else 6):
                 put('e6bd68',box([.64,.64,z-2.5],[x,68.5-py-2.54*i,TOP+(z+2.5)/2]))
         elif ref=='J6':
@@ -118,8 +143,8 @@ def components():
             shell=box([w,h,z],[x,y,TOP+z/2])
             cavity=box([w-1,h-1,z],[x,y,TOP+z*.85])
             put('efe8d7',tm.boolean.difference([shell,cavity]))
-            for i in range(4 if ref in ('J9','J17') else 2):
-                d=i-1.5 if ref in ('J9','J17') else i-.5
+            for i in range(4 if ref in ('J9','J10','J17') else 2):
+                d=i-1.5 if ref in ('J9','J10','J17') else i-.5
                 put('d4a64a',box([.38,.38,z*.55],[x+(w-1.8)*d/3 if w>h else x,
                        y+(h-1.8)*d/3 if h>w else y,TOP+z*.625]))
         elif ref[0] in 'RC' and max(w,h)<5:
@@ -129,6 +154,8 @@ def components():
             body(w,h,0,z,'424e5a' if ref[0]=='L' else '263441')
     for colour,meshes in groups.items():
         yield 'Board_Parts'+colour,join(meshes),colour
+    if b14:
+        return
     # J15 front USB-C mouth at the start of the left edge relief.
     x,y=xy(6.1,94)
     mouth=box([8.95,7.35,3.73],[x,y,TOP+1.865])

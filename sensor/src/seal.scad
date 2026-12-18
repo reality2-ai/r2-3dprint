@@ -22,7 +22,7 @@ assert(tube_od>groove_d && groove_d>tube_od-tube_id);
 // All eight screws sit inside the continuous rounded outline.
 corner_clamp = [54.25,76.25];
 module clamps() {
-    if (compact) four(corner_clamp) children();
+    four(corner_clamp) children();
     for (a=[0,180]) rotate([0,0,a]) {
         translate([57,0,0]) children();
         translate([0,81.5,0]) rotate([0,0,90]) children();
@@ -74,20 +74,18 @@ module cap_screw(foot=0) {
     }
 }
 
-// Both versions use the same footprint on the print bed.
+// All bases use the same footprint on the print bed.
 rim_size = [122,171];
 // Slightly fuller corners keep material around the relocated sockets.
-rim_radius = compact ? 16.8 : 17.5;
+rim_radius = 16.8;
 flare_z = height - 16.4; // flare starts above collars and clears the Ø24 plug
 flare_top = height-8.6;
 assert(flare_top-flare_z >= max((rim_size-body)/2)+(height-flare_z)*draft);
 assert(lid_t+clamp_drop-clamp_pilot >= 1.3);
-if (compact) {
-    // Keep the head recess clear of the drafted wall below the flare.
-    assert(norm(corner_clamp-(body/2-[corner,corner]))-3.3 >
-           corner-(height-flare_z)*draft);
-    assert(rim_radius-norm(corner_clamp-(rim_size/2-[rim_radius,rim_radius])) >= 3.4+.8);
-}
+// Keep the head recess clear of the drafted wall below the flare.
+assert(norm(corner_clamp-(body/2-[corner,corner]))-3.3 >
+       corner-(height-flare_z)*draft);
+assert(rim_radius-norm(corner_clamp-(rim_size/2-[rim_radius,rim_radius])) >= 3.4+.8);
 
 module outline(extra=0) {
     offset(r=rim_radius+extra) square(rim_size-[2*rim_radius,2*rim_radius],center=true);
@@ -142,14 +140,7 @@ module runnel() {
 module lid_blank() {
     // Flat underside contacts both rim lands, limiting tube compression.
     clamps() translate([0,0,-clamp_drop]) cylinder(d=6.2,h=clamp_drop+eps);
-    if (compact) compact_cap();
-    else {
-        linear_extrude(lid_t) outline(skirt_gap+skirt_wall);
-        translate([0,0,-skirt_depth]) linear_extrude(skirt_depth+eps) difference() {
-            outline(skirt_gap+skirt_wall);
-            outline(skirt_gap);
-        }
-    }
+    compact_cap();
     translate([0,0,-3]) linear_extrude(3+eps) difference() {
         seal_path(-rim_inset-tongue_gap);
         seal_path(-rim_inset-tongue_gap-tongue_wall);

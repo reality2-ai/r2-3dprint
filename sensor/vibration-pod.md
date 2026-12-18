@@ -75,7 +75,7 @@ existing four posts. The candidate is an **87 × 137 mm rounded rectangle
 with 16 mm corner radii**. The post pattern is 75 × 97 mm, at X = ±37.5 mm
 and Y = ±48.5 mm from the board centre. The DXF marks centres only.
 
-The straight insertion check projects the empty [compact base](stl/compact/r16/base.stl)
+The straight insertion check projects the empty [compact base](stl/case/base.stl)
 above Z = 40.701 mm, just above the PCB seats. The R16 bare outline
 has **0.974 mm minimum nominal clearance**. R8 and R12 both interfere.
 The R16 shell check gives **0.785 mm** at J4 for the

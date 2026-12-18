@@ -18,20 +18,18 @@ ASA_PARTS = ("carrier", *b.BEAMS.values(), "joint-deck", "joint-foot")
 FILES = {key: "compact"+key[4:] for key in BASES}
 FILES.update({key: "compact-"+key for key in ["lid","carrier","shoe","gland-test","key-test","receiver-test",
                   "joint-shoe","joint-deck","joint-foot", *b.BEAMS.values()]})
-FILES.update({"port-test": "compact-port-test", "antenna-test": "compact-antenna-test",
+FILES.update({"base-b14": "base-b14", "port-test": "compact-port-test", "antenna-test": "compact-antenna-test",
               "track-test": "compact-track-test", "radar-test": "compact-seat-test"})
 
 
-def compact_path(key):
-    if key in (*BASES, "port-test"):
-        return b.COMPACT_STL / "r16" / (key + ".stl")
-    if key == "lid":
-        folder = b.COMPACT_STL / "r16"
-    elif key.endswith("-test") or key.startswith("joint-"):
-        folder = b.COMPACT_STL / "fit-tests"
-    else:
-        folder = b.COMPACT_STL / "solar"
-    return folder / (FILES[key] + ".stl")
+def compact_path(key, *, reinforced=False):
+    # Keep the original part IDs embedded in the Bambu Studio projects.
+    if key in (*BASES, "base-b14", "port-test", "lid"):
+        return b.STL / "case" / (key + ".stl")
+    folder = b.STL / ("fit-tests" if key.endswith("-test") or key.startswith("joint-") else "solar")
+    if key in ASA_PARTS and not reinforced:
+        folder /= "a1-mini"
+    return folder / (FILES[key].removeprefix("compact-") + ".stl")
 
 
 CORNER_XY = (54.25,76.25)
@@ -58,7 +56,7 @@ def shift(mesh, dz, dy=0):
 
 
 def radio_port(mesh, name):
-    # The shared fittings are drawn at the tall enclosure's coordinates.
+    # The shared fittings are drawn at the original fit gauge coordinates.
     dx = WIFI_X-b.ANTENNAS["WiFi"][0] if name=="WiFi" else 0
     return advance(mesh,dx,1,PORT-b.PORT_Z)
 
@@ -116,14 +114,12 @@ def hardware():
 
 
 def load(directory=None, *, reinforced=False):
-    parts = b.load(shared_only=True)
+    parts = b.load()
     for key, filename in FILES.items():
         if directory is not None:
             m = tm.load_mesh(directory / (filename + ".stl"))
-        elif reinforced and key in ASA_PARTS:
-            m = tm.load_mesh(b.COMPACT_STL / "h2s" / (filename + ".stl"))
         else:
-            m = tm.load_mesh(compact_path(key))
+            m = tm.load_mesh(compact_path(key, reinforced=reinforced))
         if not m.is_volume or m.body_count != 1:
             raise ValueError(filename+" must be a single watertight solid")
         size = {"gland-test":[90,40,2.4], "joint-shoe":[32,20,17.8], "joint-deck":[32,27,12],"joint-foot":[32,11,12.4],
@@ -674,21 +670,21 @@ def main():
     parser.add_argument('--check-only',action='store_true')
     args = parser.parse_args()
     if args.check_only:
-        b.lid_inserts(b.COMPACT_STL / "r16")
+        b.lid_inserts(b.STL / "case")
         check(load())
         return
     with tempfile.TemporaryDirectory() as work:
         for key,name in FILES.items():
             subprocess.run([os.getenv('OPENSCAD','openscad'),'--hardwarnings','-o',
                             str(Path(work)/(name+'.stl')),'-D',f'part="{key}"',
-                            str(ROOT/'src/compact.scad')],check=True)
+                            str(ROOT/'src/sensor_box.scad')],check=True)
         parts = load(Path(work))
         check(parts)
         for key in FILES:
             dest = compact_path(key)
             dest.parent.mkdir(parents=True, exist_ok=True)
             parts[key].export(dest)
-        b.lid_inserts(b.COMPACT_STL / "r16", copy=True)
+        b.lid_inserts(b.STL / "case", copy=True)
 
 
 if __name__=='__main__':

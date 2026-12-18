@@ -11,8 +11,8 @@ import trimesh as tm
 import build as b
 import compact as c
 
-OUTPUT = b.COMPACT_STL / "r16"
-PARTS = ("port-test", "base", "base-four")
+OUTPUT = b.STL / "case"
+PARTS = ("port-test", "base", "base-four", "base-b14")
 
 
 def check(part, mesh):
@@ -21,16 +21,23 @@ def check(part, mesh):
     wall = mesh.copy()
     if part == "port-test":
         wall.apply_translation([0, -78.5, 0])
-    # Gauge the D flat as well as the round part of the panel hole.
-    plug = b.end_axis(b.cylinder(20.70, 70, 84), -18.5, 18.5, -1)
-    plug = tm.boolean.difference([plug, b.box([6, 16, 24], [-6.55, -77, 18.5])])
-    b.clear(wall, plug, "sensor socket")
-    b.filled(wall, b.box([.9, 2.5, 2], [-8.9, -77.15, 18.5]), "sensor flat")
+    sockets = [(18.5, 22)]
+    if part == "base-b14":
+        # Test solid material across both omitted apertures within the wall draft.
+        b.filled(wall, b.end_axis(b.cylinder(21, 75.4, 76.8), -18.5, 18.5, -1), "closed RJ45")
+        b.filled(wall, b.end_axis(b.cylinder(7, 75.4, 77), -12.25, 49.5), "closed Wi-Fi")
+    else:
+        sockets.append((-18.5, 30))
+        # Gauge the D flat as well as the round part of the panel hole.
+        plug = b.end_axis(b.cylinder(20.70, 70, 84), -18.5, 18.5, -1)
+        plug = tm.boolean.difference([plug, b.box([6, 16, 24], [-6.55, -77, 18.5])])
+        b.clear(wall, plug, "sensor socket")
+        b.filled(wall, b.box([.9, 2.5, 2], [-8.9, -77.15, 18.5]), "sensor flat")
     usb = b.end_axis(b.cylinder(15.8, 70, 84), 18.5, 18.5, -1)
     usb = tm.boolean.difference([usb, b.box([4, 16, 20], [9.4, -77, 18.5])])
     b.clear(wall, usb, "CA158 D cutout")
     b.filled(wall, b.box([.5, 2.5, 2], [11, -77.15, 18.5]), "USB flat")
-    for x, diameter in [(-18.5, 30), (18.5, 22)]:
+    for x, diameter in sockets:
         b.clear(wall, b.end_axis(b.cylinder(diameter, 78.51, 140), x, 18.5, -1),
                 "plug withdrawal")
         b.clear(wall, b.end_axis(b.cylinder(diameter, 73, 75.79), x, 18.5, -1),
@@ -39,6 +46,7 @@ def check(part, mesh):
         return
     b.filled(wall, b.box([3, 1, 3], [-20, -76, 49.5]), "closed M8 position")
     b.filled(wall, b.end_axis(b.cylinder(12.4, 76.6, 77.4), 2, 44.8), "closed antenna wall")
+    b.clear(wall, b.end_axis(b.cylinder(6.4, 70, 85), 20, 49.5), "LoRa bore")
     b.clear(wall,c.gland(c.SOLAR),"solar PG7")
     for xy in c.ENTRIES:
         if xy == c.SOLAR or part == "base-four":
@@ -62,8 +70,8 @@ def main():
             src = OUTPUT / filename
             if not args.check_only:
                 src = work / filename
-                subprocess.run([os.getenv("SCAD", "openscad"), "--hardwarnings", "-o", src,
-                                "-D", f'part="{part}"', b.ROOT / "src/compact.scad"], check=True)
+                subprocess.run([os.getenv("OPENSCAD", "openscad"), "--hardwarnings", "-o", src,
+                                "-D", f'part="{part}"', b.ROOT / "src/sensor_box.scad"], check=True)
             mesh = tm.load_mesh(src)
             check(part, mesh)
             print(part, "passed")

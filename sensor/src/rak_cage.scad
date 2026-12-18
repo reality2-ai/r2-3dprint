@@ -1,7 +1,6 @@
 // Open cradle for the existing Unify UO150x100x45 solar enclosure.
 // Use the compact sensor's unmodified stud tracks, keeper eyes and plate.
 fixture = true;
-factory_radar = true;
 include <sensor_box.scad>
 rak_part = "mounted"; // [mounted,cage,box,underside,exploded]
 box_floor = 20;

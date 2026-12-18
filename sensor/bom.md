@@ -15,11 +15,12 @@ These are fitted quantities, excluding spares, test pieces, logo and battery hol
 
 ## Print list
 
-Use one project per row at the stated quantity. Use the R16 H2S ASA projects or slice the new STLs. In the repository use stl/compact/r16/base.stl or print/h2s/r16/compact.3mf. For H2S raw STLs, use the reinforced versions wherever supplied.
+Choose one base and one lid. Project names below are for H2S ASA. See the [STL checklist](stl/) for raw meshes. For B14 omit the external Wi-Fi, A2 pod and RJ45 hardware and use the [B14 USB harness](b14-inserts.md#b14-wiring).
 
 | Assembly | Print file stem | Qty | Selection |
 | --- | --- | ---: | --- |
-| Mariko | compact | 1 | One solar entry, three solid pads, USB-C, A2 sensor, LoRa and Wi-Fi |
+| B14 | base-b14 | 1 | USB-C and LoRa. Solar entry open, three solid pads. No blanks |
+| B16E2 | compact | 1 | One solar entry, three solid pads, USB-C, A2 sensor, LoRa and Wi-Fi |
 | Mariko | compact-lid or compact-lid-two-colour | 1 | Face down. The two-colour H2S project includes the flush tree |
 | A2 | a2-slide-body | 1 | Integral mounting lugs, back down |
 | A2 | a2-slide-cap | 1 | Recessed seal face down |
