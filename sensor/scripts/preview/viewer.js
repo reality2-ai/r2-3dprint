@@ -938,8 +938,7 @@ function select(k,inside=false,detail=false,compare=false){
        input.checked=show&&!(key==='RadioBlank'?hidden[k].includes('WiFi'):hidden[k].includes('USB'));
      }
    }
-   input.parentNode.style.display=show?'':'';
-
+   input.parentNode.style.display=show?'':'none';
  }
  el('details').hidden=glandDetail;
  if(insideEntries)inputs.Lid.checked=false;

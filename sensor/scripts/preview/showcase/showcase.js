@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { finish,pose } from './parts.js';
 import { setting } from './setting.js';
 import { shading } from './shading.js';
+import { withDog } from './ute.js';
 import { field } from './surface.js';
 
 const el=q=>document.querySelector(q);
@@ -18,7 +19,9 @@ const views={
 // Target, camera direction, minimum vertical and horizontal framing in millimetres.
 const frames={
   assembly:[[0,72,30],[.96,.52,1.08],456,472],
-  bridge:[[0,65,21],[1.18,.32,1.23],459,494],
+  span:[[0,65,21],[1.24,.97,1.15],11300,8100],
+  dog:[[0,0,0],[1.16,.23,.86],865,705],
+  installation:[[0,65,21],[1.36,.39,.83],459,494],
   solar:[[15,87,27],[.59,.47,1.12],410,469],
   removed:[[70,85,30],[.56,.46,1.18],441,545],
   radar:[[0,32,22],[.64,-1.17,.56],434,514],
@@ -26,9 +29,11 @@ const frames={
   sensors:[[-95,29,0],[1,.05,-.06],65,92],
   exploded:[[0,300,0],[.57,.32,1],906,1070],
 };
+const onBridge=id=>id==='span'||id==='installation'||(id==='dog'&&withDog);
 function initial(){
   const id=location.hash.slice(1).toLowerCase();
-  return id==='bridge'||id==='installation'?'bridge':id==='features'||id==='overview'?'radar':Object.hasOwn(views,id)?id:'assembly';
+  if(!id||id==='bridge')return 'installation';
+  return onBridge(id)?id:id==='features'||id==='overview'?'radar':Object.hasOwn(views,id)?id:'assembly';
 }
 async function init(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1,5,56000);
@@ -58,6 +63,7 @@ async function init(){
   let initialDistance=1;
   const render=()=>{
     drawFrame=0;
+    el("#locate").classList.toggle("near",controls.getDistance()<4400);
     el("main").classList.toggle("zoomed",controls.getDistance()<.91*initialDistance);
     if(fence){
       if((interacting||moving)&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){schedule();return}
@@ -76,6 +82,8 @@ async function init(){
   function frame(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const portrait=narrow.matches, aspect=w/h;
+    const span=view==='span';
+    camera.fov=span?44:29;
     const focus=detail?(view==='solar'?'removed':'sensors'):view;
     const [target,dir,high,wide]=frames[focus];
     const fillH=bridge?.98:portrait?(h<660?.41:.48):.83;
@@ -86,19 +94,24 @@ async function init(){
     const radius=initialDistance=height/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)));
     camera.clearViewOffset();
     camera.aspect=aspect;
-    const cx=bridge?.5:portrait?.48:.61;
-    const cy=bridge?.49:portrait?.382:.505;
+    const cx=span?(portrait?.42:.55):bridge?.5:portrait?.48:.61;
+    const cy=span?.54:bridge?.49:portrait?.382:.505;
+    el('#locate').style.left=cx*100+'%';
     camera.setViewOffset(w,h,(.5-cx)*w,(.5-cy)*h,w,h);
     camera.updateProjectionMatrix();
     controls.target.fromArray(target);
+    if(view==='dog'){
+      const dog=scene.getObjectByName('HeadingDog');
+      dog.localToWorld(controls.target.set(0,560,152));
+    }
     camera.position.fromArray(dir).setLength(radius).add(controls.target);
-    controls.minDistance=radius*.34;controls.maxDistance=radius*2.25;
+    controls.minDistance=span?650:radius*.34;controls.maxDistance=span?27000:radius*2.25;
     controls.minAzimuthAngle=bridge?.34:-Infinity;
     controls.maxAzimuthAngle=bridge?2.35:Infinity;
-    controls.minPolarAngle=bridge?.98:0;
-    controls.maxPolarAngle=bridge?1.86:Math.PI;
+    controls.minPolarAngle=bridge?.64:0;
+    controls.maxPolarAngle=span?1.68:bridge?1.86:Math.PI;
     controls.update();
-    env.light(bridge,view==='exploded',controls.target);
+    env.light(bridge,view==='exploded',controls.target,span);
     renderer.shadowMap.needsUpdate=true;
     schedule();
   }
@@ -113,6 +126,9 @@ async function init(){
     el('.copy').hidden=bridge;
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
     for(const id of ['studio','bridge'])el('#'+id).setAttribute('aria-pressed',(id==='bridge')===bridge);
+    el('#locate').hidden=view!=='span';
+    el('#span').hidden=!bridge||(view==='span'&&!withDog);
+    el('#span').textContent=view==='span'?'View dog':'Show bridge span';
     if(bridge)return;
     const [eyebrow,title,desc]=views[view];
     el('#eyebrow').textContent=eyebrow;
@@ -146,12 +162,12 @@ async function init(){
   }
   async function select(id){
     const seq=++token;
-    if(id==='bridge'){
+    if(onBridge(id)){
       state.hidden=false;state.textContent='Preparing the bridge…';
       await env.loadBridge();
       if(seq!==token)return;
     }
-    view=id;bridge=id==='bridge';detail=false;field.value=bridge?1:0;
+    view=id;bridge=onBridge(id);detail=false;field.value=bridge?1:0;
     showText();arrange(!reduced.matches&&id==='exploded');
     state.hidden=true;
     document.body.dataset.view=view;
@@ -159,6 +175,8 @@ async function init(){
   action.onclick=()=>{detail=!detail;showText();arrange(!reduced.matches&&view==='solar')};
   const route=id=>{if(location.hash==='#'+id)select(id).catch(fail);else location.hash=id};
   for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>route(button.dataset.view);
+  el('#locate').onclick=()=>route('installation');
+  el('#span').onclick=()=>route(view==='span'?'dog':'span');
   el('#studio').onclick=()=>route('assembly');
   el('#bridge').onclick=()=>route('bridge');
   window.onhashchange=()=>select(initial()).catch(fail);

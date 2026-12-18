@@ -60,6 +60,16 @@ p{margin:0;color:#476260;line-height:1.58;font-size:clamp(15px,1.18vw,19px);text
 @media(max-width:800px) and (orientation:portrait){.copy{bottom:max(95px,14vh)}}
 @media(max-width:415px){.brand small{font-size:8px;letter-spacing:1px}.brand svg{width:26px}.brand{font-size:13px}.switch button{padding:10px 8px}.bridge .brand{padding:5px 6px}}
 @media(max-height:720px) and (orientation:portrait){#eyebrow{display:none}p{font-size:13px}.action{margin-top:6px;padding:9px 12px}.copy{bottom:90px}}
+#locate,#span{position:absolute;z-index:1;background:var(--green);color:white;border:1px solid #ffffffab;box-shadow:0 3px 12px #00110d3b}
+#locate:hover,#span:hover{background:#10423c}
+#locate{left:55%;top:calc(54% + 74px);transform:translateX(-50%)}
+#locate:before,#locate:after{content:"";position:absolute;background:white;box-shadow:0 1px 4px #00110d77;pointer-events:none}
+#locate:before{height:57px;bottom:100%;width:2px}
+#locate:after{bottom:calc(100% + 55px);border:2px solid white;background:#e88025;width:8px;height:8px;border-radius:50%}
+#locate.near:after,#locate.near:before{display:none}
+#locate.near,#span{top:100px;right:3.2vw;left:auto!important;transform:none}
+@media(max-width:800px){#locate.near,#span{top:72px;right:12px}#locate,#span{font-size:12px;padding:10px}}
+@media(max-height:515px){#locate:not(.near){top:calc(54% + 34px)}#locate:before{height:19px}#locate:after{bottom:calc(100% + 17px)}}
 </style></head>
 <body><main>
 <header>
@@ -70,6 +80,8 @@ p{margin:0;color:#476260;line-height:1.58;font-size:clamp(15px,1.18vw,19px);text
 </div>
 </header>
 <canvas aria-label="MarikoNode CAD assembly. Drag to orbit, scroll or pinch to zoom. Arrow keys rotate the view." tabindex="0"></canvas>
+<button id="locate" hidden>View B16<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></button>
+<button id="span" hidden>Show bridge span</button>
 <div id="state" role="status">Loading the CAD assembly…</div>
 <section class="copy" aria-live="polite" hidden><div id="eyebrow"></div><h1></h1><p></p>
 <button class="action" hidden></button>

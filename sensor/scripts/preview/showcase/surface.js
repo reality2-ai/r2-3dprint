@@ -29,7 +29,7 @@ function atlas(){
   tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.needsUpdate=true;
   return tex;
 }
-const grime={value:atlas()};
+export const grime={value:atlas()};
 export function weather(m,kind){
   m.customProgramCacheKey=()=>kind;
   m.onBeforeCompile=shader=>{
