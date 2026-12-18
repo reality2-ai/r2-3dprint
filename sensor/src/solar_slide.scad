@@ -96,8 +96,9 @@ module spacer_key() {
     yz_profile(-51,102,[[-w,-5],[w,-5],[w,-3],[n,0],[n,0.6],
                        [-n,0.6],[-n,0],[-w,-3]]);
 }
+foot_channel_depth = 5.5;
 module foot_channel() {
-    yz_profile(-51,145,[[-6.4,-5.5],[6.4,-5.5],[6.4,-2.8],
+    yz_profile(-51,145,[[-6.4,-foot_channel_depth],[6.4,-foot_channel_depth],[6.4,-2.8],
                         [3.6,0],[3.6,1],[-3.6,1],[-3.6,0],[-6.4,-2.8]]);
 }
 // With a 12 mm deck and a 6 mm foot the M3 x 16 tip stops at Z=2.
@@ -131,6 +132,9 @@ module carrier() {
             hull() for(z=[3,4]) translate([0,89,z]) rotate([90,0,0])
                 cylinder(d=3.8,h=10);
         }
+        // Only the +X,+Y corner has two open channels crossing it.
+        // Remove the isolated tooth without extending the three closed ends.
+        block(post_xy.y,90,post_xy.y,90,deck_t-foot_channel_depth,deck_t+1);
         for(turn=[0,90]) rotate([0,0,turn]) for(s=[-1,1])
             translate([0,s*post_xy.y,deck_t]) {
                 foot_channel();

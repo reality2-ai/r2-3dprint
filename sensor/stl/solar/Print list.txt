@@ -9,6 +9,9 @@ Qty    STL                     H2S ASA project
  1     p105-frame.stl          compact-p105-frame.3mf
  2     p105-rail.stl           compact-p105-rail.3mf
 
+The carrier is the lower ring with two ribs. The frame is the upper ring
+marked M3x16. Print one of each. The two beams fit between them.
+
 For 15 or 35 degrees replace BOTH beams with beam-15 or beam-35.
 The 3MF projects contain one part each. The main STLs match the H2S
 projects. For A1 mini PETG use the lighter carrier and beams where supplied.

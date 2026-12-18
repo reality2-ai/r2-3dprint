@@ -129,6 +129,15 @@ def cable(angle,heading,solar):
 def check_plate(plate):
     assert plate.is_volume and plate.body_count==1
     np.testing.assert_allclose(plate.bounds,[[-84,-87,0],[84,87,14]],atol=.001)
+    # The unused dovetail ends terminate flush with the track floor.
+    # Preserve the entry-side hook ramp beyond the open corners.
+    for sx,sy in product((-1,1), repeat=2):
+        outer = 80 if sx > 0 else 87
+        b.clear(plate,b.box([14,outer-70,6.44],[77*sx,(70+outer)*sy/2,3.22]),
+                'no corner teeth')
+        b.filled(plate,b.box([5,4,7.5],[80*sx,77*sy,10.25]),'corner floor')
+    for sy in (-1,1):
+        b.filled(plate,b.box([5,1,1],[80,85*sy,5.8]),'entry rail retaining lip')
     rails=[rail(s) for s in (-1,1)]
     pins=fasteners()
     # The 16 mm release screws engage 11.5 mm, leaving 2 mm at the tip.

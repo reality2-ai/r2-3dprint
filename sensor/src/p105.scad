@@ -7,9 +7,10 @@ module p105_head(x,length) {
     yz_profile(x,length,[[-n,-.5],[n,-.5],[n,1],[w,3.6],
                          [w,6],[-w,6],[-w,3.6],[-n,1]]);
 }
+p105_track_depth = 6.45;
 module p105_track(x,length) {
     yz_profile(x,length,[[-3.85,-1],[3.85,-1],[3.85,.8],[6.4,3.35],
-                         [6.4,6.45],[-6.4,6.45],[-6.4,3.35],[-3.85,.8]]);
+                         [6.4,p105_track_depth],[-6.4,p105_track_depth],[-6.4,3.35],[-3.85,.8]]);
 }
 // P105 R9C, long dimension outboard. Print the frame with the panel face down.
 // Both in-plane headings share one ring and the same keyed spacer pair.
@@ -23,18 +24,23 @@ module p105_sides() {
     for(a=[0,180]) translate([18,0,0]) rotate([0,0,a]) translate([-18,0,0]) children();
 }
 module p105_frame() {
+    pitch_half = 70.5;
     difference() {
         linear_extrude(14) difference() {
             offset(r=3) square([162,168],center=true);
             offset(r=12) square([92,92],center=true);
         }
-        for(a=[0,90]) rotate([0,0,a]) for(y=[-70.5,70.5]) {
+        for(a=[0,90]) rotate([0,0,a]) for(y=[-pitch_half,pitch_half]) {
             translate([0,y,0]) p105_track(-90,180);
             for(x=a==0?[-18]:[-18,18]) translate([x,y,0]) {
                 translate([0,0,5]) cylinder(d=3.6,h=10);
                 translate([0,0,9.5]) cylinder(d=6.6,h=5);
             }
         }
+        // Open each crossing out to the corner at the dovetail floor.
+        // On the entry side retain the rail hook ramp beyond Y = ±80.
+        for(sx=[-1,1],sy=[-1,1]) scale([sx,sy,1])
+            block(pitch_half,90,pitch_half,sx>0 ? 80 : 90,-1,p105_track_depth);
         for(s=[-1,1]) scale([1,s,1])
             yz_profile(-47,133,[[80,-1],[88,-1],[88,5],[84,5],[80,9]]);
         // M3 x 16 side locks cross 4.5 mm before the thread. Leave 2 mm

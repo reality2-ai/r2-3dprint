@@ -108,7 +108,7 @@ For the RAK cage marked M3x16, use eight M3 × 16 from below and check
 the actual inserts. The separate angle bracket uses different hardware.
 
 The single-entry, dual-antenna case with a 25° mount totals **about 770 g and
-42 h 32 min** for ten separate prints. This excludes samples, logo, hardware
+42 h 31 min** for ten separate prints. This excludes samples, logo, hardware
 and failed prints. See [individual estimates](estimates.csv).
 
 | Qty | Project | Notes |

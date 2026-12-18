@@ -480,6 +480,9 @@ WITHDRAWAL = 150  # mm outboard, leaving both shoes on the case
 
 
 def check_deck(tray,shoes,fittings):
+    # Only the positive X / positive Y crossing is open on both axes.
+    clear(tray,box([10,18,5.5],[75,79,p105.DECK_Z+9.26]),'open carrier corner')
+    filled(tray,box([5,5,6.49],[74,78,p105.DECK_Z+3.25]),'carrier corner floor')
     locks=deck_locks()
     # Installed from the open side, with the loose cable below the tray.
     for dx in [0,.2,*range(1,WITHDRAWAL,3),WITHDRAWAL]:
