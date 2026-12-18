@@ -4,8 +4,8 @@ Open **one** Bambu Studio project for your board. Each has three plates and incl
 
 | Project | 01 · Case and recessed lid | 02 · 25° solar mount | 03 · P105 frame and rails |
 | --- | --- | --- | --- |
-| [B14](MarikoNode-B14-H2S.3mf) · 10 parts | USB-C and LoRa, solid walls at Wi-Fi and RJ45 | Carrier, two shoes, two risers | Frame and two rails |
-| [B16E2](MarikoNode-B16-H2S.3mf) · 14 parts | USB-C, RJ45, Wi-Fi and LoRa | Carrier, two shoes, two risers | Frame and two rails, plus A2 body, cap and two keys |
+| [B14](MarikoNode-B14-H2S.3mf) · 14 pieces | USB-C and LoRa, solid walls at Wi-Fi and RJ45 | Carrier, two shoes, two risers | Frame, two rails, two-cell holder and two seal joiners |
+| [B16E2](MarikoNode-B16-H2S.3mf) · 18 pieces | USB-C, RJ45, Wi-Fi and LoRa | Carrier, two shoes, two risers | Frame, two rails, three-cell holder, two seal joiners, A2 body, cap and two keys |
 
 [B14 layout](B14-layout.png) · [B16 layout](B16-layout.png) · [RAK holder project](../rak-cage.3mf)
 
@@ -15,11 +15,15 @@ After pulling the repository on Linux or macOS, open the 3MF directly from `sens
 
 **Print one of each ring.** The lower [carrier](../compact-carrier.3mf) on plate 02 has two raised ribs. It slides into the case shoes and takes the riser feet. The upper [frame](../compact-p105-frame.3mf) on plate 03 has the M3x16 mark. It sits on the risers and holds the panel rails. Both have open corners where the tracks cross.
 
-Both bases have one solar opening and three solid spare pads. The B16 pod body is on the left of plate 03. Keep the two narrow keys on the right when removing the brims.
+Both bases have one solar opening and three solid spare pads. On **plate 03**, the battery base and contact frame print on the right. The two short flat pieces between them join the lid seal. Keep one as a spare. On B16 the pod and both long narrow keys are on the left.
+
+**Battery holder.** Use the two-cell pair for B14 or the three-cell pair for B16. Fold the copper around both ends of each contact bar through the matching 1.5 mm slots. The 6 mm wide, 0.1 mm thick contact is a modelling assumption. Check actual thickness, contact pressure and both catches with dummy cells before use. Align the keyed leg and polarity marks. [Holder details](../../../../battery-holder/README.md)
+
+**Seal joiner.** Use 4 mm OD, 2 mm ID silicone tube. On a straight run, insert the tapered ends of one joiner 6 mm each way until the tube ends meet. Keep the broad faces parallel to the lid so the 1 mm thickness is in the compression direction. Check that the lid seats evenly and leak-test the empty case. The insert aligns the ends and does not by itself seal the seam.
 
 Use **Open as project** to retain the H2S 0.4 mm printer, PolyLite ASA, textured PEI and 0.20 mm layers. Keep the layout and object settings. The lid prints logo down. The base has a separate 90-top-layer setting to fill the load-bearing stops. Supports are off. Check your spool assignment, then slice and review each plate before printing. Let it cool and clear the bed between plates. These are editable projects with no printer G-code.
 
-See [slicer estimates](estimates.csv), [H2S setup and fit checks](../README.md) and the [hardware list](../../../bom.md). Allow extra filament for calibration and purging. The bracket, seal, hardware and battery holder are separate.
+See [slicer estimates](estimates.csv), [H2S setup and fit checks](../README.md) and the [hardware list](../../../bom.md). Allow extra filament for calibration and purging. Supply the bracket, silicone tube, hardware, copper and cells separately.
 
 Before a full case, try [Track and ports](Track-and-ports.3mf) with the same ASA settings. It prints the common M10 slot, an antenna seat and the USB-C and RJ45 openings in about 2 h 27 min using 37 g. Check for sag after cooling. The base bridges across the bolt stops at 30 mm/s. The 154° bridge direction applies only to the lid.
 
@@ -29,8 +33,9 @@ Before a full case, try [Track and ports](Track-and-ports.3mf) with the same ASA
 - If only the two case attachments are missing, print [Shoes only](Shoes-only.3mf).
 - For a single case plate, use [B14](01-B14.3mf), [B16](01-B16.3mf) or [B16 with four open cable entries](01-B16-four.3mf). Seal all open entries.
 - For a flush two-colour logo, skip plate 01. Print the [B14](../r16/base-b14.3mf) or [B16](../r16/compact.3mf) base alone and the [two-colour lid](../r16/compact-lid-two-colour.3mf).
-- Reprint [the frame and rails](03-Frame-and-rails.3mf), [the A2 pod](B16-A2-pod.3mf) or [both together](03-B16-frame-and-pod.3mf).
-- The [optional three-cell holder](B16-three-cell-holder.3mf) is for B16. It obstructs J6 on B14.
+- For just plate 03, choose [B14](03-B14-frame-and-holder.3mf) or [B16](03-B16-frame-and-holder.3mf).
+- For just the holder and flat joiners, use [B14 two-cell](B14-two-cell-holder.3mf) or [B16 three-cell](B16-three-cell-holder.3mf). The three-cell holder fouls J6 on B14.
+- Reprint [the frame and rails](03-Frame-and-rails.3mf) or [the A2 pod](B16-A2-pod.3mf).
 - The [16-part bracket](../../bracket-fit/h2s/bracket-16.3mf) uses a separate profile and is for supported bench tests only.
 
 Regenerate from the repository root with `python3 sensor/scripts/h2s_plates.py`. Add `--check-only` to verify and slice existing projects without rewriting them. Use the same dependencies as the [single-part projects](../../../compact.md#h2s-projects).

@@ -127,15 +127,25 @@ for radio in ANTENNAS:
 metal,body=short.keeper_lock()
 add('Lock_Body',body,'ec9b30',False,.28)
 add('Lock_Shackle',metal,'cfdae1',False,.54)
-z=49.1
-for part in ('base','frame'):
-    h=tm.load_mesh(ROOT.parent / f'battery-holder/stl/battery-3-protected-two-part-{part}.stl')
-    if part=='frame': h.apply_transform(np.diag([1,-1,-1,1])).apply_translation([0,61.5,20.7])
-    h.apply_transform(tm.transformations.rotation_matrix(np.pi/2,[0,0,1]))
-    add('Battery_'+part,h.apply_translation([30.75,-47.2,z]),'edb864',True)
-for x in [-20,0,20]:
-    cell=cylinder(18.5,-34.5,34.5).apply_transform(tm.transformations.rotation_matrix(np.pi/2,[1,0,0])).apply_translation([x,-17.2,z+12.45])
-    add('Battery_Cell'+str(x),cell,'118194',True)
+def add_holder(cells,x0,y0,pad):
+    # Coordinates below are relative to the PCB top. add() shifts Battery
+    # objects with the PCB when adding them to the compact case.
+    z=r16.TOP+pad-short.BOARD_SHIFT
+    prefix='Battery_B14_' if cells==2 else 'Battery_'
+    width=20*cells+1.5
+    for part in ('base','frame'):
+        h=tm.load_mesh(ROOT.parent / f'battery-holder/stl/battery-{cells}-protected-two-part-{part}.stl')
+        if part=='frame':
+            h.apply_transform(np.diag([1,-1,-1,1])).apply_translation([0,width,20.7])
+        h.apply_transform(tm.transformations.rotation_matrix(np.pi/2,[0,0,1]))
+        add(prefix+part,h.apply_translation([x0+width/2,y0-30,z]),'edb864',True)
+    for i in range(cells):
+        x=20*i-10*(cells-1)
+        cell=cylinder(18.5,-34.5,34.5).apply_transform(tm.transformations.rotation_matrix(np.pi/2,[1,0,0]))
+        add(prefix+'Cell'+str(x),cell.apply_translation([x+x0,y0,z+12.45]),'118194',True)
+
+
+add_holder(3,0,-17.2,.8)
 for name,mesh,color in short.hardware():
     add('Radar_'+name,mesh,color,True)
     add('Radar_'+name,mesh,color,target=entries)
@@ -264,6 +274,8 @@ for name,m in full.geometry.items():
             if not half.is_empty: add(name,half,m.visual.material.name,target=sections)
 assembly(25).export('fitted.glb',include_normals=False)
 b14.add_variant(scene, inserts, parts['base'], parts['base-b14'], add)
+# Trial two-cell placement clear of the B14 terminal blocks.
+add_holder(2,-6.7,-26.7,2)
 
 for sc,name in [(assembly(25,True),'MarikoNode.glb'),(sections,'cut.glb'),(socket,'socket.glb'),
                 (assembly(15,True),'15.glb'),(assembly(35,True),'35.glb'),

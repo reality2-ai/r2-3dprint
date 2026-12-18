@@ -289,7 +289,7 @@ logo face down. Allow about 94 g of PETG and 3 h 12 min on the A1 mini.
 **Print the lid and base as a pair.** The corner screws now sit
 at X = ±54.25 mm and Y = ±76.25 mm from the case centre. The matching
 16.8 mm rim radius keeps the screw recesses clear of the curved walls.
-Use a 4 mm hollow tube for the seal. The [compact STL folder](stl/)
+Use 4 mm OD, 2 mm ID silicone tube. Fit the [flat joiner](stl/case/gasket-joiner.stl) on a straight run, 6 mm inside each end. Keep the broad faces parallel to the lid. The 12 × 2.5 × 1 mm insert leaves a nominal 0.2 mm compression allowance between the tube walls in the 3.2 mm closed groove. Check the joint and leak-test before fitting electronics. See the [fit trials](test/gasket-joiner.scad). The [compact STL folder](stl/)
 includes the same [tree inlay](stl/case/logo-inlay.stl) and
 [root-fit sample](stl/case/logo-root-fit.stl) as the Heltec router.
 [Check the fit](README.md#recessed-lid-logo) at 100% scale and orient the
@@ -524,13 +524,14 @@ committed meshes, run just the last command.
 
 After rebuilding the viewer and checking the print projects, run
 `python3 sensor/scripts/preview/share.py /tmp/marikonode-review`.
-Keep the generated `index.html` and `MarikoNode-73-CAD.zip` together in the
-same private web directory. The page opens the interactive model directly.
-**Download CAD** includes all three panel angles, the print guide and editable
-sources. Find the H2S print projects in `H2S ASA` and the original A1 mini
-projects in `Bambu Studio`. **GLB** saves the selected assembly for a separate 3D viewer.
+Publish the generated `index.html` in the private review directory. The viewer
+is self-contained and has no download controls. The separate local
+`MarikoNode-73-CAD.zip` includes all three panel angles, print guides and
+editable sources. Find the H2S projects in `H2S ASA` and the A1 mini projects
+in `Bambu Studio`.
 
 For a walkthrough, build the [presentation viewer](scripts/preview/showcase/README.md)
-from the same fitted GLB. Its single HTML file includes the interactive assembly,
-feature views, exploded view and a weathered bridge scene. Publish it in a
-separate directory so the engineering viewer and CAD downloads remain available.
+from the same fitted B16 GLB. Its single HTML file includes the interactive
+assembly, feature views, exploded view and a weathered bridge scene. Publish
+it in a separate directory. Refresh both viewers and any precompressed copies
+when the fitted model changes.

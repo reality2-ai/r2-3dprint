@@ -153,8 +153,11 @@ tracks at both ends. Check the first full spacer before printing the second.
    Slide the carrier with panel and supports 150 mm away from the bridge.
    Both shoes stay on the case. See Remove and Exploded > Solar mount.
 
-5. Optional B16 battery holder pieces are in battery-holder/stl.
-   Leave this holder off B14 boards because it obstructs J6.
+5. Plate 03 includes a two-cell holder for B14 or three-cell for B16.
+   Wrap the copper through both side slots on each end bar. Check the
+   thickness with dummy cells. Two small flat seal joiners sit between
+   the holder halves. Insert one 6 mm into each tube end, broad faces
+   parallel to the lid. Keep the second as a spare. Leak-test before use.
 
 Fit the radar and service sockets first. Leave both antenna fittings out until the board is seated.
 Connect rear J10 before lowering the board. Fit the battery last. Check the wiring, gland seals, lid seal and lock.

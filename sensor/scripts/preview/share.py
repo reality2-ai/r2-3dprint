@@ -1,6 +1,5 @@
 """Build the 73 mm web viewer and a separate CAD ZIP in a staging directory."""
 import argparse
-from base64 import b64encode
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -34,7 +33,7 @@ def parts():
     for part, name in replacements.items():
         yield SENSOR / 'stl/case' / (part + '.stl'), 'STL/' + part + '.stl'
         yield SENSOR / 'print/h2s/r16' / (name + '.3mf'), 'H2S ASA/' + name + '.3mf'
-    for stem in ('lid', 'lid-body', 'lid-tree', 'logo-inlay', 'logo-root-fit'):
+    for stem in ('lid', 'lid-body', 'lid-tree', 'logo-inlay', 'logo-root-fit', 'gasket-joiner'):
         name = stem + '.stl'
         yield SENSOR / 'stl/case' / name, 'STL/' + name
     project = 'compact-lid-two-colour.3mf'
@@ -63,7 +62,7 @@ def shared_parts():
         if file.suffix in ('.3mf', '.json', '.csv'):
             yield file, 'H2S ASA/' + file.name
     for file in sorted((SENSOR / 'print/h2s/plates').iterdir()):
-        if file.suffix in ('.3mf', '.csv', '.pdf'):
+        if file.suffix in ('.3mf', '.csv', '.pdf', '.png'):
             yield file, 'H2S ASA/plates/' + file.name
     yield SENSOR / 'stl/solar/Print list.txt', 'STL/Solar/Print list.txt'
     yield SENSOR / 'view' / (NAME + '.glb'), NAME + '.glb'
@@ -89,7 +88,8 @@ def shared_parts():
                     'router-heltec/src/mariko_logo_vector.scad',
                     'router-heltec/src/router_heltec_case.scad',
                     'router-heltec/stl/router-heltec-logo-*.stl',
-                    'battery-holder/stl/battery-3-protected-two-part-*.stl',
+                    'sensor/test/gasket-joiner.scad',
+                    'battery-holder/stl/battery-[23]-protected-two-part-*.stl',
                     'battery-holder/src/two_part_cradle.scad']:
         for file in sorted(ROOT.glob(pattern)):
             yield file, file.relative_to(ROOT).as_posix()
@@ -127,7 +127,7 @@ def offline_bundle(destination):
             if target == 'Start here.txt':
                 guide = ("Open MarikoNode-73.html in a WebGL 2 browser after extraction.\n"
                          "Joints shows the trial pieces. Facing the bridge, Left slopes towards USB-C,\n"
-                         "Right towards the antennas. Use GLB to save the chosen pose.\n\n")
+                         "Right towards the antennas.\n\n")
                 bundle.writestr(prefix + target, guide + source.read_text())
             else:
                 bundle.write(source, prefix + target)
@@ -145,48 +145,6 @@ def build(output):
         holder_guide(bundle,archive.stem + '/')
         for source, target in parts():
             bundle.write(source, archive.stem + '/' + target)
-    size = f'{archive.stat().st_size / 1e6:.1f} MB'
-    # Keep the offline viewer and its angle-specific GLB download independent.
-    style = """
-header{flex-wrap:wrap;padding:12px 16px;gap:10px}
-nav{order:3;width:100%;overflow:auto}
-nav button{flex:auto;justify-content:center;padding:9px;font-size:13px}
-.downloads{display:flex;align-items:center;gap:8px}
-.downloads a{white-space:nowrap}
-#cad{background:#116758;color:white;border-color:#116758}
-#cad:hover{background:#0a5147}
-#cad span{font-weight:400;opacity:.9}
-details{max-height:calc(100% - 24px);overflow:auto;z-index:2}
-nav:empty{display:none}
-#msg{top:auto;bottom:6%;width:max-content;max-width:90%;transform:translateX(-50%);background:white;padding:10px;border-radius:8px}
-#download:not([href]){display:none}
-main:has(#msg) .tools,main:has(#msg) details,main:has(#msg) #hint{display:none}
-@media(max-width:580px){
-  header{padding:10px;gap:8px}
-  #cad span{display:none}
-  nav button{padding:7px 5px;font-size:12px}
-  .downloads a{padding:8px}
-}
-"""
-    sheet = b64encode((SENSOR / 'bom.md').read_bytes()).decode()
-    bom_link = (f'<a id="bom" href="data:text/markdown;base64,{sheet}" download="MarikoNode-73-BOM.md" '
-                'title="Bill of materials and print quantities (Markdown)">BOM ↓</a>')
-    fittings = b64encode((SENSOR / 'fittings.csv').read_bytes()).decode()
-    bom_link += (f'<a id="fittings" href="data:text/csv;charset=utf-8;base64,{fittings}" '
-                 'download="MarikoNode-73-fittings.csv" title="Loose fittings and wires for one or two units">Fittings ↓</a>')
-    link = (f'<a id="cad" href="{ARCHIVE}" download title="R16 H2S ASA projects, OpenSCAD, STL, DXF and GLB">'
-            f'Download CAD <span>· R16 · H2S + STL · {size}</span> ↓</a>')
-    edits = [
-        ('</style>', style + '</style>'),
-        ('<a id="download"', '<div class="downloads"><a id="download"'),
-        ('Download GLB ↓</a></header>', 'GLB ↓</a>' + bom_link + link + '</div></header>'),
-        ('3D preview needs WebGL 2. Use Download GLB to open the model in a 3D viewer.',
-         'Interactive view needs WebGL 2. Download CAD to open the model locally.'),
-    ]
-    for marker, replacement in edits:
-        if page.count(marker) != 1:
-            raise ValueError('Unexpected viewer template at ' + marker)
-        page = page.replace(marker, replacement)
     (output / 'index.html').write_text(page)
 
 

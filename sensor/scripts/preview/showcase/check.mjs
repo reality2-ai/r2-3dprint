@@ -49,7 +49,17 @@ for(const name of ['Solar_LeadAway','Lead_Jacket']){
   }
   assert(rim>=16,name);
 }
-for(const name of ['Bracket_Plate','Solar_P105Board','Body_Shell','Pod_Sleeve','Radar_Lens','Board_R16']){
+// Both presentation scenes need the complete fitted B16, without the
+// alternative B14 shell, battery holder, blanks or uninstalled cable paths.
+for(const name of [
+  'Bracket_Plate','Bracket_Strip0','Bracket_Strip1','Pin_Retainer',
+  'Solar_Carrier','Solar_P105Adapter','Solar_P105Board','Solar_Support0','Solar_Support1',
+  'Body_Shell','Lid_Cover','Pod_Sleeve','Sensor_PCB','ADXL355_Lid','LIS2DW12_Package',
+  'Radar_Lens','Board_R16','Board_J10','Board_J18','Battery_base','Battery_frame',
+  'WiFi_Whip','LoRa_Whip','USB_Body','MainPort_Socket','Jumper_Cable'
+]){
   assert(model.getObjectByName(name),name);
 }
+assert.equal(model.children.filter(p=>p.name.startsWith('Battery_Cell')).length,3);
+for(const part of model.children)assert.doesNotMatch(part.name,/B14|^(Insert|Blank|RadioBlank)_/);
 console.log(count,'parts,',triangles,'triangles. All fitted vertices and positions match.');

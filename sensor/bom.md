@@ -11,7 +11,7 @@ See [the order checklist](fittings.md) for loose connectors and leads. Use r16.m
 | Mariko case, P105 and A2 pod, combined | 14 | 18 | 10 |
 | Cage for an existing RAK solar box | 1 | 0 | 8 |
 
-These are fitted quantities, excluding spares, test pieces, logo and battery holder. Use M3 × 0.5 socket head cap screws, measured under the head. The model allows for Ø5.5 × 3 mm heads and a 2.5 mm hex key. No separate M3 nuts or washers are counted. Keep the longer screws away from the main lid.
+These are fitted quantities, excluding spares, test pieces, logo and battery holder or joiners. Plate 03 adds two holder parts and two flat joiners (one spare) for a total of 14 pieces on B14 or 18 on B16 across all three plates. Use M3 × 0.5 socket head cap screws, measured under the head. The model allows for Ø5.5 × 3 mm heads and a 2.5 mm hex key. No separate M3 nuts or washers are counted. Keep the longer screws away from the main lid.
 
 ## Print list
 
@@ -34,7 +34,7 @@ Choose one base and one lid. Project names below are for H2S ASA. See the [STL c
 
 For four open entries use **compact-four**. Print just one base. Try **compact-port-test** and **compact-gland-test** first.
 
-Optional prints are one **logo-inlay** per recessed Mariko lid and, for the illustrated three-cell B16 pack, one **battery-3-protected-two-part-base** and one **battery-3-protected-two-part-frame**. Omit that holder on B14 because it fouls J6.
+The **logo-inlay** is optional. Each [H2S set](print/h2s/plates/) includes one clip base and one contact frame for 69 mm protected cells (B14 two-cell, B16 three-cell), plus two **gasket-joiners**. Use one per silicone tube loop. Supply the copper strips separately. The larger holder fouls B14 J6.
 
 ## Screw allocation
 

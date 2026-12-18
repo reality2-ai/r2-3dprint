@@ -19,8 +19,8 @@ notches was very difficult. As the user suggested, it is now two parts.
   - One cradle block per clip section, drawn for 18.5 mm cells (`fit_d`).
     The outer walls have 25° lips and the divider has small 15° lips on both
     faces. See the three-cell section below for why.
-  - No centre rail: the roof joins the bars, and the tape runs through the
-    left rail's slot only.
+  - No centre rail: the roof joins the bars, and the contact strip passes through
+    slots in both side rails.
   - The thermistor bead sits in the notch between the bottoms of the two
     cells, 7.2 mm above the board, on a shorter post.
   - **Thermistor wires:** open from above all the way, so a ready-wired
@@ -35,17 +35,18 @@ notches was very difficult. As the user suggested, it is now two parts.
 - **Second revision, after the first print:**
   - The first frame STL was *mirrored* rather than turned over, so once
     installed its tape slots were on the right. The print part is now a
-    rotation, and the build checks the slots are on the left after installation.
+    rotation, and the build checks both slots and the keyed leg orientation.
   - The user found the first frame too flimsy to hold a good contact. A
     **roof** now fills the space above the cell shoulders, from the rail level
     up to the frame top along the whole length. Its arcs stay 0.4 mm outside
     each cell.
-- **Tape on the bench:** with the frame off the holder, lay one 5–6 mm strip
-  across each bar's inside face (over the two dimples at the minus end), push
-  it into the **1.5 mm-wide open slot** beside the bar at the left
-  rail, and out along the left side (+Y, minus end down) for the wires. The
-  right rail stays solid. Keep the tape about 0.5 mm above the bars' bottom
-  edges, clear of the small lead-in chamfer.
+- **Copper on the bench.** Both contact bars have a 1.5 mm slot on each
+  side. Form one 5–6 mm wide strip across the inside face of each bar and
+  fold both ends around the edges onto the outside face. Form the minus
+  strip over the dimples. Leave the lead-in chamfer clear. The model uses
+  0.1 mm copper. Check the actual strip thickness and bends with dummy
+  cells before snapping the frame home. A thicker strip reduces the gap
+  between contacts by twice the increase in thickness.
 - **Fitting:** press the thermistor leads into the groove and the bead into
   its cup. Follow the recessed − and + in each lane when clipping in the cells.
   All positive terminals face the same end. Match the signs on the frame to the
@@ -55,7 +56,7 @@ notches was very difficult. As the user suggested, it is now two parts.
 - **Drop strength:** in an end-on knock, the side legs bear directly on the
   clip-section ends, so the base takes the load instead of a short joint at
   the foot edge. Each bar joins the rails over 4.2 mm of height above the tape
-  slots (3 mm before), full height at the right rail, and along the roof. The 1 mm bars cannot
+  slots on both sides and along the roof. The 1 mm bars cannot
   be thicker without making it longer. Not drop-tested.
 - Unchanged: nothing beyond the foot below 9.6 mm, 1 mm dimples at the minus
   end, 68.6 mm taped gap (0.4 mm nominal preload).
@@ -108,8 +109,8 @@ keyed revision uses its lane dimensions, thermistor route and contact spacing.
   - **All three cells now clip in.** The frame's roof, 0.4 mm above every
     cell's shoulders, also holds all three down.
 - **Frame:** no centre rails, which would be under 1 mm thick. The roof joins
-  the bars, and the tape runs flat across all three terminals, through the left
-  rail's slot only.
+  the bars, and the tape runs flat across all three terminals, through both
+  side slots.
 - **Thermistor:** the gap between cells is too narrow for the 4 mm bead at
   mid-height. The bead drops into the notch between the bottoms of the two
   −Y cells, at midlength. Its centre is 7.2 mm above the board, on a shorter

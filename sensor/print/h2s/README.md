@@ -1,6 +1,6 @@
 # MarikoNode 73 mm · Bambu Lab H2S · ASA
 
-**Grouped projects** · [B14](plates/MarikoNode-B14-H2S.3mf) or [B16](plates/MarikoNode-B16-H2S.3mf) prints a complete case and P105 mount in three plates. B16 includes the A2 pod. See [plate contents and alternatives](plates/) for 15°, 25° and 35° tilts and reprints.
+**Grouped projects** · [B14](plates/MarikoNode-B14-H2S.3mf) or [B16](plates/MarikoNode-B16-H2S.3mf) prints a complete case and P105 mount in three plates. Plate 03 includes a two-cell holder for B14 or a three-cell holder and A2 pod for B16. Both print two flat seal joiners. See [plate contents and alternatives](plates/) for 15°, 25° and 35° tilts and reprints.
 
 ## Individual projects
 

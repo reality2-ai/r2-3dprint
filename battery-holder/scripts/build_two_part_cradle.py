@@ -240,22 +240,25 @@ def main():
         report["roof_mm"] = {"from_z": round(RAIL_Z, 4), "clearance_to_cells": ROOF_CLEAR,
                              "gap_over_each_cell_at_top": round(2*w_top, 3),
                              "centre_width_at_rail_z": round(CY[1]-CY[0]-2*math.sqrt(r*r-(RAIL_Z-AXIS)**2), 3)}
-        # Tape slots: centre and left rails open from below to SLOT_TOP; right rail solid.
-        for x in (neg_face+0.75, pos_face-0.75):
-            expect_hits(f_vertical, x, sum(RAILS[0])/2, [UNDER, TOP])
-            for a, b in RAILS[1:]:
-                expect_hits(f_vertical, x, (a+b)/2, [SLOT_TOP, TOP])
-        expect_hits(f_swapped, neg_face+0.75, 15.5, [*RAILS[0]])  # above the dimples
-        # The print part must be the frame turned over, not mirrored: (x, y, z) -> (x, W-y, TOP-z).
-        # A mirror would move the slots to the right rail once the frame is installed.
+        # Probe both edges of every 1.5 mm slot in both assembled and print poses.
         printed = triangles(paths["frame-print"])
         _, p_vertical = views(printed)
-        for x in (neg_face+0.75, pos_face-0.75):
-            expect_hits(p_vertical, x, WIDTH-sum(RAILS[0])/2, [0, TOP-UNDER])
-            for a, b in RAILS[1:]:
-                expect_hits(p_vertical, x, WIDTH-(a+b)/2, [0, TOP-SLOT_TOP])
+        for face, direction in ((neg_face, 1), (pos_face, -1)):
+            for a, b in RAILS:
+                y = (a+b)/2
+                for distance in (0.05, 0.75, 1.45, 1.55):
+                    x = face + direction*distance
+                    bottom = SLOT_TOP if distance < 1.5 else UNDER
+                    expect_hits(f_vertical, x, y, [bottom, TOP])
+                    expect_hits(p_vertical, x, WIDTH-y, [0, TOP-bottom])
+        expect_hits(f_swapped, neg_face+0.75, 15.5, [])  # clear across both rails
+        # Verify handedness independently of the now symmetric contact exits.
+        if SLIM:
+            for x in (25, 35):
+                expect_hits(p_vertical, x, WIDTH-sum(RAILS[0])/2, [0, TOP-DECK-0.1])
+                expect_hits(p_vertical, x, WIDTH-sum(RAILS[-1])/2, [0, TOP-RAIL_Z])
         assert abs(volume(printed)-volume(frame)) < 1e-5*volume(frame)  # STL rounding only
-        report["tape_slots_mm"] = {"width_from_bar": 1.5, "open_below_to_z": round(SLOT_TOP, 4),
+        report["tape_slots_mm"] = {"exits_per_bar": 2, "width_from_bar": 1.5, "open_below_to_z": round(SLOT_TOP, 4),
                                    "bar_join_height": round(TOP-SLOT_TOP, 4),
                                    "tape_band_z": [UNDER+0.6, UNDER+6.6]}
         report["taped_contact_gap_mm"] = round(pos_plane-neg_plane, 4)

@@ -19,7 +19,15 @@ import h2s
 OUT = h2s.OUT / 'plates'
 BASE, LID = (90, 160), (250, 160)
 CASES = {'01-B14': 'base-b14', '01-B16': 'base', '01-B16-four': 'base-four'}
-BATTERY = '../../battery-holder/stl/battery-3-protected-two-part-'
+
+
+def battery_parts(cells, x, y):
+    prefix = f'../../battery-holder/stl/battery-{cells}-protected-two-part-'
+    return [(prefix + 'base', x, y-58, 0), (prefix + 'frame', x, y+62, 90),
+            ('case/gasket-joiner', x-12, y, 0), ('case/gasket-joiner', x+12, y, 0)]
+
+
+
 # Source under sensor/stl, bed centre X/Y in mm, rotation about Z in degrees.
 PLATES = {
     name: [('case/' + stem, *BASE, 0), ('case/lid', *LID, 0)]
@@ -41,7 +49,8 @@ PLATES.update({
         ('a2-pod/a2-slide-body', 136, 160, 0), ('a2-pod/a2-slide-cap', 201, 137, 0),
         ('a2-pod/a2-slide-key', 189, 183, 0), ('a2-pod/a2-slide-key', 213, 183, 0),
     ],
-    'B16-three-cell-holder': [(BATTERY + 'base', 125, 160, 0), (BATTERY + 'frame', 215, 160, 0)],
+    'B14-two-cell-holder': battery_parts(2, 170, 156),
+    'B16-three-cell-holder': battery_parts(3, 170, 156),
     'Track-and-ports': [
         ('fit-tests/track-test', 104, 160, 0), ('fit-tests/antenna-test', 151, 160, 0),
         ('case/port-test', 226, 160, 0),
@@ -50,14 +59,23 @@ PLATES.update({
 })
 
 
-# The pod fits beside the P105 frame without entering the rail brims.
-PLATES['03-B16-frame-and-pod'] = PLATES['03-Frame-and-rails'] + [
-    ('a2-pod/a2-slide-body', 42, 160, 0), ('a2-pod/a2-slide-cap', 298, 184, 0),
-    ('a2-pod/a2-slide-key', 286, 135, 0), ('a2-pod/a2-slide-key', 310, 135, 0),
-]
+# Keep the long panel rails clear of the holder brims. The two
+# flat tube joiners sit between the base and the inverted contact frame.
+for board, cells in [('B14', 2), ('B16', 3)]:
+    key = f'03-{board}-frame-and-holder'
+    PLATES[key] = [
+        ('solar/p105-frame', 161, 160, 0),
+        ('solar/p105-rail', 170, 30, -45), ('solar/p105-rail', 170, 290, -45),
+        *battery_parts(cells, 296, 156),
+    ]
+    if board == 'B16':
+        PLATES[key] += [
+            ('a2-pod/a2-slide-body', 35, 105, 0), ('a2-pod/a2-slide-cap', 35, 166, 0),
+            ('a2-pod/a2-slide-key', 23, 221, 0), ('a2-pod/a2-slide-key', 47, 221, 0),
+        ]
 KITS = {
-    'MarikoNode-B14-H2S': ['01-B14', '02-Mount-25', '03-Frame-and-rails'],
-    'MarikoNode-B16-H2S': ['01-B16', '02-Mount-25', '03-B16-frame-and-pod'],
+    f'MarikoNode-{board}-H2S': [f'01-{board}', '02-Mount-25', f'03-{board}-frame-and-holder']
+    for board in ('B14', 'B16')
 }
 
 
@@ -135,6 +153,23 @@ def prepare(project, plates):
     temp.replace(project)
 
 
+def check_joiners(gcode, key):
+    """Each 1 mm flat insert should have a continuous body through five ASA layers."""
+    centres = [(x, y) for stem, x, y, _ in PLATES[key] if stem == 'case/gasket-joiner']
+    assert len(centres) == 2
+    paths = list(h2s.extrusions(gcode, .2, 1.2))
+    for cx, cy in centres:
+        layers = {}
+        for z, kind, u, v, x, y in paths:
+            if 'Brim' in kind or abs((u+x)/2-cx) > 1.3 or abs((v+y)/2-cy) > 6.1:
+                continue
+            layers.setdefault(z, []).extend([(u, v), (x, y)])
+        assert set(layers) == {.2, .4, .6, .8, 1.0}, (gcode, cx, layers.keys())
+        for z, points in layers.items():
+            width, length = np.ptp(points, axis=0)
+            assert width > 1 and length > 9, (gcode, cx, z, width, length)
+
+
 def build(folder, name, profiles, check_only):
     work = folder / name
     work.mkdir(exist_ok=True)
@@ -165,6 +200,8 @@ def build(folder, name, profiles, check_only):
         if key in CASES:
             h2s.check_stop_paths(work / 'plate_1.gcode', BASE)
             h2s.check_logo_paths(work / 'plate_1.gcode', LID)
+        if any(stem == 'case/gasket-joiner' for stem, *_ in PLATES[key]):
+            check_joiners(work / f'plate_{i}.gcode', key)
         if key == 'Track-and-ports':
             h2s.check_track_bridges(work / 'plate_1.gcode', [PLATES[key][0][1:3]])
         print(name, *row, flush=True)

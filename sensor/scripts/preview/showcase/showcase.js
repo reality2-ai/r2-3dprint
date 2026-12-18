@@ -153,7 +153,7 @@ async function init(){
     }
     view=id;bridge=id==='bridge';detail=false;field.value=bridge?1:0;
     showText();arrange(!reduced.matches&&id==='exploded');
-    el('#save').disabled=false;state.hidden=true;
+    state.hidden=true;
     document.body.dataset.view=view;
   }
   action.onclick=()=>{detail=!detail;showText();arrange(!reduced.matches&&view==='solar')};
@@ -175,42 +175,6 @@ async function init(){
     p.theta+=({ArrowRight:.12,ArrowLeft:-.12}[e.key]||0);
     p.phi+=({ArrowDown:.12,ArrowUp:-.12}[e.key]||0);
     camera.position.setFromSpherical(p.makeSafe()).add(controls.target);controls.update();
-  };
-  el('#save').onclick=()=>{
-    // Render the same scene, in the user's pose, without the web controls.
-    const button=el('#save');button.disabled=true;
-    button.querySelector('span').textContent='Saving…';
-    const saved=()=>{button.disabled=false;button.querySelector('span').textContent='Save image'};
-    const oldSize=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio();
-    const out=document.createElement('canvas'),ctx=out.getContext('2d');
-    const dims=oldSize.clone().multiplyScalar(2560/Math.max(oldSize.x,oldSize.y)).round();
-    const photo=camera.clone();
-    photo.clearViewOffset();photo.aspect=dims.x/dims.y;photo.updateProjectionMatrix();
-    try{
-      cancelAnimationFrame(anim);moving=false;
-      for(const part of parts)if(part.visible)part.position.copy(pose(part.name,view,detail)).multiplyScalar(.001);
-      renderer.setPixelRatio(1);
-      renderer.setSize(dims.x,dims.y,false);
-      renderer.shadowMap.needsUpdate=true;paint(scene,photo);
-      out.width=dims.x;out.height=dims.y;
-      ctx.drawImage(canvas,0,0);
-      const em=Math.max(20,Math.min(dims.x,dims.y)*.017);
-      const label='CONCEPT RENDER';
-      ctx.font='600 '+em+'px system-ui';ctx.letterSpacing=em*.12+'px';
-      const length=ctx.measureText(label).width;
-      ctx.translate(dims.x-length-2.5*em,dims.y-3.6*em);
-      ctx.fillStyle='rgba(8,55,50,.93)';ctx.fillRect(0,0,length+em*1.6,em*2.1);
-      ctx.fillStyle='white';ctx.fillText(label,em*.8,em*1.41);
-      const file='MarikoNode-73-'+view+(detail?'-detail':'')+'.png';
-      out.toBlob(blob=>{
-        saved();
-        if(!blob){fail(new Error('PNG export failed'));return}
-        const a=document.createElement('a');a.download=file;a.href=URL.createObjectURL(blob);
-        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-      });
-    }catch(error){saved();throw error}finally{
-      renderer.setSize(oldSize.x,oldSize.y,false);renderer.setPixelRatio(ratio);schedule();
-    }
   };
   window.addEventListener('resize',()=>{fitCanvas();frame()});
   fitCanvas();

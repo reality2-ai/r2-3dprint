@@ -15,8 +15,8 @@
 //
 // Kept from the one-piece: 71.8 mm length, 43.4 mm width, nothing beyond the
 // foot below 9.6 mm, everything below the cell tops (21.2 mm), 1 mm bars,
-// 1 mm negative dimples, 0.4 mm nominal taped preload, tape exits on the left
-// (+Y with the minus end down) and the 4 mm bead between the cells.
+// 1 mm negative dimples, 0.4 mm nominal taped preload, copper folds around both
+// sides of each bar and the 4 mm bead between the cells.
 // Diameter remains the previous 18 mm assumption; tape thickness is unmeasured.
 // The three-cell version (user request) must be narrow (user: 60 mm, then
 // about 2 mm more was spare), so it is "slim": three 18.5 mm lanes (see fit_d)
@@ -31,7 +31,7 @@
 // sideways against the outer walls: the divider lips stay much smaller (0.31 mm)
 // than the outer ones (0.85 mm). The frame roof also covers every cell's shoulders.
 // No centre rails (they would be under 1 mm thick): the roof joins the bars,
-// and the tape only passes through the left rail's slot. The thermistor bead
+// with slots in both side rails. The thermistor bead
 // drops into the notch between two cells and their bottoms, on a lower post.
 part = "assembly"; // base, frame, frame-print, assembly, exploded, section and build probes
 cells = 2; // cells side by side: 2, or 3 (user: three-cell version, at most 60 mm wide)
@@ -346,8 +346,8 @@ module rails(spread=0) {
             box(ends[0],ends[1],a[0],a[1],low,frame_top);
         }
         roof(x0,x1); }
-        // Open tape slots beside the bars in the centre and left rails.
-        for(k=[1:n_rails-1]) {
+        // Open both ends of each rail so copper can wrap around both sides.
+        for(k=[0:n_rails-1]) {
             box(ni-0.5,ni+slot_d,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
             box(pi-slot_d,pi+0.5,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
         }
@@ -377,12 +377,13 @@ module at_end(positive=false) {
 }
 
 module tape_preview() {
-    // Illustrative: one strip per end across both terminals, through the
-    // centre and left slots and out along the left side for the wires.
+    // One continuous strip per end, folded onto the outside of the bar.
     for(positive=[false,true]) at_end(positive) {
-        translate([end_t,cy(0)-dimple_d,tape_z])
-            cube([tape_t,base_w-cy(0)+dimple_d,tape_w]);
-        translate([end_t,base_w,tape_z]) cube([8,tape_t,tape_w]);
+        translate([end_t,0,tape_z]) cube([tape_t,base_w,tape_w]);
+        for(s=[-1,1]) translate([0,s<0 ? 0 : base_w,0]) scale([1,s,1]) {
+            translate([-tape_t,0,tape_z]) cube([end_t+2*tape_t,tape_t,tape_w]);
+            translate([-tape_t,-5,tape_z]) cube([tape_t,5,tape_w]);
+        }
         if(!positive) for(i=[0:cells-1]) intersection() {
             difference() {
                 translate([end_t+tape_t,cy(i),axis_z]) rounded_cap(dimple_d,dimple_h);
@@ -427,7 +428,7 @@ module slab() translate([section_x-0.2,-1,-1]) cube([0.4,base_w+2,30]);
 if(part=="build-parameters") echo([fit_d,thermistor_gap]);
 else if(part=="base") base();
 else if(part=="frame") frame();
-// Turned over (a rotation, not a mirror, so the slots stay on the left after installing).
+// Turned over (rotate to preserve the key orientation).
 else if(part=="frame-print") translate([0,base_w,frame_top]) rotate([180,0,0]) frame();
 else if(part=="frame-taped") {
     // The frame as taped on the bench, with the strips in place.

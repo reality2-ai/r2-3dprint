@@ -19,7 +19,11 @@ for the separate USB harness. The GLB export follows the selected assembly.
 
 The B14 preview uses the submitted KiCad outline and component positions.
 Package shapes are approximate and the internal harness is omitted.
-Leave the B16E2 battery holder off B14 because it overlaps J6.
+Plate 03 includes the [two-cell holder](print/h2s/plates/B14-two-cell-holder.3mf).
+The viewer shows a trial base centre at X −6.7 mm, Y −26.7 mm relative to
+the case centre, long axis along Y, with 2 mm allowed for mounting material
+above the PCB. Check actual terminal blocks, plugs, wiring and lid clearance
+before fixing it. The three-cell B16E2 holder overlaps J6 on B14.
 
 ## Retrofitting a B16 shell
 
