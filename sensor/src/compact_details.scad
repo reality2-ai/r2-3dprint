@@ -62,7 +62,7 @@ module compact_beam_blank() {
     web = asa_webs ? 9.5 : 8;
     function line_z(x,depth=0) = panel_z-x*tan(tilt)-depth/cos(tilt);
     module radiused(r) { offset(r=r) offset(delta=-r) children(); }
-    rotate([90,0,0]) linear_extrude(12,center=true,convexity=8)
+    rotate([90,0,0]) linear_extrude(2*riser_half,center=true,convexity=8)
         difference() {
             union() {
                 radiused(2) translate([-53,foot]) square([106,6]);

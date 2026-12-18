@@ -162,7 +162,7 @@ else if (part=="bracket") translate([0,0,6]) bridge_bracket();
 else if (part=="metal-bracket") translate([0,0,6]) metal_bracket();
 else if (part=="welded-plate") translate([0,0,111]) rotate([0,-90,0]) plate(true);
 else if (part=="plate") translate([0,0,108]) rotate([0,-90,0]) plate();
-else if (part=="beam" || part=="beam-15" || part=="beam-35") translate([0,0,6]) rotate([90,0,0]) beam();
+else if (part=="beam" || part=="beam-15" || part=="beam-35") translate([0,0,compact?riser_half:6]) rotate([90,0,0]) beam();
 else if (compact && (part=="key-test" || part=="receiver-test")) slide_trial(part=="key-test");
 else if (compact && (part=="joint-deck" || part=="joint-shoe" || part=="joint-foot")) joint_sample(part);
 else if (compact && part=="p105-frame") translate([0,0,14]) rotate([180,0,0]) p105_frame();

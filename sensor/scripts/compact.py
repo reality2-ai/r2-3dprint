@@ -104,15 +104,15 @@ def hardware():
     # and hollow front show the PCB location. No thread teeth modelled.
     yield "FaceSeal", annulus(52,49,4,5), "df6824"
     nut = tm.creation.cylinder(radius=34, height=8, sections=6).apply_translation([0,0,-4])
-    yield "Nut", tm.boolean.difference([nut,cylinder(47.81,-9,1)]), "acb5be"
+    yield "Nut", tm.boolean.difference([nut,cylinder(47.81,-9,1)]), "151618"
     flange = tm.creation.cylinder(radius=35, height=18.5, sections=6).apply_translation([0,0,14.25])
     body = tm.boolean.union([flange, cylinder(52.65,23,32), cylinder(47.803,-12,5.5)])
     body = tm.boolean.difference([body,cylinder(36.6,-10,12.3),cylinder(48.95,12.3,33)])
-    yield "Housing", body, "445166"
+    yield "Housing", body, "151618"
     yield "PCB", shift(b.radar_pcb(),12.3-b.RADAR_SEAT), "efad40"
     dome = tm.creation.icosphere(subdivisions=4).apply_scale([18.3,18.3,9.65])
     dome.apply_translation([0,0,-12])
-    yield "Lens", tm.boolean.intersection([dome,box([40,40,10],[0,0,-17])]), "879bad"
+    yield "Lens", tm.boolean.intersection([dome,box([40,40,10],[0,0,-17])]), "151618"
 
 
 def load(directory=None, *, reinforced=False):
@@ -126,11 +126,11 @@ def load(directory=None, *, reinforced=False):
             m = tm.load_mesh(compact_path(key))
         if not m.is_volume or m.body_count != 1:
             raise ValueError(filename+" must be a single watertight solid")
-        size = {"gland-test":[90,40,2.4], "joint-shoe":[32,20,17.8], "joint-deck":[32,27,12],"joint-foot":[32,11,12],
+        size = {"gland-test":[90,40,2.4], "joint-shoe":[32,20,17.8], "joint-deck":[32,27,12],"joint-foot":[32,11,12.4],
                 "key-test":[10,30.2,18.1],"receiver-test":[20,17,52],
                 "carrier":[160,176,20],"shoe":[88,63.2,18.1],
-                "lid": [127,176,9.2], "beam": [106,97.956,12],
-                "beam-15": [106,77.183,12], "beam-35": [106,116.906,12],
+                "lid": [127,176,9.2], "beam": [106,97.956,12.4],
+                "beam-15": [106,77.183,12.4], "beam-35": [106,116.906,12.4],
                 "port-test": [72,15,38], "antenna-test": [32,21.29,36],
                 "track-test": [17,34,62.6], "radar-test": [76,76,4]}.get(key, [152,177,RIM])
         np.testing.assert_allclose(m.extents,size,atol=.002)
@@ -450,8 +450,10 @@ def joint_samples(parts):
     runner=advance(parts['joint-shoe'].copy().apply_transform(
         tm.transformations.rotation_matrix(np.pi/2,[1,0,0])),0,99,p105.DECK_Z-6)
     ring=advance(parts['joint-deck'],0,74.5,p105.DECK_Z)
-    foot=advance(parts['joint-foot'].copy().apply_transform(
-        tm.transformations.rotation_matrix(-np.pi/2,[1,0,0])),0,64.5,p105.SUPPORT_Z+6)
+    foot=parts['joint-foot'].copy()
+    foot.apply_translation([0,0,-foot.bounds[:,2].mean()])
+    foot.apply_transform(tm.transformations.rotation_matrix(-np.pi/2,[1,0,0]))
+    foot=advance(foot,0,70.5,p105.SUPPORT_Z+6)
     return runner,ring,foot
 
 
@@ -499,9 +501,14 @@ def check_support(beam,rotation,ring,locks,shoes,fittings):
     """Feed the second pattern from the antenna end for either side pitch."""
     axis=np.array([0,1,0] if rotation else [1,0,0])
     clear(beam,locks,'foot pilot')
-    clear(shift(beam,.55),ring,'upper running clearance')
+    # Verify both sides of the 12.4 mm key in the original 12.8 mm track.
+    across=np.cross([0,0,1],axis)
+    for side in (-1,1):
+        clear(advance(beam,*(side*.19*across)),ring,'foot side clearance')
+        blocked(advance(beam,*(side*.21*across)),ring,'foot side bearing')
+    clear(shift(beam,.39),ring,'foot shoulder running clearance')
     clear(shift(locks,.6),ring,'foot retainer rises with key')
-    blocked(shift(beam,.7),ring,'foot cannot lift without retainer')
+    blocked(shift(beam,.41),ring,'foot cannot lift without retainer')
     blocked(advance(beam,*(-.15*axis)),ring,'foot closed stop')
     blocked(advance(locks,*axis),ring,'foot withdrawal stop')
     # With the retainer entirely withdrawn the key exits through the open end.
@@ -625,6 +632,12 @@ def check_solar(parts):
             for support in supports:
                 clear(support,hardware,'M3 key pilot')
                 clear(support,frame,'edge rails')
+                # Check the upper key across the tilted track, with the
+                # frame lifted just off its bearing surface.
+                for side in (-1,1):
+                    across=side*np.cross(normal,along)
+                    clear(support,advance(mount,*(normal*.01+across*.19)),'head side clearance')
+                    blocked(support,advance(mount,*(normal*.01+across*.21)),'head side bearing')
                 blocked(support,mount.copy().apply_translation(normal*1.3),'upper dovetail uplift without screws')
                 for step in (0,12,55,95,145):
                     moving=mount.copy().apply_translation(along*step+normal*.01)

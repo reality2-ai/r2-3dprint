@@ -310,7 +310,8 @@ def bracket_mesh(parts, name="welded-plate"):
 
 
 def beam_mesh(parts, y, angle=25):
-    m = parts[BEAMS[angle]].copy().apply_translation([0, 0, -6])
+    m = parts[BEAMS[angle]].copy()
+    m.apply_translation([0, 0, -m.bounds[:,2].mean()])
     m.apply_transform(tm.transformations.rotation_matrix(radians(-90), [1, 0, 0]))
     return m.apply_translation([0, y, 0])
 
@@ -406,8 +407,8 @@ def membrane(y):
     return tm.boolean.union([across(16,44.5,54,y),across(21,54,55.5,y)])
 
 
-def lead(points):
-    # Round a trial 4 mm lead in space. The older case uses XZ points at J1.
+def lead(points, diameter=4):
+    # Round a trial lead in space. The older case uses XZ points at J1.
     path = np.array(points,dtype=float)
     if path.shape[1] == 2:
         path = np.insert(path,1,J1[1],axis=1)
@@ -426,7 +427,7 @@ def lead(points):
         side = np.cross(tangent,normal)
         for j in range(n):
             a = radians(360*j/n)
-            verts.append(point + 2*(cos(a)*normal + sin(a)*side))
+            verts.append(point + (diameter/2)*(cos(a)*normal + sin(a)*side))
             if i:
                 k,l = i*n+j,i*n+(j+1)%n
                 faces.extend([[k-n,l-n,l],[l,k,k-n]])

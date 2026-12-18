@@ -214,7 +214,7 @@ module beam() {
         }
         if (compact) panel_plane() translate([-18,0,0]) blind_pilot(6,13.5);
         // Recess the angle into the up-facing web in print orientation.
-        translate([0,5.4,foot+15]) rotate([-90,0,0]) rotate([0,0,90])
+        translate([0,(compact?riser_half:6)-.6,foot+15]) rotate([-90,0,0]) rotate([0,0,90])
             linear_extrude(.6+eps) text(str(tilt,"°"),size=4,halign="center",valign="center");
     }
 }

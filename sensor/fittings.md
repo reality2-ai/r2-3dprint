@@ -14,8 +14,7 @@ before ordering. An item marked trial needs a physical fit check.
 
 | Part and source | 1 unit | 2 units | Notes |
 | --- | ---: | ---: | --- |
-| [Voltaic W045](https://voltaicsystems.com/W045/) | 1 | 2 | Keep the P105 intact. 3.5 × 1.1 female to free leads, 560 mm nominal. Check jacket and weather protection. |
-| [Voltaic P105](https://voltaicsystems.com/5-watt-panel-etfe/) | 1 | 2 | 5 W panel if needed. Use its factory lead with the W045. |
+| [Voltaic P105](https://voltaicsystems.com/5-watt-panel-etfe/) | 1 | 2 | 5 W panel if needed. Feed its bare-ended cable through the PG7 to the two J18 screws. Check reach before trimming. |
 | [JST XHP-2](https://www.digikey.co.nz/en/products/detail/jst-sales-america-inc/XHP-2/555485) | 1 | 2 | J2 pack housing, XH 2.50 mm. Omit with a correctly terminated pack. |
 | [JST ASXHSXH22K152](https://www.digikey.co.nz/en/products/detail/jst-sales-america-inc/ASXHSXH22K152/455-3240-ND/6684931) | 2 | 4 | 22 AWG, 152 mm pre-crimped leads for XHP-2. One per pole if making a harness. Mark positive. |
 | [Vishay NTCLE101E3C90173](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/NTCLE101E3C90173/4896944) | 1 | 2 | Cell temperature probe, 10 kΩ, B25/85 3435 K. [RS NZ 179-3931](https://nz.rs-online.com/web/p/thermistor-ics/1793931) lists bags of 20. Check physical fit in holder. |
@@ -60,8 +59,7 @@ the panel tail into J10 before seating the PCB. At the pod end thread the
 free wires through the gland, bottom cap and seal before soldering to A2 J1. Check
 the entire unpowered chain pin for pin. J10 pins 1–8 to A2 J1 pins 1–8
 carry SCK, GND, ADXL355 CS, MOSI, LIS2DW12 CS, MISO, WAKE_N and POD_3V3.
-No second panel jack or E1 adapter. The illustrated W045 inline connection
-needs separate protection. Never clamp two loose conductors in a round seal.
+The solar cable runs directly to J18. Never clamp two loose conductors in a round seal.
 
 ## Optional expansion only
 

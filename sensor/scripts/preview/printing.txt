@@ -54,6 +54,9 @@ Slide both joints together and align their ends. Check that neither
 joint lifts off. Fit the M3 x 16 side screw and M3 x 16 top screw.
 Check withdrawal and release. The 32 mm samples omit the end stops.
 The full deck has stops and its foot sockets match the full spacers.
+If you already have a carrier, try just the foot sample in its tracks
+without a screw. All three tilts use 12.4 mm keys in the existing 12.8 mm
+tracks at both ends. Check the first full spacer before printing the second.
 
 1. Try the six compact-*-test pieces on the actual hardware first.
    port-test     USB-C and sensor socket, 37 mm apart
@@ -69,8 +72,8 @@ The full deck has stops and its foot sockets match the full spacers.
    compact-four        Solar bore and three open spare entries, LoRa and Wi-Fi
 
    The B16E2 Y31 assembly has a fixed Phoenix 1727010 at J18.
-   Keep the P105 intact. Protect its connection to W045 outside.
-   Feed the W045 free end through the PG7. Isolate power. Before seating
+   Feed the bare end of the P105 cable directly through the PG7.
+   Leave a drip loop and slack for service. Isolate power. Before seating
    the PCB, insert the wires from the antenna edge and tighten both
    screws from above. No separate plug is needed at J18.
    Verify the seal against a single round cable jacket on the test strip.

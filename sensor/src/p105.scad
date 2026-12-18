@@ -1,6 +1,11 @@
+// Both sockets are 12.8 mm wide. Carry the same side faces through
+// the riser web and both keys so the entire side prints on the bed.
+riser_half = 6.4 - 0.2;
 module p105_head(x,length) {
-    yz_profile(x,length,[[-3.4,-.5],[3.4,-.5],[3.4,1],[6,3.6],
-                         [6,6],[-6,6],[-6,3.6],[-3.4,1]]);
+    w = riser_half;
+    n = w-2.6;
+    yz_profile(x,length,[[-n,-.5],[n,-.5],[n,1],[w,3.6],
+                         [w,6],[-w,6],[-w,3.6],[-n,1]]);
 }
 module p105_track(x,length) {
     yz_profile(x,length,[[-3.85,-1],[3.85,-1],[3.85,.8],[6.4,3.35],

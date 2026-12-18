@@ -65,10 +65,9 @@ For the main case and solar mount, tap the Ø2.65 mm printed pilots M3 × 0.5, r
 | 1 | Amphenol LTW RCP-5SPFFP-SCU7B10 | Sensor socket with lead to J10. Use a sealed blank if omitted |
 | 1 | RCP-00BMMS-SLM7001 | Mating shell on captive A2 lead for sensor builds only |
 | 1 fitted | Phoenix Contact 1727010 | Y31 fixed screw terminal at J18. No loose plug to order |
-| 1 | Voltaic W045 | For intact panel lead. Protect the external joint, add strain relief and feed the free end through the PG7 |
 | 1 | LoRa antenna set | Include bulkhead, seal, nut and pigtail |
 | 1 | Wi-Fi antenna set | Dual-antenna bases only. Include bulkhead, seal, nut and pigtail |
-| 1 | Voltaic P105 5 W with lead | Only for a P105 build. Check cable reach in the selected orientation |
+| 1 | Voltaic P105 5 W with lead | Only for a P105 build. Route the bare-ended cable through PG7 to J18. Check reach at the selected tilt before trimming |
 
 The electronics, cells, contacts, tape and internal wiring depend on the board build. The RAK option reuses the complete Unify 150 × 100 × 45 mm solar box and its existing radar seal.
 

@@ -91,8 +91,10 @@ module solar_shoe() {
 // The foot is printed with the spacer on its broad face. The channel
 // is open on top of the flat-printed carrier. Both slopes are 45 degrees.
 module spacer_key() {
-    yz_profile(-51,102,[[-6,-5],[6,-5],[6,-3],[3,0],[3,0.6],
-                       [-3,0.6],[-3,0],[-6,-3]]);
+    w = riser_half;
+    n = w-3;
+    yz_profile(-51,102,[[-w,-5],[w,-5],[w,-3],[n,0],[n,0.6],
+                       [-n,0.6],[-n,0],[-w,-3]]);
 }
 module foot_channel() {
     yz_profile(-51,145,[[-6.4,-5.5],[6.4,-5.5],[6.4,-2.8],
@@ -194,7 +196,7 @@ module joint_sample(which) {
         }
         translate([9.5,70.5,0]) foot_socket();
     }
-    if(which=="joint-foot") translate([-37,height+lid_t+6,6]) rotate([90,0,0])
+    if(which=="joint-foot") translate([-37,height+lid_t+6,riser_half]) rotate([90,0,0])
         intersection() {
             beam();
             block(21,54,-7,7,height+lid_t-6,height+lid_t+6);

@@ -30,8 +30,7 @@ The [PG7 gland](view/MarikoNode-73.html#SolarGland) fits the solar floor opening
 
 The USB-C enclosure fitting and main sensor socket remain candidates.
 
-For one Voltaic P105 or P110, keep the factory plug and W045 connection
-outside. Pass the free ends of the W045 through the existing solar gland.
+Feed the panel's bare-ended lead directly through the underside solar gland.
 Seal on the intact jacket and secure the lead inside. No separate solar
 bulkhead is planned. On B16E1, use the existing **J18** terminal.
 Pin 1 is GND and pin 2 is PV_RAW (positive).
@@ -66,8 +65,8 @@ and Y31 assembly BOM hashes. The BOM sets the fixed J18 geometry. Board fit show
   trial 2.4 mm coax turning upwards. Verify the actual bend and boot.
 
 The B16E2 e7ffabb7 preview uses a trial PG7 gland at X +15, Y +57.
-The intact P105 plug mates to W045 outside the housing. The stripped
-W045 leads enter the fixed Phoenix 1727010 at J18 from the antenna edge.
+The P105 cable passes through this gland. Its stripped conductors enter
+the fixed Phoenix 1727010 at J18 from the antenna edge.
 Tighten both screws from above before seating the PCB.
 Remove both antenna fittings for board travel.
 

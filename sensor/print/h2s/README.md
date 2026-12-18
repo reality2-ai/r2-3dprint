@@ -27,7 +27,7 @@ to re-slice the existing project and check the tool sequence.
 ## R16 fit samples and shared accessories
 
 **Start with [fit-plate.3mf](fit-plate.3mf)** before printing the case. The nine
-samples together take about 55 g and 3 h 45 min. Keep the actual connectors,
+samples together take about 55 g and 3 h 46 min. Keep the actual connectors,
 radar, M3 screws and a tap handy. These are bench prototypes.
 
 ## Set up the first print
@@ -67,7 +67,9 @@ radar, M3 screws and a tap handy. These are bench prototypes.
   plugs fully home and try the intact SEN0676 with its gasket and locknut.
 - **Lower slide** — tap the receiver's blind Ø2.65 mm pilot M3. Check the
   key slides in, locks with an M3 × 16 and releases without force.
-- **Upper slide** — tap the shoe and dovetail foot M3. Leave the deck sockets
+- **Upper slide** — the [12.4 mm foot alone](compact-joint-foot.3mf) takes
+  about 33 min and 3.4 g. Slide it through both existing carrier tracks
+  before printing full risers. Tap the shoe and dovetail foot M3. Leave the deck sockets
   smooth. Align the ends, try lifting the parts apart, then check the M3 × 16
   side lock and M3 × 16 foot lock. Neither screw tip should bottom out.
   These samples omit the end stops. The individual projects let you reprint

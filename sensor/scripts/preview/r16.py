@@ -9,6 +9,7 @@ import trimesh as tm
 
 import build as b
 import compact as c
+import p105
 
 # B16E2, board origin at the post pattern centre.
 SEAT, TOP = c.PCB, c.PCB + 1.6
@@ -217,29 +218,9 @@ def solar():
             b.clear(copper,m,name+' core vs '+n)
         yield 'Lead_'+name,wire,colour
         yield 'Lead_Core'+name,copper,'c07c44'
-    yield from inline_joint()
-    # Feed the stripped adapter end upwards past the right edge of the PCB.
+    # Meet the external P105 jacket at the floor, then turn up past the PCB.
     yield 'Lead_Jacket',b.lead([(*c.SOLAR,0),(*c.SOLAR,12),(*c.SOLAR,22),
-          (47,26,23),(47,26,43),(47,26,56),(47,40,56),(28,40,56),(15,40,56)]),'da7630'
-
-
-def panel_cable(angle,heading):
-    import p105
-    path=tm.transform_points([[120,0,-12],[120,0,20],[68.1,0,20]],p105.transform(angle,heading))
-    # Straight section for an inline M3511 / W045 pair. The panel-side
-    # lead is sized separately from the 4 mm trial gland jacket.
-    return b.lead(np.array([(128,0,81.5),(128,0,87),*path])/.8).apply_scale(.8)
-
-
-def inline_joint():
-    lower=b.lead([(*c.SOLAR,0),(*c.SOLAR,-30),(*c.SOLAR,-45),(52,57,-45),
-                  (128,25,-25),(128,0,17),(128,0,31)])
-    yield 'Lead_Outside',lower,'da7630'
-    # Illustrative mouldings. Barrel is inside the female socket when mated.
-    for name,colour,profile in [
-        ('W045','2c3e4d',[(0,31),(2.6,31),(4,38),(5.6,40),(5.6,57),(6,57),(6,59),(0,59)]),
-        ('M3511','405262',[(0,59),(5,59),(5,61),(4.5,62),(4.5,74),(3.5,75),(2.4,81.5),(0,81.5)])]:
-        yield 'Lead_'+name,c.advance(tm.creation.revolve(profile+[profile[0]],sections=64),128,0),colour
+          (47,26,23),(47,26,43),(47,26,56),(47,40,56),(28,40,56),(15,40,56)], diameter=p105.CABLE_OD),'dd7136'
 
 
 def line(points,d):
@@ -249,13 +230,13 @@ def line(points,d):
 
 def export(case, add):
     check_gap(case)
-    # An actual section of the factory floor with the W045 jacket.
+    # An actual section of the factory floor with the P105 jacket.
     sample=tm.Scene()
     floor=tm.boolean.intersection([case,box([27,27,6],[*c.SOLAR,1])])
     add('Body_Floor',c.advance(floor,-c.SOLAR[0],-c.SOLAR[1]),'307e79',target=sample)
     for name,m,colour in c.gland_parts():
         add('Entry_'+name,m,colour,target=sample)
-    add('Lead_Jacket',b.cylinder(4,-36,16),'da7630',target=sample)
+    add('Lead_Jacket',b.cylinder(p105.CABLE_OD,-36,16),'dd7136',target=sample)
     sample.export('solar-gland.glb',include_normals=False)
     np.testing.assert_allclose(sorted(POSTS),sorted(b.corners(37.5,48.5)))
     board = slab(outline()-pads(3.2),SEAT,TOP)
@@ -285,9 +266,9 @@ def export(case, add):
         for obstruction in obstacles+[c.shift(board,-.001)]+[wire for _,wire,_ in wires]:
             b.clear(m,obstruction,f"{name} vs {obstruction.bounds}")
         add(name,m,colour,target=fitted)
-    # Short panel-side jacket for the wiring detail. The fitted model
-    # substitutes the routed cable for the selected tilt and direction.
-    add('Lead_Panel',b.cylinder(3.2,81.5,113,128,0),'da7630',target=fitted)
+    # Same direct run as the default assembly. The interactive model
+    # replaces this with the cable for the selected tilt and direction.
+    add('Lead_Panel',p105.cable(25,0,c.SOLAR),'dd7136',target=fitted)
     # The comparison skin lies just above the R16 blank. It is excluded
     # from the installed assembly, the gap measurement and the lift control.
     old=CS([np.loadtxt(Path(__file__).with_name('b16e1-outline.csv'),delimiter=',')])

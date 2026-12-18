@@ -62,14 +62,14 @@ if compact:
     for name,mesh,color in short.gland_parts():
         dz={'Locknut':10,'Washer':0,'Body':-9,'Cap':-16}[name]
         add('Entry_'+name,short.shift(mesh,dz),color,target=detail)
-    add('Entry_Cable',cylinder(4,-43,18),'dd7136',target=detail)
+    add('Entry_Cable',cylinder(p105.CABLE_OD,-43,18),'dd7136',target=detail)
     detail.export('pg7.glb',include_normals=False)
     for i,xy in enumerate(short.ENTRIES):
         for name,mesh,color in short.gland_parts():
             fitting=short.advance(mesh,*xy)
             add(f'Entry_{name}{i}',fitting,color,target=entries)
         # Short cable samples through the optional four-entry floor.
-        add(f'Entry_Cable{i}',cylinder(4,-35,17,*xy),'8798a6',target=entries)
+        add(f'Entry_Cable{i}',cylinder(p105.CABLE_OD if i==0 else 4,-35,17,*xy),'dd7136' if i==0 else '8798a6',target=entries)
 else:
     seals = list(map(membrane,ENTRIES))
     for i,seal_mesh in enumerate(seals):
@@ -207,7 +207,7 @@ def assembly(angle, extra_leads=False):
     if compact:
         for turn,suffix in [(0,'Away'),(-90,'M8'),(90,'RF')]:
             if not turn or extra_leads:
-                add('Solar_Lead'+suffix,r16.panel_cable(angle,turn),'dd7136',target=model)
+                add('Solar_Lead'+suffix,p105.cable(angle,turn,short.SOLAR),'dd7136',target=model)
     else:
         add('Solar_Lead',panel_lead(angle),'dd7136',target=model)
     for i,y in enumerate([-70.5,70.5]):

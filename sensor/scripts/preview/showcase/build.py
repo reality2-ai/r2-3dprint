@@ -1,0 +1,41 @@
+"""Pack the presentation viewer as a single HTML file, using the fitted CAD export verbatim."""
+import argparse
+import base64
+import json
+import shutil
+import subprocess
+from pathlib import Path
+from xml.etree import ElementTree
+
+HERE = Path(__file__).resolve().parent
+SENSOR = HERE.parents[2]
+
+
+def encoded(path):
+    return base64.b64encode(path.read_bytes()).decode('ascii')
+
+
+def build(target):
+    esbuild = HERE.parent / 'node_modules/.bin/esbuild'
+    bundle = subprocess.check_output([
+        str(esbuild) if esbuild.exists() else shutil.which('esbuild') or 'esbuild',
+        'showcase.js', '--bundle', '--minify', '--legal-comments=inline',
+    ], cwd=HERE, text=True)
+    # Only the tree from the real brand artwork. The inlay itself is in the GLB.
+    logo = ElementTree.parse(SENSOR.parent / 'mariko-sticker.svg').find('.//*[@id="tree"]')
+    assets = {p.stem: 'data:image/jpeg;base64,' + encoded(p)
+              for p in sorted((HERE / 'assets').glob('*.jpg'))}
+    assets['model'] = encoded(SENSOR / 'view/MarikoNode-73.glb')
+    page = (HERE / 'index.html').read_text()
+    page = page.replace('__TREE__', logo.attrib['d']).replace('__DATA__', json.dumps(assets))
+    license = Path(subprocess.check_output(
+        ['node', '-p', 'require.resolve("three")'], cwd=HERE, text=True).strip()).parents[1] / 'LICENSE'
+    page = page.replace('__SCRIPT__', '/*' + license.read_text() + '*/\n' + bundle.replace('</script', r'<\/script'))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(page)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    build(parser.parse_args().output)

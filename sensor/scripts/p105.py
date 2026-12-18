@@ -11,6 +11,7 @@ import trimesh as tm
 import build as b
 
 # Compact case. The 6 mm shoe shelf clears the 73 mm lid by 3 mm.
+CABLE_OD = 3.2  # mm, P105 STEP solid 14
 DECK_Z = 73 + 3 + 6
 SUPPORT_Z = DECK_Z + 12
 PANEL_DATUM = SUPPORT_Z + 33
@@ -119,10 +120,10 @@ def beam_bolts():
 
 def cable(angle,heading,solar):
     # Pass over the outer crossbar, with a drip loop at the floor.
-    local=[[120,0,-12],[120,0,20],[68.1,0,20]]
+    local=[[120,0,-12],[120,0,20],[68,0,20]]
     path=tm.transform_points(local,transform(angle,heading))
     return b.lead([(*solar,0),(*solar,-30),(*solar,-45),(52,57,-45),(128,25,-25),
-                   (128,0,34),*path])
+                   (128,0,34),*path], diameter=CABLE_OD)
 
 
 def check_plate(plate):

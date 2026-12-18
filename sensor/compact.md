@@ -149,13 +149,12 @@ The shell simulation excludes the plate and its anchors.
 ## Underside cable entries
 
 The current [R16 case](r16.md) uses a [PG7 solar gland](view/MarikoNode-73.html#SolarGland).
-Protect the P105 to W045 joint outside the housing. Feed the free end
-through the gland to J18. Open spare entries only when needed.
+Feed the bare end of the P105 cable directly through the gland to J18. Open spare entries only when needed.
 
-![PG7 and W045 in the R16 floor section](images/compact-solar-gland.png)
+![PG7 and P105 cable in the R16 floor section](images/compact-solar-gland.png)
 
 > **B16E1 solar wiring** — Use **J18** for one Voltaic P105 or P110
-> with a W045 lead. **Never connect the panel to J1.** J1 is reserved
+> with bare leads. **Never connect the panel to J1.** J1 is reserved
 > for the original 5 V lid.
 
 [Standard floor](view/MarikoNode-73.html#Lens) · [PG7 detail](view/MarikoNode-73.html#PG7) · [Four entries](view/MarikoNode-73.html#Entries) · [R16 wiring to J18](view/MarikoNode-73.html#Wiring)
@@ -182,8 +181,8 @@ leave 4.55 mm between their edges in plan.
 
 Use one [Jaycar HP0720](https://www.jaycar.co.nz/3-6-5mm-dia-waterproof-cable-glands-pack-of-2/p/HP0720) per active cable. One pack contains two glands.
 Measure the round jacket where the cap grips it. It must be 3–6.5 mm across.
-The 4 mm lead in the model is illustrative. Feed a free cable end through
-the fitting. Keep any moulded plug outside on a sealed extension.
+The model uses a Ø3.2 mm P105 lead. Confirm the actual gland seals
+against the intact jacket and grips it under a gentle pull.
 
 ![PG7 detail with compression cap, body, washer and locknut](images/compact-pg7.png)
 
@@ -205,11 +204,10 @@ pad to the verified diameter and deburr. Seal every unused open hole
 with a suitable blanking plug. Leak-test the empty enclosure with the
 actual cables installed. The complete case has no verified IP rating.
 
-### B16E1 external solar connection
+### External solar connection
 
-Leave the P105 or P110 panel plug intact and connect it to the Voltaic
-W045 extension outside the case. Form a drip loop below the inlet clear
-of the radar face. Feed the stripped end of the W045 through the gland
+Use the panel's own bare-ended lead. Form a drip loop below the inlet
+clear of the radar face. Feed the free end up through the gland
 before fitting the PCB. Seal on the intact round jacket. Check polarity
 and insulation before connecting the conductors to **J18 at the top edge
 of the board**. Pin 1 is GND and pin 2 is PV_RAW (positive). Check the
@@ -220,7 +218,7 @@ separate panel mount.
 
 The R16 case uses USB-C and the A2 socket at the service end.
 See the [assembly order](r16.md) before fitting the antenna hardware.
-The W045 leads run up the board edge to the fixed J18 screw terminal.
+The P105 conductors run up the board edge to the fixed J18 screw terminal.
 
 ![Y31 solar terminal with two slotted screws](images/compact-j18.png)
 
@@ -370,6 +368,12 @@ edge for curl or droop. The sample covers the front key only.
 
 ![Three interlocking printed samples with both M3 retainers](images/compact-joints.png)
 
+**Already printed the carrier?** Slide the new 32 mm foot sample through each
+track by hand, without a screw. Use the [H2S ASA foot](print/h2s/compact-joint-foot.3mf)
+or the [A1 mini PETG foot](print/compact-joint-foot.3mf) in the same material
+as the planned risers. The 12.4 mm key leaves a nominal 0.2 mm per side.
+Check for first-layer flare and try the full 102 mm key before printing a pair.
+
 Print the three **compact-joint** samples first. The new shoe sample uses about 11 g.
 They reproduce a 32 mm length of each joint in its production print
 orientation. The deck sample has one lock socket relocated along the
@@ -425,8 +429,9 @@ Keep the screw heads clear of the recess edges while seating the slides.
 
 ### Service options
 
-Support the assembly and disconnect the solar lead first. Free the cable
-from its route or disconnect an external plug so it cannot pull on the seal.
+Support the assembly and isolate power. Allow enough cable slack to lift the
+lid. Release both conductors at J18, undo the strain relief, loosen the
+floor gland and withdraw the cable before sliding the panel free.
 
 - **Panel only** — undo both M3 × 16 side screws. Slide the panel and rails
   out together, leaving the frame on its supports.
@@ -519,3 +524,8 @@ same private web directory. The page opens the interactive model directly.
 **Download CAD** includes all three panel angles, the print guide and editable
 sources. Find the H2S print projects in `H2S ASA` and the original A1 mini
 projects in `Bambu Studio`. **GLB** saves the selected assembly for a separate 3D viewer.
+
+For a walkthrough, build the [presentation viewer](scripts/preview/showcase/README.md)
+from the same fitted GLB. Its single HTML file includes the interactive assembly,
+feature views, exploded view and a weathered bridge scene. Publish it in a
+separate directory so the engineering viewer and CAD downloads remain available.
