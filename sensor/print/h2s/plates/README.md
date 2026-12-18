@@ -11,6 +11,8 @@ Open **one** Bambu Studio project for your board. Each has three plates and incl
 
 After pulling the repository on Linux or macOS, open the 3MF directly from `sensor/print/h2s/plates/`. Each project includes its meshes and settings. No STL import, preset installation or build step is needed.
 
+[Print the one-page P105 assembly guide](P105-assembly.pdf) to pack with the eight solar mount parts and ten M3 × 16 screws.
+
 **Print one of each ring.** The lower [carrier](../compact-carrier.3mf) on plate 02 has two raised ribs. It slides into the case shoes and takes the riser feet. The upper [frame](../compact-p105-frame.3mf) on plate 03 has the M3x16 mark. It sits on the risers and holds the panel rails. Both have open corners where the tracks cross.
 
 Both bases have one solar opening and three solid spare pads. The B16 pod body is on the left of plate 03. Keep the two narrow keys on the right when removing the brims.

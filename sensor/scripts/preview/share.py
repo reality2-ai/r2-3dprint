@@ -63,7 +63,7 @@ def shared_parts():
         if file.suffix in ('.3mf', '.json', '.csv'):
             yield file, 'H2S ASA/' + file.name
     for file in sorted((SENSOR / 'print/h2s/plates').iterdir()):
-        if file.suffix in ('.3mf', '.csv'):
+        if file.suffix in ('.3mf', '.csv', '.pdf'):
             yield file, 'H2S ASA/plates/' + file.name
     yield SENSOR / 'stl/solar/Print list.txt', 'STL/Solar/Print list.txt'
     yield SENSOR / 'view' / (NAME + '.glb'), NAME + '.glb'

@@ -24,6 +24,7 @@ For H2S ASA, try H2S ASA/plates/Track-and-ports.3mf first. Check the
 antenna, USB-C and sensor openings with the real fittings after cooling.
 Try the 16 mm AF M10 head flat up. Check the stop for sag before a full
 print. H2S ASA/fit-plate.3mf has nine samples but omits the taller track.
+Print H2S ASA/plates/P105-assembly.pdf to include with the solar parts.
 For a full set open MarikoNode-B14-H2S.3mf or MarikoNode-B16-H2S.3mf in
 H2S ASA/plates. Print each of the three beds once for a 25 degree mount.
 The viewer and GLB use the reinforced spacers, carrier and joint samples.
