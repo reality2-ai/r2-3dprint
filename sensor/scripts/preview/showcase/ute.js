@@ -134,7 +134,7 @@ export function ute(){
     return mesh(geo,mat);
   }
   const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
-  const sides=[-1,1];
+  const sides=[-1,1],lugCount=5;
   box(trim,0,509,0,1390,480,4840,100);
   box(trim,0,888,1104,1580,354,2744,110);
   for(const side of sides){
@@ -144,9 +144,9 @@ export function ute(){
       disk(rubber,375,238,801);ring(rubber,338,38,890);ring(rubber,310,17,911);
       disk(trim,228,251,801);disk(alloy,207,265,801);
       ring(alloy,207,15,936);ring(dark,147,12,938);disk(dark,73,303,801);
-      for(let i=0;i<8;i++){
-        const a=Math.PI*i/4;
-        mesh(new T.CylinderGeometry(22,22,9,12),trim,side*937,380+Math.cos(a)*122,z+Math.sin(a)*122).rotation.z=Math.PI/2;
+      for(let i=0;i<lugCount;i++){
+        const a=2*Math.PI*i/lugCount;
+        mesh(new T.CylinderGeometry(15,15,18,6),dark,side*942,380+Math.cos(a)*103,z+Math.sin(a)*103).rotation.z=Math.PI/2;
       }
       box(rubber,side*830,339,z-453,232,272,36).rotation.x=-.09;
       const arch=range(40,t=>Math.PI*t);
