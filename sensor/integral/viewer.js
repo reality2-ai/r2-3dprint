@@ -1,0 +1,145 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+
+const stage=document.querySelector('#stage'),scene=new T.Scene()
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+stage.appendChild(renderer.domElement)
+const camera=new T.PerspectiveCamera(35,1,.002,12)
+const controls=new OrbitControls(camera,renderer.domElement)
+controls.minDistance=.023
+controls.maxDistance=3
+controls.addEventListener('change',draw)
+const sun=new T.DirectionalLight(0xfff6e9,1.76)
+sun.position.set(3,5,1)
+const bounce=new T.DirectionalLight(0xcbe9ff,.86)
+bounce.position.set(-2,1,-4)
+scene.add(sun,bounce,new T.HemisphereLight(0xfffcf4,0xbac8c4,1.45))
+const descriptions={
+  case:'Two hooks on each long side are printed with the lid. Squeeze the rim and pull the ridged ends outwards to release.',
+  joint:'The outer leaf bends away from the rim. Its toe sits below the skirt, outside the red tube seal.',
+  inside:'Four M3 × 10 screws secure the board. The brown line marks the gasket. Internal wiring is omitted.',
+  all:'The lid and solar mount have no loose fasteners. Drag to rotate and scroll to zoom.',
+  solar:'The tracks carry the panel. Ten flexible tabs retain the slides. Choose a detail below to see each joint.',
+  explode:'The hooks stay attached to the lid, end shoes, risers and panel rails.',
+  shoe:'Pull the central tongue out to slide the carrier free. Pull the outer leg tab away from the case to release the shoe.',
+  riser:'Cut through the riser and its tracks. Lift the right tab to free the foot. Press the left tab down to free the upper frame.',
+  rail:'Cut through one edge rail. Pull the free end of the tongue outwards to clear the frame socket.'
+}
+// Mask the flexures on their parent meshes in un-exploded CAD coordinates.
+// A highlight never creates another part or a separate printable body.
+const tint={value:true}
+document.querySelector('#tint').onchange=e=>{tint.value=e.target.checked;draw()}
+function highlight(m,group){
+  const k=m.name.replace(/^A(15|35)/,'')
+  const degrees=Number(m.name.match(/^A(15|35)/)?.[1]||group.match(/^riser(15|35)/)?.[1]||25)
+  const angle=degrees*Math.PI/180
+  const mask=
+    /^(Lid|Cap)$/.test(k)?'abs(p.x)>64.0 || abs(p.y)>88.6 || p.z < 63.4 || (p.z < 66.0 && (abs(p.x)>61.1 || abs(p.y)>85.6) && max(abs(p.x)-61.0,abs(p.y)-85.5)>p.z-63.0)':
+    /^(End|Shoe)/.test(k)?'((abs(p.y)>86.3 && p.z>83.72 && p.z<88.28 && abs(p.x)<29.1) || (abs(p.x)>43.75 && p.z<78.0))':
+    /^(Riser|Support)/.test(k)?'(p.x>53.0 || u.x< -44.0)':
+    k==='Rail'?'p.x>13.0 && p.x<48.1 && p.y>85.6 && p.z>9.55 && p.z<13.55':
+    /^Rail[01]$/.test(k)?'abs(u.y)>85.6 && u.z>9.55 && u.z<13.55 && (u.y>0.0 ? u.x>13.0 && u.x<48.1 : u.x > -12.1 && u.x<23.0)':null
+  if(!mask)return
+  const mat=m.material=m.material.clone()
+  mat.customProgramCacheKey=()=>mask+degrees
+  mat.onBeforeCompile=shader=>{
+    shader.uniforms.showTabs=tint
+    shader.vertexShader='varying vec3 posCAD;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nposCAD=vec3(position.x,-position.z,position.y)*1000.0;')
+    shader.fragmentShader='varying vec3 posCAD; uniform bool showTabs;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 p=posCAD;
+      float h=p.z-${127+90*Math.sin(angle)};
+      vec3 u=vec3(${Math.cos(angle)}*p.x-${Math.sin(angle)}*h,p.y,${Math.sin(angle)}*p.x+${Math.cos(angle)}*h);
+      if(showTabs && (${mask}))diffuseColor.rgb=vec3(1.0,.248,.021);
+    `)
+  }
+}
+const assembled={},loader=new GLTFLoader()
+let board='B16',mode='case',angle='25',model
+function draw(){renderer.render(scene,camera)}
+function view(){
+  if (!assembled[board]) return
+  if (model) scene.remove(model)
+  const detail=mode==='riser' && angle!=='25'?mode+angle:mode
+  model=assembled[detail]||assembled[board]
+  if(model===assembled[board])model.add(assembled.extra)
+  scene.add(model)
+  const bounds=new T.Box3()
+  model.traverse(m=>{
+    if(!m.isMesh)return
+    const variant=m.name.match(/^A(15|35)/)?.[1]||'25'
+    const k=m.name.replace(/^A(15|35)/,''), solar=/^(PV|Shoe|Riser|Frame|Rail|Carrier)/.test(k)
+    m.visible=mode==='solar'?solar:mode==='case'||mode==='inside'?!solar:true
+    if(model===assembled[board] && /^(Riser|Frame|Rail|PV)/.test(k) && variant!==angle)m.visible=false
+    if(mode==='inside'&&/^(Lid)/.test(k))m.visible=false
+    if(mode==='explode'&&k==='PVCable')m.visible=false
+    m.position.set(0,0,0)
+    if(mode==='explode'){
+      const sign=k.endsWith('0')?1:-1
+      if(k==='Lid')m.position.y=.076
+      else if(k==='Seal')m.position.y=.025
+      else if(k.startsWith('Shoe'))m.position.set(0,.109,-sign*.035)
+      else if(k==='Carrier')m.position.y=.143
+      else if(k.startsWith('Riser'))m.position.y=.172
+      else if(k==='Frame')m.position.y=.219
+      else if(k.startsWith('Rail'))m.position.set(0,.272,-sign*.05)
+      else if(k.startsWith('PV'))m.position.y=.318
+    }
+    if(m.visible)bounds.expandByObject(m,true)
+  })
+  const centre=bounds.getCenter(new T.Vector3())
+  const direction=mode==='shoe'?[-.28,.38,-1]:mode==='riser'?[.03,.05,1]:mode==='rail'?[.07,1,-.35]:mode==='joint'?[.22,.15,1]:mode==='inside'?[.28,1,.2]:mode==='solar'?[.7,-.75,1]:mode==='case'?[1,.53,.76]:[1,.52,.92]
+  // Fit the visible vertices in camera space with a small margin on each side.
+  const back=new T.Vector3(...direction).normalize()
+  const right=new T.Vector3().crossVectors(camera.up,back).normalize()
+  const up=new T.Vector3().crossVectors(back,right)
+  const slope=Math.tan(camera.fov*Math.PI/360)*.88
+  const point=new T.Vector3()
+  let dist=0
+  model.traverseVisible(m=>{
+    if(!m.isMesh)return
+    const positions=m.geometry.attributes.position
+    for(let i=0;i<positions.count;i++){
+      point.fromBufferAttribute(positions,i).applyMatrix4(m.matrixWorld).sub(centre)
+      dist=Math.max(dist,point.dot(back)+Math.max(Math.abs(point.dot(right))/camera.aspect,Math.abs(point.dot(up)))/slope)
+    }
+  })
+  camera.position.copy(centre).addScaledVector(back,dist)
+  controls.target.copy(centre)
+  controls.update()
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.board===board||b.dataset.mode===mode||b.dataset.angle===angle)))
+  document.querySelector('#description').textContent=descriptions[mode]
+  draw()
+}
+function resize(){
+  camera.aspect=stage.clientWidth/stage.clientHeight
+  renderer.setSize(stage.clientWidth,stage.clientHeight,false)
+  camera.updateProjectionMatrix()
+  view()
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  board=b.dataset.board||board
+  mode=b.dataset.mode||mode
+  if(b.dataset.angle){
+    angle=b.dataset.angle
+    if(!['all','solar','explode','riser'].includes(mode))mode='all'
+  }
+  view()
+})
+new ResizeObserver(resize).observe(stage)
+Promise.all(Object.entries(models).map(async ([key,buffer])=>{
+  const data=Uint8Array.from(atob(buffer),c=>c.charCodeAt(0))
+  assembled[key]=(await loader.parseAsync(data.buffer,'')).scene
+  const materials=new Set()
+  assembled[key].traverse(m=>{
+    if(!m.isMesh)return
+    highlight(m,key)
+    if(materials.has(m.material))return
+    materials.add(m.material)
+    m.material.flatShading=true
+    m.material.color.convertSRGBToLinear()
+  })
+})).then(()=>{document.querySelector('#status').remove();resize()})

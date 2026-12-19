@@ -1,0 +1,97 @@
+# MarikoNode 73 with built-in releases
+
+[Open the offline viewer](Integral-tabs.html) · [B14 model](Integral-B14.glb) · [B16 model](Integral-B16.glb) · [Individual STLs](stl/)
+
+Select **Highlight tabs** to locate the flexible parts. Orange marks the parts that move. Each tab prints in one piece with its parent, in one colour. Choose **Lid section**, **End shoe**, **Riser** or **Panel rail** to inspect the joints. The detail views use the same geometry for both boards.
+
+![Section through a riser and its two sliding tracks](riser-section.png)
+
+This is a separate bench prototype for the P105 at **15°, 25° or 35° facing away from the bridge**. It uses four lid hooks, two on each long side, and ten solar catches. The four M3 × 10 PCB screws remain. The radar, gland and bulkhead fittings retain their own nuts. The steel mount, keeper, bridge clamps and separate vibration pod are outside the scope of this kit.
+
+The four hooks sit at X = ±61 mm, Y = ±61 mm. Projecting each station onto the nearest point of the tube gives roughly 114 mm along each long side and 112 mm around each end between hooks. A single central hook per side would leave about 227 mm between them. These distances describe spacing only. Check compression at the centre of each edge as well as near the hooks.
+
+Print a matched set. The [removable clips](../quick-release/README.md) and [screw-fastened version](../compact.md) remain available. This version trades replaceable clips and other panel headings for built-in tabs. A broken tab means replacing the part it belongs to.
+
+## Changing the tilt
+
+Choose 15°, 25° or 35° in the viewer. The full sets and standalone GLBs use 25°. Change only the pair of risers for a different angle. The tilt direction stays away from the bridge. The two risers must match.
+
+[H2S riser pairs](Integral-risers-H2S.3mf) has one angle per plate. When using a different pair for a new build, remove both 25° beams from plate 2 of the full set and keep its carrier.
+
+| Plate | STL to print twice | ASA for pair | Time |
+|---|---|---|---|
+| 1 | [15°](stl/beam-15.stl) | 64.6 g | 3 h 55 min |
+| 2 | [25°](stl/beam.stl) | 72.1 g | 4 h 17 min |
+| 3 | [35°](stl/beam-35.stl) | 78.8 g | 4 h 38 min |
+
+## H2S print projects
+
+**First trial** · [Lid and panel rail samples](Integral-fit-H2S.3mf) · estimated 31.9 g ASA and 2 h 3 min
+
+The four samples are cut from the actual mating parts. Remove brim material and check the gaps around both tongues before flexing. Seat the lid sample on the rim with a short piece of 4 mm OD, 2 mm ID silicone tubing. Squeeze the lid against the rim while unloading the catch. Pull the ridged edge outward and lift. On the second pair, lift the rail tongue away from the frame, slide the two together and release it into the pocket. Confirm the shoulder blocks sliding and that the tongue returns fully. Stop if the plastic cracks, whitens, binds or stays bent.
+
+**Complete projects** · Open one 3MF as a project in Bambu Studio. Each contains three plates and 14 pieces. Slice the plates with your selected spool. [Per-plate estimates](estimates.csv)
+
+| Project | Holder | Estimated ASA | Print time |
+|---|---|---|---|
+| [B14](Integral-B14-H2S.3mf) | Two cells | 803.3 g | 42 h 09 min |
+| [B16](Integral-B16-H2S.3mf) | Three cells | 808.5 g | 42 h 32 min |
+
+The [optional B16 vibration pod](../print/h2s/plates/B16-A2-pod.3mf) is a separate print.
+
+| Plate | Print once |
+|---|---|
+| 1 | 1 base, 1 outline-logo lid face down, 2 identical end shoes |
+| 2 | 1 carrier and 2 identical 25° risers on their broad faces |
+| 3 | 1 upper frame, 2 identical edge rails, battery base and top, 2 tube joiners including one spare |
+
+There are no left and right files. Turn the second [shoe](stl/shoe.stl) and second [rail](stl/rail.stl) 180° in their mounting planes. Stand the two [risers](stl/beam.stl) with their high ends towards the bridge. They are angled differently on the print bed to fit within the brim limits. The lower carrier and upper frame have different jobs and cannot be swapped.
+
+Use the supplied orientations so the long flexures bend in the layer plane. The projects use a single ASA spool, 25% gyroid and supports disabled. Review the slice before printing, especially the tongue clearances, short pocket roofs and contact with the brim. The 3MF files are editable projects.
+
+## Bench assembly
+
+1. Dry-fit the empty box first. Seat the tube in the 5.4 × 3.2 mm groove and keep the flat joiner parallel to the lid. Press the lid down evenly and check all four hooks have returned into their blind pockets. Check around the full seal. The 0.05 mm nominal vertical play at the toe would leave about 0.75 mm tube squeeze in rigid parts. Real deflection is unknown.
+2. Fit the shoes with the central tongues facing out. Hold the outer leg tab clear. Slide the antenna shoe towards the bridge and the service shoe away from it, then let each outer tab catch behind its socket.
+3. Draw both centre tongues out just enough to clear the sliding carrier. Slide it towards the bridge until it seats. Check both tongues enter the rectangular pockets.
+4. Lift the lower tab on each riser and slide the feet into the deck from the open side. Release at the stops. Press the high-end tabs down while sliding the empty upper frame onto both heads. Release the tabs into their pockets. The captured faces of the dovetails bear uplift.
+5. Fit a rail to each edge of the panel. Retract both rail tongues and slide the pair onto the frame together. Engage both catches. Keep the junction box and direct solar cable clear of the tracks. Allow cable slack for service at the underside gland.
+
+Work on the bench with power isolated. To expose the lid, support the solar assembly, pull the centre tongue on each shoe and slide the carrier away from the bridge. Avoid pulling on the wiring. Release the legs and reverse the shoe slides. Squeeze locally and withdraw the lid hooks progressively, keeping the freed edge slightly raised. Check whether the hooks re-engage as you work around the perimeter. Verify finger access with real connectors and cable slack before installing electronics. Disconnect the lead internally and loosen the gland before complete panel separation.
+
+## Seated clearances
+
+Each measurement allows for motion along one direction with the mating part held still. These are nominal CAD limits before print variation, wear or load.
+
+| Joint | Movement before contact |
+|---|---|
+| End shoe in the case | 0.35 mm along the slide, 0.30 mm either way across it, 0.42 mm up |
+| Carrier in shoes | 0.35 mm towards release, 0.30 mm up |
+| Riser foot and head | 0.20 mm per side across the dovetails, 0.40 and 0.45 mm up respectively |
+| Rail on frame | 0.25 mm up or down, 0.35 mm along the slide in either direction |
+| Finished P105 in paired rails | 1.00 mm at each end, 0.95 mm on each side and 0.80 mm above for the nominal 223 × 148 × 3.6 mm panel |
+
+The rail channel measures 225 × 149.9 × 4.4 mm. The larger 224 × 149 × 4.1 mm trial envelope clears both rails even when they move inward 0.25 mm each. Check the actual laminate and frame on the bench. The slot allows for size variation and does not preload the panel face. Try the slides after cooling, with brim and strings removed.
+
+With the viewer's battery pads and Ø18.5 × 69 mm cell envelopes, the flat lid underside clears the cell tops by 3.8 mm on B14 and 5.0 mm on B16. Check the [battery holder contact preload](../../battery-holder/README.md) with the actual copper thickness and dummy cells.
+
+## Verification and limits
+
+The CAD tests check closed meshes, board outlines and post alignment, the closed seal, seated hardware clearances, rigid stops and sampled slide paths with the projecting teeth retracted. A separate estimate rotates and translates each type of tooth using a uniform cantilever end-slope approximation. This tests for pocket binding. It cannot establish force, fatigue life, sealing pressure or wind resistance. The viewer omits internal wiring and uses illustrative component bodies.
+
+Test repeated assembly, retention after heating, vibration and uplift. Leak-test an empty case including the gasket joint. Keep this version off the bridge until the whole system has passed physical testing. No structural or ingress rating is claimed.
+
+## Rebuild
+
+Use the parent project's CAD Python environment, OpenSCAD, viewer dependencies and Bambu Studio Flatpak. From this folder run the following. Set OPENSCAD and PYTHON if needed. The viewer uses ../scripts/preview/node_modules or NODE_PATH.
+
+```sh
+sh render.sh
+python3 verify.py
+python3 preview.py
+python3 trial.py
+python3 plates.py
+python3 risers.py
+```
+
+The lid is generated in two passes. OpenSCAD produces the hooked lid blank and outline cutter. The mesh subtraction in engrave.py keeps the detailed logo out of the earlier solid operations.

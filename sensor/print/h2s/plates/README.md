@@ -1,5 +1,7 @@
 # MarikoNode 73 mm · H2S print sets
 
+**Four-tab prototype** · [B14](../../../integral/Integral-B14-H2S.3mf) · [B16](../../../integral/Integral-B16-H2S.3mf) · [Fit sample](../../../integral/Integral-fit-H2S.3mf) · [Assembly and riser choices](../../../integral/README.md). These three-plate sets include the built-in releases and 25° risers. The screw-fastened projects are listed below.
+
 For the **single-colour outline logo**, open [B14 outline](MarikoNode-B14-H2S-outline.3mf) or [B16 outline](MarikoNode-B16-H2S-outline.3mf) as a project in Bambu Studio. The tree is traced by a shallow groove on the underside of the print. No insert or filament change is needed.
 
 Each project contains all three plates. Print each plate once. The original projects below have a deeper logo recess on plate 01. All other parts and positions are identical.
