@@ -52,22 +52,32 @@ module p105_frame() {
 
 // Print with the uninterrupted outer wall on the bed. Each lip grows
 // vertically. Only the short hook needs a 45-degree transition.
-module p105_rail() {
+rail_gap = 0.25; // per running face against the existing 14 mm frame
+module p105_rail(screws=true) {
+    wall_y = 87 + rail_gap;
+    seat_z = 14 + rail_gap;
+    hook_y = 80 + rail_gap;
+    hook_z = 5 - rail_gap;
     difference() {
         union() {
-            block(-98.5,134.5,87.4,91.5,17,30.6);
+            block(-98.5,134.5,wall_y,91.5,17,30.6);
             block(-98.5,134.5,63,88,17,22);
             block(-98.5,134.5,75.2,88,21,27.5);
             block(-98.5,134.5,68,88,26.6,30.6);
             for(x=[-98.5,131]) block(x,x+3.5,54,88,17,30.6);
             // Capture both shoulders along 129.2 mm. Leave clear ends
             // so the complete rail fits diagonally on the A1 mini.
-            translate([0,91.5,0]) rotate([90,0,0]) linear_extrude(4.1)
+            translate([0,91.5,0]) rotate([90,0,0]) linear_extrude(91.5-wall_y)
                 polygon([[-63,17.5],[-46.6,.4],[82.6,.4],[99,17.5]]);
-            yz_profile(-46.6,129.2,[[80.5,.4],[89,.4],[89,4.5],
-                                     [83.9,4.5],[80.5,7.9]]);
+            // Bear directly above the hook. Keep the 3 mm gap elsewhere
+            // for the junction box and preserve the panel and screw datums.
+            block(-46.6,82.6,76,88,seat_z,18);
+            // Offset the frame's 45-degree face by the same normal gap.
+            ramp = 89 - sqrt(2)*rail_gap;
+            yz_profile(-46.6,129.2,[[hook_y,.4],[89,.4],[89,hook_z],
+                                     [ramp-hook_z,hook_z],[hook_y,ramp-hook_y]]);
         }
-        translate([42,92,10]) rotate([90,0,0]) cylinder(d=3.6,h=6);
+        if (screws) translate([42,92,10]) rotate([90,0,0]) cylinder(d=3.6,h=6);
     }
 }
 module p105_print_rail() {

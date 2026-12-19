@@ -61,6 +61,8 @@ PLATES.update({
         ('case/port-test', 226, 160, 0),
     ],
     'Shoes-only': [('solar/shoe', 114, 160, 0), ('solar/shoe', 226, 160, 0)],
+    'P105-rail-fit': [('fit-tests/p105-rail-fit', 170, 160, 0)],
+    'P105-rails-only': [('solar/p105-rail', 170, y, -45) for y in (125, 195)],
 })
 
 

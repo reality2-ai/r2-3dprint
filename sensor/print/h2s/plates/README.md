@@ -4,6 +4,8 @@ For the **single-colour outline logo**, open [B14 outline](MarikoNode-B14-H2S-ou
 
 Each project contains all three plates. Print each plate once. The original projects below have a deeper logo recess on plate 01. All other parts and positions are identical.
 
+**Full-set test** — All four projects include two revised P105 rails on plate 03. The new ledge reduces vertical play on the frame to 0.5 mm in CAD before the side screws are fitted. Slide each rail onto the bare frame and check the screw holes line up before fitting the panel. The [fit sample and replacement rails](#alternatives-and-reprints) are separate projects and can be skipped for a complete print.
+
 | Project | 01 · Case and recessed lid | 02 · 25° solar mount | 03 · P105 frame and rails |
 | --- | --- | --- | --- |
 | [B14](MarikoNode-B14-H2S.3mf) · 14 pieces | USB-C and LoRa, solid walls at Wi-Fi and RJ45 | Carrier, two shoes, two risers | Frame, two rails, two-cell holder and two seal joiners |
@@ -31,6 +33,7 @@ Before a full case, try [Track and ports](Track-and-ports.3mf) with the same ASA
 
 ## Alternatives and reprints
 
+- For the two long panel rails, try the [32 mm fit sample](P105-rail-fit.3mf) on the existing frame first (10.2 g, 56 min). Then print [both rails together](P105-rails-only.3mf) (123.5 g, 6 h 32 min). See [fit checks](../../../p105.md#check-the-rail-fit-on-an-existing-frame).
 - For another tilt, replace plate 02 with [15°](02-Mount-15.3mf) or [35°](02-Mount-35.3mf). [25°](02-Mount-25.3mf) is the standard plate.
 - If only the two case attachments are missing, print [Shoes only](Shoes-only.3mf).
 - For a single case plate, use [B14](01-B14.3mf), [B16](01-B16.3mf) or [B16 with four open cable entries](01-B16-four.3mf). Seal all open entries.

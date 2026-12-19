@@ -156,8 +156,14 @@ def check_plate(plate):
         for panel in (skin,junction(),maximum,*vendor):
             b.clear(part,panel,'P105 panel seating')
     for side,r in zip((-1,1),rails):
-        b.blocked(r.copy().apply_translation([0,0,1]),plate,'runner lift')
-        b.blocked(r.copy().apply_translation([0,1.5*side,0]),plate,'lateral capture')
+        # Constrain each bare rail independently of the panel and lock screw.
+        for direction in ([0,0,1], [0,0,-1], [0,1,0], [0,-1,0]):
+            step = np.array(direction)
+            # Outward travel projects the 45-degree face gap onto Y.
+            gap = .25 * (np.sqrt(2) if step[1] == side else 1)
+            b.clear(r.copy().apply_translation((gap-.01)*step),plate,'runner clearance')
+            b.blocked(r.copy().apply_translation((gap+.01)*step),plate,'runner bearing')
+        b.clear(r.copy().apply_translation([0,-.25*side,0]),maximum,'rail seated by side lock')
         b.blocked(skin.copy().apply_translation([0,0,1.3]),r,'panel uplift')
         for dx in (-2.5,2.5):
             b.blocked(skin.copy().apply_translation([dx,0,0]),r,'end return')
@@ -183,6 +189,21 @@ def build_frame():
             assert max(mesh.extents)<180 and abs(mesh.bounds[0,2])<.001
             (b.STL/'solar').mkdir(parents=True, exist_ok=True)
             mesh.export(b.STL/'solar'/file.name)
+        sample = Path(folder)/'p105-rail-fit.stl'
+        subprocess.run([os.getenv('OPENSCAD','openscad'),'--hardwarnings','--export-format','binstl',
+                        '-o',sample,b.ROOT/'test/p105-rail-fit.scad'],check=True)
+        gauge = tm.load_mesh(sample)
+        assert gauge.is_volume and gauge.body_count == 1 and abs(gauge.bounds[0,2]) < .001
+        # Invert the outer-wall-down print pose and compare to the rail at its screw.
+        gauge.apply_translation([0,0,-91.5])
+        gauge.apply_transform(tm.transformations.rotation_matrix(np.pi/2,[1,0,0]))
+        gauge.apply_translation([42,0,0])
+        section = tm.boolean.intersection([rail(1),b.box([32,42,40],[42,77,18])])
+        assert gauge.volume + section.volume - 2*b.overlap(gauge,section) < .1
+        b.clear(gauge,adapter(),'rail sample seat')
+        b.clear(gauge,fasteners(),'rail sample screw')
+        (b.STL/'fit-tests').mkdir(parents=True, exist_ok=True)
+        (b.STL/'fit-tests'/sample.name).write_bytes(sample.read_bytes())
     check_plate(adapter())
 
 

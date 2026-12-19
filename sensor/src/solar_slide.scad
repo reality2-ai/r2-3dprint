@@ -47,11 +47,11 @@ module lock_pocket(x,z,travel=0) {
     hull() for(dz=[0,-travel])
         translate([x,lock_seat,z+dz]) rotate([-90,0,0]) cylinder(d=6.6,h=2+eps);
 }
-module solar_shoe() {
+module solar_shoe(screws=true) {
     difference() {
         union() {
             // Close the 0.5 mm running gap only at the lock screw.
-            translate([slide_lock_x,88.5,57.5]) rotate([-90,0,0]) cylinder(d=8,h=1);
+            if (screws) translate([slide_lock_x,88.5,57.5]) rotate([-90,0,0]) cylinder(d=8,h=1);
             // Each centred 88 mm rail captures one deck edge. The flat underside
             // bears on the shelf before the inclined faces can cam apart.
             translate([0,0,deck_z]) yz_profile(-44,88,
@@ -79,12 +79,14 @@ module solar_shoe() {
                     }
             }
         }
-        // Let the case keys rise to their seats before the shaft takes load.
-        lock_pocket(slide_lock_x,57.5,1);
-        hull() for(z=[56.5,57.5]) translate([slide_lock_x,101,z]) rotate([90,0,0]) cylinder(d=3.6,h=15);
-        // Tap the shoe only. The full screw tip enters the deck socket.
-        lock_pocket(0,deck_z+4);
-        translate([0,lock_seat,deck_z+4]) rotate([-90,0,0]) blind_pilot(0,10);
+        if (screws) {
+            // Let the case keys rise to their seats before the shaft takes load.
+            lock_pocket(slide_lock_x,57.5,1);
+            hull() for(z=[56.5,57.5]) translate([slide_lock_x,101,z]) rotate([90,0,0]) cylinder(d=3.6,h=15);
+            // Tap the shoe only. The full screw tip enters the deck socket.
+            lock_pocket(0,deck_z+4);
+            translate([0,lock_seat,deck_z+4]) rotate([-90,0,0]) blind_pilot(0,10);
+        }
     }
 }
 
