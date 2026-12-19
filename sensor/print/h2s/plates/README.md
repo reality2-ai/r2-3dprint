@@ -32,6 +32,7 @@ Before a full case, try [Track and ports](Track-and-ports.3mf) with the same ASA
 - For another tilt, replace plate 02 with [15°](02-Mount-15.3mf) or [35°](02-Mount-35.3mf). [25°](02-Mount-25.3mf) is the standard plate.
 - If only the two case attachments are missing, print [Shoes only](Shoes-only.3mf).
 - For a single case plate, use [B14](01-B14.3mf), [B16](01-B16.3mf) or [B16 with four open cable entries](01-B16-four.3mf). Seal all open entries.
+- For the [single-colour outline lid](../compact-lid-outline.3mf), omit the recessed lid on plate 01. The outline project prints the lid by itself.
 - For a flush two-colour logo, skip plate 01. Print the [B14](../r16/base-b14.3mf) or [B16](../r16/compact.3mf) base alone and the [two-colour lid](../r16/compact-lid-two-colour.3mf).
 - For just plate 03, choose [B14](03-B14-frame-and-holder.3mf) or [B16](03-B16-frame-and-holder.3mf).
 - For just the holder and flat joiners, use [B14 two-cell](B14-two-cell-holder.3mf) or [B16 three-cell](B16-three-cell-holder.3mf). The three-cell holder fouls J6 on B14.

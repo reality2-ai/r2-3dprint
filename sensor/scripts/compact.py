@@ -16,7 +16,7 @@ from build import box, cylinder, clear, filled, blocked, ROOT
 BASES = ("base", "base-four")
 ASA_PARTS = ("carrier", *b.BEAMS.values(), "joint-deck", "joint-foot")
 FILES = {key: "compact"+key[4:] for key in BASES}
-FILES.update({key: "compact-"+key for key in ["lid","carrier","shoe","gland-test","key-test","receiver-test",
+FILES.update({key: "compact-"+key for key in ["lid","lid-outline","carrier","shoe","gland-test","key-test","receiver-test",
                   "joint-shoe","joint-deck","joint-foot", *b.BEAMS.values()]})
 FILES.update({"base-b14": "base-b14", "port-test": "compact-port-test", "antenna-test": "compact-antenna-test",
               "track-test": "compact-track-test", "radar-test": "compact-seat-test"})
@@ -24,7 +24,7 @@ FILES.update({"base-b14": "base-b14", "port-test": "compact-port-test", "antenna
 
 def compact_path(key, *, reinforced=False):
     # Keep the original part IDs embedded in the Bambu Studio projects.
-    if key in (*BASES, "base-b14", "port-test", "lid"):
+    if key in (*BASES, "base-b14", "port-test", "lid", "lid-outline"):
         return b.STL / "case" / (key + ".stl")
     folder = b.STL / ("fit-tests" if key.endswith("-test") or key.startswith("joint-") else "solar")
     if key in ASA_PARTS and not reinforced:
@@ -125,7 +125,7 @@ def load(directory=None, *, reinforced=False):
         size = {"gland-test":[90,40,2.4], "joint-shoe":[32,20,17.8], "joint-deck":[32,27,12],"joint-foot":[32,11,12.4],
                 "key-test":[10,30.2,18.1],"receiver-test":[20,17,52],
                 "carrier":[160,176,20],"shoe":[88,63.2,18.1],
-                "lid": [127,176,9.2], "beam": [106,97.956,12.4],
+                "lid": [127,176,9.2], "lid-outline": [127,176,9.2], "beam": [106,97.956,12.4],
                 "beam-15": [106,77.183,12.4], "beam-35": [106,116.906,12.4],
                 "port-test": [72,15,38], "antenna-test": [32,21.29,36],
                 "track-test": [17,34,62.6], "radar-test": [76,76,4]}.get(key, [152,177,RIM])
@@ -245,6 +245,22 @@ def check_corner_profiles(case):
     for x,y in CORNER_CLAMPS:
         skin = annulus(8.36,6.82,RIM-5.99,RIM-.01).apply_translation([x,y,0])
         filled(case,skin,"material around lid socket")
+
+
+def check_outline_lid(lid, outlined):
+    """The outline changes only the central print face of the shared lid."""
+    def floor(mesh, depth):
+        flat = np.all(np.isclose(mesh.triangles[:, :, 2], depth, atol=.002), axis=1)
+        return mesh.submesh([flat], append=True)
+
+    original = floor(lid, .8)
+    outline = floor(outlined, .4)
+    # One closed stroke around the crown and another around the root opening.
+    assert outline.body_count == 2 and outline.euler_number == 0
+    np.testing.assert_allclose(outline.bounds[:, :2], original.bounds[:, :2] + [[-.4], [.4]], atol=.01)
+    np.testing.assert_allclose(outlined.volume - lid.volume, .8*original.area - .4*outline.area, atol=.2)
+    filled(outlined, cylinder(92, .41, 3.19), "2.8 mm backing under outline")
+    clear(b.installed_lid(outlined), b.fasteners(clamps=LID_CLAMPS), "outline lid screws")
 
 
 def check(parts):
@@ -397,6 +413,7 @@ def check(parts):
     for name in b.BEAMS.values():
         common[name] = parts[name].copy().apply_translation([0,TOP_SHIFT,0])
     b.check_logo(common,b.installed_lid(parts["lid"]))
+    check_outline_lid(parts["lid"], parts["lid-outline"])
     check_solar(parts)
     check_mount(parts)
 

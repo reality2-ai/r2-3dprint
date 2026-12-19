@@ -14,6 +14,8 @@ Choose one base for the factory DFRobot SEN0676. All three use the same lid, sol
 
 Use the [retrofit blanks](b14-inserts.md#retrofitting-a-b16-shell) only if you already printed a B16 shell for B14. The B14 USB-C socket needs its own harness. These are fit prototypes. Check physical seals and loads before field use.
 
+For a **single-colour lid** with just the tree outline, use the [H2S project](print/h2s/compact-lid-outline.3mf) or [STL](stl/case/lid-outline.stl). It fits all three bases and prints logo down without an insert.
+
 ## P105 solar mount
 
 Print **two [shoes](stl/solar/shoe.stl)** and **one [carrier](stl/solar/carrier.stl)** to attach the solar unit to the case. Rotate the second shoe 180° and slide the carrier under both lips. See the [eight-part print list](stl/solar/Print%20list.txt) and [slide view](view/MarikoNode-73.html#Slides).

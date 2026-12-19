@@ -8,6 +8,18 @@
 
 **Current B16E2 R16 case** · [Test the side ports](r16/compact-port-test.3mf) first. Use the [single solar entry base](r16/compact.3mf) or [four open entries](r16/compact-four.3mf) and the shared lid. See [assembly checks](../../r16.md). The fit plate includes the current USB-C and A2 socket sample.
 
+## Single-colour outline lid
+
+Open [compact-lid-outline.3mf](compact-lid-outline.3mf) as a project for B14 or B16.
+The [STL](../../stl/case/lid-outline.stl) also sits logo down. The 0.8 mm wide
+groove traces both contours of the Mariko tree. It is 0.4 mm deep, leaving
+2.8 mm of plastic behind it. Use one spool, a 0.4 mm nozzle and 0.20 mm layers.
+Leave supports off. The H2S estimate is 68.4 g and 3 h 51 min.
+See the [single-colour render](../../images/lid-outline.png).
+
+The grouped projects still contain the original recessed
+lid, so skip that part when printing this version.
+
 ## Two-colour lid in one print
 
 Open [compact-lid-two-colour.3mf](r16/compact-lid-two-colour.3mf) **as a project**.
@@ -46,7 +58,7 @@ radar, M3 screws and a tap handy. These are bench prototypes.
 2. Open the 3MF **as a project** in Bambu Studio. Keep the embedded printer,
    material and process settings. Check the actual filament assignment.
    Calibrate flow rate and flow dynamics for your spool. Start at 100% scale.
-   The five JSON files are optional presets for reuse.
+   The JSON files are optional presets for reuse.
 3. Slice again and inspect Preview, especially bridges, blind holes and
    narrow lips. Allow the parts to cool fully before removing brims and
    measuring. Check for lifted corners and layers pulling apart.
@@ -58,6 +70,7 @@ radar, M3 screws and a tap handy. These are bench prototypes.
 | Flow limit / cooling | 9 mm³/s, normal fan off, 25% on overhangs |
 | All four processes | 0.20 mm layers, 5 Arachne walls, 6 bottom layers, 25% gyroid, supports off |
 | Mariko Parts | 6 top layers, 8 mm outer brim, 0.15 mm gap |
+| Mariko Outline | Same as Parts with bridges at 17° and 30 mm/s |
 | Mariko Lid | Same as Parts with bridges at 154° and 30 mm/s |
 | Mariko Track | 90 top layers for solid stops, automatic bridge direction and 30 mm/s bridges on the bases, track sample and RAK cage |
 | Mariko Inlay | 6 top layers, no brim |

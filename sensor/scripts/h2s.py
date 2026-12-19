@@ -109,10 +109,11 @@ def settings(profiles, part):
     if base:
         # Let Studio span each closed track from cheek to cheek.
         process.update(bridge_angle='0', bridge_speed=['30'] * 3)
-    if part == 'compact-lid':
-        # Cross the tree branches at an angle, keeping the longest span under 30 mm.
-        label = 'Lid'
-        process.update(bridge_angle='154', bridge_speed=['30'] * 3)
+    if part in ('compact-lid', 'compact-lid-outline'):
+        # The outline needs a different angle to avoid following the groove.
+        outline = part == 'compact-lid-outline'
+        label = 'Outline' if outline else 'Lid'
+        process.update(bridge_angle='17' if outline else '154', bridge_speed=['30'] * 3)
     process.update({'name': f'Mariko {label} 0.20 @BBL H2S', 'from': 'user', 'inherits': PROCESS})
     filament.update(
         {
@@ -270,23 +271,27 @@ def extrusions(gcode, start_z, end_z):
                 yield z, feature, u, v, x, y
 
 
-def check_logo_paths(gcode, centre=(170, 160)):
-    """Measure open gaps under bridge strokes across the 0.8 mm tree recess."""
-    mesh = on_bed(compact.compact_path('lid'))
+def check_logo_paths(gcode, centre=(170, 160), *, outline=False):
+    """Measure unsupported spans on the first layer covering the logo."""
+    mesh = on_bed(compact.compact_path('lid-outline' if outline else 'lid'))
+    layer, below = (.6, .3) if outline else (1., .7)
     mesh.apply_translation([centre[0] - 170, centre[1] - 160, 0])
     solid = md.Manifold(
         md.Mesh64(np.ascontiguousarray(mesh.vertices), np.ascontiguousarray(mesh.faces, dtype=np.uint64))
     )
     longest = 0
-    for _, feature, u, v, x, y in extrusions(gcode, 1, 1):
+    for _, feature, u, v, x, y in extrusions(gcode, layer, layer):
         length = np.hypot(x - u, y - v)
         if feature != 'Bridge' or length < 1:
             continue
         if not np.all((mesh.bounds[0, :2] <= (x,y)) & ((x,y) <= mesh.bounds[1, :2])):
             continue  # Another object on the plate.
         # Project onto the preceding layer. Count only air between solid islands.
+        hits = solid.ray_cast([u, v, below], [x, y, below])
+        if not hits and solid.ray_cast([u, v, below], [u, v, -.1]):
+            continue  # Entire stroke is over solid plastic.
         start = 0
-        for hit in solid.ray_cast([u, v, 0.7], [x, y, 0.7]):
+        for hit in hits:
             if np.dot(hit.normal, [x - u, y - v, 0]) > 0:
                 start = hit.distance
             else:
@@ -295,7 +300,7 @@ def check_logo_paths(gcode, centre=(170, 160)):
         if start is not None:
             longest = max(longest, length * (1 - start))
     print(f'Longest projected bridge over the tree: {longest:.2f} mm')
-    assert 0 < longest < 30, longest
+    assert 0 < longest < (10 if outline else 30), longest
 
 
 def check_track_bridges(gcode, centres):
@@ -356,7 +361,7 @@ def verify_models(project, profiles, profile, models):
         _, filament, process = settings(profiles, profile)
         assert config['filament_settings_id'] == [filament['name']]
         assert config['print_settings_id'] == process['name']
-        if profile == 'compact-lid' or process['top_shell_layers'] == '90':
+        if profile in ('compact-lid', 'compact-lid-outline') or process['top_shell_layers'] == '90':
             assert config['bridge_angle'] == process['bridge_angle']
             assert config['bridge_speed'] == process['bridge_speed']
         for source, keys in [
@@ -413,8 +418,8 @@ def inspect_slice(work, name):
         check_track_bridges(work / 'plate_1.gcode', [(127.5, 123), (127.5, 197)])
     if name == 'compact-track-test':
         check_track_bridges(work / 'plate_1.gcode', [(170, 160)])
-    if name == 'compact-lid':
-        check_logo_paths(work / 'plate_1.gcode')
+    if name in ('compact-lid', 'compact-lid-outline'):
+        check_logo_paths(work / 'plate_1.gcode', outline=name == 'compact-lid-outline')
     return row
 
 
@@ -429,7 +434,7 @@ def plate_estimate(plate, name, expected):
 
 def profile_files(profiles):
     """Keep user presets small. All motion and start/end code comes from Bambu Studio."""
-    for example in ['compact-four', 'compact-shoe', 'compact-lid', 'logo-inlay']:
+    for example in ['compact-four', 'compact-shoe', 'compact-lid', 'compact-lid-outline', 'logo-inlay']:
         _, filament, process = settings(profiles, example)
         for item in [filament, process] if example == 'compact-four' else [process]:
             parent = preset(profiles / item['type'], item['inherits'])

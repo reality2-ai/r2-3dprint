@@ -2,7 +2,7 @@
 // Board centre = XY origin, +Y toward antenna, Z=0 on the flat print bed.
 use <../../router-heltec/src/router_heltec_case.scad>
 
-part = is_undef(fixture) ? "mounted" : "fixture"; // [b14-wifi-blank,b14-rj45-blank,b14-usb-blank,b14-usb-m8,b14-blanks,b14-m8,base,base-b14,base-four,p105-frame,p105-rail,track-test,port-test,antenna-test,gland-test,lid,lid-colour,lid-body,lid-tree,gasket,gasket-closed,radar-test,welded-plate,plate,bracket,beam-15,beam,beam-35,shoe,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,mounted-b14,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
+part = is_undef(fixture) ? "mounted" : "fixture"; // [b14-wifi-blank,b14-rj45-blank,b14-usb-blank,b14-usb-m8,b14-blanks,b14-m8,base,base-b14,base-four,p105-frame,p105-rail,track-test,port-test,antenna-test,gland-test,lid,lid-outline,lid-colour,lid-body,lid-tree,gasket,gasket-closed,radar-test,welded-plate,plate,bracket,beam-15,beam,beam-35,shoe,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,mounted-b14,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
 panel_tilt = 25; // [15,25,35]
 solar_turn = 0; // [0:Away,90:Towards antennas,-90:Towards service ports]
 show_inlay = true; // Assembly preview only. Print the router insert separately.
@@ -108,12 +108,22 @@ logo_depth = lid_logo_spec()[1];
 logo_turn = -90; // Rotate the roots from -Y to the bridge plate at -X.
 assert(logo_depth>0 && lid_t-logo_depth>=2.4);
 
-module lid(recess=logo_depth) {
+// A single-spool lid keeps the face flush on both sides of the groove.
+// Centre the 0.8 mm stroke on the original contours, including the roots.
+module lid_mark(outlined) {
+    if (outlined) difference() {
+        offset(r=0.4) lid_logo_profile();
+        offset(r=-0.4) lid_logo_profile();
+    }
+    else lid_logo_profile();
+}
+
+module lid(recess=logo_depth, outlined=false) {
     difference() {
         lid_blank();
         clamps() lid_pilot();
         translate([0,0,lid_t-recess]) rotate([0,0,logo_turn])
-            linear_extrude(recess+eps) lid_logo_profile();
+            linear_extrude(recess+eps) lid_mark(outlined);
     }
 }
 
@@ -167,7 +177,9 @@ else if (part=="base") base();
 else if (part=="base-b14") base(wifi=false,link=false);
 else if (part=="base-four") base(spares=true);
 else if (part=="lid-colour" || part=="lid-body" || part=="lid-tree") colour_lid(part);
-else if (part=="lid") translate([0,0,lid_t]) rotate([180,0,0]) lid();
+else if (part=="lid" || part=="lid-outline")
+    translate([0,0,lid_t]) rotate([180,0,0])
+        lid(part=="lid-outline" ? 0.4 : logo_depth, outlined=part=="lid-outline");
 else if (part=="gasket" || part=="gasket-closed") gasket(part=="gasket-closed");
 else if (part=="track-test") translate([60.5,0,0]) bolt_track();
 else if (part=="gland-test") gland_test();

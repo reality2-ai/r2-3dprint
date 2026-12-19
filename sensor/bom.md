@@ -21,7 +21,7 @@ Choose one base and one lid. Project names below are for H2S ASA. See the [STL c
 | --- | --- | ---: | --- |
 | B14 | base-b14 | 1 | USB-C and LoRa. Solar entry open, three solid pads. No blanks |
 | B16E2 | compact | 1 | One solar entry, three solid pads, USB-C, A2 sensor, LoRa and Wi-Fi |
-| Mariko | compact-lid or compact-lid-two-colour | 1 | Face down. The two-colour H2S project includes the flush tree |
+| Mariko | compact-lid-outline, compact-lid or compact-lid-two-colour | 1 | Face down. Choose the single-colour outline, insert recess or flush two-colour tree |
 | A2 | a2-slide-body | 1 | Integral mounting lugs, back down |
 | A2 | a2-slide-cap | 1 | Recessed seal face down |
 | A2 | a2-slide-key | 2 | One per PCB edge |
