@@ -18,6 +18,10 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 | [Home router](router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |
 | [Compact battery holders](battery-holder/) | Reinforced curved holders; single protected-cell versions with copper tape or recessed wired contacts; two-cell clip, open-ended, with copper-tape end bars on side arms, or as a keyed clip base plus separate taped contact frame for protected cells (two-cell in 41.5 mm, three-cell in 61.5 mm) | Short-cell version and 61.5 mm fit reference user-tested. The 69 mm protected-cell STLs include the CAD-checked keyed pair for fit trials. Wired contacts experimental. Open-ended version untested. |
 
+## Tools
+
+[6 mm to 4 mm hex bit adapter](bit-adapter/) · Push-fit samples and a slim extension for the MarikoNode lid screws. Includes an H2S project.
+
 ## Project Structure
 
 ```
