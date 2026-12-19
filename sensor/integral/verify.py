@@ -36,6 +36,37 @@ def seated(tree, lift=0):
     return move(rot(move(upright,lift-.8,0,0),.75,1),surface,0,z)
 
 
+def check_corners(case):
+    """Probe all four former screw axes, curved walls and gasket seats."""
+    for sx in (-1,1):
+        for sy in (-1,1):
+            # The straight cavity runs from the floor to the start of the flare.
+            x,y=46.5*sx,70.5*sy
+            b.clear(case,b.cylinder(4.6,2.5,53.3,x,y),'former lid column')
+            b.filled(case,b.box([2,2,2],[x,y,1.2]),'closed floor')
+            b.filled(case,b.box([1,1,50],[49.55*sx,73.55*sy,28]),'rounded wall')
+            # Follow the inner face on the diagonal where the wall is
+            # farthest from the seal. Limit the overhang to one layer per layer.
+            direction=np.array([sx,sy,0])/np.sqrt(2)
+            origin=np.array([25*sx,49*sy,0])
+            lines=tm.intersections.mesh_plane(case,[direction[0],-direction[1],0],origin)
+            z=lines[:,:,2]
+            radius=(lines-origin)@direction
+            inner=[]
+            for h in np.arange(52.7,65.7,.2):
+                hit=(z.min(axis=1)<h)&(z.max(axis=1)>=h)
+                t=(h-z[hit,0])/(z[hit,1]-z[hit,0])
+                distances=radius[hit,0]*(1-t)+radius[hit,1]*t
+                inner.append(min(distances[distances>0]))
+            assert max(-np.diff(inner))<.201, (sx,sy,'ledge below rim')
+            # The 25 mm radius seal turns about (25,49) in each quadrant.
+            r=25/np.sqrt(2)
+            b.filled(case,b.box([1,1,.9],[(25+r)*sx,(49+r)*sy,66.05]),'groove floor')
+    for x,y in r16.POSTS:
+        b.filled(case,b.cylinder(6.8,2.5,r16.SEAT-10.1,x,y),'PCB standoff')
+        b.clear(case,b.cylinder(2.6,r16.SEAT-9.9,r16.SEAT,x,y),'PCB pilot')
+
+
 def check_inlay():
     import manifold3d as md
     tree=load('front-inlay')
@@ -245,6 +276,8 @@ def gauge_fits(parts,angle):
 
 
 if __name__=='__main__':
+    for name in ('B14','B16'):
+        check_corners(load(name))
     check_inlay()
     for angle in [35,15,25]:
         for name in ['B16','B14']:

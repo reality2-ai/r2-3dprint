@@ -95,13 +95,17 @@ module seal_path(delta) {
     offset(r=seal_r+delta) square(2*seal_xy,center=true);
 }
 
-module seal_rim() {
+module seal_rim(inner_drop=0) {
     // Grow both sides of the flange from the wall. The inner opening
     // shrinks along the normal of the seal path, including at the bends.
     ledge = height-rim_depth;
     run = 13;  // large enough to start inside the wall even on the diagonals
     difference() {
         union() {
+            // Without corner posts the 45 degree inner ramp meets the wall
+            // just below the outside flare. Extend only the inner material.
+            if(inner_drop>0) translate([0,0,flare_z-inner_drop])
+                rounded(body-[wall,wall],corner-wall/2,inner_drop+eps);
             hull() {
                 inset = (height-flare_z)*draft + eps;
                 translate([0,0,flare_z]) rounded(body-[2*inset,2*inset],corner-inset,eps);
@@ -112,8 +116,8 @@ module seal_rim() {
         // Stop the cutter inside the existing wall. Otherwise the two
         // slopes meet outside the wall and form a detached ring in print.
         intersection() {
-            translate([0,0,flare_z-1])
-                rounded(body-[wall,wall],corner-wall/2,height-flare_z+2);
+            translate([0,0,flare_z-inner_drop-1])
+                rounded(body-[wall,wall],corner-wall/2,height-flare_z+inner_drop+2);
             hull() {
                 translate([0,0,ledge-run-eps]) linear_extrude(eps) seal_path(run-rim_inset);
                 translate([0,0,ledge]) linear_extrude(eps) seal_path(-rim_inset);

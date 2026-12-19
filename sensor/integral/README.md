@@ -10,6 +10,8 @@ Select **Highlight tabs** to locate the flexible parts. Orange marks the parts t
 
 This is a separate bench prototype for the P105 at **15°, 25° or 35° facing away from the bridge**. It uses four lid hooks, two on each long side, and ten solar catches. The four M3 × 10 PCB screws remain. The radar, gland and bulkhead fittings retain their own nuts. The steel mount, keeper, bridge clamps and separate vibration pod are outside the scope of this kit.
 
+The four tall corner columns from the original top-screw lid are gone. The four shorter PCB standoffs remain on their 75 × 97 mm centres. The inner slope under the seal starts 0.6 mm below the outer flare to avoid a ledge in the rounded corners. The gasket and lid dimensions are unchanged.
+
 The four hooks sit at X = ±61 mm, Y = ±61 mm. Projecting each station onto the nearest point of the tube gives roughly 114 mm along each long side and 112 mm around each end between hooks. A single central hook per side would leave about 227 mm between them. These distances describe spacing only. Check compression at the centre of each edge as well as near the hooks.
 
 Print a matched set. The [removable clips](../quick-release/README.md) and [screw-fastened version](../compact.md) remain available. This version trades replaceable clips and other panel headings for built-in tabs. A broken tab means replacing the part it belongs to.
@@ -28,7 +30,7 @@ Choose 15°, 25° or 35° in the viewer. The full sets and standalone GLBs use 2
 
 ## H2S print projects
 
-**First trial** · [Lid and panel rail samples](Integral-fit-H2S.3mf) · estimated 31.9 g ASA and 2 h 3 min
+**First trial** · [Lid and panel rail samples](Integral-fit-H2S.3mf) · estimated 31.7 g ASA and 2 h 2 min
 
 The four samples are cut from the actual mating parts. Remove brim material and check the gaps around both tongues before flexing. Seat the lid sample on the rim with a short piece of 4 mm OD, 2 mm ID silicone tubing. Squeeze the lid against the rim while unloading the catch. Pull the ridged edge outward and lift. On the second pair, lift the rail tongue away from the frame, slide the two together and release it into the pocket. Confirm the shoulder blocks sliding and that the tongue returns fully. Stop if the plastic cracks, whitens, binds or stays bent.
 
@@ -36,8 +38,8 @@ The four samples are cut from the actual mating parts. Remove brim material and 
 
 | Project | Holder | Estimated ASA | Print time |
 |---|---|---|---|
-| [B14](Integral-B14-H2S.3mf) | Two cells | 802.7 g | 42 h 18 min |
-| [B16](Integral-B16-H2S.3mf) | Three cells | 807.9 g | 42 h 41 min |
+| [B14](Integral-B14-H2S.3mf) | Two cells | 794.2 g | 41 h 39 min |
+| [B16](Integral-B16-H2S.3mf) | Three cells | 799.5 g | 42 h 02 min |
 
 The [optional B16 vibration pod](../print/h2s/plates/B16-A2-pod.3mf) is a separate print.
 
@@ -105,6 +107,8 @@ With the viewer's battery pads and Ø18.5 × 69 mm cell envelopes, the flat lid 
 ## Verification and limits
 
 The CAD tests check closed meshes, board outlines and post alignment, the closed seal, seated hardware clearances, rigid stops and sampled slide paths with the projecting teeth retracted. A separate estimate rotates and translates each type of tooth using a uniform cantilever end-slope approximation. This tests for pocket binding. It cannot establish force, fatigue life, sealing pressure or wind resistance. The viewer omits internal wiring and uses illustrative component bodies.
+
+Removing the corner columns freed 14.58 cm³ inside each case. The [shell simulation](../scripts/strength.py) compared these STLs with commit `530106b` using the same 2 mm mesh spacing, 1,500 MPa isotropic modulus and idealised stud contact. Under 20 N downward plus 20 N outward applied at an equivalent 150 mm height, peak displacement increased from 0.2705 to 0.2874 mm on B14 and from 0.2773 to 0.2944 mm on B16. This coarse comparison omits print direction, clip preload and joint movement. Check the printed rim for flex and even gasket compression.
 
 Test repeated assembly, retention after heating, vibration and uplift. Leak-test an empty case including the gasket joint. Keep this version off the bridge until the whole system has passed physical testing. No structural or ingress rating is claimed.
 

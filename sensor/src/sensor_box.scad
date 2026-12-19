@@ -70,7 +70,7 @@ module corner_columns() {
     four(post_xy) cylinder(r1=4.8+height*draft,r2=4.8,h=height);
 }
 
-module base(wifi=true,spares=false,link=true) {
+module base(wifi=true,spares=false,link=true,columns=true) {
     ports = wifi ? [lora_x,wifi_x] : [lora_x];
     difference() {
         union() {
@@ -80,12 +80,12 @@ module base(wifi=true,spares=false,link=true) {
                 // after hollowing would break through the bed bevel.
                 difference() {
                     drawn_wall(cavity,corner-wall,floor_t);
-                    corner_columns();
+                    if(columns) corner_columns();
                 }
             }
             factory_land();
             side_tracks();
-            seal_rim();
+            seal_rim(inner_drop=columns ? 0 : .6);
             slide_sockets();
             wall_ports(ports,spares=spares,link=link);
             four(seat_xy) translate([0,0,floor_t-eps])

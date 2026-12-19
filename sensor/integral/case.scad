@@ -2,6 +2,8 @@
 fixture=true;
 include <../src/sensor_box.scad>
 model="B16";
+// The four lid clips need neither screw holes nor the old corner bosses.
+// Keep the separate PCB standoffs and the continuous sloping seal rim.
 module clamps() {}
 module skirt_drains(){
     for(xy=[[rim_size.x/2+1.5,43],[24,rim_size.y/2+1.5]])
@@ -19,7 +21,7 @@ module stations(){
 }
 module shell_blank(b14){
     difference(){
-        base(wifi=!b14,link=!b14);
+        base(wifi=!b14,link=!b14,columns=false);
         stations() block(-1.85,3,-5.2,5.2,58,63.2);
     }
 }
