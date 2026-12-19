@@ -1,7 +1,7 @@
 """Bundle both fitted models and a local viewer using the existing preview dependencies."""
 from pathlib import Path
 import base64, os, subprocess, tempfile, json
-from verify import HOME, SCRIPTS, b, c, p105, r16, build, move, rot, tm, np
+from verify import HOME, SCRIPTS, b, c, p105, r16, build, move, rot, seated, tm, np
 import pod
 
 
@@ -13,6 +13,9 @@ def model(name):
         m.visual=tm.visual.TextureVisuals(material=tm.visual.material.PBRMaterial(
             name=colour,baseColorFactor=list(bytes.fromhex(colour))+[255],roughnessFactor=.63,metallicFactor=0.))
         scene.add_geometry(m,geom_name=label,node_name=label)
+    def mesh(name):
+        return tm.load_mesh(HOME/'stl'/(name+'.stl'))
+    add('FrontTree',seated(mesh('front-inlay')),'f2efe6')
     for key,m in fixed.items():
         col={'Case':'216664','Lid':'f2efe6','PCB':'225c80','Frame':'488a89','Carrier':'426970'}
         add(key,m,col.get(key,'b6c5cb' if key.startswith('BoardScrew') else '254752'))
@@ -70,6 +73,8 @@ def model(name):
         # carries both alternative pairs and the matching panel transforms.
         variants={angle:build(name,angle) for angle in (15,35)}
         scene=tm.Scene()
+        for stem,label,colour in [('lid-body','LidBody','f2efe6'),('lid-tree','LidTree','107853')]:
+            add(label,move(rot(mesh(stem),180,0),0,0,73),colour)
         for angle,parts in variants.items():
             for label,part in parts.items():
                 if label.startswith(('Riser','Rail','Frame')):

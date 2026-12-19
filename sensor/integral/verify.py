@@ -28,6 +28,40 @@ def move(m,*xyz):
     return m.copy().apply_translation(xyz)
 
 
+def seated(tree, lift=0):
+    """Rotate the bed face onto the 0.75 degree drafted front."""
+    z=27.4
+    surface=54+(z-69.8)*np.tan(np.radians(.75))
+    upright=rot(rot(tree,90,0),90)
+    return move(rot(move(upright,lift-.8,0,0),.75,1),surface,0,z)
+
+
+def check_inlay():
+    import manifold3d as md
+    tree=load('front-inlay')
+    np.testing.assert_allclose(tree.extents,[41.68,45.744,1.2],atol=.003)
+    # A 1 mm diameter tool must be able to follow a continuous path
+    # through the necks and scrolls, away from the six contact pads.
+    solid=md.Manifold(md.Mesh64(np.ascontiguousarray(tree.vertices),
+                                np.ascontiguousarray(tree.faces,dtype=np.uint64)))
+    face=solid.slice(1.)
+    assert face.num_contour()==2 and len(face.offset(-.5).decompose())==1
+    for name in ['B14','B16']:
+        case=load(name)
+        for lift,reach in [(.003,20.74),(.26,20.84)]:
+            # Avoid coplanar contact with the floor. At partial withdrawal
+            # both leaf lugs encounter the lip. Seated, only the pads grip.
+            hit=tm.boolean.intersection([case,seated(tree,lift)])
+            assert hit.is_volume and hit.body_count==6
+            np.testing.assert_allclose(hit.bounds[:,1],[-reach,reach],atol=.005)
+            points=hit.vertices[:,1:]
+            centres=np.array([[0,4.55],[0,50.2],[12.8,9.4],[-12.8,9.4],
+                              [20.7,28.94],[-20.7,28.94]])
+            distances=np.linalg.norm(points[:,None]-centres,axis=2)
+            assert distances.min(axis=1).max()<.9 and distances.min(axis=0).max()<.5
+    print('Front tree passes 1 mm neck check and six contact checks on both cases')
+
+
 def board(name):
     if name=='B14':
         data=json.loads((SCRIPTS/'preview/b14.json').read_text())
@@ -211,6 +245,7 @@ def gauge_fits(parts,angle):
 
 
 if __name__=='__main__':
+    check_inlay()
     for angle in [35,15,25]:
         for name in ['B16','B14']:
             parts=check(name,angle)

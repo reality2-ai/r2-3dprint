@@ -2,6 +2,8 @@
 
 [Open the offline viewer](Integral-tabs.html) · [B14 model](Integral-B14.glb) · [B16 model](Integral-B16.glb) · [Individual STLs](stl/)
 
+Choose **Front logo** for a close-up. Switch **Clip-in tree** and **Two-colour lid** independently. The viewer opens with the contrasting front and the single-colour outline lid. [Choose the matching H2S plate](#front-and-lid-logos).
+
 Select **Highlight tabs** to locate the flexible parts. Orange marks the parts that move. Each tab prints in one piece with its parent, in one colour. Choose **Lid section**, **End shoe**, **Riser** or **Panel rail** to inspect the joints. The detail views use the same geometry for both boards.
 
 ![Section through a riser and its two sliding tracks](riser-section.png)
@@ -34,20 +36,45 @@ The four samples are cut from the actual mating parts. Remove brim material and 
 
 | Project | Holder | Estimated ASA | Print time |
 |---|---|---|---|
-| [B14](Integral-B14-H2S.3mf) | Two cells | 803.3 g | 42 h 09 min |
-| [B16](Integral-B16-H2S.3mf) | Three cells | 808.5 g | 42 h 32 min |
+| [B14](Integral-B14-H2S.3mf) | Two cells | 802.7 g | 42 h 18 min |
+| [B16](Integral-B16-H2S.3mf) | Three cells | 807.9 g | 42 h 41 min |
 
 The [optional B16 vibration pod](../print/h2s/plates/B16-A2-pod.3mf) is a separate print.
 
 | Plate | Print once |
 |---|---|
-| 1 | 1 base, 1 outline-logo lid face down, 2 identical end shoes |
+| 1 | 1 base with a blind front recess, 1 outline-logo lid face down, 2 identical end shoes |
 | 2 | 1 carrier and 2 identical 25° risers on their broad faces |
 | 3 | 1 upper frame, 2 identical edge rails, battery base and top, 2 tube joiners including one spare |
 
 There are no left and right files. Turn the second [shoe](stl/shoe.stl) and second [rail](stl/rail.stl) 180° in their mounting planes. Stand the two [risers](stl/beam.stl) with their high ends towards the bridge. They are angled differently on the print bed to fit within the brim limits. The lower carrier and upper frame have different jobs and cannot be swapped.
 
-Use the supplied orientations so the long flexures bend in the layer plane. The projects use a single ASA spool, 25% gyroid and supports disabled. Review the slice before printing, especially the tongue clearances, short pocket roofs and contact with the brim. The 3MF files are editable projects.
+Use the supplied orientations so the long flexures bend in the layer plane. The complete projects use a single ASA spool, 25% gyroid and supports disabled. Review the slice before printing, especially the tongue clearances, short pocket roofs and contact with the brim. The 3MF files are editable projects.
+
+## Front and lid logos
+
+Print the case in one colour. Both B14 and B16 take the same **separate clip-in tree**. The tree is optional and the recess is closed behind it. Use the new case and tree together. The router insert is larger.
+
+![The clip-in tree on the outward face of the B16 case](front-logo.png)
+
+### Test the fit first
+
+Open [Integral-front-inlay-H2S.3mf](Integral-front-inlay-H2S.3mf) as a project in Bambu Studio. Each plate uses one spool, with no supports or colour changes. The estimates include printer preparation.
+
+| Plate | Part | ASA | Time |
+|---|---|---|---|
+| 1 | [Tree](stl/front-inlay.stl) in the contrasting colour | 0.9 g | 24 min |
+| 2 | [Optional front-wall sample](stl/front-wall-test.stl) in the case colour | 8.1 g | 1 h 20 min |
+
+1. Print the tree flat as supplied, seating face down, at 0.20 mm including the first layer. Let the plate cool. Flex the plate to release the tree and support the branches as you lift it.
+2. Try the sample dry before printing the full box. Align the roots at the bottom. Press the broad root and round leaf ends into the pocket, then gently seat both outer leaves. Check that the face sits evenly and stays put on its own. Stop if a branch bends sharply or whitens.
+3. Use a fresh insert for the final case if the sample grips tightly. For extra security, put a tiny dot of superglue behind the broad root before final seating. Keep glue off the catches. The intended retention is mechanical and still needs a physical test.
+
+The 41.4 mm wide recess follows the wall draft. The insert is 1.2 mm thick, with 0.8 mm seated and 0.4 mm visible above the wall. The smaller tree has 0.4 mm wider strokes than a direct scale of the router artwork. Most edges have 0.05 mm clearance per side. Six short pads have 0.04 mm nominal interference. Two small lugs on the outer leaves sit behind lips in the pocket. The first layer starts clear of the pads. These features are sensitive to extrusion width and material shrinkage.
+
+### Choose a lid
+
+The complete projects include the **single-colour outline lid**. To print a two-colour lid with the same single-colour case, replace plate 1 with the [B14](colour/Integral-B14-lid-H2S.3mf) or [B16](colour/Integral-B16-lid-H2S.3mf) lid project. Print plates 2 and 3 from the matching complete project. Both lid options print face down. Only the contrasting lid logo uses a filament change, on the first layer. For a spare, use the [two-colour lid alone](colour/Integral-lid-H2S.3mf).
 
 ## Bench assembly
 
@@ -92,6 +119,10 @@ python3 preview.py
 python3 trial.py
 python3 plates.py
 python3 risers.py
+python3 inlay.py
+python3 colours.py lid
+python3 colours.py B14
+python3 colours.py B16
 ```
 
-The lid is generated in two passes. OpenSCAD produces the hooked lid blank and outline cutter. The mesh subtraction in engrave.py keeps the detailed logo out of the earlier solid operations.
+The lid is generated in two passes. OpenSCAD produces the hooked lid blank and outline cutter. The mesh subtraction in engrave.py keeps the detailed logo out of the earlier solid operations. The branding.py script cuts the recess and catch reliefs in each case and splits the two-colour lid into registered volumes. The inlay.py script crops the wall sample from the B16 mesh and builds the two single-spool trial plates.
