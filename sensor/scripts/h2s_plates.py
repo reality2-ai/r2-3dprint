@@ -18,7 +18,12 @@ import h2s
 
 OUT = h2s.OUT / 'plates'
 BASE, LID = (90, 160), (250, 160)
-CASES = {'01-B14': 'base-b14', '01-B16': 'base', '01-B16-four': 'base-four'}
+CASES = {
+    f'01-{board}{suffix}': (base, 'lid' + suffix)
+    for suffix in ('', '-outline')
+    for board, base in [('B14', 'base-b14'), ('B16', 'base')]
+}
+CASES['01-B16-four'] = ('base-four', 'lid')
 
 
 def battery_parts(cells, x, y):
@@ -30,8 +35,8 @@ def battery_parts(cells, x, y):
 
 # Source under sensor/stl, bed centre X/Y in mm, rotation about Z in degrees.
 PLATES = {
-    name: [('case/' + stem, *BASE, 0), ('case/lid', *LID, 0)]
-    for name, stem in CASES.items()
+    name: [('case/' + stem, *BASE, 0), ('case/' + lid, *LID, 0)]
+    for name, (stem, lid) in CASES.items()
 }
 for angle in (25, 15, 35):
     beam = 'solar/beam' if angle == 25 else f'solar/beam-{angle}'
@@ -74,7 +79,8 @@ for board, cells in [('B14', 2), ('B16', 3)]:
             ('a2-pod/a2-slide-key', 23, 221, 0), ('a2-pod/a2-slide-key', 47, 221, 0),
         ]
 KITS = {
-    f'MarikoNode-{board}-H2S': [f'01-{board}', '02-Mount-25', f'03-{board}-frame-and-holder']
+    f'MarikoNode-{board}-H2S{suffix}': [f'01-{board}{suffix}', '02-Mount-25', f'03-{board}-frame-and-holder']
+    for suffix in ('', '-outline')
     for board in ('B14', 'B16')
 }
 
@@ -126,7 +132,7 @@ def prepare(project, plates):
                 obj = objects[oid]
                 assert obj.find("metadata[@key='name']").get('value') == file.name
                 if name in CASES and j == 0:
-                    # Keep the lid's 154° bridge direction off the two bolt stops.
+                    # Keep the lid's bridge direction off the two bolt stops.
                     obj.insert(2, ET.Element('metadata', key='bridge_angle', value='0'))
                     obj.insert(2, ET.Element('metadata', key='top_shell_layers', value='90'))
                 if name not in CASES and len(plates) > 1:
@@ -176,7 +182,8 @@ def build(folder, name, profiles, check_only):
     plates = {key: layout(key) for key in KITS.get(name, [name])}
     models = [pair for plate in plates.values() for pair in plate]
     assert len({file for file, _ in models}) == len(models)
-    profile = 'compact-lid' if name in CASES or name in KITS else 'compact-shoe'
+    first = next(iter(plates))
+    profile = 'compact-' + CASES[first][1] if first in CASES else 'compact-shoe'
     if name == 'Track-and-ports':
         profile = 'compact-track-test'
     project = work / (name + '.3mf')
@@ -199,7 +206,7 @@ def build(folder, name, profiles, check_only):
         row = h2s.plate_estimate(plate, key, [file.name for file, _ in group])
         if key in CASES:
             h2s.check_stop_paths(work / 'plate_1.gcode', BASE)
-            h2s.check_logo_paths(work / 'plate_1.gcode', LID)
+            h2s.check_logo_paths(work / 'plate_1.gcode', LID, outline=profile == 'compact-lid-outline')
         if any(stem == 'case/gasket-joiner' for stem, *_ in PLATES[key]):
             check_joiners(work / f'plate_{i}.gcode', key)
         if key == 'Track-and-ports':

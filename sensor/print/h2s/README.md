@@ -10,15 +10,14 @@
 
 ## Single-colour outline lid
 
-Open [compact-lid-outline.3mf](compact-lid-outline.3mf) as a project for B14 or B16.
+For all three plates with the outline lid on plate 01, open [B14 outline](plates/MarikoNode-B14-H2S-outline.3mf) or [B16 outline](plates/MarikoNode-B16-H2S-outline.3mf). Only the lid differs from the original projects.
+
+For just the lid, open [compact-lid-outline.3mf](compact-lid-outline.3mf) as a project for B14 or B16.
 The [STL](../../stl/case/lid-outline.stl) also sits logo down. The 0.8 mm wide
 groove traces both contours of the Mariko tree. It is 0.4 mm deep, leaving
 2.8 mm of plastic behind it. Use one spool, a 0.4 mm nozzle and 0.20 mm layers.
 Leave supports off. The H2S estimate is 68.4 g and 3 h 51 min.
 See the [single-colour render](../../images/lid-outline.png).
-
-The grouped projects still contain the original recessed
-lid, so skip that part when printing this version.
 
 ## Two-colour lid in one print
 

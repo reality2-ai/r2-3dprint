@@ -1,6 +1,8 @@
 # MarikoNode 73 mm · H2S print sets
 
-Open **one** Bambu Studio project for your board. Each has three plates and includes all repeated parts. Print each plate once.
+For the **single-colour outline logo**, open [B14 outline](MarikoNode-B14-H2S-outline.3mf) or [B16 outline](MarikoNode-B16-H2S-outline.3mf) as a project in Bambu Studio. The tree is traced by a shallow groove on the underside of the print. No insert or filament change is needed.
+
+Each project contains all three plates. Print each plate once. The original projects below have a deeper logo recess on plate 01. All other parts and positions are identical.
 
 | Project | 01 · Case and recessed lid | 02 · 25° solar mount | 03 · P105 frame and rails |
 | --- | --- | --- | --- |
@@ -25,14 +27,14 @@ Use **Open as project** to retain the H2S 0.4 mm printer, PolyLite ASA, textured
 
 See [slicer estimates](estimates.csv), [H2S setup and fit checks](../README.md) and the [hardware list](../../../bom.md). Allow extra filament for calibration and purging. Supply the bracket, silicone tube, hardware, copper and cells separately.
 
-Before a full case, try [Track and ports](Track-and-ports.3mf) with the same ASA settings. It prints the common M10 slot, an antenna seat and the USB-C and RJ45 openings in about 2 h 27 min using 37 g. Check for sag after cooling. The base bridges across the bolt stops at 30 mm/s. The 154° bridge direction applies only to the lid.
+Before a full case, try [Track and ports](Track-and-ports.3mf) with the same ASA settings. It prints the common M10 slot, an antenna seat and the USB-C and RJ45 openings in about 2 h 27 min using 37 g. Check for sag after cooling. The base bridges across the bolt stops at 30 mm/s. Only the lid uses a fixed bridge direction, 17° for the outline and 154° for the deep recess.
 
 ## Alternatives and reprints
 
 - For another tilt, replace plate 02 with [15°](02-Mount-15.3mf) or [35°](02-Mount-35.3mf). [25°](02-Mount-25.3mf) is the standard plate.
 - If only the two case attachments are missing, print [Shoes only](Shoes-only.3mf).
 - For a single case plate, use [B14](01-B14.3mf), [B16](01-B16.3mf) or [B16 with four open cable entries](01-B16-four.3mf). Seal all open entries.
-- For the [single-colour outline lid](../compact-lid-outline.3mf), omit the recessed lid on plate 01. The outline project prints the lid by itself.
+- To reprint plate 01 with the outline logo, use [B14 outline](01-B14-outline.3mf) or [B16 outline](01-B16-outline.3mf). If the base is already printed, use the [outline lid alone](../compact-lid-outline.3mf).
 - For a flush two-colour logo, skip plate 01. Print the [B14](../r16/base-b14.3mf) or [B16](../r16/compact.3mf) base alone and the [two-colour lid](../r16/compact-lid-two-colour.3mf).
 - For just plate 03, choose [B14](03-B14-frame-and-holder.3mf) or [B16](03-B16-frame-and-holder.3mf).
 - For just the holder and flat joiners, use [B14 two-cell](B14-two-cell-holder.3mf) or [B16 three-cell](B16-three-cell-holder.3mf). The three-cell holder fouls J6 on B14.
