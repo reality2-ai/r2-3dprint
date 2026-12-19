@@ -1,7 +1,7 @@
 // Push-in hex adapter, dimensions in mm across flats (AF).
 // Print on the drive end, with the bit socket facing up.
 part = "slim"; // [slim,compact,fit-test]
-drive_af = 6;
+drive_af = 6.35; // nominal 1/4 inch
 bit_af = 4;
 drive_length = 18;
 socket_depth = 13;

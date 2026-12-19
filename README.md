@@ -20,7 +20,7 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 
 ## Tools
 
-[6 mm to 4 mm hex bit adapter](bit-adapter/) · Push-fit samples and a slim extension for the MarikoNode lid screws. Includes an H2S project.
+[¼-inch to 4 mm hex bit adapter](bit-adapter/) · Push-fit samples and a slim extension for the MarikoNode lid screws. Includes an H2S project.
 
 ## Project Structure
 

@@ -6,6 +6,8 @@ import numpy as np
 import trimesh as tm
 
 HERE = Path(__file__).resolve().parent
+DRIVE_AF = 6.35  # nominal 1/4 inch socket
+FLAT_RADIUS = (DRIVE_AF - 0.10) / 2
 # See sensor/src/seal.scad. Z 60.8 seat, 3 mm cap, 1.5 mm socket.
 TIP = 60.8 - 3 + 1.5
 SCREWS = [(57,0),(-57,0),(0,81.5),(0,-81.5)] + [
@@ -39,13 +41,13 @@ def section_radii(part, z, inside):
 def check(name, height, shaft, depth):
     m = solid(HERE / (name+'.stl'))
     np.testing.assert_allclose(m.bounding_box(),[-5.8,-5.8,0,5.8,5.8,height],atol=.002)
-    np.testing.assert_allclose(section_radii(m,1,False),2.95,atol=.002)
-    np.testing.assert_allclose(section_radii(m,4,False),[3.04,2.95]*3,atol=.006)
+    np.testing.assert_allclose(section_radii(m,1,False),FLAT_RADIUS,atol=.002)
+    np.testing.assert_allclose(section_radii(m,4,False),[FLAT_RADIUS+.09,FLAT_RADIUS]*3,atol=.006)
     np.testing.assert_allclose(section_radii(m,height-3,True),[1.96,2.1]*3,atol=.006)
     np.testing.assert_allclose(section_radii(m,height-.8,True),2.1,atol=.002)
     # Only the friction lands should touch the male and female gauges.
     drive = m ^ md.Manifold.cylinder(shaft-.01, 8)
-    for hit,lo,hi in ((drive-hexagon(6,-1,shaft), 1.8,7.2),
+    for hit,lo,hi in ((drive-hexagon(DRIVE_AF,-1,shaft), 1.8,7.2),
                       (m^hexagon(4,height-depth+.01,height+1), height-5.4,height-1.2)):
         assert len(hit.decompose()) == 3
         assert hit.bounding_box()[2] > lo and hit.bounding_box()[5] < hi
