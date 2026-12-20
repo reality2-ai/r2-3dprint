@@ -17,6 +17,7 @@ sun.position.set(3,5,1)
 const bounce=new T.DirectionalLight(0xcbe9ff,.86)
 bounce.position.set(-2,1,-4)
 scene.add(sun,bounce,new T.HemisphereLight(0xfffcf4,0xbac8c4,1.45))
+const keyed=!!models.keeper
 const descriptions={
   holder:'The top is raised to show the two catches and the copper exits at both sides of each end bar. The 2 mm bars grow outwards to keep the cell spacing.',
   empty:'The four short posts carry the PCB. The rounded corners are open and the inner wall slopes up to the gasket groove.',
@@ -31,6 +32,32 @@ const descriptions={
   riser:'Cut through the riser and its tracks. Lift the right tab to free the foot. Press the left tab down to free the upper frame.',
   rail:'Cut through one edge rail. Pull the middle of the spring outwards to clear the frame socket.'
 }
+if(keyed){
+  root.querySelector('header small').textContent='MARIKONODE 73  /  KEYED PROTOTYPE'
+  root.querySelector('h1').textContent='Clip-on lid and keyed solar mount'
+  root.querySelector('[data-mode=case]').textContent='Lid clips'
+  root.querySelector('[data-mode=shoe]').textContent='Side piece'
+  root.querySelector('#tint').parentElement.lastChild.textContent=' Highlight catches'
+  for(const [mode,text,after] of [['foot','Foot','shoe'],['key','Key','foot'],['keeper','Keeper','riser']]){
+    const button=document.createElement('button')
+    button.dataset.mode=mode
+    button.textContent=text
+    root.querySelector('[data-mode='+after+']').after(button)
+  }
+  Object.assign(descriptions,{
+    case:'Eight removable ribbed clips hold the lid over the gasket. Fit three along each long side and one on each end.',
+    joint:'The short toe seats in the outer wall. Squeeze the lid down and press the upper jaw over the bevel. The red tube stays inside the clip.',
+    all:'Eight clips secure the lid. Four keys lock the solar carrier and two keepers secure the upper frame. Select a joint for a closer look.',
+    solar:'Slide both side pieces into the case, fit the carrier and press in four keys. Fit the risers and secure the empty frame with two keepers before adding the panel.',
+    explode:'The eight lid clips release separately. Four keys lift out of the carrier and two keepers slide off the high end of the upper frame.',
+    shoe:'The two flared feet slide sideways under the case shoulders. Pull both lower tabs clear to release the side piece once the carrier is off.',
+    foot:'The case captures the foot above and below to prevent tipping. Turn the opposite side piece 180°.',
+    key:'Each split key passes through the guide, carrier and shelf. Its shoulders open underneath. Fit two at each end before installing the risers.',
+    riser:'Remove the panel and keeper first. Press the high tab down to release the upper frame. Lift the low tab to release the riser foot.',
+    keeper:'Slide the keeper onto the high edge of the empty frame. Its short jaw blocks the riser tab. Remove the panel and lift the tip of the long arm to release it.',
+    rail:'Pull both 3.4 mm springs outwards to clear the square catches. Slide the rails and panel together towards the low end.'
+  })
+}
 // Mask the flexures on their parent meshes in un-exploded CAD coordinates.
 // A highlight never creates another part or a separate printable body.
 const tint={value:true}
@@ -40,14 +67,18 @@ function highlight(m,group){
   const degrees=Number(m.name.match(/^A(15|35)/)?.[1]||group.match(/^riser(15|35)/)?.[1]||25)
   const angle=degrees*Math.PI/180
   const mask=
+    keyed && /^(Clip|Key|Keeper)/.test(k)?'true':
+    keyed && /^(Lid|Cap)/.test(k)?null:
+    keyed && /^(End|Shoe)/.test(k)?'abs(p.y)>85.0 && p.z<76.1 && (p.x*sign(p.y)<-43.3 || (p.x*sign(p.y)>24.0 && p.x*sign(p.y)<32.7))':
+    group==='keeper'?null:
     k==='Batterybase'?(group==='B14'?
       'abs(p.y+26.7)<3.05 && abs(p.x+6.7)>17.5 && p.z>47.48 && p.z<51.2':
       'abs(p.y+17.2)<3.05 && abs(p.x)>27.5 && p.z>46.28 && p.z<50.0'):
     /^(Lid|LidBody|Cap)$/.test(k)?'abs(p.x)>64.0 || abs(p.y)>88.6 || p.z < 63.4 || (p.z < 66.0 && (abs(p.x)>61.1 || abs(p.y)>85.6) && max(abs(p.x)-61.0,abs(p.y)-85.5)>p.z-63.0)':
     /^(End|Shoe)/.test(k)?'((abs(p.y)>86.3 && p.z>83.72 && p.z<88.28 && abs(p.x)<40.0) || (p.z<76.1 && ((p.x*sign(p.y)<-43.3) || (p.x*sign(p.y)>24.0 && p.x*sign(p.y)<32.7))))':
     /^(Riser|Support)/.test(k)?'(p.x>53.0 || u.x< -44.0)':
-    k==='Rail'?'p.x>2.0 && p.x<82.0 && p.y>85.4 && p.z>9.5 && p.z<13.6':
-    /^Rail[01]$/.test(k)?'abs(u.y)>85.4 && u.z>9.5 && u.z<13.6 && (u.y>0.0 ? u.x>2.0 && u.x<82.0 : u.x > -46.0 && u.x<34.0)':null
+    k==='Rail'?'p.x>2.0 && p.x<82.0 && p.y>85.2 && p.z>9.5 && p.z<13.6':
+    /^Rail[01]$/.test(k)?'abs(u.y)>85.2 && u.z>9.5 && u.z<13.6 && (u.y>0.0 ? u.x>2.0 && u.x<82.0 : u.x > -46.0 && u.x<34.0)':null
   if(!mask)return
   const mat=m.material=m.material.clone()
   mat.customProgramCacheKey=()=>mask+degrees
@@ -82,19 +113,25 @@ function view(keepCamera=false){
   model.traverse(m=>{
     if(!m.isMesh)return
     const variant=m.name.match(/^A(15|35)/)?.[1]||'25'
-    const k=m.name.replace(/^A(15|35)/,''), solar=/^(PV|Shoe|Riser|Frame|Rail|Carrier)/.test(k)
+    const k=m.name.replace(/^A(15|35)/,''), solar=/^(PV|Shoe|Riser|Frame|Rail|Carrier|Key|Keeper)/.test(k)
     m.visible=mode==='solar'?solar:mode==='case'||mode==='front'||mode==='inside'?!solar:true
-    if(model===assembled[board] && /^(Riser|Frame|Rail|PV)/.test(k) && variant!==angle)m.visible=false
+    if(model===assembled[board] && /^(Riser|Frame|Rail|PV|Keeper)/.test(k) && variant!==angle)m.visible=false
     if(mode==='holder')m.visible=k==='Batterybase'||k==='Batteryframe'
     if(mode==='empty')m.visible=k==='Case'||k==='FrontTree'
     if(k==='FrontTree')m.visible &&= frontColour.checked
     if(k.startsWith('Lid'))m.visible &&= (k!=='Lid')===lidColour.checked
-    if(mode==='inside'&&/^(Lid)/.test(k))m.visible=false
+    if(mode==='inside'&&/^(Lid|Clip)/.test(k))m.visible=false
     if(mode==='explode'&&k==='PVCable')m.visible=false
     m.position.set(0,mode==='holder'&&k==='Batteryframe'?.024:0,0)
     if(mode==='explode'){
       const sign=k.endsWith('0')?1:-1
       if(k.startsWith('Lid'))m.position.y=.076
+      else if(k.startsWith('Clip')){
+        const end=k.endsWith('3'),side=k[4]==='0'?1:-1
+        m.position.set(end?0:side*.041,.076,end?-side*.04:0)
+      }
+      else if(k.startsWith('Key'))m.position.set(0,.17,k[3]==='0'?-.036:.036)
+      else if(k.startsWith('Keeper'))m.position.set(-.048,.245,-sign*.016)
       else if(k==='FrontTree')m.position.x=.062
       else if(k==='Seal')m.position.y=.025
       else if(k.startsWith('Shoe'))m.position.set(0,.109,-sign*.035)
@@ -108,7 +145,7 @@ function view(keepCamera=false){
   })
   if(keepCamera){draw();return}
   const centre=bounds.getCenter(new T.Vector3())
-  const direction=mode==='holder'?[1,.45,.54]:mode==='empty'?[.18,1,.035]:mode==='front'?[1,.06,.02]:mode==='shoe'?[-.28,.38,-1]:mode==='riser'?[.03,.05,1]:mode==='rail'?[.07,1,-.35]:mode==='joint'?[.22,.15,1]:mode==='inside'?[.28,1,.2]:mode==='solar'?[.7,-.75,1]:mode==='case'?[1,.43,.54]:[1,.52,.92]
+  const direction=mode==='foot'?[1,.06,-.08]:mode==='key'?[.12,.06,-1]:mode==='keeper'?[-.12,.08,1]:mode==='holder'?[1,.45,.54]:mode==='empty'?[.18,1,.035]:mode==='front'?[1,.06,.02]:mode==='shoe'?[-.28,.38,-1]:mode==='riser'?[.03,.05,1]:mode==='rail'?[.07,1,-.35]:mode==='joint'?[.22,.15,1]:mode==='inside'?[.28,1,.2]:mode==='solar'?[.7,-.75,1]:mode==='case'?[1,.43,.54]:[1,.52,.92]
   // Fit the visible vertices in camera space with a small margin on each side.
   const back=new T.Vector3(...direction).normalize()
   const right=new T.Vector3().crossVectors(camera.up,back).normalize()
@@ -158,6 +195,14 @@ return Promise.all(Object.entries(models).map(async ([key,buffer])=>{
   const materials=new Set()
   assembled[key].traverse(m=>{
     if(!m.isMesh)return
+    // The R7 cells sit flush with the laminate. Resolve coincident faces
+    // in the depth buffer without moving the CAD surface.
+    if(m.name.endsWith('PVCells')){
+      m.material=m.material.clone()
+      m.material.polygonOffset=true
+      m.material.polygonOffsetFactor=-1
+      m.material.polygonOffsetUnits=-1
+    }
     highlight(m,key)
     if(materials.has(m.material))return
     materials.add(m.material)

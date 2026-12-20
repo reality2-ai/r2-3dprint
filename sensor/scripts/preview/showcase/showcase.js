@@ -27,7 +27,7 @@ const frames={
   exploded:[[0,300,0],[.57,.32,1],906,1070],
 };
 function initial(){
-  const id=location.hash.slice(1).toLowerCase().replace(/-screwless$/,'');
+  const id=location.hash.slice(1).toLowerCase().replace(/-screw(less|ed)$/,'');
   // Older bridge links all open on the fitted B16.
   if(['','bridge','installation','span','dog','ute','plate'].includes(id))return 'installation';
   return id==='features'||id==='overview'?'radar':Object.hasOwn(views,id)?id:'assembly';
@@ -44,7 +44,7 @@ async function init(){
   const load=async data=>(await new GLTFLoader().parseAsync(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer,'')).scene;
   const model=await load(assets.model);
   addScrewless(model,await load(assets.screwless));
-  let mount='screwed';
+  let mount='screwless';
   const parts=[];
   model.traverse(p=>{if(p.isMesh){finish(p);parts.push(p)}});
   model.scale.setScalar(1000);
@@ -126,9 +126,9 @@ async function init(){
     if(bridge)return;
     const [eyebrow,title,original]=views[view];
     const desc=mount==='screwless'&&view==='assembly'
-      ?'Six tabs secure the lid. The solar mount slides into place and locks with built-in clips. The green tree snaps into the front of the case.'
+      ?'Eight ribbed clips secure the lid. Four keys lock the solar carrier to the side pieces. Two keepers secure the tilted frame.'
       :mount==='screwless'&&view==='solar'
-      ?'Free the cable at J18 and the floor gland. Release both rail tabs and slide the panel out with its rails. The frame stays on the case.'
+      ?'Free the cable at J18 and the floor gland. Release both rail catches and slide the panel out with its rails. The keepers hold the frame in place.'
       :original;
     el('#eyebrow').textContent=eyebrow;
     el('h1').textContent=title;
@@ -167,7 +167,7 @@ async function init(){
       await env.loadBridge();
       if(seq!==token)return;
     }
-    const next=/-screwless$/i.test(location.hash)?'screwless':'screwed';
+    const next=/-screwed$/i.test(location.hash)?'screwed':'screwless';
     const swapping=document.body.dataset.view===id&&mount!==next;
     mount=next;
     view=id;bridge=id==='installation';field.value=bridge?1:0;
@@ -178,7 +178,7 @@ async function init(){
   }
   action.onclick=()=>{detail=!detail;showText();arrange(!reduced.matches&&view==='solar')};
   function route(id,variant=mount){
-    const hash='#'+id+(variant==='screwless'?'-screwless':'');
+    const hash='#'+id+'-'+variant;
     if(location.hash===hash)select(initial()).catch(fail);
     else location.hash=hash;
   }

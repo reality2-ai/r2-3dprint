@@ -24,15 +24,17 @@ const copy=[
   ['The locked assembly','The carrier joins the two ends. Each side piece would have to slide in the opposite direction to its partner to come off.'],
   ['Upper and lower shoulders','The blue foot is wider inside the green socket. The top shoulder resists tipping outwards, even before the carrier goes on.'],
   ['Two opposing 45° faces','The green carrier rests on the blue shelf. The return lip reaches over the ridge to hold the side piece against the carrier.'],
-  ['A removable cross key','The orange key passes through the upper guide, carrier and lower shelf. The split tips expand in the recess below.']
+  ['A removable cross key','The orange key passes through the upper guide, carrier and lower shelf. The split tips expand in the recess below.'],
+  ['Lock the frame to each riser','Slide an orange clip onto the high end of the empty green frame. The short jaw goes under the blue release tab. Fit both clips before adding the panel.'],
+  ['Seat both rail catches','Fit the rails to the panel, pull both blue springs outwards and slide the pair onto the green frame. Let each square catch drop into its pocket.']
 ]
-const colours={Case:0x276561,Shoe:0x335072,Carrier:0x54ad91,Key:0xff922d,Lid:0xf6efda,Clip:0xd67538,Tree:0xf6efda}
+const colours={Frame:0x54ad91,Keeper:0xff922d,Riser:0x335072,Rail:0x447bb0,Case:0x276561,Shoe:0x335072,Carrier:0x54ad91,Key:0xff922d,Lid:0xf6efda,Clip:0xd67538,Tree:0xf6efda}
 function show(){
   if(!model)return
-  const prefix=['','Foot','Ridge','Lock'][mode]
+  const prefix=['','Foot','Ridge','Lock','Catch','Tongue'][mode]
   for(const o of model.children){
-    const name=o.name,part=name.replace(/^(Foot|Ridge|Lock)/,'').replace(/[0-9]+$/,'')
-    o.visible=mode?name.startsWith(prefix):!/^(Foot|Ridge|Lock)/.test(name)
+    const name=o.name,part=name.replace(/^(Foot|Ridge|Lock|Catch|Tongue)/,'').replace(/[0-9]+$/,'')
+    o.visible=mode?name.startsWith(prefix):!/^(Foot|Ridge|Lock|Catch|Tongue)/.test(name)
     if(!o.visible)continue
     if(!o.userData.painted){
       o.material=new T.MeshStandardMaterial({color:colours[part],roughness:.69,flatShading:true})
@@ -54,7 +56,9 @@ function show(){
     [[step===1?28:0,54,0],[1,.83,-.95],272,step===1?388:320],
     [[36,42,-87],[1,.06,-.08],53,42],
     [[1,86,-88],[1,.1,-.22],33,40],
-    [[22,87,-80],[.12,.06,-1],36,43]][mode]
+    [[22,87,-80],[.12,.06,-1],36,43],
+    [[-72,9,-73.5],[-.12,.08,1],55,74],
+    [[42,10,-83],[0,1,.12],38,108]][mode]
   controls.target.fromArray(centre)
   camera.position.fromArray(direction).setLength(Math.max(height,width/camera.aspect)/(2*Math.tan(Math.PI/12))).add(controls.target)
   controls.update();paint()

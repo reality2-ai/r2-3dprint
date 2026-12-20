@@ -26,7 +26,7 @@ def build(target):
     assets = {p.stem: 'data:image/jpeg;base64,' + encoded(p)
               for p in sorted((HERE / 'assets').glob('*.jpg'))}
     assets['model'] = encoded(SENSOR / 'view/MarikoNode-73.glb')
-    assets['screwless'] = encoded(SENSOR / 'integral/Integral-B16.glb')
+    assets['screwless'] = encoded(SENSOR / 'keyed/Keyed-B16.glb')
     page = (HERE / 'index.html').read_text()
     page = page.replace('__TREE__', logo.attrib['d']).replace('__DATA__', json.dumps(assets))
     license = Path(subprocess.check_output(

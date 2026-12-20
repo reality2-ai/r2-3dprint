@@ -7,6 +7,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export NODE_PATH="${NODE_PATH:-$src/node_modules}"
 cd "$work"
+"${PYTHON:-python3}" "$src/../../keyed/web.py" keyed.json
 "${PYTHON:-python3}" "$src/model.py" "$@"
 "$NODE_PATH/.bin/esbuild" "$src/viewer.js" --bundle --minify --legal-comments=inline --outfile=out.js
 python3 - "$src" "$@" <<'PY'
@@ -20,11 +21,11 @@ for token,file in [('__MAIN__','MarikoNode.glb'),('__CUT__','cut.glb'),('__SOCKE
                    ('__SEAL__','seal.glb'),('__RAISED__','raised.glb'),('__FREE__','free.glb'),('__TRACKS__','tracks.glb'),('__ENTRIES__','entries.glb')]:
     assert page.count(token)==1
     page=page.replace(token,b64encode(Path(file).read_bytes()).decode())
-# Use the standalone six-tab export for the detail sections and tilt variants.
-clips=(src.parents[1]/'integral/Integral-tabs.html').read_text()
+# Share the controls with the integral prototype, using the keyed CAD throughout.
+clips=(src.parents[1]/'integral/template.html').read_text()
 css=clips.split('<style>',1)[1].split('</style>',1)[0].replace('body{',':host{').replace('100dvh','100%')
 markup=clips[clips.index('<main>'):clips.index('</main>')+7]
-payload=clips.split('<script>const models=',1)[1].split(';</script>',1)[0]
+payload=Path('keyed.json').read_text()
 page=page.replace('__CLIP_TEMPLATE__','<style>'+css+'</style>'+markup).replace('__CLIP_MODELS__',payload)
 lic=(Path(os.environ['NODE_PATH'])/'three/LICENSE').read_text()
 page=page.replace('__SCRIPT__','/*'+lic+'*/\n'+Path('out.js').read_text().replace('</script','<\\/script'))

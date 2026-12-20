@@ -14,6 +14,11 @@ export function addScrewless(model,clips){
     BoardScrew0:'Board_Screw0',BoardScrew1:'Board_Screw1',
     BoardScrew2:'Board_Screw2',BoardScrew3:'Board_Screw3'
   };
+  for(const side of [0,1]){
+    replacements['Keeper'+side]='Solar_Keeper'+side;
+    for(const end of [0,1])replacements['Key'+side+end]='Solar_Key'+side+end;
+    for(const seat of [0,1,2,3])replacements['Clip'+side+seat]='Lid_Clip'+side+seat;
+  }
   model.traverse(p=>{
     if(p.isMesh && /^(Body_Shell|Lid_|Inlay_|Solar_(Shoe|Stop|Anchor|Feet|Carrier|Support|P105Adapter|P105Rail|P105Bolt|BeamBolts))/.test(p.name))
       p.userData.mount='screwed';
@@ -35,7 +40,7 @@ export function finish(part){
   m.color.convertSRGBToLinear();
   m.flatShading=false;
   const metal=/^(Bracket_|Pin_|Lock_|Lugs_|CapFix_|Lid_(Clamps|Corners)|Solar_(P105Bolt|Stop|Anchor|BeamBolts|Feet)|.*RPSMA|Board_Screw|Board_J18Screw)/.test(n);
-  const plastic=/^(Front_Tree|Body_Shell|Lid_Cover|Solar_(Shoe|Support|Carrier|P105Rail|P105Adapter)|Pod_Sleeve|Hood_Cap)/.test(n);
+  const plastic=/^(Front_Tree|Body_Shell|Lid_Cover|Lid_Clip|Solar_(Key|Keeper|Shoe|Support|Carrier|P105Rail|P105Adapter)|Pod_Sleeve|Hood_Cap)/.test(n);
   const cell=n==='Solar_P105Cells';
   if(cell){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;}
   if(metal){
@@ -97,6 +102,8 @@ export function pose(name,view,detail){
     if(/^Solar_Shoe/.test(name))v.z=side*19;
     else if(/^Solar_(Stop|Anchor)/.test(name))v.z=side*64;
     else if(name==='Solar_Carrier')v.y=112;
+    else if(name.startsWith('Solar_Key'))v.set(0,148,name.at(-2)==='0'?-43:43);
+    else if(name.startsWith('Solar_Keeper'))v.set(-48,311,name.endsWith('0')?-16:16);
     else if(name==='Solar_Feet')v.y=259;
     else if(/^Solar_Support/.test(name))v.y=189;
     else if(name==='Solar_BeamBolts')v.y=344;
@@ -119,6 +126,10 @@ export function pose(name,view,detail){
   if(name==='Front_Tree')v.x=68;
   if(name==='Gasket_Closed')v.y=380;
   if(/^Lid_(Clamps|Corners)/.test(name))v.y=-100;
+  else if(name.startsWith('Lid_Clip')){
+    const end=name.endsWith('3'),direction=name.at(-2)==='0'?1:-1;
+    v.set(end?0:direction*45,495,end?-direction*45:0);
+  }
   else if(/^(Lid_|Inlay_)/.test(name))v.y=495;
   return v.add(new T.Vector3(-180,70,112));
 }

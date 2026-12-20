@@ -6,7 +6,7 @@ import { addScrewless,matches,finish,pose } from './parts.js';
 // Run from this directory after installing the parent preview dependencies.
 const data=fs.readFileSync('../../../view/MarikoNode-73.glb');
 const model=(await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')).scene;
-const clips=fs.readFileSync('../../../integral/Integral-B16.glb');
+const clips=fs.readFileSync('../../../keyed/Keyed-B16.glb');
 const original=model.children.slice();
 addScrewless(model,(await new GLTFLoader().parseAsync(clips.buffer.slice(clips.byteOffset,clips.byteOffset+clips.byteLength),'')).scene);
 assert.deepEqual(model.children.filter(p=>matches(p,'screwed')),original);
@@ -19,6 +19,15 @@ for(const name of ['Body_Shell','Front_Tree','Lid_Cover','Gasket_Closed','Bracke
 }
 assert.equal(fitted.filter(n=>n.startsWith('Board_Screw')).length,4);
 for(const name of fitted)assert.doesNotMatch(name,/^(Lid_(Clamps|Corners)|Inlay_|Solar_(Stop|Anchor|Feet|P105Bolt|BeamBolts))/);
+for(const [prefix,count] of [['Lid_Clip',8],['Solar_Key',4],['Solar_Keeper',2]]){
+  const names=fitted.filter(name=>name.startsWith(prefix));
+  assert.equal(names.length,count,prefix);
+  for(const name of names){
+    assert.equal(pose(name,'solar',true).length(),0,name);
+    assert(pose(name,'exploded',false).length()>0,name);
+    assert.equal(pose(name,'vibration',false),null,name);
+  }
+}
 let count=0,triangles=0;
 model.traverse(part=>{
   if(!part.isMesh)return;

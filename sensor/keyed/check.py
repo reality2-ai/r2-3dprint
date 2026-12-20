@@ -20,10 +20,16 @@ def parts(board,angle=25):
     p['Case']=read(board)
     p['Lid']=move(rot(tm.load_mesh(QUICK/'stl/lid.stl'),180,0),0,0,73)
     p['Carrier']=c.deck({'carrier':read('deck')})
+    frame=move(rot(read('upper-frame'),180,0),0,0,14)
+    rail=rot(move(rot(read('panel-rail'),-45),0,0,-91.5),90,0)
+    keeper=rot(move(read('keeper'),-87,-3.5,-5),-90,0)
+    p['Frame']=p105.fit(frame,angle)
     p['Seal']=move(tm.load_mesh(b.STL/'shared/gasket-closed.stl'),0,0,66.6)
     clip=rot(move(tm.load_mesh(QUICK/'clip-test/ribbed.stl'),0,-67.675,-6),-90,0)
     key=rot(move(read('key'),0,-88,-2),-90,0)
     for i,s in enumerate([1,-1]):
+        p[f'Keeper{i}']=p105.fit(move(keeper,0,70.5*s,0),angle)
+        p[f'Rail{i}']=p105.fit(move(rot(rail,180*i),18,0,23.8),angle)
         p[f'Shoe{i}']=c.shoe({'shoe':read('side')},s)
         for j,x in enumerate([-22,22]):
             p[f'Key{i}{j}']=move(key,x,84.75*s,0)
@@ -116,7 +122,7 @@ def verify(board):
             if k.startswith(('Shoe','Carrier','Key')):
                 b.clear(m,cable,'solar cable '+k)
                 for t,n in model.items():
-                    if t.startswith(('Riser','Rail','Frame')):b.clear(m,n,k+' vs '+t)
+                    if t.startswith(('Riser','Rail','Frame','Keeper')):b.clear(m,n,k+' vs '+t)
     print(board,'passed riser and lead checks at all three angles',flush=True)
 
 if __name__=='__main__':

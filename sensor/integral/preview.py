@@ -5,8 +5,9 @@ from verify import HOME, holder, SCRIPTS, b, c, p105, r16, build, move, rot, sea
 import pod
 
 
-def model(name):
-    fixed=build(name)
+def model(name, builder=build, destination=None):
+    fixed=builder(name)
+    keyed='Keeper0' in fixed
     scene=tm.Scene()
     def add(label,m,colour):
         m=rot(m,-90,0).apply_scale(.001)
@@ -18,6 +19,7 @@ def model(name):
     add('FrontTree',seated(mesh('front-inlay')),'f2efe6')
     for key,m in fixed.items():
         col={'Case':'216664','Lid':'f2efe6','PCB':'225c80','Frame':'488a89','Carrier':'426970'}
+        if key=='Seal': continue  # added with the hardware below
         add(key,m,col.get(key,'b6c5cb' if key.startswith('BoardScrew') else '254752'))
     for label,m,col in p105.display_parts():
         if label in ('Board','Skin','Cells','Junction'): add('PV'+label,p105.fit(m,25),col)
@@ -43,7 +45,7 @@ def model(name):
         seal=move(tm.load_mesh(b.STL/'shared/gasket-closed.stl'),0,0,66.6)
         # Closed sections cut from actual solids. Keep the spring connected
         # to its parent so the section shows both the toe and the backing.
-        for view,cutter,items in [
+        sections=[
             ('joint',b.box([29,10,24],[56,-56,66]),[
                 ('Shell',fixed['Case'],'216664'),('Cap',fixed['Lid'],'f2efe6'),('Gasket',seal,'df3450')]),
             ('shoe',b.box([112,39,70],[0,91,64]),[
@@ -53,24 +55,46 @@ def model(name):
                 ('Support',fixed['Riser0'],'758d97'),('Deck',fixed['Carrier'],'216664'),
                 ('Frame',fixed['Frame'],'306069')]),
             ('rail',p105.fit(b.box([92,18,8],[42,83,7.55]),25),[
-                ('Rail',fixed['Rail0'],'758d97'),('Frame',fixed['Frame'],'206264')])]:
+                ('Rail',fixed['Rail0'],'758d97'),('Frame',fixed['Frame'],'206264')])]
+        if keyed:
+            sections[0]=('joint',b.box([29,6,24],[56,3,66]),[
+                *sections[0][2],('Clip',fixed['Clip01'],'304d59')])
+            sections[1][2].extend((k,fixed[k],'304d59') for k in ('Key00','Key01'))
+            sections[2][2].append(('Keeper',fixed['Keeper0'],'304d59'))
+            sections.extend([
+                ('foot',b.box([6,26,45],[35,88,42]),[
+                    ('Shell',fixed['Case'],'216664'),('End',fixed['Shoe0'],'304d59')]),
+                ('key',b.box([24,14,28],[22,77.75,88]),[
+                    ('Key',fixed['Key01'],'304d59'),('End',fixed['Shoe0'],'304d59'),
+                    ('Deck',fixed['Carrier'],'a8bfbc')]),
+                ('keeper',p105.fit(b.box([59,6,46],[-72,73.5,9]),25),[
+                    ('Support',fixed['Riser0'],'758d97'),('Frame',fixed['Frame'],'306069'),
+                    ('Keeper',fixed['Keeper0'],'304d59'),('Edge',fixed['Rail0'],'486080')])])
+        for view,cutter,items in sections:
             scene=tm.Scene()
             for key,part,col in items:
                 cut=tm.boolean.intersection([part,cutter])
                 assert cut.volume>0
-                if view=='rail':
+                if view in ('rail','keeper'):
                     cut.apply_transform(np.linalg.inv(p105.transform(25,0)))
                 add(key,cut,col)
             details[view]=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
         # The GLB downloads stay at 25 degrees. The offline viewer also
         # carries both alternative pairs and the matching panel transforms.
-        variants={angle:build(name,angle) for angle in (15,35)}
+        variants={angle:builder(name,angle) for angle in (15,35)}
         scene=tm.Scene()
         for stem,label,colour in [('lid-body','LidBody','f2efe6'),('lid-tree','LidTree','107853')]:
-            add(label,move(rot(mesh(stem),180,0),0,0,73),colour)
+            body=move(rot(mesh(stem),180,0),0,0,73)
+            if keyed and label=='LidBody':
+                # Change only the artwork. Keep the plain rim of the keyed lid.
+                patch=b.box([94,86,2],[0,0,73])
+                body=tm.boolean.union([tm.boolean.difference([fixed['Lid'],patch]),
+                                       tm.boolean.intersection([body,patch])])
+                assert body.is_volume and body.body_count==1
+            add(label,body,colour)
         for angle,parts in variants.items():
             for label,part in parts.items():
-                if label.startswith(('Riser','Rail','Frame')):
+                if label.startswith(('Riser','Rail','Frame','Keeper')):
                     add(f'A{angle}{label}',part,'488a89' if label=='Frame' else '254752')
             for label,m,col in p105.display_parts():
                 if label in ('Board','Skin','Cells','Junction'):
@@ -83,11 +107,13 @@ def model(name):
             for key,label,col in [('Support','Riser0','758d97'),('Deck','Carrier','216664'),
                                   ('Frame','Frame','306069')]:
                 add(key,tm.boolean.intersection([parts[label],cutter]),col)
+            if keyed:
+                add('Keeper',tm.boolean.intersection([parts['Keeper0'],cutter]),'304d59')
             details[f'riser{angle}']=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
         scene=assembly
     glb=scene.export(file_type='glb',include_normals=False)
     assert len(tm.load_scene(__import__('io').BytesIO(glb),file_type='glb').geometry)==len(scene.geometry)
-    (HOME/f'Integral-{name}.glb').write_bytes(glb)
+    (destination or HOME/f'Integral-{name}.glb').write_bytes(glb)
     return base64.b64encode(glb).decode(), details
 
 

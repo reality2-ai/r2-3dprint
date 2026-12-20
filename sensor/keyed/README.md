@@ -1,6 +1,6 @@
 # Captured solar mount • B14 and B16
 
-[Open the offline cutaway viewer](Keyed.html) · [Compare two keys](Key-comparison-H2S.3mf) · [Test a complete side](Keyed-fit-H2S.3mf)
+[Assembled B16](../view/MarikoNode-73.html#Screwless) · [Assembled B14](../view/MarikoNode-73.html#ScrewlessB14) · [Exploded](../view/MarikoNode-73.html#ScrewlessExploded) · [Open the offline cutaway viewer](Keyed.html) · [Compare two keys](Key-comparison-H2S.3mf) · [Test a complete side](Keyed-fit-H2S.3mf)
 
 This bench prototype replaces the single lower hook that let the side pieces tip away from the box. Each leg slides sideways under two opposing shoulders in the case. Each side piece has two release tabs. The carrier slides through both 88 mm guides with matching 45° faces. Four identical printable keys then lock the carrier to both sides. Both sides cannot slide off in the same direction.
 
@@ -36,7 +36,23 @@ The test uses the production side piece, two keys, a short carrier edge and a st
 
 The H2S projects include the breakaway webs. The case STLs in this directory represent the cleaned part for fit checks. Use the [existing front tree](../integral/stl/front-inlay.stl) if wanted. Fit the silicone tube and the eight lid clips first. Seat each side piece independently, turning the second 180° around the upright axis. Slide the carrier from the front towards the bridge. Seat all four keys before installing risers. Remove the risers before pulling the keys.
 
-The carrier retains the existing [integral riser](../integral/stl/beam.stl) tracks. Keep the pair from integral plate 2. These files cover the lower mount and case only. Plate 3 and the other projects have not changed.
+The carrier retains the existing [integral riser](../integral/stl/beam.stl) tracks. Keep the pair from integral plate 2. The common mount project assumes you already have these two risers.
+
+## Plate 3 · P105 panel and battery holder
+
+Open one of these standalone projects in Bambu Studio. Each includes one upper frame, two identical rails, two identical keeper clips, both halves of the battery holder and two silicone tube joiners. One joiner is a spare.
+
+| H2S project | Holder | ASA | Standard estimate | Previous Integral plate 3 |
+|---|---|---:|---:|---:|
+| [B16 panel](Keyed-B16-panel-H2S.3mf) | Three cells | 165.9 g | 7 h 11 min | 13 h 25 min |
+| [B14 panel](Keyed-B14-panel-H2S.3mf) | Two cells | 160.4 g | 6 h 58 min | 13 h 01 min |
+
+The time saving includes changing to the two-wall Standard process above with 15% grid, a 5 mm brim and supports off. The rail springs increase from 2.6 to 3.4 mm thick. The two removable keepers block the riser release tabs. Use the new frame and rails together. The old frame lacks the keeper pockets.
+
+1. Clear the brim and check the slots around both springs. Fit the risers with their high ends towards the bridge. Hold their upper tabs down while sliding the empty frame towards the bridge. Let each tab return into its pocket.
+2. **Fit the keepers before the solar panel.** Slide one onto each high end from the bridge side. The long arm follows the groove on top of the frame. The short jaw slips under the riser release tab. Check that both catches seat and the frame resists sliding back. See **Keeper** in the [cutaway viewer](Keyed.html).
+3. Fit one rail to each long panel edge, turning the second rail 180° in the panel plane. Pull both springs outwards at their centres and slide the pair and panel together from the low end towards the bridge. Keep the cable clear. Check both square catches return fully as shown in **Rail spring**. Stop if either spring binds or stays bent.
+4. To remove, support the panel, pull both rail springs outwards and slide the panel and rails off together towards the low end. Lift each keeper tip using the fingertip recess and slide it back towards the bridge. Depress the riser tabs to release the empty frame.
 
 ## Stiffness comparison
 
@@ -60,10 +76,16 @@ Use the parent project's CAD environment and Bambu Studio Flatpak. Run from this
 ```sh
 sh shell.sh
 sh mount.sh
+sh upper.sh
 python3 check.py
+python3 upper_check.py
 python3 key_check.py
 python3 plates.py --full
+python3 panel_plates.py
 python3 preview.py
+sh ../scripts/preview/pack.sh
 ```
+
+The pack script runs `web.py` to export both keyed GLBs and all joint sections for the main viewer. Rebuild the [bridge viewer](../scripts/preview/showcase/) afterwards to include the same B16.
 
 The stiffness comparison uses scikit-fem, SciPy and Matplotlib. To regenerate a five-wall comparison set separately, run `python3 plates.py --full --heavy`.

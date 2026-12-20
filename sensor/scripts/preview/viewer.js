@@ -950,13 +950,13 @@ function select(k,inside=false,detail=false,compare=false){
 function compatible(k){
  return !useB14 || ((!studyTabs[k]||['R16','B14','USBC','SolarGland'].includes(k))&&!['Wiring','Entries'].includes(k));
 }
-function chooseModel(model,detail='empty'){
+function chooseModel(model,detail='all'){
  const clips=model==='Screwless',host=el('#screwless');
  document.documentElement.classList.toggle('screwless',clips);
  host.hidden=!clips;
  if(clips){
    document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===model)));
-   el('h1 span').textContent='73 mm · Screwless';
+   el('h1 span').textContent='73 mm · Keyed';
    const board=useB14?'B14':'B16';
    if(!host.shadowRoot){
      const root=host.attachShadow({mode:'open'});
@@ -1038,7 +1038,7 @@ async function init(){
    }
    const cases=document.createElement('div');
    cases.id='cases';cases.setAttribute('role','group');cases.setAttribute('aria-label','Model');
-   for(const [model,title] of Object.entries({B14:'B14',B16:'B16',Screwless:'Screwless',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
+   for(const [model,title] of Object.entries({Screwless:'Screwless',B14:'B14 screwed',B16:'B16 screwed',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
      const button=document.createElement('button');
      button.dataset.model=model;
      button.textContent=title;
@@ -1087,7 +1087,9 @@ async function init(){
  else if(compact&&start==='SolarExploded')select('Exploded',true);
  else if(compact&&start==='FrameLocks')select('P105',true);
  else select(radioEnd?'Ports':Object.hasOwn(presets,start)?start:view);
- const clipViews={Screwless:'empty',ScrewlessB14:'empty',ScrewlessBattery:'holder',ScrewlessShoes:'shoe',ScrewlessLid:'case'};
+ const clipViews={'':'all',Screwless:'all',ScrewlessB14:'all',ScrewlessBattery:'holder',
+   ScrewlessShoes:'shoe',ScrewlessLid:'case',ScrewlessEmpty:'empty',ScrewlessSolar:'solar',
+   ScrewlessKey:'key',ScrewlessKeeper:'keeper',ScrewlessRail:'rail',ScrewlessExploded:'explode'};
  if(compact&&Object.hasOwn(clipViews,start)){
    useB14=start==='ScrewlessB14';
    chooseModel('Screwless',clipViews[start]);
