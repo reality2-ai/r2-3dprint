@@ -1,11 +1,24 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { finish,pose } from './parts.js';
+import { addScrewless,matches,finish,pose } from './parts.js';
 
 // Run from this directory after installing the parent preview dependencies.
 const data=fs.readFileSync('../../../view/MarikoNode-73.glb');
 const model=(await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')).scene;
+const clips=fs.readFileSync('../../../integral/Integral-B16.glb');
+const original=model.children.slice();
+addScrewless(model,(await new GLTFLoader().parseAsync(clips.buffer.slice(clips.byteOffset,clips.byteOffset+clips.byteLength),'')).scene);
+assert.deepEqual(model.children.filter(p=>matches(p,'screwed')),original);
+const fitted=model.children.filter(p=>matches(p,'screwless')).map(p=>p.name);
+assert.equal(new Set(fitted).size,fitted.length);
+for(const name of ['Body_Shell','Front_Tree','Lid_Cover','Gasket_Closed','Bracket_Plate',
+  'Board_R16','Pod_Sleeve','Solar_LeadAway','Solar_P105Board','Solar_P105Adapter','Solar_Carrier',
+  'Solar_P105RailRF','Solar_P105RailM8','Solar_ShoeRadio','Solar_ShoeM8','Solar_Support0','Solar_Support1']){
+  assert(fitted.includes(name),name);
+}
+assert.equal(fitted.filter(n=>n.startsWith('Board_Screw')).length,4);
+for(const name of fitted)assert.doesNotMatch(name,/^(Lid_(Clamps|Corners)|Inlay_|Solar_(Stop|Anchor|Feet|P105Bolt|BeamBolts))/);
 let count=0,triangles=0;
 model.traverse(part=>{
   if(!part.isMesh)return;

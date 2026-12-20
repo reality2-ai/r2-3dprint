@@ -1,3 +1,4 @@
+import {mount as mountIntegral} from '../../integral/viewer.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -949,7 +950,24 @@ function select(k,inside=false,detail=false,compare=false){
 function compatible(k){
  return !useB14 || ((!studyTabs[k]||['R16','B14','USBC','SolarGland'].includes(k))&&!['Wiring','Entries'].includes(k));
 }
-function chooseModel(model){
+function chooseModel(model,detail='empty'){
+ const clips=model==='Screwless',host=el('#screwless');
+ document.documentElement.classList.toggle('screwless',clips);
+ host.hidden=!clips;
+ if(clips){
+   document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===model)));
+   el('h1 span').textContent='73 mm · Screwless';
+   const board=useB14?'B14':'B16';
+   if(!host.shadowRoot){
+     const root=host.attachShadow({mode:'open'});
+     root.append(el('#clipTemplate').content.cloneNode(true));
+     mountIntegral(root,clipModels,board,detail).catch(e=>{
+       console.error(e);
+       root.querySelector('#status').textContent='Unable to load the screwless model. Reload to try again.';
+     });
+   }else host.shadowRoot.querySelector('[data-board="'+board+'"]').click();
+   return;
+ }
  if(model==='RAK'||model==='PrintBracket'){
    useB14=false;
    select(model);
@@ -1020,7 +1038,7 @@ async function init(){
    }
    const cases=document.createElement('div');
    cases.id='cases';cases.setAttribute('role','group');cases.setAttribute('aria-label','Model');
-   for(const [model,title] of Object.entries({B14:'B14',B16:'B16',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
+   for(const [model,title] of Object.entries({B14:'B14',B16:'B16',Screwless:'Screwless',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
      const button=document.createElement('button');
      button.dataset.model=model;
      button.textContent=title;
@@ -1069,6 +1087,11 @@ async function init(){
  else if(compact&&start==='SolarExploded')select('Exploded',true);
  else if(compact&&start==='FrameLocks')select('P105',true);
  else select(radioEnd?'Ports':Object.hasOwn(presets,start)?start:view);
+ const clipViews={Screwless:'empty',ScrewlessB14:'empty',ScrewlessBattery:'holder',ScrewlessShoes:'shoe',ScrewlessLid:'case'};
+ if(compact&&Object.hasOwn(clipViews,start)){
+   useB14=start==='ScrewlessB14';
+   chooseModel('Screwless',clipViews[start]);
+ }
  el('#msg').remove();new ResizeObserver(resize).observe(el('main'));
 }
 init().catch(e=>{console.error(e);el('#msg').textContent='Enable WebGL 2 and reload the page to see the 3D preview.'});

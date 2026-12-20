@@ -20,6 +20,12 @@ for token,file in [('__MAIN__','MarikoNode.glb'),('__CUT__','cut.glb'),('__SOCKE
                    ('__SEAL__','seal.glb'),('__RAISED__','raised.glb'),('__FREE__','free.glb'),('__TRACKS__','tracks.glb'),('__ENTRIES__','entries.glb')]:
     assert page.count(token)==1
     page=page.replace(token,b64encode(Path(file).read_bytes()).decode())
+# Use the standalone six-tab export for the detail sections and tilt variants.
+clips=(src.parents[1]/'integral/Integral-tabs.html').read_text()
+css=clips.split('<style>',1)[1].split('</style>',1)[0].replace('body{',':host{').replace('100dvh','100%')
+markup=clips[clips.index('<main>'):clips.index('</main>')+7]
+payload=clips.split('<script>const models=',1)[1].split(';</script>',1)[0]
+page=page.replace('__CLIP_TEMPLATE__','<style>'+css+'</style>'+markup).replace('__CLIP_MODELS__',payload)
 lic=(Path(os.environ['NODE_PATH'])/'three/LICENSE').read_text()
 page=page.replace('__SCRIPT__','/*'+lic+'*/\n'+Path('out.js').read_text().replace('</script','<\\/script'))
 out=src.parents[1]/'view'

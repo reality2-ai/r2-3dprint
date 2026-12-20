@@ -1,4 +1,4 @@
-"""Small fit trial of one lid spring and one rail tongue in their print poses."""
+"""Small latch samples and a separate two-shoe plate for existing cases."""
 from pathlib import Path
 import shutil, tempfile, subprocess
 from verify import HOME, build, move, rot, tm, b, p105, np
@@ -12,8 +12,8 @@ def samples(folder):
     pieces=[
         ('rim','Case',[32,40,25],[55,-48,62.5],0),
         ('lid-end','Lid',[32,40,25],[55,-48,62.5],180),
-        ('panel-rail','Rail0',[52,32,36],[32,83,16],-90),
-        ('frame-edge','Frame',[52,32,36],[32,83,16],180)]
+        ('panel-rail','Rail0',[92,32,36],[42,83,16],-90),
+        ('frame-edge','Frame',[92,32,36],[42,83,16],180)]
     for name,key,size,centre,angle in pieces:
         solid=fixed[key]
         if key in ('Rail0','Frame'):
@@ -31,6 +31,9 @@ if __name__=='__main__':
         samples(folder)
         name='Integral-fit-H2S'
         hp.PLATES[name]=[(str(folder/stem),x,y,0) for stem,x,y in [
-            ('rim',110,154),('lid-end',158,154),('panel-rail',227,130),('frame-edge',227,182)]]
-        hp.build(folder,name,profiles,False)
-        shutil.copyfile(folder/name/(name+'.3mf'),HOME/(name+'.3mf'))
+            ('rim',110,154),('lid-end',158,154),('panel-rail',246,127),('frame-edge',246,187)]]
+        shoes='Integral-shoes-H2S'
+        hp.PLATES[shoes]=[(str(HOME/'stl'/'shoe'),x,160,0) for x in (108,232)]
+        for project in (name,shoes):
+            hp.build(folder,project,profiles,False)
+            shutil.copyfile(folder/project/(project+'.3mf'),HOME/(project+'.3mf'))

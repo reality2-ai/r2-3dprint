@@ -1,0 +1,69 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+
+const $=s=>document.querySelector(s)
+const canvas=$('canvas'),scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.1,3000)
+const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.8))
+const controls=new OrbitControls(camera,canvas)
+controls.minDistance=18;controls.maxDistance=1300
+const light=new T.DirectionalLight(0xfff7e5,2.15)
+light.position.set(3,4,-2)
+const side=new T.DirectionalLight(0xf2f7ff,1.4)
+side.position.set(-1,2,3)
+scene.add(light,side,new T.HemisphereLight(0xffffff,0xcbd6d0,1.8))
+const paint=()=>renderer.render(scene,camera)
+controls.addEventListener('change',paint)
+const views=[...document.querySelectorAll('header button')],steps=[...document.querySelectorAll('footer button')]
+let mode=0,step=2,model
+const copy=[
+  ['Slide each side piece home','Hold both release tabs clear. Slide both feet sideways into the case until they stop, then let the tabs engage. Rotate the second piece 180°.'],
+  ['Slide the carrier towards the bridge','The two end guides engage together. Each return lip wraps around the raised ridge to prevent spreading.'],
+  ['Fit four identical keys','Seat the carrier against its stops. Press two keys into each end from above before fitting the risers.'],
+  ['The locked assembly','The carrier joins the two ends. Each side piece would have to slide in the opposite direction to its partner to come off.'],
+  ['Upper and lower shoulders','The blue foot is wider inside the green socket. The top shoulder resists tipping outwards, even before the carrier goes on.'],
+  ['Two opposing 45° faces','The green carrier rests on the blue shelf. The return lip reaches over the ridge to hold the side piece against the carrier.'],
+  ['A removable cross key','The orange key passes through the upper guide, carrier and lower shelf. The split tips expand in the recess below.']
+]
+const colours={Case:0x276561,Shoe:0x335072,Carrier:0x54ad91,Key:0xff922d,Lid:0xf6efda,Clip:0xd67538,Tree:0xf6efda}
+function show(){
+  if(!model)return
+  const prefix=['','Foot','Ridge','Lock'][mode]
+  for(const o of model.children){
+    const name=o.name,part=name.replace(/^(Foot|Ridge|Lock)/,'').replace(/[0-9]+$/,'')
+    o.visible=mode?name.startsWith(prefix):!/^(Foot|Ridge|Lock)/.test(name)
+    if(!o.visible)continue
+    if(!o.userData.painted){
+      o.material=new T.MeshStandardMaterial({color:colours[part],roughness:.69,flatShading:true})
+      o.userData.painted=true
+    }
+    o.position.set(0,0,0)
+    if(!mode){
+      if(part==='Carrier'){o.visible=step>0;o.position.x=step===1?64:0}
+      if(part==='Key'){o.visible=step>1;o.position.y=step===2?29:0}
+    }
+  }
+  const [title,desc]=copy[mode?mode+3:step]
+  $('h2').textContent=title;$('p').textContent=desc
+  views.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)))
+  steps.forEach((b,i)=>b.setAttribute('aria-pressed',String(!mode&&i===step)))
+  const w=canvas.clientWidth,h=canvas.clientHeight
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
+  const [centre,direction,height,width]=[
+    [[step===1?28:0,54,0],[1,.83,-.95],272,step===1?388:320],
+    [[36,42,-87],[1,.06,-.08],53,42],
+    [[1,86,-88],[1,.1,-.22],33,40],
+    [[22,87,-80],[.12,.06,-1],36,43]][mode]
+  controls.target.fromArray(centre)
+  camera.position.fromArray(direction).setLength(Math.max(height,width/camera.aspect)/(2*Math.tan(Math.PI/12))).add(controls.target)
+  controls.update();paint()
+}
+views.forEach((b,i)=>b.onclick=()=>{mode=i;show()})
+steps.forEach((b,i)=>b.onclick=()=>{mode=0;step=i;show()})
+$('#reset').onclick=show
+new ResizeObserver(show).observe(canvas)
+new GLTFLoader().parseAsync(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer,'').then(g=>{
+  model=g.scene;model.children.forEach(m=>m.geometry.scale(1000,1000,1000))
+  scene.add(model);show()
+}).catch(()=>{$('#view').textContent='Cannot load this model. Check WebGL 2 support.'})

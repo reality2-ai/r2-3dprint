@@ -21,11 +21,11 @@ from build_protected_cradle import axial_crossings
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/two_part_cradle.scad"
-CELL_L, PRELOAD, TAPE, DIMPLE, END_T = 69, 0.4, 0.1, 1, 1
+CELL_L, PRELOAD, TAPE, DIMPLE, END_T = 69, 0.4, 0.1, 1, 2
 FOOT, DECK = 60, 3.2
 UNDER, TOP, FIT, ROOF_CLEAR = 9.6, 20.7, 0.2, 0.4
 SLOT_TOP = UNDER+0.3+0.3+6+0.3  # chamfer, gap, 6 mm tape, clearance
-LEG_X, WINDOW = [24.2, 35.8], [26.8, 33.2, 5.0, 6.8]
+LEG_X, WINDOW = [24.2, 35.8], [26.8, 33.2, 4.9, 7.25]
 MANIFOLD_WARNINGS = (
     "WARNING: Object may not be a valid 2-manifold and may need repair!",
     "EXPORT-WARNING: Exported object may not be a valid 2-manifold and may need repair")
@@ -169,9 +169,9 @@ def main():
         expect_hits(b_vertical, 30, mid+0.5, [0, apex+0.5])  # 90-degree cone
         expect_hits(b_vertical, 27.7, mid, [0, BEAD_Z-0.8])
         post, face = [mid-1, mid+1], RAILS[0][1]+0.1
-        expect_hits(b_swapped, 28, 4.5, [face, face+1.55, *post, WIDTH-face-1.55, WIDTH-face])
-        expect_hits(b_swapped, 28, 5.2, [face-0.5, face+1.55, *post, WIDTH-face-1.55, WIDTH-face+0.5])
-        cam = 5.35+0.25/0.55*(6.5-5.35)  # sloped top of the hook, 0.25 mm in from its tip
+        expect_hits(b_swapped, 28, 4.5, [face, face+1.85, *post, WIDTH-face-1.85, WIDTH-face])
+        expect_hits(b_swapped, 28, 5.2, [face-0.9, face+1.85, *post, WIDTH-face-1.85, WIDTH-face+0.9])
+        cam = 5.6+0.65/0.95*(6.65-5.6)  # at face minus 0.25 mm
         floor = DECK-1.5 if SLIM else DECK  # slim: thermistor wire groove under the hook
         expect_hits(b_vertical, 30, face-0.25, [0, DECK, 5.05, cam])  # hook, no groove under it
         if SLIM:  # open groove from the post's slot to the -Y edge, nothing above it anywhere
@@ -185,13 +185,13 @@ def main():
             expect_hits(b_swapped, 30, 2.5, [0, jog, mid, WIDTH])  # under the post's slot
             expect_hits(b_swapped, 30, 1.0, [0, WIDTH])  # 1.7 mm floor under it
             # Above the deck: lugs intact over the groove; only the post's +Y half remains.
-            expect_hits(b_swapped, 30, 4.0, [face, face+1.55, mid, mid+1, WIDTH-face-1.55, WIDTH-face])
+            expect_hits(b_swapped, 30, 4.0, [face, face+1.85, mid, mid+1, WIDTH-face-1.85, WIDTH-face])
             report["thermistor_wire_groove_mm"] = {"width": 1.5, "floor_z": round(floor, 3),
                                                    "path_xy": [[30, round(mid, 3)], [30, round(jog+0.75, 3)],
                                                                [exit_x, round(jog+0.75, 3)], [exit_x, 0]],
                                                    "open_from_above": True}
         report["thermistor_bead_centre_z"] = round(BEAD_Z, 3)
-        report["snap_hook_mm"] = {"x": [27, 33], "catch_z": 5.05, "depth_beyond_leg": 0.4}
+        report["snap_hook_mm"] = {"x": [27, 33], "catch_z": 5.05, "depth_beyond_leg": 0.8}
 
         # ---- Frame: printed upside down, flat top on the bed.
         report["frame_print"] = inspect(paths["frame-print"], [pos_out-neg_out, WIDTH, TOP-DECK-0.1])
@@ -240,15 +240,15 @@ def main():
         report["roof_mm"] = {"from_z": round(RAIL_Z, 4), "clearance_to_cells": ROOF_CLEAR,
                              "gap_over_each_cell_at_top": round(2*w_top, 3),
                              "centre_width_at_rail_z": round(CY[1]-CY[0]-2*math.sqrt(r*r-(RAIL_Z-AXIS)**2), 3)}
-        # Probe both edges of every 1.5 mm slot in both assembled and print poses.
+        # Probe both edges of every 2.1 mm slot in both assembled and print poses.
         printed = triangles(paths["frame-print"])
         _, p_vertical = views(printed)
         for face, direction in ((neg_face, 1), (pos_face, -1)):
             for a, b in RAILS:
                 y = (a+b)/2
-                for distance in (0.05, 0.75, 1.45, 1.55):
+                for distance in (0.05, 0.75, 1.45, 2.05, 2.15):
                     x = face + direction*distance
-                    bottom = SLOT_TOP if distance < 1.5 else UNDER
+                    bottom = SLOT_TOP if distance < 2.1 else UNDER
                     expect_hits(f_vertical, x, y, [bottom, TOP])
                     expect_hits(p_vertical, x, WIDTH-y, [0, TOP-bottom])
         expect_hits(f_swapped, neg_face+0.75, 15.5, [])  # clear across both rails
@@ -258,7 +258,7 @@ def main():
                 expect_hits(p_vertical, x, WIDTH-sum(RAILS[0])/2, [0, TOP-DECK-0.1])
                 expect_hits(p_vertical, x, WIDTH-sum(RAILS[-1])/2, [0, TOP-RAIL_Z])
         assert abs(volume(printed)-volume(frame)) < 1e-5*volume(frame)  # STL rounding only
-        report["tape_slots_mm"] = {"exits_per_bar": 2, "width_from_bar": 1.5, "open_below_to_z": round(SLOT_TOP, 4),
+        report["tape_slots_mm"] = {"exits_per_bar": 2, "width_from_bar": 2.1, "open_below_to_z": round(SLOT_TOP, 4),
                                    "bar_join_height": round(TOP-SLOT_TOP, 4),
                                    "tape_band_z": [UNDER+0.6, UNDER+6.6]}
         report["taped_contact_gap_mm"] = round(pos_plane-neg_plane, 4)

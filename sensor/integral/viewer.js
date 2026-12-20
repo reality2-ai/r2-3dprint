@@ -2,7 +2,8 @@ import * as T from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-const stage=document.querySelector('#stage'),scene=new T.Scene()
+export function mount(root,models,board='B16',mode='case'){
+const stage=root.querySelector('#stage'),scene=new T.Scene()
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
 renderer.setPixelRatio(Math.min(devicePixelRatio,2))
 stage.appendChild(renderer.domElement)
@@ -17,31 +18,36 @@ const bounce=new T.DirectionalLight(0xcbe9ff,.86)
 bounce.position.set(-2,1,-4)
 scene.add(sun,bounce,new T.HemisphereLight(0xfffcf4,0xbac8c4,1.45))
 const descriptions={
+  holder:'The top is raised to show the two catches and the copper exits at both sides of each end bar. The 2 mm bars grow outwards to keep the cell spacing.',
+  empty:'The four short posts carry the PCB. The rounded corners are open and the inner wall slopes up to the gasket groove.',
   front:'Print the tree flat in a second colour. Press the outer leaves into the recess to engage both catches.',
-  case:'Two hooks on each long side are printed with the lid. Squeeze the rim and pull the ridged ends outwards to release.',
+  case:'Two hooks on each long side and one on each short end engage the rim. Press down near a hook and pull the ridged tab out to release.',
   joint:'The outer leaf bends away from the rim. Its toe sits below the skirt, outside the red tube seal.',
   inside:'Four M3 × 10 screws secure the board. The brown line marks the gasket. Internal wiring is omitted.',
   all:'The lid and solar mount have no loose fasteners. Drag to rotate and scroll to zoom.',
-  solar:'The tracks carry the panel. Ten flexible tabs retain the slides. Choose a detail below to see each joint.',
+  solar:'The tracks carry the panel. Twelve flexible catches retain the slides. Choose a detail below to see each joint.',
   explode:'The front tree clips in separately. The hooks stay attached to the lid, end shoes, risers and panel rails.',
-  shoe:'Pull the central tongue out to slide the carrier free. Pull the outer leg tab away from the case to release the shoe.',
+  shoe:'Pull the centre grip on each shoe out to release the carrier. Pull both lower tabs out together to slide a shoe off its two sockets.',
   riser:'Cut through the riser and its tracks. Lift the right tab to free the foot. Press the left tab down to free the upper frame.',
-  rail:'Cut through one edge rail. Pull the free end of the tongue outwards to clear the frame socket.'
+  rail:'Cut through one edge rail. Pull the middle of the spring outwards to clear the frame socket.'
 }
 // Mask the flexures on their parent meshes in un-exploded CAD coordinates.
 // A highlight never creates another part or a separate printable body.
 const tint={value:true}
-document.querySelector('#tint').onchange=e=>{tint.value=e.target.checked;draw()}
+root.querySelector('#tint').onchange=e=>{tint.value=e.target.checked;draw()}
 function highlight(m,group){
   const k=m.name.replace(/^A(15|35)/,'')
   const degrees=Number(m.name.match(/^A(15|35)/)?.[1]||group.match(/^riser(15|35)/)?.[1]||25)
   const angle=degrees*Math.PI/180
   const mask=
+    k==='Batterybase'?(group==='B14'?
+      'abs(p.y+26.7)<3.05 && abs(p.x+6.7)>17.5 && p.z>47.48 && p.z<51.2':
+      'abs(p.y+17.2)<3.05 && abs(p.x)>27.5 && p.z>46.28 && p.z<50.0'):
     /^(Lid|LidBody|Cap)$/.test(k)?'abs(p.x)>64.0 || abs(p.y)>88.6 || p.z < 63.4 || (p.z < 66.0 && (abs(p.x)>61.1 || abs(p.y)>85.6) && max(abs(p.x)-61.0,abs(p.y)-85.5)>p.z-63.0)':
-    /^(End|Shoe)/.test(k)?'((abs(p.y)>86.3 && p.z>83.72 && p.z<88.28 && abs(p.x)<29.1) || (abs(p.x)>43.75 && p.z<78.0))':
+    /^(End|Shoe)/.test(k)?'((abs(p.y)>86.3 && p.z>83.72 && p.z<88.28 && abs(p.x)<40.0) || (p.z<76.1 && ((p.x*sign(p.y)<-43.3) || (p.x*sign(p.y)>24.0 && p.x*sign(p.y)<32.7))))':
     /^(Riser|Support)/.test(k)?'(p.x>53.0 || u.x< -44.0)':
-    k==='Rail'?'p.x>13.0 && p.x<48.1 && p.y>85.6 && p.z>9.55 && p.z<13.55':
-    /^Rail[01]$/.test(k)?'abs(u.y)>85.6 && u.z>9.55 && u.z<13.55 && (u.y>0.0 ? u.x>13.0 && u.x<48.1 : u.x > -12.1 && u.x<23.0)':null
+    k==='Rail'?'p.x>2.0 && p.x<82.0 && p.y>85.4 && p.z>9.5 && p.z<13.6':
+    /^Rail[01]$/.test(k)?'abs(u.y)>85.4 && u.z>9.5 && u.z<13.6 && (u.y>0.0 ? u.x>2.0 && u.x<82.0 : u.x > -46.0 && u.x<34.0)':null
   if(!mask)return
   const mat=m.material=m.material.clone()
   mat.customProgramCacheKey=()=>mask+degrees
@@ -59,12 +65,14 @@ function highlight(m,group){
   }
 }
 const assembled={},loader=new GLTFLoader()
-let board='B16',mode='case',angle='25',model
+let angle='25',model
 function draw(){renderer.render(scene,camera)}
-const frontColour=document.querySelector('#frontColour'),lidColour=document.querySelector('#lidColour')
+const frontColour=root.querySelector('#frontColour'),lidColour=root.querySelector('#lidColour')
 frontColour.onchange=lidColour.onchange=()=>view(true)
 function view(keepCamera=false){
   if (!assembled[board]) return
+  renderer.toneMapping=mode==='empty'?T.LinearToneMapping:T.NoToneMapping
+  renderer.toneMappingExposure=mode==='empty'?2.0:1
   if (model) scene.remove(model)
   const detail=mode==='riser' && angle!=='25'?mode+angle:mode
   model=assembled[detail]||assembled[board]
@@ -77,11 +85,13 @@ function view(keepCamera=false){
     const k=m.name.replace(/^A(15|35)/,''), solar=/^(PV|Shoe|Riser|Frame|Rail|Carrier)/.test(k)
     m.visible=mode==='solar'?solar:mode==='case'||mode==='front'||mode==='inside'?!solar:true
     if(model===assembled[board] && /^(Riser|Frame|Rail|PV)/.test(k) && variant!==angle)m.visible=false
+    if(mode==='holder')m.visible=k==='Batterybase'||k==='Batteryframe'
+    if(mode==='empty')m.visible=k==='Case'||k==='FrontTree'
     if(k==='FrontTree')m.visible &&= frontColour.checked
     if(k.startsWith('Lid'))m.visible &&= (k!=='Lid')===lidColour.checked
     if(mode==='inside'&&/^(Lid)/.test(k))m.visible=false
     if(mode==='explode'&&k==='PVCable')m.visible=false
-    m.position.set(0,0,0)
+    m.position.set(0,mode==='holder'&&k==='Batteryframe'?.024:0,0)
     if(mode==='explode'){
       const sign=k.endsWith('0')?1:-1
       if(k.startsWith('Lid'))m.position.y=.076
@@ -98,7 +108,7 @@ function view(keepCamera=false){
   })
   if(keepCamera){draw();return}
   const centre=bounds.getCenter(new T.Vector3())
-  const direction=mode==='front'?[1,.06,.02]:mode==='shoe'?[-.28,.38,-1]:mode==='riser'?[.03,.05,1]:mode==='rail'?[.07,1,-.35]:mode==='joint'?[.22,.15,1]:mode==='inside'?[.28,1,.2]:mode==='solar'?[.7,-.75,1]:mode==='case'?[1,.43,.54]:[1,.52,.92]
+  const direction=mode==='holder'?[1,.45,.54]:mode==='empty'?[.18,1,.035]:mode==='front'?[1,.06,.02]:mode==='shoe'?[-.28,.38,-1]:mode==='riser'?[.03,.05,1]:mode==='rail'?[.07,1,-.35]:mode==='joint'?[.22,.15,1]:mode==='inside'?[.28,1,.2]:mode==='solar'?[.7,-.75,1]:mode==='case'?[1,.43,.54]:[1,.52,.92]
   // Fit the visible vertices in camera space with a small margin on each side.
   const back=new T.Vector3(...direction).normalize()
   const right=new T.Vector3().crossVectors(camera.up,back).normalize()
@@ -121,17 +131,18 @@ function view(keepCamera=false){
   camera.position.copy(centre).addScaledVector(back,dist)
   controls.target.copy(centre)
   controls.update()
-  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.board===board||b.dataset.mode===mode||b.dataset.angle===angle)))
-  document.querySelector('#description').textContent=descriptions[mode]
+  root.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.board===board||b.dataset.mode===mode||b.dataset.angle===angle)))
+  root.querySelector('#description').textContent=descriptions[mode]
   draw()
 }
 function resize(){
+  if(!stage.clientWidth||!stage.clientHeight)return
   camera.aspect=stage.clientWidth/stage.clientHeight
   renderer.setSize(stage.clientWidth,stage.clientHeight,false)
   camera.updateProjectionMatrix()
   view()
 }
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+root.querySelectorAll('button').forEach(b=>b.onclick=()=>{
   board=b.dataset.board||board
   mode=b.dataset.mode||mode
   if(b.dataset.angle){
@@ -141,7 +152,7 @@ document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
   view()
 })
 new ResizeObserver(resize).observe(stage)
-Promise.all(Object.entries(models).map(async ([key,buffer])=>{
+return Promise.all(Object.entries(models).map(async ([key,buffer])=>{
   const data=Uint8Array.from(atob(buffer),c=>c.charCodeAt(0))
   assembled[key]=(await loader.parseAsync(data.buffer,'')).scene
   const materials=new Set()
@@ -153,4 +164,5 @@ Promise.all(Object.entries(models).map(async ([key,buffer])=>{
     m.material.flatShading=true
     m.material.color.convertSRGBToLinear()
   })
-})).then(()=>{document.querySelector('#status').remove();resize()})
+})).then(()=>{root.querySelector('#status').remove();resize()})
+}

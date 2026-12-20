@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { finish,pose } from './parts.js';
+import { addScrewless,matches,finish,pose } from './parts.js';
 import { setting } from './setting.js';
 import { shading } from './shading.js';
 import { field } from './surface.js';
@@ -27,7 +27,7 @@ const frames={
   exploded:[[0,300,0],[.57,.32,1],906,1070],
 };
 function initial(){
-  const id=location.hash.slice(1).toLowerCase();
+  const id=location.hash.slice(1).toLowerCase().replace(/-screwless$/,'');
   // Older bridge links all open on the fitted B16.
   if(['','bridge','installation','span','dog','ute','plate'].includes(id))return 'installation';
   return id==='features'||id==='overview'?'radar':Object.hasOwn(views,id)?id:'assembly';
@@ -41,7 +41,10 @@ async function init(){
   renderer.shadowMap.autoUpdate=false;
   const controls=new OrbitControls(camera,canvas);
   controls.enablePan=false;controls.zoomSpeed=.85;
-  const model=(await new GLTFLoader().parseAsync(Uint8Array.from(atob(assets.model),c=>c.charCodeAt(0)).buffer,'')).scene;
+  const load=async data=>(await new GLTFLoader().parseAsync(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer,'')).scene;
+  const model=await load(assets.model);
+  addScrewless(model,await load(assets.screwless));
+  let mount='screwed';
   const parts=[];
   model.traverse(p=>{if(p.isMesh){finish(p);parts.push(p)}});
   model.scale.setScalar(1000);
@@ -67,6 +70,7 @@ async function init(){
     }
     if(interacting||moving)renderer.render(scene,camera);
     else paint(scene,camera,!bridge);
+    canvas.dataset.mount=mount;
     canvas.dataset.drawn=view;
     canvas.dataset.detail=String(detail);
     canvas.dataset.ready=String(!moving&&!interacting);
@@ -118,26 +122,33 @@ async function init(){
     el('.copy').hidden=bridge;
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
     for(const id of ['studio','bridge'])el('#'+id).setAttribute('aria-pressed',(id==='bridge')===bridge);
+    for(const b of document.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed',b.dataset.case===mount);
     if(bridge)return;
-    const [eyebrow,title,desc]=views[view];
+    const [eyebrow,title,original]=views[view];
+    const desc=mount==='screwless'&&view==='assembly'
+      ?'Six tabs secure the lid. The solar mount slides into place and locks with built-in clips. The green tree snaps into the front of the case.'
+      :mount==='screwless'&&view==='solar'
+      ?'Free the cable at J18 and the floor gland. Release both rail tabs and slide the panel out with its rails. The frame stays on the case.'
+      :original;
     el('#eyebrow').textContent=eyebrow;
     el('h1').textContent=title;
     el('p').textContent=view==='vibration'&&detail?'The ADXL355 and LIS2DW12 share a rigid board. The enclosure is hidden here to show both components.':desc;
     action.hidden=!['solar','vibration'].includes(view);
     action.textContent=view==='solar'?(detail?'Slide back in':'Slide panel out'):(detail?'Show pod':'See accelerometers');
   }
-  function arrange(animate){
+  function arrange(animate,keepCamera=false){
     cancelAnimationFrame(anim);moving=false;
     const movements=[];
     for(const part of parts){
-      const end=pose(part.name,view,detail);
+      const end=matches(part,mount)?pose(part.name,view,detail):null;
       part.visible=!!end;
       if(!end)continue;
       end.multiplyScalar(.001);
       if(animate&&!software&&!part.position.equals(end))movements.push([part,part.position.clone(),end]);
       else part.position.copy(end);
     }
-    frame();
+    if(keepCamera){renderer.shadowMap.needsUpdate=true;schedule()}
+    else frame();
     if(movements.length){
       const start=performance.now();
       function step(now){
@@ -156,13 +167,24 @@ async function init(){
       await env.loadBridge();
       if(seq!==token)return;
     }
-    view=id;bridge=id==='installation';detail=false;field.value=bridge?1:0;
-    showText();arrange(!reduced.matches&&id==='exploded');
+    const next=/-screwless$/i.test(location.hash)?'screwless':'screwed';
+    const swapping=document.body.dataset.view===id&&mount!==next;
+    mount=next;
+    view=id;bridge=id==='installation';field.value=bridge?1:0;
+    if(!swapping)detail=false;
+    showText();arrange(!swapping&&!reduced.matches&&id==='exploded',swapping);
     state.hidden=true;
     document.body.dataset.view=view;
   }
   action.onclick=()=>{detail=!detail;showText();arrange(!reduced.matches&&view==='solar')};
-  const route=id=>{if(location.hash==='#'+id)select(id).catch(fail);else location.hash=id};
+  function route(id,variant=mount){
+    const hash='#'+id+(variant==='screwless'?'-screwless':'');
+    if(location.hash===hash)select(initial()).catch(fail);
+    else location.hash=hash;
+  }
+  for(const b of document.querySelectorAll('[data-case]'))b.onclick=()=>{
+    if(b.dataset.case!==mount)route(bridge?'bridge':view,b.dataset.case);
+  };
   for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>route(button.dataset.view);
   el('#studio').onclick=()=>route('assembly');
   el('#bridge').onclick=()=>route('bridge');

@@ -2,12 +2,40 @@ import * as T from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import { weather } from './surface.js';
+// The two exports use the same datum. Keep a single fitted board, bracket,
+// sensor pod, cable harness and PV laminate in both scenes.
+export function addScrewless(model,clips){
+  const replacements={
+    Case:'Body_Shell',Lid:'Lid_Cover',FrontTree:'Front_Tree',
+    Carrier:'Solar_Carrier',Frame:'Solar_P105Adapter',
+    Shoe0:'Solar_ShoeRadio',Shoe1:'Solar_ShoeM8',
+    Riser0:'Solar_Support1',Riser1:'Solar_Support0',
+    Rail0:'Solar_P105RailRF',Rail1:'Solar_P105RailM8',
+    BoardScrew0:'Board_Screw0',BoardScrew1:'Board_Screw1',
+    BoardScrew2:'Board_Screw2',BoardScrew3:'Board_Screw3'
+  };
+  model.traverse(p=>{
+    if(p.isMesh && /^(Body_Shell|Lid_|Inlay_|Solar_(Shoe|Stop|Anchor|Feet|Carrier|Support|P105Adapter|P105Rail|P105Bolt|BeamBolts))/.test(p.name))
+      p.userData.mount='screwed';
+  });
+  for(const [source,name] of Object.entries(replacements)){
+    const part=clips.getObjectByName(source);
+    if(!part?.isMesh)throw new Error('Missing screwless part '+source);
+    part.name=name;
+    part.userData.mount='screwless';
+    model.add(part);
+  }
+}
+export function matches(part,mount){
+  return !part.userData.mount||part.userData.mount===mount;
+}
+
 export function finish(part){
   const n=part.name,m=part.material=part.material.clone();
   m.color.convertSRGBToLinear();
   m.flatShading=false;
-  const metal=/^(Bracket_|Pin_|Lock_|Lugs_|CapFix_|Lid_(Clamps|Corners)|Solar_(P105Bolt|Stop|Anchor|BeamBolts|Feet)|.*RPSMA|Board_J18Screw)/.test(n);
-  const plastic=/^(Body_Shell|Lid_Cover|Solar_(Shoe|Support|Carrier|P105Rail|P105Adapter)|Pod_Sleeve|Hood_Cap)/.test(n);
+  const metal=/^(Bracket_|Pin_|Lock_|Lugs_|CapFix_|Lid_(Clamps|Corners)|Solar_(P105Bolt|Stop|Anchor|BeamBolts|Feet)|.*RPSMA|Board_Screw|Board_J18Screw)/.test(n);
+  const plastic=/^(Front_Tree|Body_Shell|Lid_Cover|Solar_(Shoe|Support|Carrier|P105Rail|P105Adapter)|Pod_Sleeve|Hood_Cap)/.test(n);
   const cell=n==='Solar_P105Cells';
   if(cell){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;}
   if(metal){
@@ -21,6 +49,7 @@ export function finish(part){
     m.roughness=n==='Radar_Lens'?.36:.57;
     m.metalness=0;
   }else if(plastic){
+    if(part.userData.mount==='screwless')m.color.set(n==='Front_Tree'?0x08634c:0xefece1);
     m.roughness=.55;m.metalness=.03;
   }else if(/Whip|Jumper|^Lead_|^USB_|^Solar_Lead/.test(n)){
     m.roughness=.49;m.metalness=.05;
@@ -87,6 +116,7 @@ export function pose(name,view,detail){
   if(/^(WiFi_|LoRa_)/.test(name))v.z=name.endsWith('Whip')?-129:-68;
   if(/^Board_/.test(name))v.y=178;
   if(/^Battery_/.test(name))v.y=name==='Battery_base'?233:name==='Battery_frame'?316:272;
+  if(name==='Front_Tree')v.x=68;
   if(name==='Gasket_Closed')v.y=380;
   if(/^Lid_(Clamps|Corners)/.test(name))v.y=-100;
   else if(/^(Lid_|Inlay_)/.test(name))v.y=495;

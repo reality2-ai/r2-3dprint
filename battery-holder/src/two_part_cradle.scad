@@ -1,23 +1,12 @@
-// Two-part holder for two protected 18650s (69 mm including cap).
-// User: the one-piece end-arm holder worked, but a drop with the cells in tore
-// an end bar off its arms, and threading sticky copper tape through its 0.6 mm
-// notches was very difficult. The user proposed two parts: the bottom clips,
-// and a separate upper part carrying the electrical contacts.
+// Two-part holder for two or three protected 18650s (69 mm including cap).
+// The 60 mm foot carries two snap lugs and a thermistor post. Only the
+// foot touches the PCB. The contact frame prints upside down with the roof
+// on the bed. Each 2 mm end bar has two open 2.1 mm copper exits.
+// Overall frame length is 73.8 mm. The extra material is on the outside.
+// Keep 9.6 mm of clearance below the overhanging ends, 1 mm negative
+// dimples and 0.4 mm nominal preload with the assumed 0.1 mm copper.
+// Frame legs drop between the cradle sections and snap over the lugs.
 //
-// Part 1, base: the unchanged 60 x 43.4 mm clip foot (the only part touching
-// the board), the centre thermistor post and two snap lugs.
-// Part 2, contact frame: both taped end bars joined by front, centre and back
-// rails, printed upside down without supports. Tape is laid on the frame off
-// the holder; the rails meet each bar only above the tape band, through 1.5 mm
-// open slots instead of 0.6 mm notches. The frame drops over the clipped-in
-// cells: the edge rails become legs between the clip sections that bear on
-// the clip ends (the drop load path) and snap onto the lugs.
-//
-// Kept from the one-piece: 71.8 mm length, 43.4 mm width, nothing beyond the
-// foot below 9.6 mm, everything below the cell tops (21.2 mm), 1 mm bars,
-// 1 mm negative dimples, 0.4 mm nominal taped preload, copper folds around both
-// sides of each bar and the 4 mm bead between the cells.
-// Diameter remains the previous 18 mm assumption; tape thickness is unmeasured.
 // The three-cell version (user request) must be narrow (user: 60 mm, then
 // about 2 mm more was spare), so it is "slim": three 18.5 mm lanes (see fit_d)
 // leave 1.5 mm at each edge and between neighbours, 61.5 mm in all. The user
@@ -64,7 +53,7 @@ preload = 0.4; // total, shared by the ends
 tape_t = 0.1; // illustrative only
 tape_w = 6; // user: tape about 5-6 mm wide
 tape_bottom_gap = 0.3; // tape starts above the bars' lead-in chamfer
-slot_d = 1.5; // open slot between bar and rail, for laying the tape
+slot_d = 2.1; // open slot between bar and rail, for laying the tape
 slot_clear = 0.3; // above the tape's top edge
 mount_lift = 1.4;
 floor_t = 1.8;
@@ -76,7 +65,7 @@ lip_angle = 25;
 divider_lip_angle = 15; // slim dividers: 0.31 mm over each cell (0 = straight dividers)
 tip_round = 0.3;
 between_shells = 0.8;
-end_t = 1; // bar thickness: fixed by the 71.8 mm length
+end_t = 2; // grow outwards, keep the two contact planes fixed
 under_z = 9.6; // nothing beyond the foot is lower (components below)
 top_below_cells = 0.5; // frame top this far below the cell tops
 fit = 0.2; // frame-to-base clearance
@@ -89,17 +78,17 @@ post_w = 2;
 post_l = 5;
 post_below_axis = 0.8;
 lug_x = [27,33]; // snap lugs between the clip sections, at both edges
-lug_t = 1.55;
+lug_t = 1.85;
 lug_top = 6.8;
-hook_depth = 0.5; // from the lug face; 0.4 mm beyond the leg face
+hook_depth = 0.9; // 0.8 mm of square shoulder behind the leg
 hook_bottom = 5.05;
-hook_top = 6.5;
-window = [26.8,33.2,5.0,6.8]; // leg window x0, x1, z0, z1
-leg_chamfer = 0.4;
+hook_top = 6.65;
+window = [26.8,33.2,4.9,7.25]; // leg window x0, x1, z0, z1
+leg_chamfer = 0.55;
 mark_depth = 0.4; // polarity marks recessed into the frame top
 mark_size = 3;
 mark_stroke = 0.6;
-mark_offset = 3.2; // inboard of the bar's inner face
+mark_offset = 3.8; // inboard of the bar's inner face
 roof_clearance = 0.4; // roof arcs outside the cells
 roof_edge = 0.6; // vertical edge where each arc meets the top, instead of a feather edge
 roof_steps = 24;
@@ -226,7 +215,7 @@ module lug() {
     translate([lug_x[1],0,0]) rotate([0,-90,0]) linear_extrude(lug_x[1]-lug_x[0])
         // (z, y) after the rotation: flat catch underneath, sloped cam on top.
         polygon([[hook_bottom,face+0.05],[hook_bottom,face-hook_depth],
-                 [hook_bottom+0.3,face-hook_depth],[hook_top,face+0.05]]);
+                 [hook_bottom+0.55,face-hook_depth],[hook_top,face+0.05]]);
 }
 
 module polarity_cut(x,y,z,positive) {

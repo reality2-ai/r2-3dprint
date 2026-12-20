@@ -1,6 +1,6 @@
 # MarikoNode 73 mm · H2S print sets
 
-**Four-tab prototype** · [B14](../../../integral/Integral-B14-H2S.3mf) · [B16](../../../integral/Integral-B16-H2S.3mf) · [Fit sample](../../../integral/Integral-fit-H2S.3mf) · [Assembly and riser choices](../../../integral/README.md). These three-plate sets include the built-in releases and 25° risers. The screw-fastened projects are listed below.
+**Six-tab prototype** · [B14](../../../integral/Integral-B14-H2S.3mf) · [B16](../../../integral/Integral-B16-H2S.3mf) · [Replacement shoes](../../../integral/Integral-shoes-H2S.3mf) · [Fit sample](../../../integral/Integral-fit-H2S.3mf) · [Assembly and riser choices](../../../integral/README.md). These three-plate sets include the built-in releases and 25° risers. The screw-fastened projects are listed below.
 
 For the **single-colour outline logo**, open [B14 outline](MarikoNode-B14-H2S-outline.3mf) or [B16 outline](MarikoNode-B16-H2S-outline.3mf) as a project in Bambu Studio. The tree is traced by a shallow groove on the underside of the print. No insert or filament change is needed.
 
@@ -23,7 +23,7 @@ After pulling the repository on Linux or macOS, open the 3MF directly from `sens
 
 Both bases have one solar opening and three solid spare pads. On **plate 03**, the battery base and contact frame print on the right. The two short flat pieces between them join the lid seal. Keep one as a spare. On B16 the pod and both long narrow keys are on the left.
 
-**Battery holder.** Use the two-cell pair for B14 or the three-cell pair for B16. Fold the copper around both ends of each contact bar through the matching 1.5 mm slots. The 6 mm wide, 0.1 mm thick contact is a modelling assumption. Check actual thickness, contact pressure and both catches with dummy cells before use. Align the keyed leg and polarity marks. [Holder details](../../../../battery-holder/README.md)
+**Battery holder.** Use the two-cell pair for B14 or the three-cell pair for B16. Fold the copper around both ends of each contact bar through the four matching 2.1 mm slots. The 2 mm end bars bring the frame to 73.8 mm overall. Use the updated base and frame together. The 6 mm wide, 0.1 mm thick contact is a modelling assumption. Check actual thickness, contact pressure and both catches with dummy cells before use. Align the keyed leg and polarity marks. [Holder details](../../../../battery-holder/README.md)
 
 **Seal joiner.** Use 4 mm OD, 2 mm ID silicone tube. On a straight run, insert the tapered ends of one joiner 6 mm each way until the tube ends meet. Keep the broad faces parallel to the lid so the 1 mm thickness is in the compression direction. Check that the lid seats evenly and leak-test the empty case. The insert aligns the ends and does not by itself seal the seam.
 

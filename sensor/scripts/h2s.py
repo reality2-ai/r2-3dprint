@@ -123,6 +123,16 @@ def settings(profiles, part):
             'filament_vendor': ['Polymaker'],
         }
     )
+    if part in ('keyed-standard', 'keyed-outline'):
+        # The keyed bench set uses the ordinary H2S process and the same
+        # ASA spool settings. Preserve bed adhesion and lid bridge direction.
+        process = preset(profiles / 'process', PROCESS)
+        process.update(curr_bed_type=PLATE, brim_type='outer_only', brim_object_gap='0.15',
+                       name='Mariko Standard 0.20 @BBL H2S', inherits=PROCESS)
+        process['from'] = 'user'
+        if part == 'keyed-outline':
+            process.update(name='Mariko Standard Outline 0.20 @BBL H2S',
+                           bridge_angle='17', bridge_speed=['30'] * 3)
     return machine, filament, process
 
 
@@ -361,7 +371,7 @@ def verify_models(project, profiles, profile, models):
         _, filament, process = settings(profiles, profile)
         assert config['filament_settings_id'] == [filament['name']]
         assert config['print_settings_id'] == process['name']
-        if profile in ('compact-lid', 'compact-lid-outline') or process['top_shell_layers'] == '90':
+        if profile in ('compact-lid', 'compact-lid-outline', 'keyed-outline') or process['top_shell_layers'] == '90':
             assert config['bridge_angle'] == process['bridge_angle']
             assert config['bridge_speed'] == process['bridge_speed']
         for source, keys in [

@@ -1,0 +1,32 @@
+"""Build a self-contained, local review of the lower mount and its sections."""
+from pathlib import Path
+import base64, os, subprocess
+from check import HERE, PARENT, parts, tm, b, v, rot
+
+def bundle():
+    p=parts('B16')
+    scene=tm.Scene()
+    def add(key,mesh):
+        assert mesh.is_volume and mesh.volume>0
+        scene.add_geometry(rot(mesh,-90,0).apply_scale(.001),node_name=key,geom_name=key)
+    add('Tree',v.seated(v.load('front-inlay')))
+    for name,m in p.items():
+        if name.startswith(('Shoe','Case','Carrier','Key','Clip','Lid')):
+            add(name,m)
+    for view,box,names in [
+        ('Foot',b.box([6,26,45],[35,88,42]), ['Case','Shoe0']),
+        ('Ridge',b.box([12,27,24],[1,88,86]), ['Shoe0','Carrier']),
+        ('Lock',b.box([24,14,28],[22,77.75,88]), ['Key01','Shoe0','Carrier'])]:
+        for name in names:
+            add(view+name,tm.boolean.intersection([p[name],box]))
+    # The first two cuts expose the +X face, the last exposes +Y.
+    deps=Path(os.environ.get('NODE_PATH',PARENT/'scripts/preview/node_modules'))
+    js=subprocess.check_output([deps/'.bin/esbuild',HERE/'viewer.js','--bundle','--minify','--legal-comments=inline'],
+        env=dict(os.environ,NODE_PATH=str(deps)),text=True)
+    # The bundled Three.js shaders include trailing spaces and tabs.
+    js="\n".join(line.rstrip(" \t") for line in js.split("\n"))
+    data=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
+    html=(HERE/'page.html').read_text().replace('__CAD__',data).replace('__JS__',js.replace('</script','<\\/script'))
+    (HERE/'Keyed.html').write_text(html.replace('__LICENSE__',(deps/'three/LICENSE').read_text()))
+
+if __name__=='__main__':bundle()

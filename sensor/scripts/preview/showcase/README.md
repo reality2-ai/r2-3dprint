@@ -2,6 +2,8 @@
 
 This viewer uses **one** copy of the full B16 [MarikoNode 73 GLB](../../../view/MarikoNode-73.glb). Studio and On bridge use the same parts at the same coordinates. The Solar demonstration moves the panel and rails together, with the disconnected leads hidden. Exploded separates the two assemblies for clarity. Vibration hides the main case to show the A2 pod. The bridge, scenery, weathered red single-cab ute and anchor hardware are illustrative.
 
+Select **Screwless** to swap in the [six-tab B16](../../../integral/Integral-B16.glb) with its clip-in tree, outline lid and sliding solar mount. The four PCB screws stay in the enclosure. Switching cases preserves the camera and the panel or pod detail. Append `-screwless` to any scene link, such as `#bridge-screwless` or `#exploded-screwless`.
+
 **On bridge** is the default scene. The camera opens on the B16 mounted on the outside face of the kerb. Drag to orbit around the sensor, zoom out to see the span, or reset to return to the close-up. **Studio** provides the assembly, solar, radar, vibration and exploded controls.
 
 The heading dog rides in the tray of the ute in the background. The ute faces +Z and travels on the +X side of the centre line, the driver's left. The ute is an original model inspired by the [red 1982 Hilux in the first Crumpy and Scotty ad](https://www.toyota.co.nz/about-toyota/toyota-news/2020/august/where-are-crumpys-bush-bashing-river-running-hiluxes/).

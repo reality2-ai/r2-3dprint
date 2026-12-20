@@ -61,9 +61,16 @@ html[data-compact] #caseGroups[hidden],#caseViews button[hidden]{display:none}
 details{max-height:calc(100% - 24px);overflow:auto;z-index:2}
 nav:empty{display:none}
 main:has(#msg) .tools,main:has(#msg) details,main:has(#msg) #hint{display:none}
+#cases{flex-wrap:wrap}
+html.screwless body>main,html.screwless body>footer,html.screwless body>header nav{display:none!important}
+#screwless{flex:1;min-height:0;overflow:auto}
+@media(max-width:480px){#cases button{font-size:11px;padding:7px 1px}}
 </style>
 <header><h1>MarikoNode <span>Sensor enclosure</span></h1><nav aria-label="View"></nav></header>
 <main><div id="msg">Loading geometry…</div><canvas aria-label="Interactive sensor assembly"></canvas><details><summary>Parts</summary></details><div class="tools"><select id="projection" aria-label="Camera projection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset view</button></div><div class="choice" id="tilt" role="group" aria-label="Panel tilt" hidden><span>Panel tilt</span><button>15°</button><button>25°</button><button>35°</button></div><div class="choice" id="joint" role="group" aria-label="Seal inspection" hidden><button>Closed</button><button>Lid raised</button></div><div class="choice" id="tree" role="group" aria-label="Tree insert" hidden><button>Recess only</button><button>With insert</button></div><div class="choice" id="ports" role="group" aria-label="Connector pockets" hidden><button>M8</button><button>LoRa &amp; Wi-Fi</button></div><div id="hint">Drag to rotate · Scroll or pinch to zoom · Right-drag to pan</div></main>
+<section id="screwless" hidden></section>
+<template id="clipTemplate">__CLIP_TEMPLATE__</template>
+<script>const clipModels=__CLIP_MODELS__;</script>
 <footer><strong id="caption"></strong><span>Fit prototype · Bare PCBs, panel and lock simplified · Seal and lens performance unverified.</span></footer>
 <script>const data=['__MAIN__','__CUT__','__SOCKET__','__LOW__','__HIGH__','__SEAL__','__RAISED__','__FREE__','__TRACKS__','__ENTRIES__'];</script>
 <script>__SCRIPT__</script>

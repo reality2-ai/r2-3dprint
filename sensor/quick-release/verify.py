@@ -46,7 +46,7 @@ def board(name):
     return r16.slab(contour-r16.pads(3.2),r16.SEAT,r16.TOP)
 
 
-def build(name):
+def build(name, clasp=None):
     sun=lambda m:p105.fit(m,25)
     plate=load('frame').apply_transform(np.diag([1,-1,-1,1])).apply_translation([0,0,14])
     rail=rot(move(rot(load('rail'),-45),0,0,-91.5),90,0).apply_translation([18,0,23.8])
@@ -56,7 +56,7 @@ def build(name):
     pcb=board(name)
     pin= upright('pin')
     side=rot(pin,-90,0)
-    clasp=upright('clasp')
+    if clasp is None: clasp=upright('clasp')
     screw=tm.boolean.union([c.m3_head(42.3), b.cylinder(3,40.7,42.35), b.cylinder(2.6,32.3,40.75)])
     fixed={'Case':case,'Lid':lid,'PCB':pcb,'Carrier':c.deck(parts),'Frame':sun(plate)}
     fast={}

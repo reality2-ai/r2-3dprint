@@ -125,6 +125,32 @@ def build(name,angle=25):
     return fixed
 
 
+def holder(name):
+    cells,x,y,pad=(2,-6.7,-26.7,2) if name=='B14' else (3,0,-17.2,.8)
+    width=20*cells+1.5
+    result={}
+    for k in ('base','frame'):
+        m=tm.load_mesh(b.ROOT.parent/f'battery-holder/stl/battery-{cells}-protected-two-part-{k}.stl')
+        if k=='frame': m=move(rot(m,180,0),0,width,20.7)
+        result['Battery'+k]=move(rot(m,90),x+width/2,y-30,r16.TOP+pad)
+    for i in range(cells):
+        result['Cell'+str(i)]=move(rot(b.cylinder(18.5,-34.5,34.5),90,0),20*i-10*(cells-1)+x,y,r16.TOP+pad+12.45)
+    return result
+
+
+def check_holder(name):
+    parts=build(name)
+    data=json.loads((SCRIPTS/'preview/b14.json').read_text()) if name=='B14' else r16.DATA
+    for k,m,_ in r16.components(data,b14=name=='B14'):
+        parts[k]=m
+    pack=holder(name)
+    b.clear(pack['Batterybase'],pack['Batteryframe'],'closed holder')
+    for label,mesh in pack.items():
+        for k,m in parts.items():
+            b.clear(mesh,m,label+' vs '+k)
+    print(name,'holder and cells clear the modelled board components, fasteners and case')
+
+
 def check(name,angle=25):
     parts=build(name,angle)
     parts['Seal']=move(tm.load_mesh(b.STL/'shared/gasket-closed.stl'),0,0,66.6)
@@ -170,15 +196,23 @@ def travel(parts,angle=25):
         b.blocked(move(deck,0,0,1.2),shoe,'shelf')
         b.blocked(move(riser,0,0,1.3),deck,'foot')
         b.blocked(move(frame,*(p105.transform(angle,0)[:3,2]*1.3)),riser,'head')
-        shoe=without(shoe,b.box([9,5,7],[-48*s,86.5*s,57.5]))
+        # Both independent shoulders must stop reverse motion. Test each
+        # with the other completely retracted, then clear both for entry.
+        catches=[b.box([8.8,5,13],[x*s,86.5*s,53]) for x in [-47.65,28.35]]
+        for cut in catches:
+            b.blocked(move(without(shoe,cut),s,0,0),base,'one leg locked')
+        for cut in catches:
+            shoe=without(shoe,cut)
         shoe=without(shoe,b.box([8,4,5],[0,86.3*s,86]))
         riser=without(riser,b.box([6,13,3],[75.3,70.5*s,87.2]))
         riser=without(riser,p105.fit(b.box([6,13,3],[-74,70.5*s,7.8]),angle))
         rail=without(rail,p105.fit(b.box([7,3,4],[18+24*s,85.65*s,11.55]),angle))
-        for y in [10,7,4,2,1,0]:
+        for y in [11,10,7,4,2,1,0]:
             entry=move(shoe,8.25*s,y*s,0)
             b.clear(entry,base,'shoe insertion')
             b.clear(entry,lid,'shoe entry under lid')
+            for k,m in parts.items():
+                if k.startswith(('LoRa','WiFi')):b.clear(entry,m,'shoe entry by '+k)
         for x in np.linspace(0,8.25,12):
             shifted=move(shoe,x*s,0,0)
             for k,m in parts.items():
@@ -190,14 +224,13 @@ def travel(parts,angle=25):
             b.clear(move(frame,*(tilt*x)),riser,'upper slide')
             b.clear(move(rail,*(tilt*x)),frame,'panel slide')
         rising=move(lid,0,0,.25)
-        # The ends and long-side centres have neither a latch nor a pocket.
-        for x,y in [(61,0),(0,85.5)]:
-            b.filled(base,b.box([.65,.65,1],[s*(x-1 if x else 0),s*(y-1 if y else 0),62]),'solid centre land')
-            b.clear(lid,b.box([6,6,5],[s*x,s*y,60.5]),'no centre hook')
-        for x,y in [(61,-61),(61,61)]:
-            tooth=tm.boolean.intersection([rising,b.box([11,11,6],[s*x,s*y,61])])
-            b.blocked(tooth,base,'lid '+str((x,y)))
-            b.clear(move(tooth,1.55*s,0,0),base,'lid release')
+        b.filled(base,b.box([.65,.65,1],[s*60,0,62]),'solid centre land')
+        b.clear(lid,b.box([6,6,5],[s*61,0,60.5]),'no long-side centre hook')
+        for x,y in [(61,-61),(61,61),(0,85.5)]:
+            tooth=tm.boolean.intersection([rising,b.box([13,13,7],[s*x,s*y,61])])
+            way=np.array([s,0,0] if x else [0,s,0])
+            assert b.overlap(move(tooth,*(way*1.9)),base)>.20, ('lid overlap',x,y)
+            b.clear(move(tooth,*(way*2.1)),base,'lid release')
 
 def flex(p,angle=25):
     # First-order end displacement + rotation of each projecting tooth.
@@ -216,14 +249,34 @@ def flex(p,angle=25):
             t[:3,3]+=np.array(way)*delta
             m=tip.copy().apply_transform(t)
             b.clear(m,seat,f'{name} at {delta:.2f} mm')
-    sweep('top',[-74,70.5,-1.65],31,2,[0,-1,0],[0,0,-1],head,frame,[7,13,10],[-74.25,70.5,4])
-    sweep('bottom',[75,70.5,95.55],22,2,[0,-1,0],[0,0,1],beam,p['Carrier'],[7,13,10],[75.25,70.5,91])
-    sweep('side',[0,98.1,86],26,1.7,[0,0,1],[0,1,0],p['Shoe0'],p['Carrier'],[7,12,5],[0,92,86])
-    sweep('rail',[42,90.6,11.55],26,1.7,[0,0,1],[0,1,0],rail,frame,[7,6,4],[42,88,11.55])
-    sweep('lid',[65.15,-61,67],23,2,[0,0,1],[1,0,0],p['Lid'],p['Case'],[9,9.4,7],[63,-61,62])
-
-    sweep('outer shoe',[-48,98.1,57.5],17.5,1.9,[1,0,0],[0,1,0],p['Shoe0'],p['Case'],[8.45,13,7],[-48,93,57.5])
-
+        return m
+    sweep('top',[-74,70.5,-1.65],31,2.3,[0,-1,0],[0,0,-1],head,frame,[7,13,10],[-74.25,70.5,4])
+    sweep('bottom',[75,70.5,95.55],22,2.25,[0,-1,0],[0,0,1],beam,p['Carrier'],[7,13,10],[75.25,70.5,91])
+    # The double-ended spring has zero slope at the centre under a
+    # symmetric pull. Check the lug in both orientations during release.
+    for i,s in enumerate([1,-1]):
+        lug=tm.boolean.intersection([p['Shoe'+str(i)],b.box([7,14,5],[0,92.5*s,86])])
+        assert lug.volume>100
+        for delta in np.linspace(0,2,9):
+            b.clear(move(lug,0,s*delta,0),p['Carrier'],'centre lug release')
+        b.clear(move(lug,4,s*2,0),p['Carrier'],'centre lug withdrawn')
+    rail_lug=tm.boolean.intersection([rail,b.box([7,7,4.2],[42,88.5,11.55])])
+    assert rail_lug.volume>100
+    for delta in np.linspace(0,2,9):
+        b.clear(move(rail_lug,0,delta,0),frame,'rail lug release')
+    for dx in (-5,5):
+        b.clear(move(rail_lug,dx,2,0),frame,'rail lug withdrawn')
+    for label,root,way,ctr,size in [
+        ('lid',[65.6,-61,67],[1,0,0],[63,-61,62],[11,11.1,8]),
+        ('end lid',[0,90.1,67],[0,1,0],[0,87.5,62],[11.1,11,8])]:
+        tip=sweep(label,root,25,3.2,[0,0,1],way,p['Lid'],p['Case'],size,ctr)
+        for lift in [1,4,8]:
+            b.clear(move(tip,0,0,lift),p['Case'],label+' clear of rim')
+    for x in [-47.65,28.35]:
+        tip=sweep('shoe leg',[x,97.7,54],22,3.1,[1,0,0],[0,1,0],p['Shoe0'],p['Case'],[8.6,13,13],[x,92.5,53])
+        assert tip.bounds[0,1]>88.65  # socket face plus 0.15 mm
+        for dx in [1,4,8.25]:
+            b.clear(move(tip,dx,0,0),p['Case'],'pulled tab clears socket')
 
 def gauge_fits(parts,angle):
     """Bound end play from both sides of first contact, in each joint's own axes."""
@@ -239,20 +292,20 @@ def gauge_fits(parts,angle):
     rails=tm.util.concatenate([parts['Rail0'],parts['Rail1']])
     for i,sign in enumerate((1,-1)):
         shoe,riser,rail=(parts[k+str(i)] for k in ('Shoe','Riser','Rail'))
-        stop(shoe,parts['Case'],sign*dx,.35,'case shoe')
-        stop(shoe,parts['Case'],dz,.42,'case shoe lift')
-        stop(shoe,parts['Case'],-dz,.30,'case shoe bearing')
-        stop(deck,shoe,dx,.35,'carrier latch')
+        stop(shoe,parts['Case'],sign*dx,.20,'case shoe')
+        stop(shoe,parts['Case'],dz,.20,'case shoe lift')
+        stop(shoe,parts['Case'],-dz,.16,'case shoe bearing')
+        stop(deck,shoe,dx,.20,'carrier latch')
         stop(deck,shoe,dz,.30,'carrier lift')
-        stop(riser,deck,dx,.35,'foot latch')
+        stop(riser,deck,dx,.22,'foot latch')
         stop(riser,deck,dz,.40,'foot lift')
         stop(frame,riser,normal,.45,'head lift')
         for s in (1,-1):
-            stop(shoe,parts['Case'],s*dy,.30,'shoe lateral')
+            stop(shoe,parts['Case'],s*dy,.16,'shoe lateral')
             stop(riser,deck,s*dy,.20,'foot lateral')
             stop(frame,riser,s*across,.20,'head lateral')
-            stop(frame,riser,s*along,.35,'upper latch')
-            stop(rail,frame,s*along,.35,'panel rail latch')
+            stop(frame,riser,s*along,.22,'upper latch')
+            stop(rail,frame,s*along,.20,'panel rail latch')
             stop(rail,frame,s*normal,.25,'rail vertical')
     # Nominal finished laminate and previous oversize trial envelope.
     # Test mating flats in panel coordinates to avoid false overlap from
@@ -278,6 +331,7 @@ def gauge_fits(parts,angle):
 if __name__=='__main__':
     for name in ('B14','B16'):
         check_corners(load(name))
+        check_holder(name)
     check_inlay()
     for angle in [35,15,25]:
         for name in ['B16','B14']:

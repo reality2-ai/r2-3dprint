@@ -14,8 +14,13 @@ notches was very difficult. As the user suggested, it is now two parts.
   frame leg. Lowered straight down backwards, the long leg hits both stops
   while the copper tape is still above the cells. The keyed pair has been
   checked in CAD and awaits a physical fit test.
-- **Third revision: the same design as the three-cell version** (user request).
-  Base 60 × 41.5 × 17.0 mm; frame 71.8 × 41.5 mm, top 20.7 mm.
+- **Reinforced two- and three-cell holders.** Both versions have 2 mm end bars,
+  four open copper slots and two larger hooks. Print a matched base and top.
+  Each 1.85 mm lug has a square shoulder reaching 0.8 mm behind its leg,
+  with a longer ramp and a taller window for the hook to return into. The
+  contact planes, centre spacing and board footprint stay in place.
+- **Two-cell dimensions.**
+  Base 60 × 41.5 × 17.0 mm; frame 73.8 × 41.5 mm, top 20.7 mm.
   - One cradle block per clip section, drawn for 18.5 mm cells (`fit_d`).
     The outer walls have 25° lips and the divider has small 15° lips on both
     faces. See the three-cell section below for why.
@@ -40,7 +45,7 @@ notches was very difficult. As the user suggested, it is now two parts.
     **roof** now fills the space above the cell shoulders, from the rail level
     up to the frame top along the whole length. Its arcs stay 0.4 mm outside
     each cell.
-- **Copper on the bench.** Both contact bars have a 1.5 mm slot on each
+- **Copper on the bench.** Both contact bars have a 2.1 mm slot on each
   side. Form one 5–6 mm wide strip across the inside face of each bar and
   fold both ends around the edges onto the outside face. Form the minus
   strip over the dimples. Leave the lead-in chamfer clear. The model uses
@@ -51,13 +56,14 @@ notches was very difficult. As the user suggested, it is now two parts.
   its cup. Follow the recessed − and + in each lane when clipping in the cells.
   All positive terminals face the same end. Match the signs on the frame to the
   base, then press the frame straight down over the cell ends until both side legs click
-  onto their lugs. The legs flex outward about 0.4 mm as they pass the hooks.
+  onto their lugs. The legs flex outward about 0.8 mm as they pass the hooks.
   To remove, pull both legs outward and lift.
 - **Drop strength:** in an end-on knock, the side legs bear directly on the
   clip-section ends, so the base takes the load instead of a short joint at
   the foot edge. Each bar joins the rails over 4.2 mm of height above the tape
-  slots on both sides and along the roof. The 1 mm bars cannot
-  be thicker without making it longer. Not drop-tested.
+  slots on both sides and along the roof. The extra millimetre on each bar
+  projects outwards. Check end clearance in any other enclosure. Drop
+  strength still needs a physical test.
 - Unchanged: nothing beyond the foot below 9.6 mm, 1 mm dimples at the minus
   end, 68.6 mm taped gap (0.4 mm nominal preload).
 
@@ -67,6 +73,8 @@ against both stops with the bars still above the cells, each snap hook catching
 with the frame lifted 0.3 mm, the polarity marks, bars, dimples, roof, slots
 (including their side in the turned-over print STL), legs,
 the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
+
+The illustrations below predate the thicker bars and wider slots.
 
 ![Exploded: base, cells and contact frame](images/two-part-exploded.png)
 ![Assembled](images/two-part-assembly.png)
@@ -93,7 +101,7 @@ keyed revision uses its lane dimensions, thermistor route and contact spacing.
 - [Base](stl/battery-3-protected-two-part-base.stl) ·
   [contact frame](stl/battery-3-protected-two-part-frame.stl) · same source,
   built with `cells=3`
-- **61.5 × 71.8 mm**. Base 60 × 61.5 × 17.0 mm; frame top 20.7 mm, as before.
+- **61.5 × 73.8 mm**. Base 60 × 61.5 × 17.0 mm; frame top 20.7 mm, as before.
 - Three 18.6 mm lanes leave 1.5 mm at each edge and between neighbours, so each cell
   no longer has its own shell:
   - **Outer walls:** 1.45 mm at the equator, with 25° lips over the two outer

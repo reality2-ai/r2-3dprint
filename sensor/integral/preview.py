@@ -1,7 +1,7 @@
 """Bundle both fitted models and a local viewer using the existing preview dependencies."""
 from pathlib import Path
 import base64, os, subprocess, tempfile, json
-from verify import HOME, SCRIPTS, b, c, p105, r16, build, move, rot, seated, tm, np
+from verify import HOME, holder, SCRIPTS, b, c, p105, r16, build, move, rot, seated, tm, np
 import pod
 
 
@@ -35,15 +35,8 @@ def model(name):
     data=json.loads((SCRIPTS/'preview/b14.json').read_text()) if name=='B14' else r16.DATA
     for label,m,col in r16.components(data,b14=name=='B14'):
         add('PCB'+label,m,col)
-    # Cell count, holder orientation and pad match the main assembly preview.
-    cells,x,y,pad=(2,-6.7,-26.7,2) if name=='B14' else (3,0,-17.2,.8)
-    width=20*cells+1.5
-    for k in ('base','frame'):
-        m=tm.load_mesh(b.ROOT.parent/f'battery-holder/stl/battery-{cells}-protected-two-part-{k}.stl')
-        if k=='frame': m=move(rot(m,180,0),0,width,20.7)
-        add('Battery'+k,move(rot(m,90),x+width/2,y-30,42.3+pad),'dcaf64')
-    for i in range(cells):
-        add('Cell'+str(i),move(rot(b.cylinder(18.5,-34.5,34.5),90,0),20*i-10*(cells-1)+x,y,42.3+pad+12.45),'118194')
+    for key,m in holder(name).items():
+        add(key,m,'118194' if key.startswith('Cell') else 'dcaf64')
     details={}
     if name=='B16':
         assembly=scene
@@ -59,7 +52,7 @@ def model(name):
             ('riser',b.box([194,11,143],[0,76,151]),[
                 ('Support',fixed['Riser0'],'758d97'),('Deck',fixed['Carrier'],'216664'),
                 ('Frame',fixed['Frame'],'306069')]),
-            ('rail',p105.fit(b.box([54,18,8],[32,83,7.55]),25),[
+            ('rail',p105.fit(b.box([92,18,8],[42,83,7.55]),25),[
                 ('Rail',fixed['Rail0'],'758d97'),('Frame',fixed['Frame'],'206264')])]:
             scene=tm.Scene()
             for key,part,col in items:
@@ -108,7 +101,7 @@ if __name__=='__main__':
         page=page.replace('__'+key+'__',model_data)
     with tempfile.TemporaryDirectory() as d:
         js=Path(d)/'view.js'
-        subprocess.run([deps/'.bin/esbuild',HOME/'viewer.js','--bundle','--minify','--outfile='+str(js)],
+        subprocess.run([deps/'.bin/esbuild',HOME/'viewer.js','--bundle','--minify','--global-name=Integral','--outfile='+str(js)],
                        env=dict(os.environ,NODE_PATH=str(deps)),check=True)
         page=page.replace('__SCRIPT__',js.read_text().replace('</script','<\\/script'))
     (HOME/'Integral-tabs.html').write_text(page.replace('__LICENSE__',(deps/'three/LICENSE').read_text()))

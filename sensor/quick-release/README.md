@@ -14,8 +14,8 @@ One row has a 26 mm section of the rim and lid plus a C-clip. Try it first witho
 
 | Choose one project | Ports | Cell holder | Estimated total |
 |---|---|---|---|
-| [B14](Quick-B14-H2S.3mf) | USB-C and LoRa | 2 cells | 805 g, 42 h 33 min |
-| [B16](Quick-B16-H2S.3mf) | USB-C, LoRa, Wi-Fi and pod socket | 3 cells | 810 g, 42 h 55 min |
+| [B14](Quick-B14-H2S.3mf) | USB-C and LoRa | 2 cells | 805.8 g, 42 h 36 min |
+| [B16](Quick-B16-H2S.3mf) | USB-C, LoRa, Wi-Fi and pod socket | 3 cells | 811.5 g, 43 h |
 
 1. Base, outline-logo lid face down, eight identical side-printed clips and ten identical flat pins.
 2. Two end shoes, one carrier and two 25° risers.

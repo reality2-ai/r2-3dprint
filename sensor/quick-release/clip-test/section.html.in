@@ -1,0 +1,29 @@
+<!doctype html><html lang="en-NZ"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarikoNode 73 · Printed lid clips</title>
+<style>
+*{box-sizing:border-box}body{background:#eff3ef;color:#153e38;font:16px/1.45 system-ui;margin:0}
+main{width:min(1250px,94%);margin:5vh auto}header,section,footer{display:flex;gap:1rem;justify-content:space-between;align-items:center}
+small{font-size:.76em;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:#436b60}
+h1{margin:.1em 0 .6em;font-size:clamp(1.5rem,3vw,2.4rem);letter-spacing:-.04em}
+h2{margin:0 0 .2em;letter-spacing:-.02em}p{margin:0;color:#48635d}
+button{padding:.8em 1.2em;border:0;border-radius:10px;font:600 1em system-ui;background:#17594d;color:white;cursor:pointer}
+article{width:50%;padding:2%;border-radius:18px;background:#fff}
+svg{width:100%;max-height:49vh;display:block;margin:1em auto}
+path{stroke-width:.068;stroke-linejoin:round}
+.clip{fill:#f58434;stroke:#ad4818;transition:transform .45s ease}
+.loose .clip{transform:translateX(10px)}
+.lid{fill:#ede6cf;stroke:#a59672}.rim{fill:#25655b;stroke:#114638}.seal{fill:#b4373c;stroke:#7a2327}
+footer{margin-top:1.3rem;color:#375850}a{color:#155347;font-weight:700}
+@media(max-width:700px){header,footer,section{flex-direction:column;align-items:start}article{width:100%;padding:5%}header{margin-bottom:1rem}}
+@media(prefers-reduced-motion:reduce){.clip{transition:none}}
+</style>
+<main><header><div><small>MarikoNode 73 &nbsp; / &nbsp; B14 + B16 &nbsp; · &nbsp; Quick-release rim</small>
+<h1>One lid, two printed clips</h1></div><button onclick="this.textContent=document.body.classList.toggle('loose')?'Show seated':'Separate clips'">Separate clips</button></header>
+<section>
+<article><h2>Original · smooth</h2><p>3.25 mm spine &nbsp; / &nbsp; 2.15 mm lower arm</p>__SMOOTH__</article>
+<article><h2>Trial · ribbed</h2><p>4.10 mm spine &nbsp; / &nbsp; 2.50 mm lower arm</p>__RIBBED__</article>
+</section>
+<footer><div><strong>Both clips grip outside the seal.</strong> The orange toe sits in the blind pocket below the cream lid.<br>
+Compare by hand with the same 4 mm tube. The separated view shows the parts only.</div>
+<a href="Lid-clips-H2S.3mf" download>H2S trial plate ↓</a></footer></main></html>

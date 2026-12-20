@@ -161,6 +161,32 @@ def prepare(project, plates):
     temp.replace(project)
 
 
+def check_copper_exits(gcode, key):
+    """Probe both edges of both bars on the upside-down 73.8 mm frame."""
+    for stem, cx, cy, angle in PLATES[key]:
+        if not stem.endswith('-protected-two-part-frame'):
+            continue
+        assert angle == 90
+        cells = int(Path(stem).name.split('-')[1])
+        # Cut the extrusion paths through the middle of each 1.2 mm side rail.
+        half = 10*cells + .75 - .6
+        rows = {}
+        for z, _, x0, y0, x1, y1 in h2s.extrusions(gcode, 4.6, 10.8):
+            for side in (-1, 1):
+                x = cx + side*half
+                if min(x0, x1) <= x < max(x0, x1):
+                    y = y0 + (y1-y0)*(x-x0)/(x1-x0) - cy
+                    if 29 < abs(y) < 38:
+                        rows.setdefault((z,side,y > 0), []).append(abs(y))
+        # The 2.1 mm openings span 32.8 to 34.9 mm from the plate object
+        # centre. The contact bar and side rail must both still be present.
+        assert len(rows) == 32*4, (key, len(rows))
+        for section, paths in rows.items():
+            assert any(34.9 < y < 37 for y in paths), (key, section)
+            assert any(32 < y < 32.8 for y in paths), (key, section)
+            assert all(y < 32.8 or y > 34.9 for y in paths), (key, section)
+
+
 def check_joiners(gcode, key):
     """Each 1 mm flat insert should have a continuous body through five ASA layers."""
     centres = [(x, y) for stem, x, y, _ in PLATES[key] if stem == 'case/gasket-joiner']
@@ -178,7 +204,7 @@ def check_joiners(gcode, key):
             assert width > 1 and length > 9, (gcode, cx, z, width, length)
 
 
-def build(folder, name, profiles, check_only):
+def build(folder, name, profiles, check_only, *, profile_override=None):
     work = folder / name
     work.mkdir(exist_ok=True)
     plates = {key: layout(key) for key in KITS.get(name, [name])}
@@ -188,6 +214,7 @@ def build(folder, name, profiles, check_only):
     profile = 'compact-' + CASES[first][1] if first in CASES else 'compact-shoe'
     if name == 'Track-and-ports':
         profile = 'compact-track-test'
+    profile = profile_override or profile
     project = work / (name + '.3mf')
     if check_only:
         shutil.copyfile(OUT / project.name, project)
@@ -208,9 +235,10 @@ def build(folder, name, profiles, check_only):
         row = h2s.plate_estimate(plate, key, [file.name for file, _ in group])
         if key in CASES:
             h2s.check_stop_paths(work / 'plate_1.gcode', BASE)
-            h2s.check_logo_paths(work / 'plate_1.gcode', LID, outline=profile == 'compact-lid-outline')
+            h2s.check_logo_paths(work / 'plate_1.gcode', LID, outline=profile in ('compact-lid-outline', 'keyed-outline'))
         if any(stem == 'case/gasket-joiner' for stem, *_ in PLATES[key]):
             check_joiners(work / f'plate_{i}.gcode', key)
+            check_copper_exits(work / f'plate_{i}.gcode', key)
         if key == 'Track-and-ports':
             h2s.check_track_bridges(work / 'plate_1.gcode', [PLATES[key][0][1:3]])
         print(name, *row, flush=True)

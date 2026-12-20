@@ -2,7 +2,7 @@
 fixture=true;
 include <../src/sensor_box.scad>
 model="B16";
-// The four lid clips need neither screw holes nor the old corner bosses.
+// The six lid clips need neither screw holes nor the old corner bosses.
 // Keep the separate PCB standoffs and the continuous sloping seal rim.
 module clamps() {}
 module skirt_drains(){
@@ -15,6 +15,7 @@ module slide_cuts() {
 }
 module stations(){
     for(a=[0,180]) rotate(a) {
+        translate([0,85.5,0]) rotate(90) children();
         // Keep the toes beyond the M10 track roofs on the bridge side.
         for(y=[-61,61]) translate([61,y,0]) scale([1,y>0?-1:1,1]) children();
     }
@@ -22,7 +23,7 @@ module stations(){
 module shell_blank(b14){
     difference(){
         base(wifi=!b14,link=!b14,columns=false);
-        stations() block(-1.85,3,-5.2,5.2,58,63.2);
+        stations() block(-2.7,3,-6.35,6.35,58,63.2);
     }
 }
 // The loose tree prints flat. Turn its seating face parallel to the
@@ -50,7 +51,7 @@ module leaf_relief(){
         polygon([[-.48,.04],[.20,.04],[.20,.42],[.05,.53],[-.48,.53]]);
 }
 module front_inlay(){
-    leaf_pair() translate([-.45,-.42,front_lead]) cube([.59,.84,.2]);
+    leaf_pair() translate([-.55,-.54,front_lead]) cube([.69,1.08,.2]);
     // Keep the printer allowance at full size on this smaller emblem.
     ratio=front_width/lid_logo_spec()[0];
     linear_extrude(front_thickness) offset(delta=-front_clearance) front_profile();
@@ -81,22 +82,22 @@ module shell(b14){
 // Local X points outward. The cantilever runs along Y, in the layer plane.
 // Shorten the skirt only at the catch to clear the diagonal gusset.
 module lid_spring(){
+    // A 2.8 mm spring with a widened root. The square retaining face
+    // reaches 2 mm behind the rim. Only the insertion side is ramped.
     translate([0,0,63.2]) linear_extrude(9.8) polygon([
-        [3.2,-6],[5.1,-6],[5.1,26],[4.4,28],[1.1,28],
-        [1.1,24],[2.45,24],[3.2,23.25]]);
-    // Attach on the outside of the drip skirt. Keep the top flat.
-    block(1,4.4,24,28,65,73);
-    rotate([90,0,0]) linear_extrude(9,center=true)
-        polygon([[3.2,65.95],[.4,63.15],[-1.15,63.15],[-1.15,62.15],
-                 [1.8,59.2],[4.4,59.2],[5.1,59.9],[5.1,63.4],[3.3,63.4]]);
-    // Fingernail ledge with two raised grip ribs, growing from the print bed.
-    block(4.9,7,-6,6,69.8,73);
-    for(y=[-2,2]) block(5,5.8,y-.55,y+.55,63.6,70);
+        [3.2,-7],[6.0,-7],[6.0,29],[4.6,31],[1.1,31],
+        [1.1,26],[2.45,26],[3.2,25.25]]);
+    block(1,4.6,26,31,65,73);
+    rotate([90,0,0]) linear_extrude(11,center=true)
+        polygon([[3.2,65.95],[.4,63.15],[-2,63.15],[-2,61.75],
+                 [1.6,58.15],[4.9,58.15],[6.0,58.85],[6.0,63.4],[3.3,63.4]]);
+    block(5.8,7.8,-7,7,69.8,73);
+    for(y=[-3,0,3]) block(5.8,6.8,y-.6,y+.6,63.6,70);
 }
 module cap(mark=true){
     difference(){
         translate([0,0,height]) if(mark) lid(.4,true); else lid_blank();
-        stations() block(.2,2.9,-6.5,8,62,66.3);
+        stations() block(.2,2.9,-7.5,9,62,66.3);
     }
     stations() lid_spring();
 }
