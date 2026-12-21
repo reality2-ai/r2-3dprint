@@ -7,14 +7,16 @@ Open **one file** from this folder in Bambu Studio. Choose **Open as project** t
 | **H2S** | [MarikoNode-H2S.3mf](MarikoNode-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
 | **A1 mini** | [MarikoNode-A1-mini.3mf](MarikoNode-A1-mini.3mf) | PETG | Voltaic P105 |
 
-**The antenna clip is on plate 4 on both printers.** For an existing build, use the [clip alone](parts/current/sensor/keyed/stl/antenna-clip.stl) or the [H2S clip reprint](parts/current/sensor/keyed/upgrades/Antenna-clip-H2S.3mf). H2S plate 14 includes both tall sides with the clip.
+**For the white parts, load white ASA for H2S plate 3 or white PETG for A1 mini plates 3 and 4.** These plates give you the face-down outline lid, eight lid clips, four solar keys, two keepers and one antenna clip. Use your case colour for the rest of the standard build. Each plate uses one spool. No AMS is required.
+
+For an existing build, use the [clip alone](parts/current/sensor/keyed/stl/antenna-clip.stl) or the [H2S clip reprint](parts/current/sensor/keyed/upgrades/Antenna-clip-H2S.3mf). H2S plate 14 includes both tall sides with the clip.
 
 ## H2S · six plates for a new clipped case
 
 | Choose | Plate numbers |
 |---|---|
 | One case and matching battery holder | **1** B14, two cells · **2** B16, three cells |
-| All three common plates | **3** outline lid and clips · **4** tall sides, carrier, keys and antenna clip · **5** upper frame and keepers |
+| All three common plates | **3** white lid and all clips · **4** tall sides and carrier · **5** upper frame |
 | One pair of risers | **6** 15° · **7** 25° · **8** 45° |
 | One pair of panel rails | **9** P105 · **10** FIT0600 |
 
@@ -25,7 +27,7 @@ For a B16 with the P105 at 45°, print **2, 3, 4, 5, 8, 9**. The side pieces on 
 | Choose | Plate numbers |
 |---|---|
 | One case and matching holder | **1 + 12** B14 · **2 + 13** B16 |
-| All five common plates | **3** outline lid · **4** clips, keys, keepers and antenna clip · **5** tall sides · **6** carrier · **7** upper frame |
+| All five common plates | **3** white lid · **4** white clips, keys, keepers and antenna clip · **5** tall sides · **6** carrier · **7** upper frame |
 | One riser plate, **print twice** | **8** 15° · **9** 25° · **10** 45° |
 | P105 rail, **print twice** | **11** |
 

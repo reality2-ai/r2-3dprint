@@ -1,6 +1,6 @@
 # Retrofits for an existing clipped case
 
-Both [combined printer projects](../../../../../) include the antenna clip on **plate 4**. On H2S choose **13** for the optional cable guide, **14** for the antenna clip with tall sides or **15** for both sides alone. On A1 mini choose **5** for the sides and **16** for the optional cable guide.
+The [combined printer projects](../../../../../) include the antenna clip on **H2S plate 3** and **A1 mini plate 4**. On H2S choose **13** for the optional cable guide, **14** for the antenna clip with tall sides or **15** for both sides alone. On A1 mini choose **5** for the sides and **16** for the optional cable guide.
 
 The [H2S project](../#one-h2s-project) covers both panels. It already includes the taller sides and three-way tilt. The [antenna brace](#clip-on-antenna-brace) and [cable guide](#clip-on-cable-guide) are separate test prints. These replacements fit the keyed mount with four removable keys.
 
@@ -19,7 +19,7 @@ Run `python3 plates.py --mount` and `python3 direction_plates.py` from `sensor/k
 
 Select **Show cutaway** to see the two hooks behind the uprights. Switch between B14 and B16 to check the antenna positions.
 
-For both sides and the clip together, use [the three-piece upgrade](Antenna-clip-and-tall-sides-H2S.3mf). For the clip alone, open [Antenna-clip-H2S.3mf](Antenna-clip-H2S.3mf) as a Bambu Studio project. Print one per case. Print flat in ASA on the H2S with a 0.4 mm nozzle, 0.20 mm Standard and supports off. For a new build the combined H2S project includes the brace on plates 4 and 14. The A1 mini project includes it on plate 4.
+For both sides and the clip together, use [the three-piece upgrade](Antenna-clip-and-tall-sides-H2S.3mf). For the clip alone, open [Antenna-clip-H2S.3mf](Antenna-clip-H2S.3mf) as a Bambu Studio project. Print one per case. Print flat in ASA on the H2S with a 0.4 mm nozzle, 0.20 mm Standard and supports off. For a new build the combined H2S project includes the brace on white plate 3 and upgrade plate 14. The A1 mini project includes it on plate 4.
 
 **If the earlier brace rattles, reprint just the clip.** Keep both tall sides. The revised mount is 4.6 mm thick through the 5 mm opening. The two arms are about 3.1 mm wide. Their sloping shoulders press the outer pads against the posts, with about 0.48 mm of inward spring deflection per side in the nominal model. The antenna jaws remain 4 mm thick. Check for two seated hooks and no rocking before adding the antennas. If it takes excessive force, check the brim and post openings first.
 

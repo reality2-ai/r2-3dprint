@@ -9,7 +9,7 @@ Open **[MarikoNode-H2S.3mf](../../../MarikoNode-H2S.3mf)** as a project in Bambu
 | Selection | Plates to print |
 |---|---|
 | Choose one shell and battery holder | **1** B14 with two cells or **2** B16 with three cells |
-| Always print all three | **3** outline lid and clips, **4** tall sides, carrier, keys and antenna clip, **5** upper frame and keepers |
+| Always print all three | **3** white outline lid, eight lid clips, four keys, two keepers and antenna clip, **4** tall sides and carrier, **5** upper frame |
 | Choose one tilt | **6** for 15°, **7** for 25° or **8** for 45° |
 | Choose one panel | **9** Voltaic P105 or **10** DFRobot FIT0600 |
 | Optional extras | **11** [B16 A3 bench fit](a3.md), **12** contrasting front tree, **13** cable guide |

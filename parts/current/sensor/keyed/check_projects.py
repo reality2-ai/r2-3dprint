@@ -25,7 +25,9 @@ def plates(name, printer, material):
     for p in doc.findall('plate'):
         number = int(attr(p,'plater_id'))
         assert number == len(result)+1
-        assert attr(p,'plater_name')
+        label = attr(p,'plater_name')
+        white = (3,) if printer == 'Bambu Lab H2S' else (3,4)
+        assert label and label.startswith('White - ') == (number in white)
         # Each object has a unique plate and copy prefix, e.g. 03-01-lid.stl.
         result[number] = Counter(objects.pop(attr(inst,'object_id')).split('-',2)[2]
                                  for inst in p.findall('model_instance'))
@@ -56,8 +58,11 @@ def check():
     for i in range(11,14):
         assert h[i] == m[i+3]
     brace = Counter(['antenna-clip.stl'])
-    for project in (h,m):
-        assert project[4] >= brace
+    lid = Counter(['lid.stl'])
+    clips = Counter({'ribbed.stl':8, 'key.stl':4, 'keeper.stl':2}) + brace
+    assert h[3] == lid + clips
+    assert m[3] == lid and m[4] == clips
+    assert h[4] == kit(m,5,6) and h[5] == m[7]
     assert h[14] == h[15]+brace == m[5]+brace
     print('Six P105 kits, FIT0600 rails and optional plates verified.')
 

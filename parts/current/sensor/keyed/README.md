@@ -12,9 +12,9 @@ For a complete clipped enclosure and solar mount, print **six plates**. Choose *
 |---:|---|---:|---:|
 | 1 | B14 shell, two-cell holder and two tube joiners | 238.0 g | 10 h 22 min |
 | 2 | B16 shell, three-cell holder and two tube joiners | 243.6 g | 10 h 45 min |
-| 3 | Single-colour outline lid and eight ribbed clips | 58.4 g | 3 h 04 min |
-| 4 | Two taller sides, carrier, four keys and antenna clip | Re-slice | — |
-| 5 | Upper frame and two keepers | 70.7 g | 3 h 12 min |
+| 3 | White outline lid, eight ribbed clips, four keys, two keepers and antenna clip | Re-slice | — |
+| 4 | Two taller sides and carrier | Re-slice | — |
+| 5 | Upper frame | Re-slice | — |
 | 6 | Two 15° risers | 41.4 g | 2 h 09 min |
 | 7 | Two 25° risers | 45.9 g | 2 h 19 min |
 | 8 | Two 45° risers | 56.7 g | 2 h 46 min |
@@ -27,7 +27,7 @@ For a complete clipped enclosure and solar mount, print **six plates**. Choose *
 
 Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
-**Plate 4 includes the antenna brace.** Choose plate 13 for the optional cable guide, 14 for a replacement brace with both taller sides, or 15 for the sides alone. The [antenna brace](upgrades/#clip-on-antenna-brace) and [cable guide](upgrades/#clip-on-cable-guide) snap onto opposite ends of the existing tall mount. Print only what you need. Check lead lengths before choosing the cable guide.
+**Use white ASA for plate 3.** This includes all the standard clips. Load the main case colour for plates 4 and 5. Choose plate 13 for the optional cable guide, 14 for a replacement brace with both taller sides, or 15 for the sides alone. The [antenna brace](upgrades/#clip-on-antenna-brace) and [cable guide](upgrades/#clip-on-cable-guide) snap onto opposite ends of the existing tall mount. Print only what you need. Check lead lengths before choosing the cable guide.
 
 Already printed an earlier keyed mount? See [retrofits](upgrades/) for the two taller sides or three-way tilt conversion. Earlier trials and standalone projects are in the [archive](../../../archive/sensor/).
 
@@ -54,7 +54,7 @@ This bench prototype replaces the single lower hook that let the side pieces tip
 
 The case, side pieces and carrier must be changed together. **The new feet do not fit the original integral-tab case.** The new case uses the eight thicker [ribbed lid clips](../quick-release/clip-test/ribbed.stl) with the [plain single-colour outline lid](../quick-release/stl/lid.stl). The seal and the four PCB screws are unchanged.
 
-Use the shell from plate 1 or 2, the lid and clips from plate 3 and the mount from plate 4. Remove the brim around the tabs, slots and key tips. The thin socket webs are part of the print project. The case STLs show the cleaned part.
+Use the shell from plate 1 or 2, the lid, clips and keys from plate 3 and the mount from plate 4. Remove the brim around the tabs, slots and key tips. The thin socket webs are part of the print project. The case STLs show the cleaned part.
 
 1. Fit the silicone tube and eight lid clips. The [front tree](../integral/stl/front-inlay.stl) on plate 12 is optional.
 2. Fit each side independently, turning the second 180° around the upright axis. Pull the release tabs just clear of the sockets, slide both feet sideways about 8 mm to their stops and let the tabs drop behind the sockets. Check both feet stay captured.
@@ -78,7 +78,7 @@ Assemble on the bench. **For right tilt, remove the external antenna whips befor
 
 ## Fit the upper frame and panel
 
-Use the frame and two keepers from plate 5. For a Voltaic P105, use the two identical rails on plate 9. For a DFRobot FIT0600, use plate 10 and follow the DFRobot steps below in place of step 3.
+Use the frame from plate 5 and two white keepers from plate 3. For a Voltaic P105, use the two identical rails on plate 9. For a DFRobot FIT0600, use plate 10 and follow the DFRobot steps below in place of step 3.
 
 1. Clear the brim and check both springs on each riser. Slide both feet into the carrier from the selected low end towards the high end. Lift the foot tabs to clear the tracks, then let them seat. Pull back gently to check both locks. Press the upper tabs down and slide the empty frame along the sloping heads from low to high. Let each tab return fully into its pocket.
 2. **Fit the two identical keepers before the panel.** Use only the two positions at the high end shown above. Start slightly low so the stepped lower jaw passes under the tab. Lift into place and slide the upper arm along the groove until its tip clicks into the recess. The outer ledge supports the thick tip for outward tilt. The raised inner pad supports the leaf for side tilt. Check that neither tab can release. See [Keeper](Keyed.html) for the outward section.

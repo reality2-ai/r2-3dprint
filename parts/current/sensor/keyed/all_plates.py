@@ -31,8 +31,8 @@ def a3_plate(x, y, spacing):
 def mini_groups(tmp, stl, integral):
     # Keep all meshes at full scale. Long rails print diagonally, one per run.
     groups = {f'{board} case': [(tmp/board,90,90,0)] for board in ('B14','B16')}
-    groups['Common - outline lid'] = [(QUICK/'stl/lid',90,90,0)]
-    groups['Common - locks + antenna clip'] = [
+    groups['White - outline lid'] = [(QUICK/'stl/lid',90,90,0)]
+    groups['White - clips + keys'] = [
         *[(QUICK/'clip-test/ribbed',x,y,0) for y in (24,56) for x in (30,70,110,150)],
         *[(stl/'key',x,94,0) for x in (30,70,110,150)],
         *[(stl/'keeper',x,142,0) for x in (30,150)],
@@ -71,15 +71,15 @@ def h2s_groups(tmp, stl, integral):
     for board, count in [('B14', 2), ('B16', 3)]:
         groups[f'{board} case + {count} cells'] = [
             (tmp/board, *BASE, 0), *hp.battery_parts(count, 255, 156)]
-    groups['Common - lid + 8 clips'] = [
+    groups['White - lid + all clips'] = [
         (QUICK/'stl/lid', *LID, 0),
-        *[(QUICK/'clip-test/ribbed', 95+50*i, y, 0) for i in range(4) for y in (34, 286)]]
-    groups['Common - mount + antenna clip'] = [
-        (stl/'deck', 99, 130, 90), (stl/'side', 260, 72, 0), (stl/'side', 260, 168, 0),
-        *[(stl/'key', 91+42*i, 256, 0) for i in range(4)],
-        (stl/'antenna-clip',278,253,0)]
-    groups['Common - upper frame'] = [
-        (stl/'upper-frame', 170, 160, 0), *[(stl/'keeper', x, 160, 0) for x in (50, 290)]]
+        *[(QUICK/'clip-test/ribbed', 95+50*i, y, 0) for i in range(4) for y in (34, 286)],
+        *[(stl/'key', 54, y, 0) for y in (70,130,190,250)],
+        *[(stl/'keeper', 286, y, 0) for y in (80,240)],
+        (stl/'antenna-clip',286,160,0)]
+    groups['Common - carrier + tall sides'] = [
+        (stl/'deck', 99, 160, 90), (stl/'side', 260, 112, 0), (stl/'side', 260, 208, 0)]
+    groups['Common - upper frame'] = [(stl/'upper-frame', 170, 160, 0)]
     for angle in (15, 25, 45):
         groups[f'Tilt - {angle} degrees'] = [
             (integral/b.BEAMS[angle], x, 160, 45 if angle == 45 else 90) for x in (86, 254)]
@@ -197,7 +197,7 @@ def check(tmp,plates,mini):
             check_warning_paths(gcode, base)
         if i==3:
             h2s.check_logo_paths(gcode,(90,90) if mini else LID,outline=True)
-        if i==4:
+        if any(Path(f).name == 'key' for f,*_ in hp.PLATES[key]):
             check_forks(gcode,[(Path(f),x,y,r) for f,x,y,r in hp.PLATES[key]])
         if key=='Optional - front tree':
             check_lugs(gcode,(90,90) if mini else (170,160))
