@@ -1,85 +1,51 @@
-# Mariko Earthgrids & Reality2 Device Cases
+# MarikoNode · choose your printer
 
-Parametric OpenSCAD enclosures for Mariko Earthgrids field devices, branded with the Reality2 network hallmark.
+Open **one file** from this folder in Bambu Studio. Choose **Open as project** to keep plate names, print settings and orientation. Both projects use a 0.4 mm nozzle, 0.20 mm layers, textured PEI and supports off. Review and slice only the plates you need.
 
-![Branding example](branding/images/embossing.png)
+| Printer | Open this file | Material | Panel choices |
+|---|---|---|---|
+| **H2S** | [MarikoNode-H2S.3mf](MarikoNode-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
+| **A1 mini** | [MarikoNode-A1-mini.3mf](MarikoNode-A1-mini.3mf) | PETG | Voltaic P105 |
 
-## Overview
+**Just upgrading the antenna mount?** On the H2S choose **15** for the antenna clip with two taller sides, or **13** for the clip alone. On the A1 mini use **16** for the clip and add **5** if you need both taller sides.
 
-This repository contains parametric case designs for various Mariko Earthgrids devices. Each device has its own directory with source files, STL exports, documentation, and verification tools.
+## H2S · six plates for a new clipped case
 
-## Devices
+| Choose | Plate numbers |
+|---|---|
+| One case and matching battery holder | **1** B14, two cells · **2** B16, three cells |
+| All three common plates | **3** outline lid and clips · **4** tall sides, carrier and keys · **5** upper frame and keepers |
+| One pair of risers | **6** 15° · **7** 25° · **8** 45° |
+| One pair of panel rails | **9** P105 · **10** FIT0600 |
 
-| Device | Description | Status |
-|--------|-------------|--------|
-| [MarikoNode sensor](sensor/) | 73 mm R16 case with intact SEN0676, P105 mount, A2 pod and bridge bracket | Bench prototype. [H2S ASA print plates](sensor/print/h2s/plates/) · [STL checklist](sensor/stl/) · [Port sample](sensor/stl/case/port-test.stl) |
-| [Xiao + LoRa](xiao/) | Phone-mount case for Seeed Xiao + LoRa board | ✅ Production |
-| [Heltec router](router-heltec/) | Pi 3 + Heltec V4R8, GPS holder and two antenna mounts; optional DFR1195 holder with a clip-in screen blank or lid without a screen opening | Digital prototype; physical fit pending |
-| [Home router](router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |
-| [Compact battery holders](battery-holder/) | Reinforced curved holders; single protected-cell versions with copper tape or recessed wired contacts; two-cell clip, open-ended, with copper-tape end bars on side arms, or as a keyed clip base plus separate taped contact frame for protected cells (two-cell in 41.5 mm, three-cell in 61.5 mm) | Short-cell version and 61.5 mm fit reference user-tested. The 69 mm protected-cell STLs include the CAD-checked keyed pair for fit trials. Wired contacts experimental. Open-ended version untested. |
+For a B16 with the P105 at 45°, print **2, 3, 4, 5, 8, 9**. The side pieces on plate 4 already give the lid extra clearance.
 
-## Tools
+## A1 mini · full-size parts on smaller plates
 
-[¼-inch to 4 mm hex bit adapter](bit-adapter/) · Push-fit samples and a slim extension for the MarikoNode lid screws. Includes an H2S project.
+| Choose | Plate numbers |
+|---|---|
+| One case and matching holder | **1 + 12** B14 · **2 + 13** B16 |
+| All five common plates | **3** outline lid · **4** clips, keys and keepers · **5** tall sides · **6** carrier · **7** upper frame |
+| One riser plate, **print twice** | **8** 15° · **9** 25° · **10** 45° |
+| P105 rail, **print twice** | **11** |
 
-## Project Structure
+For a B16 with the P105 at 45°, print **2, 3, 4, 5, 6, 7, 13** once each and **10, 11** twice each. Keep the supplied orientations and leave brims off. The 177 mm shell has just 1.5 mm at each end. The 290 mm FIT0600 rails exceed the mini's bed diagonal.
 
-```
-mariko-xiao-case/
-├── branding/           # Shared branding assets (logos, images)
-├── sensor/             # MarikoNode radar enclosure and bridge mount
-├── xiao/              # Xiao + LoRa device case
-├── router/            # Pi + DFR1195 home router enclosure
-├── router-heltec/     # Pi 3 + Heltec V4R8 + GPS variant
-├── CLAUDE.md          # Project context and invariants
-└── README.md          # This file
-```
+## Optional plates and replacements
 
-## Shared Assets
+| Part | H2S | A1 mini |
+|---|---:|---:|
+| B16 A2 bridge vibration pod, cap and keys | 11 | 14 |
+| Front tree in a contrasting colour | 12 | 15 |
+| Antenna clip for the existing tall sides | 13 | 16 |
+| Cable guide for long leads | 14 | 17 |
+| Two tall sides with antenna clip | 15 | 5 + 16 |
+| Two tall sides alone | 16 | 5 |
 
-The `branding/` directory contains shared branding assets used across devices:
+Use the same sides for B14 and B16. Each clip snaps on separately. Keep the direct gland route if you don’t need the cable guide. [Fitting the clips](parts/current/sensor/keyed/upgrades/) · [Assembly and lid removal](parts/current/sensor/keyed/) · [Bridge bracket](parts/current/sensor/bracket-fit.md)
 
-- `branding/logos/` - Logo source files (SCAD traces, SVGs)
-- `branding/images/` - Reference images and comparisons
+## Looking for something else?
 
-### Branding Elements
+[Parts library](parts/) · [Bolted cases and RAK mounts](parts/current/sensor/print/) · [Routers, battery holders and tools](parts/current/) · [Archived designs](parts/archive/) · [Work in progress](parts/working/)
 
-All Mariko Earthgrids devices carry the Reality2 hallmark and may include:
-
-- **Mariko tree mark** - Auto-traced from the official logo, mirrored to read correctly after installation flip
-- **Reality2 hexagon** - Pointy-top ring with hub-and-five-spokes node network (top vertex direction empty)
-- **Braided river waves** - Decorative element flowing along device features
-
-Branding is debossed ~0.4mm into visible faces (prints as crisp first-layer engraving). Feature sizes are kept above ~0.45mm for 0.4mm nozzle compatibility.
-
-## Building
-
-All devices use OpenSCAD for parametric design. See individual device directories for:
-
-- Source files (`src/`)
-- STL exports (`stl/`)
-- Test and preview scenes (`test/`)
-- Verification tools (`scripts/`)
-
-## Contributing
-
-When adding a new device:
-
-1. Create a new directory following the structure of existing devices
-2. Include source, STL exports, documentation, and verification tools
-3. Update this README with the new device entry
-4. Document any device-specific invariants in CLAUDE.md
-
-## License
-
-Device-specific licensing is at the discretion of Mariko Earthgrids.
-
-## AI-assisted work
-
-Run `./start-ai.sh` from this repository to select Codex or Claude Code, or
-use `./start-ai.sh codex --new`. The launcher starts in this repository and keeps
-its local session state separate from the PCB and core projects. It requires Bash,
-tmux, Python 3, a systemd user manager and the selected agent CLI. It uses the
-existing workspace convention of automatic tool permissions. Read the project
-instructions before changing designs; geometry validation requirements still apply.
-Use `./start-ai.sh --help` for recovery and session options.
+The two projects above cover the current clipped B14 and B16. Specialised profiles and earlier builds remain separate. Run `./start-ai.sh` from this directory for a development session. See [project notes](CLAUDE.md) before editing designs.

@@ -1,0 +1,206 @@
+"""Build one editable project per printer for the clipped B14 and B16."""
+import argparse
+import json
+import math
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+from plates import support, check_forks
+from check import HERE, QUICK, b, read
+from inlay import check_lugs
+import h2s
+import h2s_plates as hp
+
+H2S = (340,320)
+MINI = (180,180)
+PROFILE = 'keyed-standard'
+BASE = (105, 160)
+LID = (170, 160)
+
+
+def mini_groups(tmp, stl, integral):
+    # Keep all meshes at full scale. Long rails print diagonally, one per run.
+    groups = {f'{board} case': [(tmp/board,90,90,0)] for board in ('B14','B16')}
+    groups['Common - outline lid'] = [(QUICK/'stl/lid',90,90,0)]
+    groups['Common - clips keys keepers'] = [
+        *[(QUICK/'clip-test/ribbed',x,y,0) for y in (24,56) for x in (30,70,110,150)],
+        *[(stl/'key',x,94,0) for x in (30,70,110,150)],
+        *[(stl/'keeper',x,142,0) for x in (60,120)]]
+    groups['Common - tall sides'] = [(stl/'side',90,y,0) for y in (47,133)]
+    groups['Common - carrier'] = [(stl/'deck',90,90,0)]
+    groups['Common - upper frame'] = [(stl/'upper-frame',90,90,0)]
+    for angle in (15,25,45):
+        groups[f'Tilt {angle} deg - print twice'] = [(integral/b.BEAMS[angle],90,90,0)]
+    groups['P105 rail - print twice'] = [(stl/'panel-rail',90,90,0)]
+    for board,count in [('B14',2),('B16',3)]:
+        base,frame,*joiners = hp.battery_parts(count,90,90)
+        groups[f'{board} holder + seal pins'] = [
+            (base[0],45,85,0),(frame[0],130,85,90),*[(f,x,145,r) for f,x,_,r in joiners]]
+    groups['Optional - B16 A2 pod'] = [(f,x-80,y-70,r) for f,x,y,r in hp.PLATES['B16-A2-pod']]
+    groups['Optional - front tree'] = [(integral/'front-inlay',90,90,0)]
+    groups['Optional - antenna clip'] = [(stl/'antenna-clip',90,90,0)]
+    groups['Optional - cable guide'] = [(stl/'cable-clip',90,90,0)]
+    return groups
+
+
+def mini_settings(profiles):
+    machine = h2s.preset(profiles/'machine','Bambu Lab A1 mini 0.4 nozzle')
+    machine['curr_bed_type'] = h2s.PLATE
+    filament = h2s.preset(profiles/'filament','Generic PETG @BBL A1M')
+    process = h2s.preset(profiles/'process','0.20mm Standard @BBL A1M')
+    process.update(name='Mariko PETG 0.20 @BBL A1M', inherits=process['name'],
+                   curr_bed_type=h2s.PLATE, brim_type='no_brim', enable_support='0',
+                   wall_loops='4', top_shell_layers='5', bottom_shell_layers='5',
+                   sparse_infill_pattern='gyroid', sparse_infill_density='25%')
+    process['from'] = 'user'
+    return machine,filament,process
+
+
+def h2s_groups(tmp, stl, integral):
+    groups = {}
+    for board, count in [('B14', 2), ('B16', 3)]:
+        groups[f'{board} case + {count} cells'] = [
+            (tmp/board, *BASE, 0), *hp.battery_parts(count, 255, 156)]
+    groups['Common - lid + 8 clips'] = [
+        (QUICK/'stl/lid', *LID, 0),
+        *[(QUICK/'clip-test/ribbed', 95+50*i, y, 0) for i in range(4) for y in (34, 286)]]
+    groups['Common - tall mount'] = [
+        (stl/'deck', 99, 130, 90), (stl/'side', 260, 72, 0), (stl/'side', 260, 168, 0),
+        *[(stl/'key', 91+42*i, 256, 0) for i in range(4)]]
+    groups['Common - upper frame'] = [
+        (stl/'upper-frame', 170, 160, 0), *[(stl/'keeper', x, 160, 0) for x in (50, 290)]]
+    for angle in (15, 25, 45):
+        groups[f'Tilt - {angle} degrees'] = [
+            (integral/b.BEAMS[angle], x, 160, 45 if angle == 45 else 90) for x in (86, 254)]
+    groups['Panel - Voltaic P105'] = [(stl/'panel-rail',170,y,-45) for y in (115,205)]
+    groups['Panel - DFRobot FIT0600'] = [(stl/'fit0600-rf',170,115,0),(stl/'fit0600-usb',170,205,0)]
+    groups['Optional - B16 A2 pod'] = hp.PLATES['B16-A2-pod']
+    groups['Optional - front tree'] = [(integral/'front-inlay',170,160,0)]
+    groups['Optional - antenna clip'] = [(stl/'antenna-clip',170,160,0)]
+    groups['Optional - cable guide'] = [(stl/'cable-clip',170,160,0)]
+    groups['Upgrade - sides + antenna'] = [
+        (stl/'antenna-clip',170,214,0), *[(stl/'side',x,132,0) for x in (111,229)]]
+    groups['Spares - tall sides only'] = [(stl/'side',x,160,0) for x in (110,230)]
+    return groups
+
+
+def layout(tmp, mini=False):
+    for board in ('B14','B16'):
+        support(read(board), [-1, 1]).export(tmp/(board+'.stl'))
+    arrange = mini_groups if mini else h2s_groups
+    groups = arrange(tmp, HERE/'stl', HERE.parent/'integral/stl')
+    limits = dict(bed=MINI,margin=1,clearance=5) if mini else {}
+    plates = {}
+    for i,(key,items) in enumerate(groups.items(),1):
+        hp.PLATES[key] = [(str(stem),x,y,r) for stem,x,y,r in items]
+        # Unique names also distinguish otherwise identical gasket joiners.
+        plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,**limits)]
+    return plates
+
+
+def overrides(file, mini=False):
+    bridge_speed = '30' if mini else '30,30,30'
+    if file.stem.endswith(('-B14','-B16')):
+        return dict(top_shell_layers='90', bridge_angle='0', bridge_speed=bridge_speed)
+    if file.stem.endswith('-lid'):
+        return dict(bridge_angle='17', bridge_speed=bridge_speed)
+    if file.stem.endswith('-front-inlay'):
+        return dict(brim_type='no_brim', wall_generator='arachne', wall_loops='5',
+                    top_shell_layers='6',bottom_shell_layers='6')
+    return {}
+
+
+def build(tmp, output, mini=False, slice_check=False):
+    loc = subprocess.check_output(['flatpak','info','--show-location',h2s.APP],text=True)
+    profiles = Path(loc.strip())/'files/share/BambuStudio/profiles/BBL'
+    bed = MINI if mini else H2S
+    name = 'MarikoNode-A1-mini' if mini else 'MarikoNode-H2S'
+    presets = mini_settings(profiles) if mini else h2s.settings(profiles, PROFILE)
+    project = tmp/(name+'.3mf')
+    plates = layout(tmp, mini)
+    columns = math.ceil(math.sqrt(len(plates)))
+    models = [pair for group in plates.values() for pair in group]
+    h2s.export_project(tmp,profiles,name,PROFILE,models,presets=presets)
+    hp.prepare(project,plates,columns=columns,bed=bed,settings_for=lambda f: overrides(f,mini))
+    for i,group in enumerate(plates.values()):
+        for _,mesh in group:
+            mesh.apply_translation(hp.origin(i,columns,bed))
+    h2s.verify_models(project,profiles,PROFILE,models,presets=presets)
+    with ZipFile(project) as archive:
+        config = ET.fromstring(archive.read('Metadata/model_settings.config'))
+        by_id = {obj.get('id'): obj for obj in config.findall('object')}
+        for plate,(label,objects) in zip(config.findall('plate'),plates.items(),strict=True):
+            assert plate.find("metadata[@key='plater_name']").get('value') == label
+            for inst,(file,_) in zip(plate.findall('model_instance'),objects,strict=True):
+                oid = inst.find("metadata[@key='object_id']").get('value')
+                attrs = {m.get('key'):m.get('value') for m in by_id.pop(oid).findall('metadata')}
+                assert attrs['name']==file.name
+                assert overrides(file,mini).items() <= attrs.items()
+        assert not by_id
+    if slice_check:
+        h2s.slice_project(tmp,name)
+        check(tmp,plates,mini)
+    shutil.copyfile(project,output/project.name)
+    print(name,len(plates),'plates',len(models),'objects')
+
+
+def check_warning_paths(gcode, base):
+    """Check the recessed outer-wall paths for every printed character."""
+    # The case bounding box is centred at X -15. The label is at X -10.
+    cx = base[0]+5
+    rows = ('SENSOR ONLY', 'NO ETHERNET', 'NO PoE')
+    levels = {(i,j): set() for i,row in enumerate(rows)
+              for j,c in enumerate(row) if c != ' '}
+    for z,kind,x,y,u,v in h2s.extrusions(gcode,36.5,50.4):
+        if kind != 'Outer wall':
+            continue
+        # Centreline is half the extrusion width (0.42) inside the surface.
+        surface = base[1]-78+(69.8-z)*.01309+.21
+        if min(y,v)<surface+.5 or max(y,v)>surface+.7:
+            continue
+        i = round((48.2-z)/4.8)
+        if not 0<=i<len(rows) or abs(z-(48.2-i*4.8))>1.9:
+            continue
+        for j,c in enumerate(rows[i]):
+            centre = cx+3*(j-(len(rows[i])-1)/2)
+            if c!=' ' and abs((x+u)/2-centre)<1.5:
+                levels[i,j].add(z)
+    for (i,j),layers in levels.items():
+        # Allow for transitions at the rounded tips and the lowercase o.
+        assert len(layers)>=(9 if rows[i][j]=='o' else 14), (rows[i],j,layers)
+
+
+def check(tmp,plates,mini):
+    base = (90,90) if mini else BASE
+    result = json.loads((tmp/'result.json').read_text())
+    assert result['return_code']==0, result['error_string']
+    for i,((key,group),plate) in enumerate(zip(plates.items(),result['sliced_plates'],strict=True),1):
+        assert plate['id']==i and plate['filament_change_times']==0
+        print(i,*h2s.plate_estimate(plate,key,[file.name for file,_ in group]),flush=True)
+        gcode = tmp/f'plate_{i}.gcode'
+        if i in (1,2):
+            h2s.check_stop_paths(gcode,base)
+        if any(f == 'case/gasket-joiner' for f,*_ in hp.PLATES[key]):
+            hp.check_joiners(gcode,key)
+            hp.check_copper_exits(gcode,key)
+        if i==2:
+            check_warning_paths(gcode, base)
+        if i==3:
+            h2s.check_logo_paths(gcode,(90,90) if mini else LID,outline=True)
+        if i==4:
+            check_forks(gcode,[(Path(f),x,y,r) for f,x,y,r in hp.PLATES[key]])
+        if key=='Optional - front tree':
+            check_lugs(gcode,(90,90) if mini else (170,160))
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--slice-check',action='store_true',help='Also run local toolpath checks')
+    args = parser.parse_args()
+    for mini in (False, True):
+        with tempfile.TemporaryDirectory(dir=Path.home()/'.cache') as tmp:
+            build(Path(tmp), HERE.parents[3], mini, args.slice_check)

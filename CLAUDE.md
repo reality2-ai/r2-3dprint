@@ -4,6 +4,12 @@ Parametric OpenSCAD enclosures for Mariko Earthgrids field devices, branded with
 
 **Repository:** https://github.com/reality2-ai/r2-3dprint
 
+## Print projects and source paths
+
+Open the H2S or A1 mini 3MF in the repository root. See README.md for plate choices.
+The device paths and build commands below use `parts/current/` as their working directory.
+Historical prototypes are under `parts/archive/` and unfinished studies under `parts/working/`.
+
 ## Project Structure
 
 ```
@@ -389,7 +395,7 @@ or three-cell holder unless the user changes the installation constraints.
 Latest retention proposal: curve the holder's upper sides inward for a press-in
 snap cradle, replacing the separate bars. The latest concept uses two independent
 24 mm-long retaining sections per cell, smooth entry/contact edges and top removal with
-the base still fixed. `battery-holder/concepts/snap-cradle.scad` is a visual
+the base still fixed. `../archive/battery-holder/snap-cradle.scad` is a visual
 retention study using the old 18 mm diameter only; it is not a protected-cell
 fit or strength qualification. Final lips need the new cell diameter and a
 physical PETG test. The concept includes continuous 1 mm end walls for copper
