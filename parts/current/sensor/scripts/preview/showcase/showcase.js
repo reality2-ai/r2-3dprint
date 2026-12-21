@@ -12,12 +12,13 @@ const views={
   assembly:['MarikoNode 73','River & bridge sensing','The radar tracks river level. Two accelerometers measure bridge vibration from a pod on the steel mounting plate.'],
   solar:['Voltaic P105','Slide-out solar panel','Free the cable at J18 and the floor gland. Remove both side screws. The panel and both rails slide out together while the frame stays on the case.'],
   radar:['80 GHz radar','River level','The downward-facing lens measures the gap to the water from 0.15 to 40 m. When the river rises, that gap shrinks.'],
-  vibration:['A2 vibration pod','Bridge vibration','Four screws secure the pod to the steel plate. The two accelerometers stay in position when the main unit lifts off.'],
+  vibration:['A3 direct RJ45','Bridge vibration','The lead unplugs under the pod. Both accelerometers stay on the bridge. Sensor only. No Ethernet or PoE. Seal and fit under review.'],
   exploded:['Assembly detail','Inside the sensor','The enclosure and electronics are on the left. The solar mount is on the right. Wiring is hidden for clarity.'],
 };
 // Target, camera direction, minimum vertical and horizontal framing in millimetres.
 const frames={
   assembly:[[0,72,30],[.96,.52,1.08],456,472],
+  antenna:[[0,82,-80],[1.04,.34,-1],222,239],
   installation:[[0,65,21],[.64,.088,1],553,397],
   solar:[[15,87,27],[.59,.47,1.12],410,469],
   removed:[[70,85,30],[.56,.46,1.18],441,545],
@@ -51,7 +52,9 @@ async function init(){
   const setSolar=solarSettings(parts,await load(assets.tilt));
   const tilt=el('.tilt');
   let direction='away',angle=25;
-  function tiltSuffix(){
+  const antennaSide=()=>new URLSearchParams(location.hash.split('?')[1]).get('side')==='antenna';
+  function tiltSuffix(id){
+    if(id==='bridge'&&antennaSide())return '?side=antenna'+(direction==='away'&&angle===25?'':'&tilt='+direction+'-'+angle);
     return direction==='away'&&angle===25?'':'?tilt='+direction+'-'+angle;
   }
   function setTilt(nextDirection,nextAngle){
@@ -99,7 +102,7 @@ async function init(){
   function frame(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const portrait=narrow.matches, aspect=w/h;
-    const focus=detail?(view==='solar'?'removed':'sensors'):view;
+    const focus=bridge&&antennaSide()?'antenna':detail?(view==='solar'?'removed':'sensors'):view;
     const [target,dir,high,wide]=frames[focus];
     const fillH=bridge?.98:portrait?(h<660?.41:.48):.83;
     const fillW=bridge?.9:portrait?.9:.61;
@@ -191,7 +194,7 @@ async function init(){
     // Retain the chosen direction on old links to the steep option.
     const steep=setting?.[2]==='35';
     setTilt(setting?.[1]||'away',steep?45:Number(setting?.[2]||25));
-    if(steep)history.replaceState(null,'','#'+sceneHash()+tiltSuffix());
+    if(steep)history.replaceState(null,'','#'+sceneHash()+tiltSuffix(id==='installation'?'bridge':id));
     const next=/-(?:bolted|screwed)$/i.test(sceneHash())?'screwed':'screwless';
     const swapping=document.body.dataset.view===id&&mount!==next;
     mount=next;
@@ -204,12 +207,12 @@ async function init(){
   for(const b of tilt.querySelectorAll('button'))b.onclick=()=>{
     setTilt(b.dataset.direction||direction,Number(b.dataset.angle)||angle);
     const id=bridge?'bridge':view;
-    history.replaceState(null,'','#'+id+(mount==='screwed'?'-bolted':'-clipped')+tiltSuffix());
+    history.replaceState(null,'','#'+id+(mount==='screwed'?'-bolted':'-clipped')+tiltSuffix(id));
     arrange(false,true);
   };
   action.onclick=()=>{detail=!detail;showText();arrange(!reduced.matches&&view==='solar')};
   function route(id,variant=mount){
-    const hash='#'+id+(variant==='screwed'?'-bolted':'-clipped')+tiltSuffix();
+    const hash='#'+id+(variant==='screwed'?'-bolted':'-clipped')+tiltSuffix(id);
     if(location.hash===hash)select(initial()).catch(fail);
     else location.hash=hash;
   }

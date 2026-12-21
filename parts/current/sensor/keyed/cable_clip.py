@@ -1,4 +1,4 @@
-"""Optional service-end cable guide. Model the P105 and captive A2 cable in mm."""
+"""Optional service-end cable guide. Model the P105 and detachable A3 cable in mm."""
 from pathlib import Path
 import os
 import shutil
@@ -8,6 +8,7 @@ import tempfile
 from check import (HERE, UPGRADES, b, c, np, tm, move, rot, read, parts, fittings,
                    panel_fit, panel_transform, p105, pod)
 from service_check import LIFT, TRAVEL
+import pod_a3
 import antenna_clip
 import h2s
 import h2s_plates as hp
@@ -66,9 +67,9 @@ def sensor():
     # Keep the return leg to the left of the service warning. The gradual
     # lateral shift starts beyond the plug, leaving a straight exit.
     x,y,z = pod.MAIN
-    u,v,w = pod.REMOTE
+    u,v,w = pod_a3.REMOTE
     path=rounded([(SENSOR,y-61.85,z),(SENSOR,-192,z),(SENSOR,-192,119),
-                  (SENSOR,-118,119),(SENSOR,-118,-72),(u,v,-72),(u,v,w-36)],29)
+                  (SENSOR,-118,119),(SENSOR,-118,-98),(u,v,-98),(u,v,w)],29)
     distance=np.r_[0,np.cumsum(np.linalg.norm(np.diff(path,axis=0),axis=1))]
     t=np.clip((distance-4)/62,0,1)
     path[:,0]+=(x-SENSOR)*(1-t*t*(3-2*t))

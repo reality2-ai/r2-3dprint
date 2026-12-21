@@ -2,13 +2,13 @@
 
 **Printing the clipped B14 or B16?** Use the [combined H2S project](../../../../../MarikoNode-H2S.3mf) and [plate guide](../../keyed/#one-h2s-project).
 
-**Grouped projects** · [B14](plates/MarikoNode-B14-H2S.3mf) or [B16](plates/MarikoNode-B16-H2S.3mf) prints a complete case and P105 mount in three plates. Plate 03 includes a two-cell holder for B14 or a three-cell holder and A2 pod for B16. Both print two flat seal joiners. See [plate contents and alternatives](plates/) for 15°, 25° and 45° tilts and reprints.
+**Grouped projects** · [B14](plates/MarikoNode-B14-H2S.3mf) or [B16](plates/MarikoNode-B16-H2S.3mf) prints a complete case and P105 mount in three plates. Plate 03 includes a two-cell holder for B14 or a three-cell holder for B16. Both print two flat seal joiners. See [plate contents and alternatives](plates/) for 15°, 25° and 45° tilts and reprints.
 
 ## Individual projects
 
 **B14** · Print [base-b14.3mf](r16/base-b14.3mf) with the shared lid. USB-C and LoRa stay open, Wi-Fi and RJ45 are solid. Allow about 268 g and 13 h 38 min for the base. [Harness and retrofit notes](../../b14-inserts.md).
 
-**Current B16E2 R16 case** · [Test the side ports](r16/compact-port-test.3mf) first. Use the [single solar entry base](r16/compact.3mf) or [four open entries](r16/compact-four.3mf) and the shared lid. See [assembly checks](../../r16.md). The fit plate includes the current USB-C and A2 socket sample.
+**Current B16E2 R16 case** · [Test the side ports](r16/compact-port-test.3mf) first. Use the [single solar entry base](r16/compact.3mf) or [four open entries](r16/compact-four.3mf) and the shared lid. See [assembly checks](../../r16.md). The fit plate includes the current USB-C and RJ45 socket sample.
 
 ## Single-colour outline lid
 
@@ -92,7 +92,7 @@ flat, repeat the sample with local support under that area before printing a cas
   Compare Ø12.4 and Ø13.2 mm. Check the washer outside and full locknut
   engagement inside on the 2 mm seat. Confirm the cable is round and
   3–6.5 mm in diameter. Leak-test with the real cable before fitting electronics.
-- **Connectors and radar** — check the USB-C and A2 flats, seat the antenna hexes, fit the mating
+- **Connectors and radar** — check the USB-C and RJ45 flats, seat the antenna hexes, fit the mating
   plugs fully home and try the intact SEN0676 with its gasket and locknut.
 - **Lower slide** — tap the receiver's blind Ø2.65 mm pilot M3. Check the
   key slides in, locks with an M3 × 16 and releases without force.

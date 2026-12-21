@@ -1,8 +1,6 @@
-"""B16E2 service hardware and A2 pod on the 73 mm case. Dimensions in mm.
+"""B16E2 service hardware and A3 pod on the 73 mm case. Dimensions in mm.
 Four M3 mounting holes shared with the plate drawings.
 """
-import json
-from pathlib import Path
 
 import numpy as np
 import trimesh as tm
@@ -12,7 +10,6 @@ from r16 import CS, slab, line
 
 box, move = b.box, c.advance
 cut, union, join = tm.boolean.difference, tm.boolean.union, tm.util.concatenate
-A2 = json.loads(Path(__file__).with_name('vibration-a2.json').read_text())
 PCB_SEAT = 6.6  # integral rear rails
 PCB_TOP = PCB_SEAT + 1.6
 CENTRE = 42-10.4
@@ -48,64 +45,22 @@ def cable(points,d):
     return b.lead(np.array(points)*4/d).apply_scale(d/4)
 
 
-# Local u,v are measured from the A2 centre at plate (104,42).
+# Local u,v are measured from the sensor head centre at plate (104,42).
 # Positive depth points out of the plate, towards the removable shell.
 def pod(m):
     return m.copy().apply_transform([[0,0,1,PLATE],[1,0,0,0],[0,1,0,CENTRE],[0,0,0,1]])
 
 
 def sensor_board():
-    data=A2
-    expected=set(b.corners(11,11))
-    # 180 degrees on the component face, then convert KiCad Y-down to V-up.
-    offsets=lambda x,y:(14-x,y-14)
+    # Only the package positions carry over. The A3 copper layout is pending.
     top=PCB_TOP
-    board=rect(28,28,2)
-    pads,tracks,vias=[],[],[]
-    for x,y,w,h,d in data['pads']:
-        a,t=offsets(x,y)
-        if d:
-            board-=CS.circle(d/2,32).translate((a,t))
-            if w>d:
-                pads.append(move(ring(w,d,top,top+.06),a,t))
-        else:
-            pads.append(box([w,h,.06],[a,t,top+.03]))
-    for x,y,x2,y2,width in data['traces']:
-        a,t=offsets((x+x2)/2,(y+y2)/2)
-        length=np.hypot(x2-x,y2-y)
-        if length>.001:
-            strip=box([length,width,.012],[0,0,top+.006])
-            tracks.append(move(turn(strip,2,np.rad2deg(np.arctan2(y-y2,x2-x))),a,t))
-    for x,y in data['vias']:
-        vias.append(cyl(.46,top+.015,top+.035,*offsets(x,y),n=12))
-    yield 'Sensor_PCB',slab(board,PCB_SEAT,top),'106a57'
-    yield 'Sensor_Tracks',join(tracks),'208672'
-    yield 'Sensor_Vias',join(vias),'0c4548'
-    yield 'Sensor_Pads',join(pads),'d1aa59'
-    small,ends,ceramic=[],[],[]
-    for name,(value,x,y,theta) in data['components'].items():
-        a,t=offsets(x,y)
-        if name.startswith('H'):
-            expected.remove((a,t))
-        elif name.startswith(('C','R','D')):
-            dims=(2,1.25,1) if name=='C11' else (1.6,.8,.65) if name[0]!='D' else (1,.6,.5)
-            l,w,h=dims
-            (ceramic if name[0]=='C' else small).append(move(turn(box(dims,[0,0,0]),2,theta),a,t,top+h/2+.06))
-            for sign in (-1,1):
-                ends.append(move(turn(box([.23,w+.02,h+.035],[sign*(l/2-.115),0,0]),2,theta),a,t,top+h/2+.06))
-        elif name in ('U3','Q1'):
-            small.append(box([1.65,2.9,1.1],[a,t,top+.61]))
-        elif name=='U1':
-            yield 'ADXL355_Ceramic',move(slab(rect(5.6,6,.35),top+.06,top+2.32),a,t),'ccd2d5'
-            yield 'ADXL355_Lid',move(slab(rect(5,5.4,.3),top+2.32,top+2.38),a,t),'a4b2bc'
-            yield 'ADXL355_Index',cyl(.47,top+2.38,top+2.41,a+1.9,t+2),'293f51'
-        elif name=='U2':
-            yield 'LIS2DW12_Package',move(slab(rect(2,2,.13),top+.06,top+.77),a,t),'212c38'
-            yield 'LIS2DW12_Index',cyl(.27,top+.77,top+.79,a-.62,t+.62),'e3e4cd'
-    assert not expected
-    yield 'Sensor_Components',join(small),'242d35'
-    yield 'Sensor_Capacitors',join(ceramic),'c58f54'
-    yield 'Sensor_Terminations',join(ends),'c3c6c1'
+    a,t=4,2  # U108, V44
+    yield 'ADXL355_Ceramic',move(slab(rect(5.6,6,.35),top+.06,top+2.32),a,t),'ccd2d5'
+    yield 'ADXL355_Lid',move(slab(rect(5,5.4,.3),top+2.32,top+2.38),a,t),'a4b2bc'
+    yield 'ADXL355_Index',cyl(.47,top+2.38,top+2.41,a+1.9,t+2),'293f51'
+    a,t=-6.1,3.9  # U97.9, V45.9
+    yield 'LIS2DW12_Package',move(slab(rect(2,2,.13),top+.06,top+.77),a,t),'212c38'
+    yield 'LIS2DW12_Index',cyl(.27,top+.77,top+.79,a-.62,t+.62),'e3e4cd'
 
 
 def fluted(d,z0,z1,n=32,bore=0):
@@ -116,7 +71,7 @@ def fluted(d,z0,z1,n=32,bore=0):
 
 def connector(point,key):
     # Local Z points into the case. Model the 37.6 mm body and 56.85 mm
-    # mating shell at the case. The other end of the cable is captive.
+    # mating shell at the case. The A3 end is a straight removable plug.
     body=cut([cyl(10*2,-13,5),box([7,23,9],[12.35,0,2]),box([13.5,11.3,15],[0,0,-6])])
     yield key+'_Socket',move(body,*point),'253743'
     yield key+'_Contacts',move(join([box([.48,.5,8],[(i-3.5)*1.02,5,-7]) for i in range(8)]),*point),'efb345'
@@ -164,9 +119,12 @@ def parts(case):
     # the external plug towards -Y.
     for key,m,tint in connector((0,0,0),'MainPort'):
         yield key,move(turn(m,0,-90),*MAIN),tint
-    px,py,pz=REMOTE
+    import pod_a3
+    for name,m,tint in pod_a3.plug():
+        yield name,pod_a3.world(m),tint
+    px,py,pz=pod_a3.REMOTE
     yield 'Jumper_Cable',harness([(-18.5,-140.35,18.5),(-18.5,-194,18.5),
-          (-62,-196,-62),(px,-117,-88),(px,py,-88),(px,py,pz-36)],5.8),'e28430'
+          (-62,-196,-62),(px,-117,-100),(px,py,-100),(px,py,pz)],5.8),'e28430'
     # The existing straight Wi-Fi lead would run through E2's L4.
     # Trial 2.4 mm coax turning upward above L4, with the bulkhead unchanged.
     yield 'WiFi_Tail',move(turn(cable([(0,0,0),(0,0,1),(0,5,6),(0,5,12)],2.4),0,90),
@@ -236,7 +194,7 @@ def export(case,original,bracket,add):
                 part=world(key)
                 b.clear(part,nut,key+' vs '+radio)
                 b.clear(part,world(radio+'_Tail'),key+' vs '+radio+' tail')
-    import pod_slide
-    pod_slide.export(study,plate,add)
+    import pod_a3
+    pod_a3.export(study,plate,add)
     study.export('pod.glb',include_normals=False)
     return study

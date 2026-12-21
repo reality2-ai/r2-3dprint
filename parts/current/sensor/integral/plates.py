@@ -13,8 +13,7 @@ def layout(board):
                       ('shoe',90,260,0),('shoe',255,260,0)]
     hp.PLATES[second]=[('carrier',99,91,90),('beam',268,101.5,32),('beam',130,260,-25)]
     hp.PLATES[third]=[(Path(s).name.removeprefix('p105-') if s.startswith('solar/') else s,x,y,a)
-                      for s,x,y,a in hp.PLATES['03-'+board+'-frame-and-holder']
-                      if not s.startswith('a2-pod/')]
+                      for s,x,y,a in hp.PLATES['03-'+board+'-frame-and-holder']]
     for key in (first,second,third):
         hp.PLATES[key]=[(str(HOME/'stl'/s) if '/' not in s else s,x,y,a)
                         for s,x,y,a in hp.PLATES[key]]

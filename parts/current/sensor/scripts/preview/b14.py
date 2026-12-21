@@ -12,7 +12,7 @@ from build import box, clear, cylinder, hex_prism
 
 
 def export(scene, add):
-    # Retain the fitted shell and lid transforms without the B16E2 or A2 wiring.
+    # Retain the fitted shell and lid transforms without the B16E2 or A3 wiring.
     kit = tm.Scene()
     for name, mesh in scene.geometry.items():
         if name.startswith(('Body_Shell', 'Lid_', 'Inlay_')):

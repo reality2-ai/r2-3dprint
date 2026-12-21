@@ -10,6 +10,7 @@ export function addScrewless(model,clips){
     PVBoard:'Solar_P105Board',PVSkin:'Solar_P105Skin',PVCells:'Solar_P105Cells',
     PVJunction:'Solar_P105Junction',PVCable:'Solar_LeadAway',
     Carrier:'Solar_Carrier',Frame:'Solar_P105Adapter',
+    AntennaBrace:'Solar_AntennaBrace',
     Shoe0:'Solar_ShoeRadio',Shoe1:'Solar_ShoeM8',
     Riser0:'Solar_Support1',Riser1:'Solar_Support0',
     Rail0:'Solar_P105RailRF',Rail1:'Solar_P105RailM8',
@@ -53,7 +54,7 @@ export function finish(part){
   m.color.convertSRGBToLinear();
   m.flatShading=false;
   const metal=/^(Bracket_|Pin_|Lock_|Lugs_|CapFix_|Lid_(Clamps|Corners)|Solar_(P105Bolt|Stop|Anchor|BeamBolts|Feet)|.*RPSMA|Board_Screw|Board_J18Screw)/.test(n);
-  const plastic=/^(Front_Tree|Body_Shell|Lid_Cover|Lid_Clip|Solar_(Key|Keeper|Shoe|Support|Carrier|P105Rail|P105Adapter)|Pod_Sleeve|Hood_Cap)/.test(n);
+  const plastic=/^(Front_Tree|Body_Shell|Lid_Cover|Lid_Clip|Solar_(AntennaBrace|Key|Keeper|Shoe|Support|Carrier|P105Rail|P105Adapter)|Pod_Sleeve|Hood_Cap)/.test(n);
   const cell=n==='Solar_P105Cells';
   if(cell){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;}
   if(metal){
@@ -67,7 +68,7 @@ export function finish(part){
     m.roughness=n==='Radar_Lens'?.36:.57;
     m.metalness=0;
   }else if(plastic){
-    if(part.userData.mount==='screwless')m.color.set(n==='Front_Tree'?0x08634c:0xefece1);
+    if(part.userData.mount==='screwless')m.color.set(n==='Front_Tree'?0x08634c:n==='Solar_AntennaBrace'?0xe59724:0xefece1);
     m.roughness=.55;m.metalness=.03;
   }else if(/Whip|Jumper|^Lead_|^USB_|^Solar_Lead/.test(n)){
     m.roughness=.49;m.metalness=.05;
@@ -120,8 +121,8 @@ export function pose(name,view,detail,direction='away',angle=25){
   const v=new T.Vector3();
   const side=name.endsWith('M8')?1:-1;
   if(view==='vibration'){
-    if(!pod.test(name)&&!name.startsWith('Bracket_'))return null;
-    if(detail&&!/^(Sensor_|Wires_|Keys_|ADXL|LIS2)/.test(name))return null;
+    if(!pod.test(name)&&!name.startsWith('Bracket_')&&!name.startsWith('Jumper_A3'))return null;
+    if(detail&&!/^(Sensor_|PodPort_|ADXL|LIS2)/.test(name))return null;
   }
   if(view==='solar'&&detail){
     if(solarDisconnect.test(name))return null;
@@ -132,10 +133,11 @@ export function pose(name,view,detail,direction='away',angle=25){
     }
   }
   if(view!=='exploded')return v;
-  // Two columns: keep the radar intact, and keep the A2 with its plate.
+  // Two columns: keep the radar intact, and keep the A3 with its plate.
   if(/^(Lead_|Solar_Lead|Tail_|Jumper_|RadarWire_)/.test(name))return null;
   if(name.startsWith('Solar_')){
-    if(/^Solar_Shoe/.test(name))v.z=side*19;
+    if(name==='Solar_AntennaBrace')v.z=-75;
+    else if(/^Solar_Shoe/.test(name))v.z=side*19;
     else if(/^Solar_(Stop|Anchor)/.test(name))v.z=side*64;
     else if(name==='Solar_Carrier')v.y=112;
     else if(name.startsWith('Solar_Key'))v.set(0,148,name.at(-2)==='0'?-43:43);

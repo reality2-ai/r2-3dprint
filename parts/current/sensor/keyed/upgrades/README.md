@@ -1,6 +1,6 @@
 # Retrofits for an existing clipped case
 
-Use the [combined printer projects](../../../../../) first. The H2S project has the antenna clip on plate 13, cable guide on 14, tall sides with the antenna clip on 15 and sides alone on 16. The A1 mini uses plate 5 for both sides, 16 for the antenna clip and 17 for the cable guide.
+Both [combined printer projects](../../../../../) include the antenna clip on **plate 4**. On H2S choose **13** for the optional cable guide, **14** for the antenna clip with tall sides or **15** for both sides alone. On A1 mini choose **5** for the sides and **16** for the optional cable guide.
 
 The [H2S project](../#one-h2s-project) covers both panels. It already includes the taller sides and three-way tilt. The [antenna brace](#clip-on-antenna-brace) and [cable guide](#clip-on-cable-guide) are separate test prints. These replacements fit the keyed mount with four removable keys.
 
@@ -39,12 +39,12 @@ Run `python3 antenna_clip.py` from `sensor/keyed` to regenerate the nominal STL 
 
 Open [Cable-clip-H2S.3mf](Cable-clip-H2S.3mf) in Bambu Studio. Print **one** for either board, flat in ASA with a 0.4 mm nozzle, 0.2 mm layers and supports off. The [STL](../stl/cable-clip.stl) is also available. Keep both existing tall sides and both angled risers. Plate 4 already prints two identical sides, one fitted a half-turn around from the other. The clips hook behind the posts without drilling, trimming or replacing anything.
 
-| B14 · solar only | B16 · solar and A2 vibration sensor |
+| B14 · solar only | B16 · solar and A3 vibration sensor |
 |---|---|
 | [![B14 with the large jaw empty](cable-B14.png)](route-B14.png) | [![B16 with both cables seated](cable-B16.png)](route-B16.png) |
 | [Full B14 route](route-B14.png) | [Full B16 route](route-B16.png) |
 
-**Check reach first.** The yellow guide sits at the USB end, opposite the antenna brace. In the P105 model the orange solar lead needs about 620–685 mm from the panel junction to the case floor, plus the internal run to the terminals. The blue B16 lead uses about 522 mm of exposed cable between the plug boot and the A2 pod tail, before extra slack or terminations. These are example paths, not cut lengths. Keep the direct route for either lead if it is too short, too stiff or would hang in front of the radar. Either jaw can stay empty.
+**Check reach first.** The yellow guide sits at the USB end, opposite the antenna brace. In the P105 model the orange solar lead needs about 620–685 mm from the panel junction to the case floor, plus the internal run to the terminals. The blue B16 lead uses about 548 mm of exposed cable between the two plug boots, before extra slack or terminations. These are example paths, not cut lengths. Keep the direct route for either lead if it is too short, too stiff or would hang in front of the radar. Either jaw can stay empty.
 
 1. Turn the printed guide over with the smaller jaw towards the tree logo. Slide the two central hooks between the posts at the USB end until both catch. Check that the outer pads sit against the posts.
 2. Press the cable jackets in sideways through the rounded mouths. The small jaw is for a 3.2 mm solar lead and the large one for a 5.8 mm sensor lead. Leave the plugs assembled. Stop if a jaw stays spread or marks the jacket.

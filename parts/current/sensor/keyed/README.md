@@ -6,28 +6,28 @@
 
 Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) **as a project** in Bambu Studio to retain plate names, placement and object settings. Select and slice one plate at a time. The project uses a 0.4 mm nozzle, 0.20 mm Standard and ASA with supports off.
 
-For a complete clipped enclosure and solar mount, print **six plates**. Choose **1 or 2**, print **3, 4 and 5**, choose **6, 7 or 8**, then choose **9 or 10**. For example, a B16 with the DFRobot panel at 45° uses **2, 3, 4, 5, 8 and 10**. A B14 with the Voltaic P105 at 25° uses **1, 3, 4, 5, 7 and 9**. Plates 11–16 are optional. Leave the outline lid face down.
+For a complete clipped enclosure and solar mount, print **six plates**. Choose **1 or 2**, print **3, 4 and 5**, choose **6, 7 or 8**, then choose **9 or 10**. For example, a B16 with the DFRobot panel at 45° uses **2, 3, 4, 5, 8 and 10**. A B14 with the Voltaic P105 at 25° uses **1, 3, 4, 5, 7 and 9**. Plates 11–15 are optional. Leave the outline lid face down.
 
 | Plate | Print | ASA | Estimate |
 |---:|---|---:|---:|
 | 1 | B14 shell, two-cell holder and two tube joiners | 238.0 g | 10 h 22 min |
 | 2 | B16 shell, three-cell holder and two tube joiners | 243.6 g | 10 h 45 min |
 | 3 | Single-colour outline lid and eight ribbed clips | 58.4 g | 3 h 04 min |
-| 4 | Two taller sides, carrier and four keys | 101.9 g | 4 h 43 min |
+| 4 | Two taller sides, carrier, four keys and antenna clip | Re-slice | — |
 | 5 | Upper frame and two keepers | 70.7 g | 3 h 12 min |
 | 6 | Two 15° risers | 41.4 g | 2 h 09 min |
 | 7 | Two 25° risers | 45.9 g | 2 h 19 min |
 | 8 | Two 45° risers | 56.7 g | 2 h 46 min |
 | 9 | Voltaic P105 rails | 75.6 g | 3 h 28 min |
 | 10 | DFRobot FIT0600 rails, 280 × 150 mm | 93.2 g | 4 h 22 min |
-| 11 | Optional B16 A2 vibration pod, cap and keys | 14.3 g | 1 h 02 min |
+| 11 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only | Re-slice | — |
 | 12 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
 
 **B16 sensor socket** — Plate 2 has a recessed warning above the 8P8C socket. It reads **SENSOR ONLY / NO ETHERNET / NO PoE**. Keep this connection separate from network and PoE equipment. The [lettering](../src/sensor_warning.scad) uses 0.64 mm strokes cut 0.60 mm into the 3 mm wall and prints in the shell colour. Check the warning is legible after printing. B14 has a solid wall here.
 
 Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
-**Optional clips and replacements** — Choose plate 13 for the antenna brace, 14 for the cable guide, 15 for the brace with both taller sides, or 16 for the sides alone. The [antenna brace](upgrades/#clip-on-antenna-brace) and [cable guide](upgrades/#clip-on-cable-guide) snap onto opposite ends of the existing tall mount. Print only what you need. Check lead lengths before choosing the cable guide.
+**Plate 4 includes the antenna brace.** Choose plate 13 for the optional cable guide, 14 for a replacement brace with both taller sides, or 15 for the sides alone. The [antenna brace](upgrades/#clip-on-antenna-brace) and [cable guide](upgrades/#clip-on-cable-guide) snap onto opposite ends of the existing tall mount. Print only what you need. Check lead lengths before choosing the cable guide.
 
 Already printed an earlier keyed mount? See [retrofits](upgrades/) for the two taller sides or three-way tilt conversion. Earlier trials and standalone projects are in the [archive](../../../archive/sensor/).
 
@@ -128,7 +128,9 @@ python3 fit0600.py
 python3 service_check.py
 python3 antenna_clip.py
 python3 cable_clip.py
+python3 ../scripts/preview/pod_a3.py
 python3 all_plates.py
+python3 check_projects.py
 python3 preview.py
 sh ../scripts/preview/pack.sh
 ```

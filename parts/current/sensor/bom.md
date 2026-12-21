@@ -7,24 +7,22 @@ See [the order checklist](fittings.md) for loose connectors and leads. Use r16.m
 | Mariko case with PCB, without solar | 2 | 12 | 0 |
 | P105 mount alone | 8 | 0 | 10 |
 | Mariko case with PCB and P105, combined | 10 | 12 | 10 |
-| A2 vibration pod alone | 4 | 6 | 0 |
-| Mariko case, P105 and A2 pod, combined | 14 | 18 | 10 |
+| A3 bench pod alone | 3 | 4 | 0 |
+| Mariko case, P105 and A3 bench pod, combined | 13 | 16 | 10 |
 | Cage for an existing RAK solar box | 1 | 0 | 8 |
 
-These are fitted quantities, excluding spares, test pieces, logo and battery holder or joiners. Plate 03 adds two holder parts and two flat joiners (one spare) for a total of 14 pieces on B14 or 18 on B16 across all three plates. Use M3 × 0.5 socket head cap screws, measured under the head. The model allows for Ø5.5 × 3 mm heads and a 2.5 mm hex key. No separate M3 nuts or washers are counted. Keep the longer screws away from the main lid.
+These are fitted quantities, excluding spares, test pieces, logo and battery holder or joiners. Plate 03 adds two holder parts and two flat joiners (one spare) for a total of 14 pieces on either board across all three plates. Use M3 × 0.5 socket head cap screws, measured under the head. The model allows for Ø5.5 × 3 mm heads and a 2.5 mm hex key. No separate M3 nuts or washers are counted. Keep the longer screws away from the main lid.
 
 ## Print list
 
-Choose one base and one lid. Project names below are for H2S ASA. See the [STL checklist](stl/) for raw meshes. For B14 omit the external Wi-Fi, A2 pod and RJ45 hardware and use the [B14 USB harness](b14-inserts.md#b14-wiring).
+Choose one base and one lid. Project names below are for H2S ASA. See the [STL checklist](stl/) for raw meshes. For B14 omit the external Wi-Fi, A3 pod and RJ45 hardware and use the [B14 USB harness](b14-inserts.md#b14-wiring).
 
 | Assembly | Print file stem | Qty | Selection |
 | --- | --- | ---: | --- |
 | B14 | base-b14 | 1 | USB-C and LoRa. Solar entry open, three solid pads. No blanks |
-| B16E2 | compact | 1 | One solar entry, three solid pads, USB-C, A2 sensor, LoRa and Wi-Fi |
+| B16E2 | compact | 1 | One solar entry, three solid pads, USB-C, A3 sensor, LoRa and Wi-Fi |
 | Mariko | compact-lid-outline, compact-lid or compact-lid-two-colour | 1 | Face down. Choose the single-colour outline, insert recess or flush two-colour tree |
-| A2 | a2-slide-body | 1 | Integral mounting lugs, back down |
-| A2 | a2-slide-cap | 1 | Recessed seal face down |
-| A2 | a2-slide-key | 2 | One per PCB edge |
+| A3 trial | a3-shell, a3-back, a3-floor | 1 each | Print separately from the bolted case |
 | P105 | compact-shoe | 2 | Two recessed head seats per shoe. Rotate the second shoe 180° |
 | P105 | compact-carrier | 1 | Keep the lock sockets smooth |
 | P105 | compact-beam | 2 | Matching 25° pair. Substitute two compact-beam-15 or two compact-beam-45 for another tilt |
@@ -47,8 +45,8 @@ The **logo-inlay** is optional. Each [H2S set](print/h2s/plates/) includes one c
 | M3 × 16 | 2 | Low spacer feet into smooth carrier sockets |
 | M3 × 16 | 2 | Recessed frame screws into spacer tops |
 | M3 × 16 | 2 | Rail stops into tapped frame sides |
-| M3 × 10 | 4 | A2 lugs to tapped plate |
-| M3 × 10 | 2 | Bottom cap to sleeve. The PCB slides in without screws |
+| M3 × 10 | 4 | A3 lugs to tapped plate |
+| #4-40 | 2 | Trial A3 jack fixings. Confirm gasket, engagement and length before ordering |
 | M3 × 16 | 8 | RAK cage only, from below into factory inserts. Check the nominal 3.4 mm thread engagement on the actual box |
 
 For the main case and solar mount, tap the Ø2.65 mm printed pilots M3 × 0.5, respecting the blind depths. Leave clearance bores, slots and carrier sockets smooth. Check that each screw seats without bottoming. Trial pieces can reuse these screws.
@@ -58,13 +56,13 @@ For the main case and solar mount, tap the Ø2.65 mm printed pilots M3 × 0.5, r
 | Qty | Part | Fit check |
 | ---: | --- | --- |
 | 1 | Hollow silicone seal, 4 mm OD, 2 mm ID | 453.1 mm nominal finished loop. Allow extra stock for trimming and joining |
-| 2–5 | [Jaycar HP0720](https://www.jaycar.co.nz/3-6-5mm-dia-waterproof-cable-glands-pack-of-2/p/HP0720) with sealing washer and locknut | One for solar, one for the A2 pod and up to three spare cables if the gland fits. One per 3–6.5 mm round cable. Two per pack. Check the test strip first. Seal any unused opening with a blanking plug |
+| 1–4 | [Jaycar HP0720](https://www.jaycar.co.nz/3-6-5mm-dia-waterproof-cable-glands-pack-of-2/p/HP0720) with sealing washer and locknut | One for solar and up to three spare cables if the gland fits. One per 3–6.5 mm round cable. Two per pack. Check the test strip first. Seal any unused opening with a blanking plug |
 | 1 | Intact DFRobot SEN0676 | Check the threaded neck and Ø49 mm seat |
 | 1 | Radar face gasket | Model assumes 49 mm ID, 52 mm OD, 1 mm compressed |
 | 1 | G1½ retaining nut | Model assumes 8 mm thickness. Check supplied hardware before ordering |
 | 1 | Capped USB-C panel fitting | Entaniya CA158 trial. D cutout Ø15.8, flat to edge 15. Check tail at J15 and cap fit |
 | 1 | Amphenol LTW RCP-5SPFFP-SCU7B10 | Sensor socket with lead to J10. Use a sealed blank if omitted |
-| 1 | RCP-00BMMS-SLM7001 | Mating shell on captive A2 lead for sensor builds only |
+| 1 | RCP-00BMMS-SLM7001 | Mating shell on B16 end of detachable A3 lead for sensor builds only |
 | 1 fitted | Phoenix Contact 1727010 | Y31 fixed screw terminal at J18. No loose plug to order |
 | 1 | LoRa antenna set | Include bulkhead, seal, nut and pigtail |
 | 1 | Wi-Fi antenna set | Dual-antenna bases only. Include bulkhead, seal, nut and pigtail |
@@ -76,7 +74,7 @@ The electronics, cells, contacts, tape and internal wiring depend on the board b
 
 | Qty | Item | Fabrication reference or dimensions |
 | ---: | --- | --- |
-| 1 | Steel backplate | 208 × 72 × 8 mm, welded-plate.dxf. Leave the four weld centres solid. Drill the four Ø2.5 A2 holes and tap M3 × 0.5 |
+| 1 | Steel backplate | 208 × 72 × 8 mm, welded-plate.dxf. Leave the four weld centres solid. Drill the four Ø2.5 A3 holes and tap M3 × 0.5 |
 | 4 | Fully threaded M10 × 1.5 × 40 hex bolts | 16 mm across flats, 6.4 mm head. Weld the threaded ends to the plate |
 | 2 | Steel pressure strips | 28 × 54 × 3 mm, two Ø11 holes each, pressure-strip.dxf |
 | 4 | M10 × 1.5 thin nuts | 16 mm across flats, 5 mm thick. No washers in this trial |
@@ -88,12 +86,9 @@ Both options use the same Ø3.5 mm cross-hole in the long keeper. Only the padlo
 
 **Fit both strips and all four nuts before welding.** From the bridge outwards the stack is plate, nut, strip, printed track lips, bolt head. Check welded-bracket.svg with the fabricator for head orientation, travel, weldability, corrosion protection and nut retention. Field loads, vibration response and sealing still need physical tests.
 
-## ASA slide-in pod
+## A3 bench fit
 
-For the A2 pod use one body, one bottom cap, two edge keys,
-one cap gasket and **six M3 × 10** screws.
-With case and P105 this gives **18 M3 × 10 and 10 M3 × 16** in total.
-Use [the A2 instructions](a2-slide.md) and a2-slide-seal-trial.dxf for the trial cap gasket.
+Use the [A3 instructions](a3.md) for the trial floor, socket and seals. The totals above cover the M3 screws only.
 
 ## Printed bracket for bench fitting only
 
@@ -102,5 +97,5 @@ A1 mini. Both use two **clamp-plate**, four **stud**, eight **nut** and one
 **pin**. Add one **plate** for H2S or one **centre** and two **end** for
 A1 mini. Seat one nut against the plate and use the other for the clamp
 on each bolt. For an existing screw-in kit, print four extra **nut**
-copies. Print the A2 parts separately. See
+copies. Print the A3 parts separately. See
 [the fit test](bracket-fit.md). Use metal hardware for the field mount.

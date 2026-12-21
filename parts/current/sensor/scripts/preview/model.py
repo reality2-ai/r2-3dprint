@@ -187,7 +187,7 @@ def assembly(angle, extra_leads=False):
             add('Solar_P105'+label,p105.fit(part,angle),tint,target=model)
     add('Solar_BeamBolts',p105.fit(p105.beam_bolts(),angle),'dd9e31',metal=.5,target=model)
     for node,mesh in bracket.geometry.items():
-        if node=='Bracket_Plate': continue  # four A2 taps
+        if node=='Bracket_Plate': continue  # four A3 taps
         np.testing.assert_array_equal(model.geometry[node].vertices,mesh.vertices)
     # Verify the exported assembly coordinates, including the per-angle copies.
     lid_top = model.geometry['Lid_Cover'].bounds[1,1]
@@ -203,15 +203,15 @@ def assembly(angle, extra_leads=False):
 import bracket_fit
 import b14
 inserts=b14.export(scene, add)
-import pod_slide
+import pod_a3
 # Same pod as the case views, rotated to the printed plate datum.
 back=tm.Scene()
 fitted=[]
-for n,m,t in pod_slide.units():
+for n,m,t in pod_a3.units():
     label='TestBolts' if n.startswith('Lugs_') else 'TestBack'
     fitted.append((label+'_'+n,short.advance(m,0,6,8),t))
     add(label+'_'+n,bracket_fit.spin(m,.25,(1,0,0)),t,target=back)
-back.export('a2-pod.glb',include_normals=False)
+back.export('a3-bracket.glb',include_normals=False)
 for whole in (False,True):
     kit=tm.Scene()
     for name,mesh,tint in [*bracket_fit.preview_parts(),*fitted]:

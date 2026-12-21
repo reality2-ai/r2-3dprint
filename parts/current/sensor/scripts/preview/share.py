@@ -43,13 +43,10 @@ def parts():
         yield SENSOR / 'stl/case' / name, 'B14 inserts/' + name
     for name in ('b14-usbc-blanks.3mf', 'b14-inserts.3mf'):
         yield SENSOR / 'print/h2s/r16' / name, 'B14 inserts/' + name
-    for key in ('body','cap','key'):
-        part='a2-slide-'+key
-        yield SENSOR / 'stl/a2-pod' / (part+'.stl'), 'A2 slide pod/STL/'+part+'.stl'
-        yield SENSOR / 'print/h2s/r16' / (part+'.3mf'), 'A2 slide pod/H2S ASA/'+part+'.3mf'
-    yield SENSOR / 'a2-slide.md', 'A2 slide pod/Read me.md'
-    yield SENSOR / 'fabrication/a2-slide-seal-trial.dxf', 'A2 slide pod/a2-slide-seal-trial.dxf'
-    for name in ('r16.md', 'a2-slide.md', 'bracket-fit.md', 'vibration-pod.md', 'fittings.md', 'fittings.csv'):
+    for key in ('shell','back','floor'):
+        part = 'a3-' + key + '.stl'
+        yield SENSOR / 'stl/a3-pod' / part, 'A3 bench fit/STL/' + part
+    for name in ('r16.md', 'a3.md', 'bracket-fit.md', 'vibration-pod.md', 'fittings.md', 'fittings.csv'):
         yield SENSOR / name, name
 
 
@@ -70,7 +67,7 @@ def shared_parts():
         yield SENSOR / 'images' / (picture+'.png'), 'RAK holder/images/'+picture+'.png'
     yield SENSOR / 'stl/rak-cage.stl', 'RAK holder/rak-cage.stl'
     yield SENSOR / 'print/rak-cage.3mf', 'RAK holder/rak-cage.3mf'
-    for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a2-pod','solar-gland','bracket-full','a2-slide','a2-slide-open'):
+    for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a3-bracket','solar-gland','bracket-full','a3-pod','a3-open'):
         file = NAME + '-' + part + '.glb'
         yield SENSOR / 'view' / file, file
     yield SENSOR / 'p105.md', 'P105 mounting.md'

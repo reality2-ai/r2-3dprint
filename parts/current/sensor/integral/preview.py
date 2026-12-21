@@ -19,7 +19,7 @@ def model(name, builder=build, destination=None, *, service_lead=None):
         return tm.load_mesh(HOME/'stl'/(name+'.stl'))
     add('FrontTree',seated(mesh('front-inlay')),'f2efe6')
     for key,m in fixed.items():
-        col={'Case':'216664','Lid':'f2efe6','PCB':'225c80','Frame':'488a89','Carrier':'426970'}
+        col={'AntennaBrace':'e59724','Case':'216664','Lid':'f2efe6','PCB':'225c80','Frame':'488a89','Carrier':'426970'}
         if key=='Seal': continue  # added with the hardware below
         add(key,m,col.get(key,'b6c5cb' if key.startswith('BoardScrew') else '254752'))
     for label,m,col in p105.display_parts():
@@ -32,6 +32,21 @@ def model(name, builder=build, destination=None, *, service_lead=None):
     if name=='B16':
         for key,m,col in pod.connector((0,0,0),'MainPort'):
             if not key.startswith('Jumper'): add('Port'+key,move(rot(m,-90,0),*pod.MAIN),col)
+    if keyed and name=='B16':
+        import pod_a3, clamp
+        # A separate prefix keeps the A3 off the B14, solar and lid views.
+        for key,part,col in pod_a3.units():
+            add('A3'+key,pod.pod(part),col)
+        for key,part,col in pod.parts(fixed['Case']):
+            if key.startswith('Jumper_'):
+                add('A3'+key,part,col)
+        steel=b.bracket_mesh({'welded-plate':tm.load_mesh(b.STL/'shared/welded-plate.stl')})
+        add('A3Plate',move(steel,-clamp.TAKEUP,0,-c.DROP),'576975')
+        add('A3Studs',move(b.welded_bolts(),-clamp.TAKEUP,0,-c.DROP),'bec9ce')
+        for i,y in enumerate((-37,37)):
+            add(f'A3Strip{i}',move(clamp.strip(y),-clamp.TAKEUP,0,0),'569386')
+            for j,z in enumerate(clamp.CENTRES):
+                add(f'A3Nut{i}{j}',move(clamp.nut(y,z),-clamp.TAKEUP,0,0),'c49537')
     for radio in (['LoRa'] if name=='B14' else ['LoRa','WiFi']):
         for i,m in enumerate(b.antenna(radio,2.4)):
             add('Radio'+radio+str(i),c.radio_port(m,radio),'303b41' if i else 'c59442')

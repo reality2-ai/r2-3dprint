@@ -1,8 +1,6 @@
-# B16E2 and A2 prototype shopping list
+# B16E2 and A3 prototype fittings
 
-For the 17 December 2026 **Y31** assembly on PCB **e7ffabb7**. Quantities cover one
-complete unit or both assembled main boards, each with one A2. The three
-bare host boards and three spare assembled A2 boards get no harnesses.
+The host list covers one or two B16E2 Y31 assemblies on PCB **e7ffabb7**. The [A3 pod](a3.md) is a mechanical trial. Hold the pod hardware until the board and jack fit are confirmed.
 Check the final assembly approval. This list assumes the submitted fit,
 including the fixed Phoenix 1727010 screw terminal at J18, USB-C and
 passive 8P8C jack. No loose solar connector is required at the board.
@@ -23,7 +21,7 @@ before ordering. An item marked trial needs a physical fit check.
 | Protected 1S3P pack with correct J2 lead | 1 | 2 | Specify a qualified 4.2 V charge pack and matching temperature harness. Confirm fit and protection before ordering. Avoid duplicating J2 and J16 components if supplied. |
 | [DFRobot SEN0676](https://wiki.dfrobot.com/sen0676/docs/20081) with four leads | 1 | 2 | Reuse existing radar and harness. J6 accepts wires directly. No plug to order. |
 | USB-C data cable | 1 | 1 | Shared, for direct J15 access on the bench. |
-| [Round 1 m stranded copper Cat6 patch lead](https://www.pbtech.co.nz/product/CABCXT820100/Cruxtec-1m-Cat6-Ethernet-Cable---Black-Color) | 1 | 1 | Bench option. One straight-through cable can give two 0.5 m plug-ended tails. Measure OD, check plug and trim to fit. For sealed use see below. |
+| [Round 1 m stranded copper Cat6 patch lead](https://www.pbtech.co.nz/product/CABCXT820100/Cruxtec-1m-Cat6-Ethernet-Cable---Black-Color) | 1 | 2 | Intact straight-through lead for bench fitting only. Check both latches, jacket diameter and plug clearance. |
 
 The JST pre-crimped jumpers have sockets at both ends. Allow one complete
 lead per conductor to keep nearly the full length. Ask the pack supplier
@@ -45,20 +43,17 @@ GND and switched 5 V. Check the actual sensor wire labels.
 | --- | ---: | ---: | --- |
 | [Amphenol LTW RCP-5SPFFP-SCU7B10](https://www.mouser.com/ProductDetail/Amphenol-LTW/RCP-5SPFFP-SCU7B10?qs=Wmhir8UuqEnPwWXNMKXL%252Bg%3D%3D) | 1 | 2 | Trial case socket. 100 mm internal plug lead to J10. Model uses about 98 mm. Test reach before buying a second. |
 | [Amphenol RCP-00BMMS-SLM7001](https://amphenolltw.com/product-info/RJ/RJ.MiddleSize/RCP-00BMMS-SLM7001.html) | 1 | 2 | Trial cable shell. [DigiKey NZ](https://www.digikey.co.nz/en/products/detail/amphenol-ltw/RCP-00BMMS-SLM7001/7102730). Check mating plug and 5–6.5 mm jacket. One shell at case end only. |
-| Round eight-core copper Cat5e or Cat6 cable plus compatible plain 8P8C plug | 1 set | 2 sets | Allow 0.5 m per pod for trial and trim. Model about 364 mm. Use 5–6.5 mm OD. Omit if the bench lead fits the shell and gland. No bulky snagless boot. |
-| [Jaycar HP0720](https://www.jaycar.co.nz/3-6-5mm-dia-waterproof-cable-glands-pack-of-2/p/HP0720) | 1 pack | 2 packs | Two per pack. Trial one solar and one pod entry per unit. Confirm 3–6.5 mm single round jacket, actual thread, seat, seal, nut and keeper clearance first. |
+| Round eight-core copper Cat5e or Cat6 cable with two compact 8P8C plugs | 1 set | 2 sets | Alternative to bench lead. Measure with both plugs fitted and allow service slack. Guided route uses about 548 mm between boots. Check 5–6.5 mm OD at host shell. |
+| [Jaycar HP0720](https://www.jaycar.co.nz/3-6-5mm-dia-waterproof-cable-glands-pack-of-2/p/HP0720) | 1 pack | 1 pack | Two per pack. Trial one solar entry per unit. Check 3–6.5 mm round jacket, thread, seat, seal and nut clearance. |
 | [Entaniya CA158-USBC-USBC-FM-100](https://e-products.entaniya.co.jp/en/list/cables-connectors/waterproof-cables-connectors/usb-type-c-cable-with-waterproof-connector-15-8/) | 1 | 2 | HOLD. Capped panel lead candidate. Only 15 mm axially at J15. Check upward elbow, CC and data both ways. Bypass on bench. |
 | [GCT CAB654RF](https://gct.co/connector/cab654rf) pigtail with O-ring | 2 | 4 | Trial U.FL to reverse-polarity SMA bulkhead. One per radio. Confirm length, hex seat, centre contact and module connector before buying. Allow for the Wi-Fi bend at L4. |
 | [TE ANT-915-IPW1-RPS](https://www.digikey.co.nz/en/products/detail/te-connectivity-linx/ANT-915-IPW1-RPS/15293389) | 1 | 2 | LoRa trial for a 902–930 MHz deployment only. Verify network band, permitted gain and clearance. |
 | [Quectel YEBT001W1AM](https://www.digikey.co.nz/en/products/detail/quectel/YEBT001W1AM/26236141) | 1 | 2 | 2.4 GHz Wi-Fi trial. Confirm mounting and RP-SMA mating. |
-| Insulation, cable ties, cushioned strain relief and protection for inline solar joint | 1 set | 2 sets | Keep cable loads off the connectors. Fit a drip loop and test seals on an empty case. |
+| Insulation, cable ties, cushioned strain relief | 1 set | 2 sets | Keep cable loads off the connectors. Fit a drip loop and test seals on an empty case. |
 
 J10 is a dedicated sensor port. **Never connect Ethernet or PoE.** On the
 bench plug a passive lead directly into J10. For the bridge version plug
-the panel tail into J10 before seating the PCB. At the pod end thread the
-free wires through the gland, bottom cap and seal before soldering to A2 J1. Check
-the entire unpowered chain pin for pin. J10 pins 1–8 to A2 J1 pins 1–8
-carry SCK, GND, ADXL355 CS, MOSI, LIS2DW12 CS, MISO, WAKE_N and POD_3V3.
+the panel tail into J10 before seating the PCB. At A3 the second plug enters the downward RJ45 from below. No captive tail or pod gland is needed. Verify the full unpowered chain pin for pin against the released PCB before applying power.
 The solar cable runs directly to J18. Never clamp two loose conductors in a round seal.
 
 ## Optional expansion only
@@ -68,4 +63,4 @@ with a normally open dry contact. J9 takes a four-way JST SH lead for
 3.3 V I²C. J17 takes a [GHR-04V-S](https://www.digikey.co.nz/en/products/detail/jst-sales-america-inc/GHR-04V-S/807816)
 with GH contacts for the board-specific 3.3 V RS-485 interface. J13 and
 J14 use 2.54 mm female leads for GPIO and service UART. None of these
-harnesses is required for the basic radar and A2 build.
+harnesses is required for the basic radar and A3 build.

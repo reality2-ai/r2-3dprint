@@ -35,9 +35,9 @@ out=src.parents[1]/'view'
 out.mkdir(exist_ok=True)
 name='MarikoNode-73'
 extra="','".join(b64encode(Path(n+'.glb').read_bytes()).decode()
-                  for n in ['joints','clamp','loose','tight','bracket','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a2-pod','solar-gland','bracket-full','a2-slide','a2-slide-open','b14','clamp-b14'])
+                  for n in ['joints','clamp','loose','tight','bracket','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a3-bracket','solar-gland','bracket-full','a3-pod','a3-open','b14','clamp-b14'])
 page=page.replace("];</script>", ",'"+extra+"'];</script>",1)
-for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a2-pod','solar-gland','bracket-full','a2-slide','a2-slide-open'):
+for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a3-bracket','solar-gland','bracket-full','a3-pod','a3-open'):
     (out/f'MarikoNode-73-{part}.glb').write_bytes(Path(part+'.glb').read_bytes())
 page=page.replace('<html lang="en">','<html lang="en" data-compact="true">')
 page=page.replace('Sensor enclosure','73 mm · SEN0676 · H2S ASA').replace('MarikoNode · 3D','MarikoNode 73 · H2S ASA · 3D')

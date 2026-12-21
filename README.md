@@ -7,14 +7,14 @@ Open **one file** from this folder in Bambu Studio. Choose **Open as project** t
 | **H2S** | [MarikoNode-H2S.3mf](MarikoNode-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
 | **A1 mini** | [MarikoNode-A1-mini.3mf](MarikoNode-A1-mini.3mf) | PETG | Voltaic P105 |
 
-**Just upgrading the antenna mount?** On the H2S choose **15** for the antenna clip with two taller sides, or **13** for the clip alone. On the A1 mini use **16** for the clip and add **5** if you need both taller sides.
+**The antenna clip is on plate 4 on both printers.** For an existing build, use the [clip alone](parts/current/sensor/keyed/stl/antenna-clip.stl) or the [H2S clip reprint](parts/current/sensor/keyed/upgrades/Antenna-clip-H2S.3mf). H2S plate 14 includes both tall sides with the clip.
 
 ## H2S · six plates for a new clipped case
 
 | Choose | Plate numbers |
 |---|---|
 | One case and matching battery holder | **1** B14, two cells · **2** B16, three cells |
-| All three common plates | **3** outline lid and clips · **4** tall sides, carrier and keys · **5** upper frame and keepers |
+| All three common plates | **3** outline lid and clips · **4** tall sides, carrier, keys and antenna clip · **5** upper frame and keepers |
 | One pair of risers | **6** 15° · **7** 25° · **8** 45° |
 | One pair of panel rails | **9** P105 · **10** FIT0600 |
 
@@ -25,7 +25,7 @@ For a B16 with the P105 at 45°, print **2, 3, 4, 5, 8, 9**. The side pieces on 
 | Choose | Plate numbers |
 |---|---|
 | One case and matching holder | **1 + 12** B14 · **2 + 13** B16 |
-| All five common plates | **3** outline lid · **4** clips, keys and keepers · **5** tall sides · **6** carrier · **7** upper frame |
+| All five common plates | **3** outline lid · **4** clips, keys, keepers and antenna clip · **5** tall sides · **6** carrier · **7** upper frame |
 | One riser plate, **print twice** | **8** 15° · **9** 25° · **10** 45° |
 | P105 rail, **print twice** | **11** |
 
@@ -35,12 +35,11 @@ For a B16 with the P105 at 45°, print **2, 3, 4, 5, 6, 7, 13** once each and **
 
 | Part | H2S | A1 mini |
 |---|---:|---:|
-| B16 A2 bridge vibration pod, cap and keys | 11 | 14 |
+| [B16 A3 direct RJ45 pod](parts/current/sensor/a3.md) · bench fit only | 11 | 14 |
 | Front tree in a contrasting colour | 12 | 15 |
-| Antenna clip for the existing tall sides | 13 | 16 |
-| Cable guide for long leads | 14 | 17 |
-| Two tall sides with antenna clip | 15 | 5 + 16 |
-| Two tall sides alone | 16 | 5 |
+| Cable guide for long leads | 13 | 16 |
+| Two tall sides with antenna clip | 14 | 4 + 5 |
+| Two tall sides alone | 15 | 5 |
 
 Use the same sides for B14 and B16. Each clip snaps on separately. Keep the direct gland route if you don’t need the cable guide. [Fitting the clips](parts/current/sensor/keyed/upgrades/) · [Assembly and lid removal](parts/current/sensor/keyed/) · [Bridge bracket](parts/current/sensor/bracket-fit.md)
 

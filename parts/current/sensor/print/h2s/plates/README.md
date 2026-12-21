@@ -11,7 +11,7 @@ Each project contains all three plates. Print each plate once. The original proj
 | Project | 01 · Case and recessed lid | 02 · 25° solar mount | 03 · P105 frame and rails |
 | --- | --- | --- | --- |
 | [B14](MarikoNode-B14-H2S.3mf) · 14 pieces | USB-C and LoRa, solid walls at Wi-Fi and RJ45 | Carrier, two shoes, two risers | Frame, two rails, two-cell holder and two seal joiners |
-| [B16E2](MarikoNode-B16-H2S.3mf) · 18 pieces | USB-C, RJ45, Wi-Fi and LoRa | Carrier, two shoes, two risers | Frame, two rails, three-cell holder, two seal joiners, A2 body, cap and two keys |
+| [B16E2](MarikoNode-B16-H2S.3mf) · 14 pieces | USB-C, RJ45, Wi-Fi and LoRa | Carrier, two shoes, two risers | Frame, two rails, three-cell holder, two seal joiners |
 
 [B14 layout](B14-layout.png) · [B16 layout](B16-layout.png) · [RAK holder project](../rak-cage.3mf)
 
@@ -21,7 +21,7 @@ After pulling the repository on Linux or macOS, open the 3MF directly from `sens
 
 **Print one of each ring.** The lower [carrier](../compact-carrier.3mf) on plate 02 has two raised ribs. It slides into the case shoes and takes the riser feet. The upper [frame](../compact-p105-frame.3mf) on plate 03 has the M3x16 mark. It sits on the risers and holds the panel rails. Both have open corners where the tracks cross.
 
-Both bases have one solar opening and three solid spare pads. On **plate 03**, the battery base and contact frame print on the right. The two short flat pieces between them join the lid seal. Keep one as a spare. On B16 the pod and both long narrow keys are on the left.
+Both bases have one solar opening and three solid spare pads. On **plate 03**, the battery base and contact frame print on the right. The two short flat pieces between them join the lid seal. Keep one as a spare. The [A3 bench-fit pod](../../../a3.md) is separate. Re-slice the revised B16 plate 03 for an estimate.
 
 **Battery holder.** Use the two-cell pair for B14 or the three-cell pair for B16. Fold the copper around both ends of each contact bar through the four matching 2.1 mm slots. The 2 mm end bars bring the frame to 73.8 mm overall. Use the updated base and frame together. The 6 mm wide, 0.1 mm thick contact is a modelling assumption. Check actual thickness, contact pressure and both catches with dummy cells before use. Align the keyed leg and polarity marks. [Holder details](../../../../battery-holder/README.md)
 
@@ -43,7 +43,7 @@ Before a full case, try [Track and ports](Track-and-ports.3mf) with the same ASA
 - For a flush two-colour logo, skip plate 01. Print the [B14](../r16/base-b14.3mf) or [B16](../r16/compact.3mf) base alone and the [two-colour lid](../r16/compact-lid-two-colour.3mf).
 - For just plate 03, choose [B14](03-B14-frame-and-holder.3mf) or [B16](03-B16-frame-and-holder.3mf).
 - For just the holder and flat joiners, use [B14 two-cell](B14-two-cell-holder.3mf) or [B16 three-cell](B16-three-cell-holder.3mf). The three-cell holder fouls J6 on B14.
-- Reprint [the frame and rails](03-Frame-and-rails.3mf) or [the A2 pod](B16-A2-pod.3mf).
+- Reprint [the frame and rails](03-Frame-and-rails.3mf).
 - The [16-part bracket](../../bracket-fit/h2s/bracket-16.3mf) uses a separate profile and is for supported bench tests only.
 
 Regenerate from the `parts/current` directory with `python3 sensor/scripts/h2s_plates.py`. Add `--check-only` to verify and slice existing projects without rewriting them. Use the same dependencies as the [single-part projects](../../../compact.md#h2s-projects).

@@ -32,7 +32,7 @@ def build(directory):
         bench = root + 'Bench print only/'
         bundle.write(SENSOR / 'view' / (NAME + '-bracket-fit.glb'), bench + 'A1 mini assembly.glb')
         bundle.write(SENSOR / 'view' / (NAME + '-bracket-full.glb'), bench + 'H2S assembly.glb')
-        bundle.write(SENSOR / 'view' / (NAME + '-a2-pod.glb'), bench + 'A2 pod.glb')
+        bundle.write(SENSOR / 'view' / (NAME + '-a3-bracket.glb'), bench + 'A3 bench fit.glb')
         bundle.write(SENSOR / 'view' / (NAME + '-bracket-seat.glb'), bench + 'Thread section.glb')
         for source, name in bracket_parts():
             bundle.write(source, bench + name)

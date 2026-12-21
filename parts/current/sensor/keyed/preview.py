@@ -1,7 +1,8 @@
 """Build a self-contained, local review of the solar mount and its sections."""
 from pathlib import Path
 import base64, os, subprocess
-from check import RISE, panel_fit, panel_transform
+from check import RISE, panel_fit, panel_transform, fittings
+from antenna_clip import fitted, section
 from service_check import parked_lead
 from check import HERE, PARENT, parts, tm, b, v, rot, np, p105
 
@@ -11,6 +12,11 @@ def bundle():
     def add(key,mesh):
         assert mesh.is_volume and mesh.volume>0
         scene.add_geometry(rot(mesh,-90,0).apply_scale(.001),node_name=key,geom_name=key)
+    add('Brace',fitted())
+    for i,m in enumerate(fittings('B16')):
+        if i<4:add('Radio'+str(i),m)
+    for name,mesh,_ in section('B16',p['Shoe0']):
+        if name!='Brace':add('Antenna'+name,mesh)
     add('Tree',v.seated(v.load('front-inlay')))
     for name,m in p.items():
         if name.startswith(('Shoe','Case','Carrier','Key','Clip','Lid')):

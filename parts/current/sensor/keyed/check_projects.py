@@ -41,18 +41,24 @@ def kit(project, *numbers):
 def check():
     h = plates('MarikoNode-H2S.3mf', 'Bambu Lab H2S', 'ASA')
     m = plates('MarikoNode-A1-mini.3mf', 'Bambu Lab A1 mini', 'PETG')
-    assert (len(h),len(m)) == (16,17)
+    assert (len(h),len(m)) == (15,16)
     for case in (1,2):
         for tilt in (6,7,8):
             full = kit(h,case,3,4,5,tilt,9)
             small = kit(m,case,3,4,5,6,7,case+11,tilt+2,tilt+2,11,11)
             assert full == small, (case, tilt, full-small, small-full)
-            assert full.total() == 28 and full['ribbed.stl'] == 8
+            assert full.total() == 29 and full['ribbed.stl'] == 8
+            assert full['antenna-clip.stl'] == 1
             assert full[f'battery-{case+1}-protected-two-part-frame.stl'] == 1
+    assert h[11] == Counter(['a3-shell.stl','a3-back.stl','a3-floor.stl'])
+    assert not any('a2-' in part for project in (h,m) for plate in project.values() for part in plate)
     assert h[10] == Counter(['fit0600-rf.stl','fit0600-usb.stl'])
-    for i in range(11,15):
+    for i in range(11,14):
         assert h[i] == m[i+3]
-    assert h[15] == h[16]+h[13] == m[5]+m[16]
+    brace = Counter(['antenna-clip.stl'])
+    for project in (h,m):
+        assert project[4] >= brace
+    assert h[14] == h[15]+brace == m[5]+brace
     print('Six P105 kits, FIT0600 rails and optional plates verified.')
 
 

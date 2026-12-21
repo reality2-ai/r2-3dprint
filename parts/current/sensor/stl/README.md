@@ -26,7 +26,7 @@ Start with the [port sample](case/port-test.stl) and [gland sample](fit-tests/gl
 | B14 | [USB-C and LoRa only, one solar entry](case/base-b14.stl). No Wi-Fi or RJ45 blanks needed |
 | B16E2 | Choose [one solar entry](case/base.stl) or [four open entries](case/base-four.stl) |
 | Lid | [Single-colour outline](case/lid-outline.stl), [recessed lid](case/lid.stl) with optional [separate inlay](case/logo-inlay.stl), or the [two-colour H2S project](../print/h2s/r16/compact-lid-two-colour.3mf) |
-| [A2 vibration pod](a2-pod/) | 1 body, 1 cap and 2 keys |
+| [A3 bench fit](a3-pod/) | 1 shell, 1 back and 1 recessed floor. [Fit checks](../a3.md) |
 | [P105 solar mount](solar/) | 2 shoes, 1 carrier, 2 matching beams (15°, 25° or 45°), 1 frame and 2 rails |
 | [RAK cage](rak-cage.stl) | 1 for an existing RAK box, in place of the R16 case |
 

@@ -20,8 +20,7 @@ def layout(board):
                       *row(['pin']*10,284)]
     hp.PLATES[second]=[(Path(s).name,x,y,a) for s,x,y,a in hp.PLATES['02-Mount-25']]
     hp.PLATES[third]=[(Path(s).name.removeprefix('p105-') if s.startswith('solar/') else s,x,y,a)
-                      for s,x,y,a in hp.PLATES['03-'+board+'-frame-and-holder']
-                      if not s.startswith('a2-pod/')]
+                      for s,x,y,a in hp.PLATES['03-'+board+'-frame-and-holder']]
     for key in (first,second,third):
         hp.PLATES[key]=[(str(HOME/'stl'/s) if '/' not in s else s,x,y,a)
                         for s,x,y,a in hp.PLATES[key]]

@@ -50,10 +50,6 @@ PLATES.update({
         ('solar/p105-frame', 170, 160, 0),
         ('solar/p105-rail', 170, 36, -45), ('solar/p105-rail', 170, 284, -45),
     ],
-    'B16-A2-pod': [
-        ('a2-pod/a2-slide-body', 136, 160, 0), ('a2-pod/a2-slide-cap', 201, 137, 0),
-        ('a2-pod/a2-slide-key', 189, 183, 0), ('a2-pod/a2-slide-key', 213, 183, 0),
-    ],
     'B14-two-cell-holder': battery_parts(2, 170, 156),
     'B16-three-cell-holder': battery_parts(3, 170, 156),
     'Track-and-ports': [
@@ -75,11 +71,6 @@ for board, cells in [('B14', 2), ('B16', 3)]:
         ('solar/p105-rail', 170, 30, -45), ('solar/p105-rail', 170, 290, -45),
         *battery_parts(cells, 296, 156),
     ]
-    if board == 'B16':
-        PLATES[key] += [
-            ('a2-pod/a2-slide-body', 35, 105, 0), ('a2-pod/a2-slide-cap', 35, 166, 0),
-            ('a2-pod/a2-slide-key', 23, 221, 0), ('a2-pod/a2-slide-key', 47, 221, 0),
-        ]
 KITS = {
     f'MarikoNode-{board}-H2S{suffix}': [f'01-{board}{suffix}', '02-Mount-25', f'03-{board}-frame-and-holder']
     for suffix in ('', '-outline')

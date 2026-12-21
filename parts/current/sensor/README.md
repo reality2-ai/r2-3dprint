@@ -9,11 +9,11 @@ Open **[MarikoNode-H2S.3mf](../../../MarikoNode-H2S.3mf)** as a project in Bambu
 | Selection | Plates to print |
 |---|---|
 | Choose one shell and battery holder | **1** B14 with two cells or **2** B16 with three cells |
-| Always print all three | **3** outline lid and clips, **4** tall sides, carrier and keys, **5** upper frame and keepers |
+| Always print all three | **3** outline lid and clips, **4** tall sides, carrier, keys and antenna clip, **5** upper frame and keepers |
 | Choose one tilt | **6** for 15°, **7** for 25° or **8** for 45° |
 | Choose one panel | **9** Voltaic P105 or **10** DFRobot FIT0600 |
-| Optional extras | **11** B16 A2 vibration pod, **12** contrasting front tree, **13** antenna clip, **14** cable guide |
-| Replacements | **15** taller sides with antenna clip, **16** taller sides alone |
+| Optional extras | **11** [B16 A3 bench fit](a3.md), **12** contrasting front tree, **13** cable guide |
+| Replacements | **14** taller sides with antenna clip, **15** taller sides alone |
 
 [Plate times and assembly](keyed/) · [3D viewer](view/MarikoNode-73.html#Clipped) · [Lid removal](view/MarikoNode-73.html#ClippedAccess) · [Retrofits for existing keyed cases](keyed/upgrades/) · [Archived prototypes](../../archive/sensor/)
 
@@ -30,7 +30,7 @@ Choose one base for the factory DFRobot SEN0676. All three use the same lid, sol
 | Board | STL | H2S ASA | Openings |
 | --- | --- | --- | --- |
 | [B14](b14-inserts.md) | [base-b14](stl/case/base-b14.stl) | [base-b14](print/h2s/r16/base-b14.3mf) | USB-C, LoRa and solar. Continuous wall at Wi-Fi and RJ45 |
-| [B16E2](r16.md) | [base](stl/case/base.stl) | [compact](print/h2s/r16/compact.3mf) | USB-C, LoRa, Wi-Fi, A2 socket and solar |
+| [B16E2](r16.md) | [base](stl/case/base.stl) | [compact](print/h2s/r16/compact.3mf) | USB-C, LoRa, Wi-Fi, A3 socket and solar |
 | B16E2 with three extra cables | [base-four](stl/case/base-four.stl) | [compact-four](print/h2s/r16/compact-four.3mf) | Same side ports and four open floor entries |
 
 Use the [retrofit blanks](b14-inserts.md#retrofitting-a-b16-shell) only if you already printed a B16 shell for B14. The B14 USB-C socket needs its own harness. These are fit prototypes. Check physical seals and loads before field use.
@@ -43,7 +43,7 @@ Print **two [shoes](stl/solar/shoe.stl)** and **one [carrier](stl/solar/carrier.
 
 ## Bridge hardware
 
-Use two [clamp plates](stl/bracket-fit/clamp-plate.stl) on the [printed bench bracket](bracket-fit.md). For steel use the [fabrication notes](vibration.md). The [RAK cage](rak-cage.md) uses the same mount. The [A2 vibration pod](a2-slide.md) stays on the plate.
+Use two [clamp plates](stl/bracket-fit/clamp-plate.stl) on the [printed bench bracket](bracket-fit.md). For steel use the [fabrication notes](vibration.md). The [RAK cage](rak-cage.md) uses the same mount. The [A3 vibration pod](a3.md) stays on the plate.
 
 ## Flat plate with four welded bolts
 
@@ -57,7 +57,7 @@ viewed from the case.
 |---|---|---|---|
 | Flat blank | 208 × 72 × 8 | | |
 | Top and bottom rows | Ø8.6 clearance for nominal M8 | 14, 44, 104, 164, 194 | 11, 61 |
-| A2 pod | Ø2.5 drill, tap M3 × 0.5 through | 88, 119 | 16, 67 |
+| A3 pod | Ø2.5 drill, tap M3 × 0.5 through | 88, 119 | 16, 67 |
 | End midpoints | Ø8.6 clearance for nominal M8 | 14, 194 | 36 |
 | Four bolt ends | M10 × 40 with heads outwards | 67, 141 | 26, 55 |
 

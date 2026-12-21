@@ -53,7 +53,7 @@ The four samples are cut from the actual mating parts. Remove brim material and 
 | [B14](../../../archive/sensor/integral/Integral-B14-H2S.3mf) | Two cells | 805.3 g | 42 h 27 min |
 | [B16](../../../archive/sensor/integral/Integral-B16-H2S.3mf) | Three cells | 811.0 g | 42 h 52 min |
 
-The [optional B16 vibration pod](../print/h2s/plates/B16-A2-pod.3mf) is a separate print.
+The [B16 A3 bench-fit pod](../a3.md) is a separate print.
 
 | Plate | Print once |
 |---|---|

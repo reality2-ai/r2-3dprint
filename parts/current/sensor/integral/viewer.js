@@ -32,7 +32,7 @@ const descriptions={
   riser:'Cut through the riser and its tracks. Lift the right tab to free the foot. Press the left tab down to free the upper frame.',
   rail:'Cut through one edge rail. Pull the middle of the spring outwards to clear the frame socket.'
 }
-let travel
+let travel,cutaway
 if(keyed){
   const label=document.createElement('label')
   label.hidden=true
@@ -46,12 +46,20 @@ if(keyed){
   travel.oninput=()=>{placeLid();draw()}
   label.append(travel)
   stage.append(label)
+  const detail=document.createElement('label')
+  detail.hidden=true
+  detail.style.cssText='position:absolute;top:6px;left:8px;background:#fff;padding:6px 10px;border-radius:8px;cursor:pointer'
+  cutaway=document.createElement('input')
+  cutaway.type='checkbox'
+  cutaway.onchange=()=>view()
+  detail.append(cutaway,' Show cutaway')
+  stage.append(detail)
   root.querySelector('header small').textContent='MARIKONODE 73  /  KEYED PROTOTYPE'
   root.querySelector('h1').textContent='Clip-on lid and keyed solar mount'
   root.querySelector('[data-mode=case]').textContent='Lid clips'
   root.querySelector('[data-mode=shoe]').textContent='Side piece'
   root.querySelector('#tint').parentElement.lastChild.textContent=' Highlight catches'
-  for(const [mode,text,after] of [['access','Lid access','case'],['foot','Foot','shoe'],['key','Key','foot'],['keeper','Keeper','riser']]){
+  for(const [mode,text,after] of [['access','Lid access','case'],['foot','Foot','shoe'],['key','Key','foot'],['keeper','Keeper','riser'],['antenna','Antenna clip','key'],['pod','A3 pod','antenna']]){
     const button=document.createElement('button')
     button.dataset.mode=mode
     button.textContent=text
@@ -65,6 +73,8 @@ if(keyed){
     nav.append(button)
   }
   Object.assign(descriptions,{
+    pod:'A3 bench fit · Downward RJ45. Pull the plug straight down after releasing its latch. Select Show cutaway for both accelerometers. Sensor only. No Ethernet or PoE.',
+    antenna:'The gold brace clips behind both solar uprights. Swing the antennas into the open jaws. Select Show cutaway to see the hooks.',
     access:'Move the slack lead towards USB and remove all eight lid clips. Lift the lid 8 mm, then slide it 150 mm towards the tree logo. Leave all four solar keys in place.',
     case:'Eight removable ribbed clips hold the lid over the gasket. Fit three along each long side and one on each end.',
     joint:'The short toe seats in the outer wall. Squeeze the lid down and press the upper jaw over the bevel. The red tube stays inside the clip.',
@@ -136,22 +146,32 @@ function placeLid(){
 function view(keepCamera=false){
   if (!assembled[board]) return
   if(travel)travel.parentElement.hidden=mode!=='access'
+  const podButton=root.querySelector('[data-mode=pod]')
+  if(podButton)podButton.hidden=board!=='B16'
+  if(board==='B14'&&mode==='pod')mode='all'
+  if(cutaway)cutaway.parentElement.hidden=!['antenna','pod'].includes(mode)
+  const section=mode==='antenna'&&cutaway?.checked
   renderer.toneMapping=mode==='empty'?T.LinearToneMapping:T.NoToneMapping
   renderer.toneMappingExposure=mode==='empty'?2.0:1
   if (model) scene.remove(model)
   const side=heading!=='A'
   const detail=mode==='riser' && (side||angle!=='25')?mode+(side?heading:'')+angle:
     mode==='keeper' && side?mode+heading:mode
-  model=assembled[detail]||assembled[board]
+  model=assembled[section?'antenna'+board:detail]||assembled[board]
   if(model===assembled[board])model.add(assembled.extra)
   scene.add(model)
   const bounds=new T.Box3()
   model.traverse(m=>{
     if(!m.isMesh)return
     const variant=m.name.match(/^[ALR](15|25|45)/)?.[0]||'A25'
-    const k=m.name.replace(/^[ALR](15|25|45)/,''), solar=/^(PV|Shoe|Riser|Frame|Rail|Carrier|Key|Keeper)/.test(k)
+    const k=m.name.replace(/^[ALR](15|25|45)/,''), solar=/^(AntennaBrace|PV|Shoe|Riser|Frame|Rail|Carrier|Key|Keeper)/.test(k)
     m.visible=mode==='solar'?solar:mode==='case'||mode==='front'||mode==='inside'?!solar:true
     if(model===assembled[board] && /^(Riser|Frame|Rail|PV|Keeper)/.test(k) && variant!==heading+angle)m.visible=false
+    if(k.startsWith('A3'))m.visible=mode==='all'
+    if(mode==='pod'){
+      m.visible=/^A3(Pod|Sensor|Hood|Lugs|CapFix|Gasket|ADXL|LIS|Jumper_A3)/.test(k)
+      if(cutaway.checked&&/^(A3Pod_Sleeve|A3Jumper_A3|A3Lugs)/.test(k))m.visible=false
+    }
     if(mode==='holder')m.visible=k==='Batterybase'||k==='Batteryframe'
     if(mode==='empty')m.visible=k==='Case'||k==='FrontTree'
     if(k==='FrontTree')m.visible &&= frontColour.checked
@@ -172,6 +192,7 @@ function view(keepCamera=false){
       }
       else if(k.startsWith('Key'))m.position.set(0,.17,k[3]==='0'?-.036:.036)
       else if(k.startsWith('Keeper'))m.position.set(side?(heading==='L'?sign:-sign)*.048:-.048,.245,side?0:-sign*.016)
+      else if(k==='AntennaBrace')m.position.set(0,.109,-.107)
       else if(k==='FrontTree')m.position.x=.062
       else if(k==='Seal')m.position.y=.025
       else if(k.startsWith('Shoe'))m.position.set(0,.109,-sign*.035)
@@ -185,7 +206,7 @@ function view(keepCamera=false){
   })
   if(keepCamera){placeLid();draw();return}
   const centre=bounds.getCenter(new T.Vector3())
-  const direction=mode==='access'?[.46,.32,-1]:mode==='foot'?[1,.06,-.08]:mode==='key'?[.12,.06,-1]:mode==='keeper'?[-.12,.08,1]:mode==='holder'?[1,.45,.54]:mode==='empty'?[.18,1,.035]:mode==='front'?[1,.06,.02]:mode==='shoe'?[-.28,.38,-1]:mode==='riser'?(side?[1,.13,-.12]:[.03,.05,1]):mode==='rail'?[.07,1,-.35]:mode==='joint'?[.22,.15,1]:mode==='inside'?[.28,1,.2]:mode==='solar'?[.7,-.75,1]:mode==='case'?[1,.43,.54]:[1,.52,.92]
+  const direction=mode==='pod'?(cutaway.checked?[1,.09,.22]:[1,-.72,.65]):section?[-.08,1,-.33]:mode==='antenna'?[-.55,.46,-1]:mode==='access'?[.46,.32,-1]:mode==='foot'?[1,.06,-.08]:mode==='key'?[.12,.06,-1]:mode==='keeper'?[-.12,.08,1]:mode==='holder'?[1,.45,.54]:mode==='empty'?[.18,1,.035]:mode==='front'?[1,.06,.02]:mode==='shoe'?[-.28,.38,-1]:mode==='riser'?(side?[1,.13,-.12]:[.03,.05,1]):mode==='rail'?[.07,1,-.35]:mode==='joint'?[.22,.15,1]:mode==='inside'?[.28,1,.2]:mode==='solar'?[.7,-.75,1]:mode==='case'?[1,.43,.54]:[1,.52,.92]
   // Fit the visible vertices in camera space with a small margin on each side.
   const back=new T.Vector3(...direction).normalize()
   const right=new T.Vector3().crossVectors(camera.up,back).normalize()
@@ -201,6 +222,10 @@ function view(keepCamera=false){
       dist=Math.max(dist,point.dot(back)+Math.max(Math.abs(point.dot(right))/camera.aspect,Math.abs(point.dot(up)))/slope)
     }
   })
+  if(mode==='antenna'&&!section){
+    centre.set(0,.080,-.105)
+    dist=Math.max(.173,.215/camera.aspect)
+  }
   if(mode==='front'){
     centre.set(.053,.034,0)
     dist=Math.max(.149,.294/camera.aspect)
@@ -213,6 +238,8 @@ function view(keepCamera=false){
   root.querySelector('#description').textContent=side && ['solar','all','riser'].includes(mode)
     ? 'Turn the same two risers so the low ends face '+low+'. '+(heading==='R'?'Fit the empty frame before attaching the antennas. ':'')+'Slide the panel in from the logo side.'
     : side && mode==='keeper'?'Use the two slots at the high end. Slide one keeper in from the logo side and one from the bridge side. The raised pad goes under the tab.'
+    : mode==='antenna'?(section?'The two inner hooks catch behind the uprights. Squeeze the tips together to release the brace.':descriptions.antenna)
+      +(board==='B14'?' The Wi-Fi cradle stays empty on B14.':'')
     : descriptions[mode]
   placeLid()
   draw()
@@ -230,7 +257,7 @@ root.querySelectorAll('button').forEach(b=>b.onclick=()=>{
   if(b.dataset.angle||b.dataset.heading){
     angle=b.dataset.angle||angle
     heading=b.dataset.heading||heading
-    if(!['all','solar','explode','riser','access'].includes(mode))mode='all'
+    if(!['all','solar','explode','riser','access','antenna'].includes(mode))mode='all'
   }
   view()
 })

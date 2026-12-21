@@ -19,7 +19,7 @@ for(const name of ['Body_Shell','Front_Tree','Lid_Cover','Gasket_Closed','Bracke
 }
 assert.equal(fitted.filter(n=>n.startsWith('Board_Screw')).length,4);
 for(const name of fitted)assert.doesNotMatch(name,/^(Lid_(Clamps|Corners)|Inlay_|Solar_(Stop|Anchor|Feet|P105Bolt|BeamBolts))/);
-for(const [prefix,count] of [['Lid_Clip',8],['Solar_Key',4],['Solar_Keeper',2]]){
+for(const [prefix,count] of [['Solar_AntennaBrace',1],['Lid_Clip',8],['Solar_Key',4],['Solar_Keeper',2]]){
   const names=fitted.filter(name=>name.startsWith(prefix));
   assert.equal(names.length,count,prefix);
   for(const name of names){
@@ -80,10 +80,11 @@ for(const name of [
   'Solar_Carrier','Solar_P105Adapter','Solar_P105Board','Solar_Support0','Solar_Support1',
   'Body_Shell','Lid_Cover','Pod_Sleeve','Sensor_PCB','ADXL355_Lid','LIS2DW12_Package',
   'Radar_Lens','Board_R16','Board_J10','Board_J18','Battery_base','Battery_frame',
-  'WiFi_Whip','LoRa_Whip','USB_Body','MainPort_Socket','Jumper_Cable'
+  'WiFi_Whip','LoRa_Whip','USB_Body','MainPort_Socket','Jumper_Cable','Pod_Back','PodPort_A3Jack','Jumper_A3Plug'
 ]){
   assert(model.getObjectByName(name),name);
 }
+assert(!model.getObjectByName('PodPort_Jacket'));
 assert.equal(model.children.filter(p=>p.name.startsWith('Battery_Cell')).length,3);
 for(const part of model.children)assert.doesNotMatch(part.name,/B14|^(Insert|Blank|RadioBlank)_/);
 console.log(count,'parts,',triangles,'triangles. All fitted vertices and positions match.');

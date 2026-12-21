@@ -14,12 +14,9 @@ For a flush logo, the [two-colour H2S lid](print/h2s/r16/compact-lid-two-colour.
 prints the tree first with one change to the lid colour. See the
 [printing notes](print/h2s/README.md#two-colour-lid-in-one-print).
 
-### A2 vibration pod
+### A3 vibration pod
 
-[Slide-in pod](view/MarikoNode-73.html#SlidePod) · [Cutaway](view/MarikoNode-73.html#PodOpen) · [Mounting and fit](a2-slide.md)
-
-![Recessed heartbeat and four mounting lugs](images/compact-a2.png)
-![A2 PCB retained on rails inside the ASA sleeve](images/compact-a2-open.png)
+[Direct RJ45 trial](view/MarikoNode-73.html#SlidePod) · [Cutaway](view/MarikoNode-73.html#PodOpen) · [Mounting and fit](a3.md)
 
 ### Fasteners and print projects
 
@@ -138,7 +135,7 @@ after releasing the nuts by one turn. The strips stay with the plate.
 Both flat plates have 12 Ø8.6 mm mounting holes, including the original
 180 × 50 mm rectangle, a 120 × 50 mm rectangle, a vertical centre pair and
 mid-height end holes. The case studs stay at 74 mm centres.
-The [A2 pod](a2-slide.md) uses four additional M3 taps at X88 and 119,
+The [A3 pod](a3.md) uses four additional M3 taps at X88 and 119,
 Y16 and 67 from the lower left. Leave both X104 anchor holes unused with the pod. See the
 [hole coordinates and tool clearances](README.md#flat-plate-with-four-welded-bolts).
 The shell simulation excludes the plate and its anchors.
@@ -215,7 +212,7 @@ separate panel mount.
 
 ## Wiring from above
 
-The R16 case uses USB-C and the A2 socket at the service end.
+The R16 case uses USB-C and the A3 socket at the service end.
 See the [assembly order](r16.md) before fitting the antenna hardware.
 The P105 conductors run up the board edge to the fixed J18 screw terminal.
 
@@ -233,7 +230,7 @@ holder off B14 test boards because it overlaps J6.
 
 ## Low-profile connector mounts
 
-Inspect the [R16 USB-C and A2 sockets](view/MarikoNode-73.html#Ports) or the
+Inspect the [R16 USB-C and A3 sockets](view/MarikoNode-73.html#Ports) or the
 [LoRa and Wi-Fi pockets](view/MarikoNode-73.html#RadioPorts). Use **Parts** to show the installed connectors.
 
 ![USB-C and vibration sockets under the rim](images/compact-service.png)
@@ -257,7 +254,7 @@ external hexes. Check the actual thread reach.
 
 ## Test prints and hardware
 
-- [USB-C and A2 socket test](print/h2s/r16/compact-port-test.3mf) · [STL](stl/case/port-test.stl) · about 65 minutes and 8 g of ASA.
+- [USB-C and A3 socket test](print/h2s/r16/compact-port-test.3mf) · [STL](stl/case/port-test.stl) · about 65 minutes and 8 g of ASA.
   Check the connector flats, seals, nuts, plug and tool access on both ports.
 - [Antenna test](print/compact-antenna-test.3mf) · [STL](stl/fit-tests/antenna-test.stl) · about 50 minutes and 10 g of PETG.
   The same sample fits both antenna types. Try each pigtail and check

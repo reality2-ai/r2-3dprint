@@ -1,12 +1,14 @@
 # MarikoNode 73 presentation viewer
 
-This viewer uses **one** copy of the full B16 [MarikoNode 73 GLB](../../../view/MarikoNode-73.glb). Studio and On bridge use the same parts at the same coordinates. The Solar demonstration moves the panel and rails together, with the disconnected leads hidden. Exploded separates the two assemblies for clarity. Vibration hides the main case to show the A2 pod. The bridge, scenery, weathered red single-cab ute and anchor hardware are illustrative.
+This viewer uses **one** copy of the full B16 [MarikoNode 73 GLB](../../../view/MarikoNode-73.glb). Studio and On bridge use the same parts at the same coordinates. The Solar demonstration moves the panel and rails together, with the disconnected leads hidden. Exploded separates the two assemblies for clarity. Vibration hides the main case to show the [A3 direct RJ45 trial](../../../a3.md). The bridge, scenery, weathered red single-cab ute and anchor hardware are illustrative.
 
-The default **Clipped** option uses the [keyed B16](../../../keyed/Keyed-B16.glb) with its clip-in tree, outline lid, eight ribbed clips, four carrier keys and two upper frame keepers. The four PCB screws stay in the enclosure. Switching cases preserves the camera and the panel or pod detail. Append `-bolted` for the earlier case or `-clipped` to any scene link, such as `#bridge-clipped` or `#exploded-clipped`.
+The default **Clipped** option uses the [keyed B16](../../../keyed/Keyed-B16.glb) with its clip-in tree, outline lid, eight ribbed clips, four carrier keys, two upper frame keepers and the [antenna brace](../../../keyed/upgrades/#clip-on-antenna-brace). The four PCB screws stay in the enclosure. Switching cases preserves the camera and the panel or pod detail. Append `-bolted` for the earlier case or `-clipped` to any scene link, such as `#bridge-clipped` or `#exploded-clipped`.
 
 **On bridge** is the default scene. The camera opens on the B16 mounted on the outside face of the kerb. Drag to orbit around the sensor, zoom out to see the span, or reset to return to the close-up. **Studio** provides the assembly, solar, radar, vibration and exploded controls.
 
 **Solar tilt** appears on the bridge and in the Studio assembly and Solar views. Left slopes towards the service ports, Right towards the antennas, and Away towards the river. Both mounts support 15°, 25° and 45°. On the clipped mount, turn both risers together to change direction. For right tilt, fit the frame before screwing on the antenna whips. The panel still slides towards the logo side for removal.
+
+Open `#bridge-clipped?side=antenna` to start on the antenna side and see the gold brace under the carrier. The usual bridge link still opens on the connector side.
 
 The link includes your selection, for example `#bridge-clipped?tilt=left-25` or `#solar-bolted?tilt=right-45`. Existing links default to 25° away. The additional fitted positions come from [solar.py](solar.py), using the keyed assembly, bolted supports and P105 cable paths. The shell and bridge stay fixed when you change the tilt.
 
