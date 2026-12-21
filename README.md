@@ -7,9 +7,9 @@ Open **one file** from this folder in Bambu Studio. Choose **Open as project** t
 | **H2S** | [MarikoNode-H2S.3mf](MarikoNode-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
 | **A1 mini** | [MarikoNode-A1-mini.3mf](MarikoNode-A1-mini.3mf) | PETG | Voltaic P105 |
 
-**For the white parts, load white ASA for H2S plate 3 or white PETG for A1 mini plates 3 and 4.** These plates give you the face-down outline lid, eight lid clips, four solar keys, two keepers and one antenna clip. Use your case colour for the rest of the standard build. Each plate uses one spool. No AMS is required.
+**For the white parts, load white ASA for H2S plate 3 or white PETG for A1 mini plates 3 and 4.** These plates give you the face-down outline lid, eight lid clips, four solar keys, two keepers, the antenna clip and an optional cable guide. Use your case colour for the rest of the standard build. Each plate uses one spool. No AMS is required.
 
-For an existing build, use the [clip alone](parts/current/sensor/keyed/stl/antenna-clip.stl) or the [H2S clip reprint](parts/current/sensor/keyed/upgrades/Antenna-clip-H2S.3mf). H2S plate 14 includes both tall sides with the clip.
+The **cable guide** is on H2S plate **3** and A1 mini plate **4**. If you want to skip it, disable just the object ending in `cable-clip.stl` before slicing. [Individual reprints](parts/current/sensor/keyed/upgrades/) are available separately.
 
 ## H2S · six plates for a new clipped case
 
@@ -27,21 +27,18 @@ For a B16 with the P105 at 45°, print **2, 3, 4, 5, 8, 9**. The side pieces on 
 | Choose | Plate numbers |
 |---|---|
 | One case and matching holder | **1 + 12** B14 · **2 + 13** B16 |
-| All five common plates | **3** white lid · **4** white clips, keys, keepers and antenna clip · **5** tall sides · **6** carrier · **7** upper frame |
+| All five common plates | **3** white lid · **4** white clips, keys, keepers and cable guide · **5** tall sides · **6** carrier · **7** upper frame |
 | One riser plate, **print twice** | **8** 15° · **9** 25° · **10** 45° |
 | P105 rail, **print twice** | **11** |
 
 For a B16 with the P105 at 45°, print **2, 3, 4, 5, 6, 7, 13** once each and **10, 11** twice each. Keep the supplied orientations and leave brims off. The 177 mm shell has just 1.5 mm at each end. The 290 mm FIT0600 rails exceed the mini's bed diagonal.
 
-## Optional plates and replacements
+## Optional plates
 
 | Part | H2S | A1 mini |
 |---|---:|---:|
 | [B16 A3 direct RJ45 pod](parts/current/sensor/a3.md) · bench fit only | 11 | 14 |
 | Front tree in a contrasting colour | 12 | 15 |
-| Cable guide for long leads | 13 | 16 |
-| Two tall sides with antenna clip | 14 | 4 + 5 |
-| Two tall sides alone | 15 | 5 |
 
 Use the same sides for B14 and B16. Each clip snaps on separately. Keep the direct gland route if you don’t need the cable guide. [Fitting the clips](parts/current/sensor/keyed/upgrades/) · [Assembly and lid removal](parts/current/sensor/keyed/) · [Bridge bracket](parts/current/sensor/bracket-fit.md)
 

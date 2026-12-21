@@ -6,13 +6,13 @@
 
 Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) **as a project** in Bambu Studio to retain plate names, placement and object settings. Select and slice one plate at a time. The project uses a 0.4 mm nozzle, 0.20 mm Standard and ASA with supports off.
 
-For a complete clipped enclosure and solar mount, print **six plates**. Choose **1 or 2**, print **3, 4 and 5**, choose **6, 7 or 8**, then choose **9 or 10**. For example, a B16 with the DFRobot panel at 45° uses **2, 3, 4, 5, 8 and 10**. A B14 with the Voltaic P105 at 25° uses **1, 3, 4, 5, 7 and 9**. Plates 11–15 are optional. Leave the outline lid face down.
+For a complete clipped enclosure and solar mount, print **six plates**. Choose **1 or 2**, print **3, 4 and 5**, choose **6, 7 or 8**, then choose **9 or 10**. For example, a B16 with the DFRobot panel at 45° uses **2, 3, 4, 5, 8 and 10**. A B14 with the Voltaic P105 at 25° uses **1, 3, 4, 5, 7 and 9**. Plates 11 and 12 are optional. Leave the outline lid face down.
 
 | Plate | Print | ASA | Estimate |
 |---:|---|---:|---:|
 | 1 | B14 shell, two-cell holder and two tube joiners | 238.0 g | 10 h 22 min |
 | 2 | B16 shell, three-cell holder and two tube joiners | 243.6 g | 10 h 45 min |
-| 3 | White outline lid, eight ribbed clips, four keys, two keepers and antenna clip | Re-slice | — |
+| 3 | White outline lid, eight ribbed clips, four keys, two keepers, antenna clip and optional cable guide | Re-slice | — |
 | 4 | Two taller sides and carrier | Re-slice | — |
 | 5 | Upper frame | Re-slice | — |
 | 6 | Two 15° risers | 41.4 g | 2 h 09 min |
@@ -27,7 +27,7 @@ For a complete clipped enclosure and solar mount, print **six plates**. Choose *
 
 Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
-**Use white ASA for plate 3.** This includes all the standard clips. Load the main case colour for plates 4 and 5. Choose plate 13 for the optional cable guide, 14 for a replacement brace with both taller sides, or 15 for the sides alone. The [antenna brace](upgrades/#clip-on-antenna-brace) and [cable guide](upgrades/#clip-on-cable-guide) snap onto opposite ends of the existing tall mount. Print only what you need. Check lead lengths before choosing the cable guide.
+**Use white ASA for plate 3.** This includes all the standard clips. Load the main case colour for plates 4 and 5. To omit the cable guide, disable the object ending in `cable-clip.stl` on plate 3 before slicing. See [individual reprints](upgrades/) for replacement sides or clips. The [antenna brace](upgrades/#clip-on-antenna-brace) and [cable guide](upgrades/#clip-on-cable-guide) snap onto opposite ends of the existing tall mount. Print only what you need. Check lead lengths before choosing the cable guide.
 
 Already printed an earlier keyed mount? See [retrofits](upgrades/) for the two taller sides or three-way tilt conversion. Earlier trials and standalone projects are in the [archive](../../../archive/sensor/).
 

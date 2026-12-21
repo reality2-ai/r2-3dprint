@@ -33,10 +33,11 @@ def mini_groups(tmp, stl, integral):
     groups = {f'{board} case': [(tmp/board,90,90,0)] for board in ('B14','B16')}
     groups['White - outline lid'] = [(QUICK/'stl/lid',90,90,0)]
     groups['White - clips + keys'] = [
-        *[(QUICK/'clip-test/ribbed',x,y,0) for y in (24,56) for x in (30,70,110,150)],
-        *[(stl/'key',x,94,0) for x in (30,70,110,150)],
-        *[(stl/'keeper',x,142,0) for x in (30,150)],
-        (stl/'antenna-clip',90,142,0)]
+        *[(QUICK/'clip-test/ribbed',x,y,0) for y in (14,39) for x in (30,70,110,150)],
+        *[(stl/'key',x,66,0) for x in (30,70,110,150)],
+        *[(stl/'keeper',x,154,0) for x in (30,150)],
+        (stl/'antenna-clip',90,154,0),
+        (stl/'cable-clip',90,105,0)]
     groups['Common - tall sides'] = [(stl/'side',90,y,0) for y in (47,133)]
     groups['Common - carrier'] = [(stl/'deck',90,90,0)]
     groups['Common - upper frame'] = [(stl/'upper-frame',90,90,0)]
@@ -49,7 +50,6 @@ def mini_groups(tmp, stl, integral):
             (base[0],45,85,0),(frame[0],130,85,90),*[(f,x,145,r) for f,x,_,r in joiners]]
     groups['B16 A3 RJ45 - bench fit'] = a3_plate(90,90,54)
     groups['Optional - front tree'] = [(integral/'front-inlay',90,90,0)]
-    groups['Optional - cable guide'] = [(stl/'cable-clip',90,90,0)]
     return groups
 
 
@@ -73,10 +73,12 @@ def h2s_groups(tmp, stl, integral):
             (tmp/board, *BASE, 0), *hp.battery_parts(count, 255, 156)]
     groups['White - lid + all clips'] = [
         (QUICK/'stl/lid', *LID, 0),
-        *[(QUICK/'clip-test/ribbed', 95+50*i, y, 0) for i in range(4) for y in (34, 286)],
+        *[(QUICK/'clip-test/ribbed', x, 34, 0) for x in (95,145,195,245)],
+        *[(QUICK/'clip-test/ribbed', x, 288, 0) for x in (56,96,244,284)],
         *[(stl/'key', 54, y, 0) for y in (70,130,190,250)],
         *[(stl/'keeper', 286, y, 0) for y in (80,240)],
-        (stl/'antenna-clip',286,160,0)]
+        (stl/'antenna-clip',286,160,0),
+        (stl/'cable-clip',170,288,0)]
     groups['Common - carrier + tall sides'] = [
         (stl/'deck', 99, 160, 90), (stl/'side', 260, 112, 0), (stl/'side', 260, 208, 0)]
     groups['Common - upper frame'] = [(stl/'upper-frame', 170, 160, 0)]
@@ -87,10 +89,6 @@ def h2s_groups(tmp, stl, integral):
     groups['Panel - DFRobot FIT0600'] = [(stl/'fit0600-rf',170,115,0),(stl/'fit0600-usb',170,205,0)]
     groups['B16 A3 RJ45 - bench fit'] = a3_plate(170,160,70)
     groups['Optional - front tree'] = [(integral/'front-inlay',170,160,0)]
-    groups['Optional - cable guide'] = [(stl/'cable-clip',170,160,0)]
-    groups['Upgrade - sides + antenna'] = [
-        (stl/'antenna-clip',170,214,0), *[(stl/'side',x,132,0) for x in (111,229)]]
-    groups['Spares - tall sides only'] = [(stl/'side',x,160,0) for x in (110,230)]
     return groups
 
 
