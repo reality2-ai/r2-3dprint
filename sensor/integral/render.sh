@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p stl
-if [ "$#" = 0 ]; then set -- B14 B16 front-inlay lid shoe carrier beam beam-15 beam-35 frame rail; fi
+if [ "$#" = 0 ]; then set -- B14 B16 front-inlay lid shoe carrier beam beam-15 beam-45 frame rail; fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 render() {
@@ -21,7 +21,7 @@ for name in "$@"; do
         render front-mark "$tmp/front-mark.stl"
         render leaf-relief "$tmp/leaf-relief.stl"
         "${PYTHON:-python3}" branding.py "$tmp" "$name"
-    elif [ "$name" = beam-15 ] || [ "$name" = beam-35 ]; then
+    elif [ "$name" = beam-15 ] || [ "$name" = beam-45 ]; then
         "${OPENSCAD:-openscad}" --hardwarnings -D asa_webs=true --export-format binstl -o "stl/$name.stl" -D 'model="beam"' -D "tilt=${name#beam-}" case.scad
     else
         render "$name" "stl/$name.stl"

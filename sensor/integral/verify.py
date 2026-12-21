@@ -1,4 +1,4 @@
-"""Check and export the separate 15, 25 and 35 degree integral latch prototype, units mm."""
+"""Check and export the separate 15, 25 and 45 degree integral latch prototype, units mm."""
 from pathlib import Path
 from itertools import combinations
 import sys, json
@@ -333,7 +333,7 @@ if __name__=='__main__':
         check_corners(load(name))
         check_holder(name)
     check_inlay()
-    for angle in [35,15,25]:
+    for angle in [45,15,25]:
         for name in ['B16','B14']:
             parts=check(name,angle)
             travel(parts,angle)

@@ -38,12 +38,12 @@ PLATES = {
     name: [('case/' + stem, *BASE, 0), ('case/' + lid, *LID, 0)]
     for name, (stem, lid) in CASES.items()
 }
-for angle in (25, 15, 35):
+for angle in (25, 15, 45):
     beam = 'solar/beam' if angle == 25 else f'solar/beam-{angle}'
     PLATES[f'02-Mount-{angle}'] = [
         ('solar/carrier', 114, 94, 90),
         ('solar/shoe', 270, 48, 0), ('solar/shoe', 270, 134, 0),
-        (beam, 99, 248, 90), (beam, 241, 248, 90),
+        (beam, 86 if angle==45 else 99, 248, 90), (beam, 254 if angle==45 else 241, 248, 90),
     ]
 PLATES.update({
     '03-Frame-and-rails': [

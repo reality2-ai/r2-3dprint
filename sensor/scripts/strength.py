@@ -204,7 +204,7 @@ def local_conditions(nodes,h,part,angle):
         root=(abs(x)<51)&(d>=3)&(d<=6)&(abs(y+76-d)<h*.85)
         assert root.sum()>=30
         for sign in [-1,1]:
-            top = 73+33+90*np.sin(angle)-x*np.tan(angle)
+            top = 73+33+90*np.sin(angle)+(8 if np.isclose(angle,np.pi/4) else 0)-x*np.tan(angle)
             contact = (np.abs(x-sign*24*np.cos(angle))<6)&(np.abs(-y-top)<h)
             assert contact.any()
             force[contact] = np.array([0,-20,0])/contact.sum()
@@ -268,7 +268,7 @@ if __name__=='__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--shell',type=Path,help='Override the shell STL for a baseline comparison')
     parser.add_argument('--part',choices=['shell','eye','beam','uplift','carrier','shoe'],default='shell')
-    parser.add_argument('--angle',type=int,choices=[15,25,35],default=25)
+    parser.add_argument('--angle',type=int,choices=[15,25,45],default=25)
     parser.add_argument('--step',type=float,choices=[2.,1.5,1.,.5],default=2.)
     parser.add_argument('--young',type=float,default=1500.)
     parser.add_argument('--output',type=Path)

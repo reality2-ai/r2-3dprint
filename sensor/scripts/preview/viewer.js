@@ -10,13 +10,13 @@ const bytes=s=>Uint8Array.from(atob(s), c=>c.charCodeAt(0)).buffer;
 const glbs=data.map(bytes);
 const clampModels=[11,12,13,28]; // The B14 shell shares both cutaways.
 const solarParts={Carrier:'Solar_Carrier',Frame:'Solar_P105Adapter'};
-const assemblies={15:3,25:0,35:4};
+const assemblies={15:3,25:0,45:4};
 let panelStep=4,angle=25,raised=false,radioEnd=false,heading=0,slideStep=3,removeStep=2,explodeStep=0,trialStep=0,keeperStep=0,clampStep=0,bracketStep=0;
 const rotating=/^Solar_(Support|Feet|BeamBolts)/;
 function leadName(){return 'Solar_Lead'+(heading<0?'M8':heading>0?'RF':'Away')}
 // Tilt the frame about the centre of the two keyed seats, keeping the
 // long axis facing outboard. Model-space Y is height, in metres.
-const panelHeight=pitch=>127+90*Math.sin(pitch);
+const panelHeight=pitch=>127+90*Math.sin(pitch)+(pitch===Math.PI/4?8:0);
 function panelPose(){
  const pitch=T.MathUtils.degToRad(angle);
  const spin=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),heading);
@@ -25,7 +25,7 @@ function panelPose(){
  const pivot=new T.Vector3(0,panelHeight(pitch)/1000,0);
  return {rotation,move:pivot.clone().sub(pivot.applyQuaternion(rotation))};
 }
-let useB14=false, service='usbc';
+let useB14=false, service='usbc', selectedBoard='B16';
 const serviceNames={usbc:'USB-C',m8:'M8 adapter',blank:'USB blank'};
 const usbDetail=()=>useB14&&view==='USBC';
 const insertGroups=['RadioBlank','Blank','Insert','Fitting'];
@@ -102,7 +102,7 @@ function setupPod(){
    const show=k==='Mount'?[...fixedPod,'Bracket','Pin','Lock']:k==='J10'?['Board','MainPort','Tail']:k==='Sensors'?sensorParts:k==='PodOpen'?fixedPod:k==='USBC'?['Body','USB','Cap','Lid','MainPort']:all;
    hidden[k]=all.filter(id=>!show.includes(id)||id==='Legacy'||(['Connectors','USBC'].includes(k)&&(id==='Jumper'||(k==='USBC'&&id==='Cap')))||(['Pod','Disconnect','Connectors'].includes(k)&&['LoRa','WiFi'].includes(id)));
  }
- el('main').insertAdjacentHTML('beforeend','<div class="choice" id="podCover" hidden><button>Cutaway</button><button>Closed</button></div><div class="choice" id="unplug" hidden><button>Connected</button><button>Unplug</button><button>Lift case</button></div><div class="choice" id="socketEnds" hidden><button>Service end</button><button>Case socket</button><button>Pod end</button></div><div class="choice" id="usbCap" hidden><button>Open</button><button>Capped</button></div>');
+ el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="podCover" hidden><button>Cutaway</button><button>Closed</button></div><div class="choice" id="unplug" hidden><button>Connected</button><button>Unplug</button><button>Lift case</button></div><div class="choice" id="socketEnds" hidden><button>Service end</button><button>Case socket</button><button>Pod end</button></div><div class="choice" id="usbCap" hidden><button>Open</button><button>Capped</button></div>');
  el('#socketEnds').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{focusSocket(i);apply();pose()});
  el('#podCover').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{podClosed=!!i;apply()});
  el('#unplug').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{removalStep=i;apply()});
@@ -110,7 +110,7 @@ function setupPod(){
  for(const [name,x,y,z,side] of [['ADXL355',-93.19,33.6,-4,'right'],['LIS2DW12',-94.81,35.5,6.1,'left']]){
    const tag=document.createElement('div');
    tag.className='sensorTag '+side;tag.textContent=name;tag.hidden=true;
-   el('main').append(tag);tags.push({tag,name,anchor:new T.Vector3(x,y,z)});
+   el('#stage').append(tag);tags.push({tag,name,anchor:new T.Vector3(x,y,z)});
  }
 }
 function labelSensors(){
@@ -225,7 +225,7 @@ function setupStudy(){
  const choices=document.createElement('div');
  choices.className='choice';choices.id='b14';choices.hidden=true;
  choices.setAttribute('role','group');choices.setAttribute('aria-label','B14 service inserts');
- el('main').append(choices);
+ el('#description').before(choices);
  for(const [i,[title]] of insertViews.entries()){
    const button=document.createElement('button');
    button.textContent=title;
@@ -236,14 +236,14 @@ function setupStudy(){
  presets.B14=[];
  presets.SlidePod=sleeveViews[0];hidden.SlidePod=[];
  podTargets.SlidePod=[-94,0];
- el('main').insertAdjacentHTML('beforeend','<div class="choice" id="sleeve" role="group" aria-label="ASA pod assembly" hidden><button>Pod</button><button>Plate</button><button>Insert</button><button>Rails</button><button>Seated PCB</button><button>Cap</button></div>');
+ el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="sleeve" role="group" aria-label="ASA pod assembly" hidden><button>Pod</button><button>Plate</button><button>Insert</button><button>Rails</button><button>Seated PCB</button><button>Cap</button></div>');
  el('#sleeve').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{sleeveStep=i;apply();pose()});
  presets.J15=[[-115,460,280],43,41,19,'J15 · 15 mm for an upward right-angle USB-C plug · Straight tail fit unverified'];
  presets.R16=[[115,655,115],49,205,19,'B16E2 · 87 × 137 mm · R16 corners · 75 × 97 mm post pattern'];
  presets.R16Outline=[[0,500,.01],42,170,20,'B16E1 in slate · Orange is B16E2 · Net gain ≈ 747 mm² · Same four post centres'];
  presets.R16Gap=[[0,500,.01],69,20,19,'0.974 mm minimum in plan · Bare board passing the rim · R8 and R12 interfere'];
  presets.J18=terminalViews[0];
- el('main').insertAdjacentHTML('beforeend','<div class="choice" id="pvTerminal" role="group" aria-label="J18 connection" hidden><button>Wired</button><button>Wire entries</button><button>Screw heads</button></div>');
+ el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="pvTerminal" role="group" aria-label="J18 connection" hidden><button>Wired</button><button>Wire entries</button><button>Screw heads</button></div>');
  el('#pvTerminal').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{pvStep=i;apply();pose()});
  presets.SolarGland=[[260,-160,305],-8,70,23,'PG7 trial · Washer outside · Locknut inside · Check seal on Ø3.2 mm P105 cable'];
  hidden.SolarGland=[];
@@ -256,7 +256,7 @@ function setupStudy(){
  presets.Edge=[[535,225,45],40,47,19,'J6 · Four trial Ø1.2 mm wires rise beside the board · Solar lead in orange · 7.1 mm side gap'];
  hidden.Edge=['Body'];
  hidden.PVRoute=['Body'];
- el('main').insertAdjacentHTML('beforeend','<div class="choice" id="pcbTravel" hidden><label for="boardLift">Lift</label><input type="range" id="boardLift" min="0" max="70" value="0" step="1"><output for="boardLift"></output><button>Seat</button></div>');
+ el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="pcbTravel" hidden><label for="boardLift">Lift</label><input type="range" id="boardLift" min="0" max="70" value="0" step="1"><output for="boardLift"></output><button>Seat</button></div>');
  el('#boardLift').oninput=apply;
  el('#pcbTravel button').onclick=()=>{el('#boardLift').value=0;apply()};
  // Normal from the +X, +Y corner arc to the nearest edge of the rim.
@@ -271,7 +271,7 @@ function setupStudy(){
  gapArrows.visible=false;
  scene.add(gapArrows);
 }
-const rakTabs={RAK:'Mounted',RAKSolar:'Solar lid',RAKBelow:'Underneath',RAKCage:'Holder only',RAKParts:'Exploded',RAKLift:'Lift off'};
+const rakTabs={RAK:'Assembled',RAKSolar:'Solar lid',RAKBelow:'Underneath',RAKCage:'Holder only',RAKParts:'Exploded',RAKLift:'Lift off'};
 const rakLabels={Body:'RAK holder',Box:'RAK box & solar lid',Bolts:'Eight M3 × 16 screws',Radar:'Radar envelope',M8:'M8 connector',LoRa:'LoRa antenna',Bracket:'Bridge bracket & clamps',Pin:'Keeper pin',Lock:'Padlock'};
 let fullPlate=true;
 const kitTabs={PrintBracket:'Assembled',PrintExploded:'Exploded',PrintBolt:'Bolt & nut',PrintThread:'Thread travel',PrintPlate:'Screw into plate',PrintJam:'Lock nut',PrintSeat:'Thread section',PrintPod:'A2 pod'};
@@ -323,7 +323,7 @@ function placePrintPart(p,id){
 }
 const compact=document.documentElement.dataset.compact==='true';
 if(compact){
- el('main').insertAdjacentHTML('beforeend','<div class="choice" id="plateStyle" role="group" aria-label="Printed backplate" hidden><button>H2S · one piece</button><button>A1 mini</button></div>');
+ el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="plateStyle" role="group" aria-label="Printed backplate" hidden><button>H2S · one piece</button><button>A1 mini</button></div>');
  el('#plateStyle').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{fullPlate=i===0;select(view)});
  presets.PrintBracket=[[105,85,485],0,142,16,''];
  presets.PrintExploded=[[285,270,465],6,245,16,'Red nuts lock against the plate · Gold nuts drive the blue strips · Four M3 × 10 screws hold the A2 pod'];
@@ -337,7 +337,7 @@ if(compact){
  presets.PrintSeat=[[0,0,300],0,23,17,'Red nut bears on the plate · 1.25 mm pitch inside the plate · 1.5 mm outside'];
  presets.PrintPod=[[42,50,310],-19,141,22,'A2 pod · Same four mounting points as the steel plate · Use real M3 × 10 screws'];
  presets.PrintPlate=[[-310,215,470],0,173,16,'Screw the small end into the plate · 1.25 mm per turn · Stop at the shoulder'];
- el('main').insertAdjacentHTML('beforeend','<div class="choice" id="travel" hidden><label for="turns">Turns</label><input type="range" id="turns" min="0" max="18" value="8" step="0.05"><output for="turns"></output></div>');
+ el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="travel" hidden><label for="turns">Turns</label><input type="range" id="turns" min="0" max="18" value="8" step="0.05"><output for="turns"></output></div>');
  el('#turns').oninput=apply;
  presets.RAK=[[365,215,435],22,238,15,'Unify 150 × 100 × 45 · Same bridge plate, clamps and keeper pin'];
  presets.RAKSolar=[[1,600,0],40,254,15,'Solar face unobstructed · All four corner guards stop below the lid seam'];
@@ -507,10 +507,8 @@ function resize(){
  renderer.setSize(w,h,false);
  const v=glandDetail?78:view==='Seal'&&raised?40:presets[view][2];
  const width={B14:insertStep===3?110:94,SlidePod:[100,245,102,75,82,106][sleeveStep],Mount:246,J10:110,J15:53,Pod:400,Connectors:socketEnd?95:163,USBC:155,PodOpen:76,Sensors:54,Disconnect:430,R16:210,PVRoute:206,R16Outline:115,J18:32,SolarGland:75,PrintBracket:259,PrintExploded:325,PrintBolt:109,PrintThread:73,PrintPlate:305,PrintJam:81,PrintSeat:27,RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:glandDetail?52:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
- // Reserve space for the controls below the model, including wrapped panel buttons.
- const inset=compact&&['B14','SlidePod','PodOpen','Connectors','Disconnect','USBC','R16','SolarGland','PrintBracket','PrintExploded','PrintThread','PrintPlate','Solar','P105','Assembled','Lift','Exploded','Slides','Remove','Joints','Lid','Antennas','Lugs','Clamp','Bracket','Entries'].includes(view)
-   ?Math.min(.52*h,(w<=620?165:view==='Assembled'?44:96)):0;
- const half=Math.max(v*h/(h-inset),width*h/w)*.5;
+ // All controls sit outside the canvas, including the tilt and step buttons.
+ const half=Math.max(v,width*h/w)*.5;
  // Match the two projections at the orbit target, including on narrow screens.
  if(camera.isPerspectiveCamera){
    if(compact)camera.near=Math.max(.25,distance/45);
@@ -519,7 +517,7 @@ function resize(){
  }else{
    camera.top=half;camera.bottom=-half;camera.right=half*w/h;camera.left=-camera.right;
  }
- camera.setViewOffset(w,h,0,inset*.32,w,h);paint();
+ camera.updateProjectionMatrix();paint();
 }
 function magnification(){
  return camera.isPerspectiveCamera?distance/controls.getDistance():camera.zoom;
@@ -908,12 +906,18 @@ function select(k,inside=false,detail=false,compare=false){
    document.documentElement.classList.toggle('kit',kit);
    if(rak)available[k]=Object.keys(rakLabels);
    document.documentElement.classList.toggle('rak',rak);
-   const model=kit?'PrintBracket':rak?'RAK':useB14?'B14':'B16';
+   const model=kit?'PrintBracket':rak?'RAK':'Bolted';
    document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===model)));
-   el('h1 span').textContent=kit?'Bracket fit test':rak?'RAK Unify · 150 × 100 × 45':useB14?'73 mm · B14':'73 mm · B16E2';
-   el('footer span').textContent=k==='B14'?'B14 retrofit · Printed inserts shown at size · Panel fittings illustrative · Check fit and sealing.':k==='SlidePod'?'ASA pod · Trial keys and gasket · Verify retention, sealing and vibration response on the bench.':podTabs[k]?'A2 fit study · Keep both centre anchor holes free · Verify fittings and seals before use.':study?'B16E2 · Y31 · Fixed J18 terminal · Lead routing and seals need a bench check.':kit?'Bench fit only · Print at 100% · Keep plastic hardware off the bridge.':rak?'RAK, fittings and radar shown for fit · Radar projection is illustrative.':caseNote;
+   if(model==='Bolted'){
+     selectedBoard=useB14?'B14':'B16';
+     el('#boltedBoards').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.board===selectedBoard)));
+   }
+   el('#topbar span').textContent=kit?'73 mm · Printed bracket':rak?'73 mm · RAK holder':'73 mm · Bolted';
+   el('#edition').textContent=kit?'MARIKONODE 73  /  FIT TEST':rak?'RAK UNIFY  /  150 × 100 × 45 MM':'MARIKONODE 73  /  '+(useB14?'B14':'B16E2');
+   el('h1').textContent=kit?'Printed bridge bracket':rak?'RAK bridge holder':'Bolted lid and solar mount';
+   el('#note').textContent=k==='B14'?'B14 retrofit · Printed inserts shown at size · Panel fittings illustrative · Check fit and sealing.':k==='SlidePod'?'ASA pod · Trial keys and gasket · Verify retention, sealing and vibration response on the bench.':podTabs[k]?'A2 fit study · Keep both centre anchor holes free · Verify fittings and seals before use.':study?'B16E2 · Y31 · Fixed J18 terminal · Lead routing and seals need a bench check.':kit?'Bench fit only · Print at 100% · Keep plastic hardware off the bridge.':rak?'RAK, fittings and radar shown for fit · Radar projection is illustrative.':caseNote;
    if(useB14&&!kit&&!rak&&k!=='B14'){
-     el('footer span').textContent='B14 · Trial two-cell placement. Check terminal and wire clearance.';
+     el('#note').textContent='B14 · Trial two-cell placement. Check terminal and wire clearance.';
    }
    available.Fasteners=['Lid','Gasket'];
    available.Bracket=['Bracket'];
@@ -956,29 +960,30 @@ function chooseModel(model,detail='all'){
  host.hidden=!clips;
  if(clips){
    document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===model)));
-   el('h1 span').textContent='73 mm · Keyed';
-   const board=useB14?'B14':'B16';
+   el('#topbar span').textContent='73 mm · Clipped';
+   const board=selectedBoard;
    if(!host.shadowRoot){
      const root=host.attachShadow({mode:'open'});
      root.append(el('#clipTemplate').content.cloneNode(true));
+     root.querySelector('footer nav').prepend(root.querySelector('[data-mode=all]'));
+     root.querySelector('.boards').addEventListener('click',e=>{
+       if(e.target.dataset.board)selectedBoard=e.target.dataset.board;
+     });
      mountIntegral(root,clipModels,board,detail).catch(e=>{
        console.error(e);
-       root.querySelector('#status').textContent='Unable to load the screwless model. Reload to try again.';
+       root.querySelector('#status').textContent='Unable to load the clipped model. Reload to try again.';
      });
    }else host.shadowRoot.querySelector('[data-board="'+board+'"]').click();
    return;
  }
- if(model==='RAK'||model==='PrintBracket'){
-   useB14=false;
-   select(model);
-   return;
- }
- const sameBoard=useB14===(model==='B14');
- useB14=model==='B14';
- if(rakTabs[view]||kitTabs[view]||sameBoard){
-   select('Assembled');
-   return;
- }
+ // The bracket and RAK views have no board selector. Keep the last case
+ // selection available when returning to either enclosure.
+ useB14=model==='Bolted'&&selectedBoard==='B14';
+ select(model==='Bolted'?'Assembled':model);
+}
+function chooseBoltedBoard(board){
+ if(board===selectedBoard)return;
+ useB14=board==='B14';
  if(view==='B14'||!compatible(view)){
    select(view==='B14'||view==='Connectors'?'Ports':podTabs[view]||view==='SlidePod'?'Assembled':'Access');
    return;
@@ -986,21 +991,30 @@ function chooseModel(model,detail='all'){
  select(view,insideEntries,glandDetail,true);
 }
 
-const families={
- 'Enclosure':['Assembled','Rim','Open','Lid','Fasteners','Seal','Lens','Entries','Socket','Section','Exploded'],
- 'Board & ports':['Ports','B14','USBC','R16','J15','J10','J18','SolarGland','PVRoute','Edge','Antennas','Access','R16Outline','R16Gap'],
- 'Bridge & pod':['Mount','SlidePod','Pod','PodOpen','Sensors','Connectors','Disconnect','Bracket','Clamp','Lugs','Tracks','Lift'],
- 'Solar panel':['Solar','Carrier','Frame','P105','Slides','Remove','Joints','Wiring']
+// Match the clipped viewer's primary views. Keep the longer inspection
+// lists on the second row, using only the details available for this board.
+const primary={
+ Assembled:'Assembled', Lid:'Lid logo', Fasteners:'Lid bolts', Seal:'Lid section',
+ Open:'Empty case', Access:'Inside', Solar:'Solar mount', Exploded:'Exploded',
+ Ports:'Board & ports', Bracket:'Bridge & pod'
+};
+const detailsByView={
+ Assembled:['Rim','Lens','Entries','Socket','Section'],
+ Ports:['B14','USBC','R16','J15','J10','J18','SolarGland','PVRoute','Edge','Antennas','R16Outline','R16Gap'],
+ Bracket:['Mount','SlidePod','Pod','PodOpen','Sensors','Connectors','Disconnect','Clamp','Lugs','Tracks','Lift'],
+ Solar:['Carrier','Frame','P105','Slides','Remove','Joints','Wiring']
 };
 function family(k){
- const groups=Object.entries(families), index=groups.findIndex(([,names])=>names.includes(k));
- const bar=el('#caseGroups');
- bar.hidden=index<0;
- bar.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
- for(const [,names] of groups)for(const n of names)buttons[n].hidden=index<0||!groups[index][1].includes(n)||!compatible(n);
- bar.children[2].textContent=useB14?'Bridge':'Bridge & pod';
+ const group=Object.keys(detailsByView).find(id=>id===k||detailsByView[id].includes(k));
+ const parent=group||(k==='Access'?'Ports':'Assembled');
+ el('#caseGroups').hidden=!!(kitTabs[k]||rakTabs[k]);
+ buttons.Bracket.textContent=useB14?'Bridge':'Bridge & pod';
+ if(group && !Object.hasOwn(primary,k))buttons[group].setAttribute('aria-pressed','true');
+ for(const [id,names] of Object.entries(detailsByView)){
+   for(const name of names)buttons[name].hidden=id!==parent||!compatible(name);
+ }
 }
-const caseNote=el('footer span').textContent;
+const caseNote=el('#note').textContent;
 async function init(){
  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -1026,8 +1040,6 @@ async function init(){
  if(!p.material.userData.converted){p.material.color.convertSRGBToLinear();p.material.userData.converted=true}p.userData.y=p.position.y;
  });scene.add(m);return m;}));
  if(compact){
-   const nav=el('nav');
-   nav.id='caseViews';
    el('#ports').insertAdjacentHTML('beforeend','<div id="serviceType" role="group" aria-label="B14 service fitting" hidden></div>');
    for(const [id,title] of Object.entries(serviceNames)){
      const button=document.createElement('button');
@@ -1036,20 +1048,30 @@ async function init(){
      button.onclick=()=>{service=id;select('Ports',false,false,true)};
      el('#serviceType').append(button);
    }
-   const cases=document.createElement('div');
-   cases.id='cases';cases.setAttribute('role','group');cases.setAttribute('aria-label','Model');
-   for(const [model,title] of Object.entries({Screwless:'Screwless',B14:'B14 screwed',B16:'B16 screwed',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
+   const cases=el('#cases');
+   for(const [model,title] of Object.entries({Screwless:'Clipped',Bolted:'Bolted',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
      const button=document.createElement('button');
      button.dataset.model=model;
      button.textContent=title;
      button.onclick=()=>chooseModel(model);
      cases.append(button);
    }
-   nav.before(cases);
-   nav.insertAdjacentHTML('afterend','<nav id="caseGroups" aria-label="Case detail"></nav><nav id="rakViews" aria-label="RAK views"></nav><nav id="kitViews" aria-label="Printed bracket views"></nav>');
+   const boards=el('#clipTemplate').content.querySelector('.boards').cloneNode(true);
+   boards.id='boltedBoards';
+   boards.setAttribute('role','group');
+   boards.setAttribute('aria-label','Board');
+   for(const button of boards.querySelectorAll('button'))button.onclick=()=>chooseBoltedBoard(button.dataset.board);
+   el('header nav').append(boards);
+   const parts=el('details');
+   document.addEventListener('click',event=>{
+     if(!parts.contains(event.target))parts.open=false;
+   });
+   parts.addEventListener('keydown',event=>{
+     if(event.key==='Escape'){parts.open=false;el('summary').focus()}
+   });
  }
- for(const [k,t] of Object.entries(compact?{...insertLabels,...studyLabels,...kitLabels,...rakLabels,...labels}:labels)){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';inputs[k]=i;i.onchange=apply;l.append(i,t);el('details').append(l);}
- for(const k in presets){const b=document.createElement('button');b.textContent=studyTabs[k]||kitTabs[k]||rakTabs[k]||k;b.onclick=()=>select(k);el(kitTabs[k]?'#kitViews':rakTabs[k]?'#rakViews':'nav').append(b);buttons[k]=b;}
+ for(const [k,t] of Object.entries(compact?{...insertLabels,...studyLabels,...kitLabels,...rakLabels,...labels}:labels)){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';inputs[k]=i;i.onchange=apply;l.append(i,t);el('#parts').append(l);}
+ for(const k in presets){const b=document.createElement('button');b.textContent=studyTabs[k]||kitTabs[k]||rakTabs[k]||k;b.onclick=()=>select(k);el(kitTabs[k]?'#kitViews':rakTabs[k]?'#rakViews':'#caseViews').append(b);buttons[k]=b;}
  for(const b of el('#tilt').querySelectorAll(':scope > button'))b.onclick=()=>{angle=parseInt(b.textContent);apply()};
  el('#ports').querySelectorAll(':scope > button').forEach((b,i)=>b.onclick=()=>{
    radioEnd=Boolean(i);
@@ -1069,13 +1091,17 @@ async function init(){
  el('#reset').onclick=pose;
  for(const [q,f] of [['#minus',.8],['#plus',1.25]])el(q).onclick=()=>zoomTo(magnification()*f);
  if(compact){
-   for(const [title,names] of Object.entries(families)){
-     const b=document.createElement('button');b.textContent=title;b.onclick=()=>select(names.find(compatible));el('#caseGroups').append(b);
-     for(const n of names)el('#caseViews').append(buttons[n]);
+   for(const [id,title] of Object.entries(primary)){
+     buttons[id].textContent=title;
+     el('#caseGroups').append(buttons[id]);
+   }
+   for(const names of Object.values(detailsByView)){
+     for(const id of names)el('#caseViews').append(buttons[id]);
    }
  }
- const start=location.hash.slice(1);
- useB14=compact&&['B14Case','B14','B14WiFi','B14USB'].includes(start);
+ // Preserve previously shared links and accept the current label in new ones.
+ const start=location.hash.slice(1).replace(/^Clipped/i,'Screwless');
+ useB14=compact&&['BoltedB14','B14Case','B14','B14WiFi','B14USB'].includes(start);
  radioEnd=compact&&start==='RadioPorts';
  if(compact&&start==='B14USB')select('Ports');
  else if(compact&&start==='B14WiFi'){insertStep=5;select('B14')}
@@ -1091,9 +1117,9 @@ async function init(){
    ScrewlessShoes:'shoe',ScrewlessLid:'case',ScrewlessEmpty:'empty',ScrewlessSolar:'solar',
    ScrewlessKey:'key',ScrewlessKeeper:'keeper',ScrewlessRail:'rail',ScrewlessExploded:'explode'};
  if(compact&&Object.hasOwn(clipViews,start)){
-   useB14=start==='ScrewlessB14';
+   selectedBoard=start==='ScrewlessB14'?'B14':'B16';
    chooseModel('Screwless',clipViews[start]);
  }
- el('#msg').remove();new ResizeObserver(resize).observe(el('main'));
+ el('#msg').remove();new ResizeObserver(resize).observe(el('#stage'));
 }
 init().catch(e=>{console.error(e);el('#msg').textContent='Enable WebGL 2 and reload the page to see the 3D preview.'});

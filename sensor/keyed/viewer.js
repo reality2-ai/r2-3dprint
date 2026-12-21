@@ -25,7 +25,7 @@ const copy=[
   ['Upper and lower shoulders','The blue foot is wider inside the green socket. The top shoulder resists tipping outwards, even before the carrier goes on.'],
   ['Two opposing 45° faces','The green carrier rests on the blue shelf. The return lip reaches over the ridge to hold the side piece against the carrier.'],
   ['A removable cross key','The orange key passes through the upper guide, carrier and lower shelf. The split tips expand in the recess below.'],
-  ['Lock the frame to each riser','Slide an orange clip onto the high end of the empty green frame. The short jaw goes under the blue release tab. Fit both clips before adding the panel.'],
+  ['Lock the frame to each riser','Start each orange keeper slightly low, then slide the longer jaw under the blue release tab. Lift the keeper to seat its top catch. Fit both clips before adding the panel.'],
   ['Seat both rail catches','Fit the rails to the panel, pull both blue springs outwards and slide the pair onto the green frame. Let each square catch drop into its pocket.']
 ]
 const colours={Frame:0x54ad91,Keeper:0xff922d,Riser:0x335072,Rail:0x447bb0,Case:0x276561,Shoe:0x335072,Carrier:0x54ad91,Key:0xff922d,Lid:0xf6efda,Clip:0xd67538,Tree:0xf6efda}

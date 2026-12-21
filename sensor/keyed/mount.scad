@@ -1,4 +1,4 @@
-// Reuse the feet of the current 15/25/35 degree risers. The keyed
+// Reuse the feet of the current 15/25/45 degree risers. The keyed
 // carrier enters along X and ties the oppositely handed sockets together.
 include <../integral/case.scad>
 key_centres=[-22,22];
@@ -80,7 +80,20 @@ module deck(){
                 for(s=[-1,1]) scale([1,s,1]) block2d();
             }
         }
+        // The second pair of tracks opens at either end. The same feet
+        // enter from the low edge, with their toes in the deeper pockets.
+        for(s=[-1,1]) translate([70.5*s,0,12]) rotate([0,0,90]){
+            translate([-40,0,0]) foot_channel();
+            for(t=[-1,1]) scale([t,1,1]){
+                block(52,90,-6.65,6.65,-5.5,2);
+                block(72.55,77.95,-6.65,6.65,-7.55,-5);
+            }
+        }
         for(s=[-1,1]) scale([1,s,1]){
+            // Open intersections leave a tiny isolated pillar at the
+            // front and a thin spur on the rear guide. Keep the toe floors.
+            block(70.5,82,70.5,90,6.5,14);
+            block(-82,-70.5,77.15,90,6.5,14);
             yz_profile(-90,134,[[80.99,6.55],[84,9.56],[85.5,9.56],[88,7.06],
                                 [92,7.06],[92,14],[80.99,14]]);
             translate([0,0,-deck_z]) for(x=key_centres) key_slot(x);

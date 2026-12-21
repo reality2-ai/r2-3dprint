@@ -17,13 +17,15 @@ import os,sys
 src=Path(sys.argv[1])
 page=(src/'page.html').read_text()
 for token,file in [('__MAIN__','MarikoNode.glb'),('__CUT__','cut.glb'),('__SOCKET__','socket.glb'),
-                   ('__LOW__','15.glb'),('__HIGH__','35.glb'),
+                   ('__LOW__','15.glb'),('__HIGH__','45.glb'),
                    ('__SEAL__','seal.glb'),('__RAISED__','raised.glb'),('__FREE__','free.glb'),('__TRACKS__','tracks.glb'),('__ENTRIES__','entries.glb')]:
     assert page.count(token)==1
     page=page.replace(token,b64encode(Path(file).read_bytes()).decode())
 # Share the controls with the integral prototype, using the keyed CAD throughout.
 clips=(src.parents[1]/'integral/template.html').read_text()
-css=clips.split('<style>',1)[1].split('</style>',1)[0].replace('body{',':host{').replace('100dvh','100%')
+css=clips.split('<style>',1)[1].split('</style>',1)[0].replace('100dvh','100%')
+page=page.replace('__VIEWER_STYLES__',css)
+css=css.replace('body{',':host{')
 markup=clips[clips.index('<main>'):clips.index('</main>')+7]
 payload=Path('keyed.json').read_text()
 page=page.replace('__CLIP_TEMPLATE__','<style>'+css+'</style>'+markup).replace('__CLIP_MODELS__',payload)

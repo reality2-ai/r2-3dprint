@@ -25,7 +25,7 @@ Start with the [port sample](case/port-test.stl) and [gland sample](fit-tests/gl
 | B16E2 | Choose [one solar entry](case/base.stl) or [four open entries](case/base-four.stl) |
 | Lid | [Single-colour outline](case/lid-outline.stl), [recessed lid](case/lid.stl) with optional [separate inlay](case/logo-inlay.stl), or the [two-colour H2S project](../print/h2s/r16/compact-lid-two-colour.3mf) |
 | [A2 vibration pod](a2-pod/) | 1 body, 1 cap and 2 keys |
-| [P105 solar mount](solar/) | 2 shoes, 1 carrier, 2 matching beams (15°, 25° or 35°), 1 frame and 2 rails |
+| [P105 solar mount](solar/) | 2 shoes, 1 carrier, 2 matching beams (15°, 25° or 45°), 1 frame and 2 rails |
 | [RAK cage](rak-cage.stl) | 1 for an existing RAK box, in place of the R16 case |
 
 **To attach the solar unit to the case**, print two [shoes](solar/shoe.stl) and one [carrier](solar/carrier.stl). See the [solar print list](solar/Print%20list.txt). The default parts are reinforced for H2S ASA. Use the lighter [A1 mini solar parts](solar/a1-mini/) and [fit samples](fit-tests/a1-mini/) for PETG.

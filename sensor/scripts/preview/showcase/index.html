@@ -68,13 +68,31 @@ p{margin:0;color:#476260;line-height:1.58;font-size:clamp(15px,1.18vw,19px);text
 @media(max-width:675px) and (orientation:landscape){
   .brand{display:none}
 }
+.tilt{display:flex;align-items:center;flex-wrap:wrap;gap:8px;pointer-events:auto}
+.tilt button{padding:10px 13px;font-size:13px}
+.tilt svg{width:18px;height:18px;margin:0 6px;color:var(--green)}
+.bridge .tilt{position:absolute;bottom:max(23px,env(safe-area-inset-bottom));left:3.2vw}
+.copy .tilt{margin-top:16px}
+@media(max-width:800px),(max-aspect-ratio:5/6){
+ .bridge .tilt{left:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100% - 24px)}
+ .tilt{gap:5px}.tilt button{padding:10px 9px;font-size:12px}.tilt svg{margin:0 3px;width:16px;height:16px}
+ .copy .tilt{margin-top:9px}
+}
+@media(max-width:610px){
+ .bridge .tilt{flex-direction:column;align-items:flex-start}
+ .bridge #stamp{bottom:max(14px,env(safe-area-inset-bottom));right:12px}
+}
+@media(max-height:660px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+ .copy .tilt{gap:3px;margin-top:6px}.tilt button{padding:7px 8px;font-size:11px}
+ .tilt svg{display:none}
+}
 </style></head>
 <body><main>
 <header>
 <div class="brand"><svg viewBox="46 46 67 67" aria-hidden="true"><path fill-rule="evenodd" d="__TREE__"/></svg><div>MarikoNode 73 · B16<small>MARIKO EARTHGRIDS</small></div></div>
 <div class="switch caseSwitch" role="group" aria-label="Case and solar mount">
-<button data-case="screwed" aria-pressed="false">Screwed</button>
-<button data-case="screwless" aria-pressed="true">Screwless</button>
+<button data-case="screwed" aria-pressed="false">Bolted</button>
+<button data-case="screwless" aria-pressed="true">Clipped</button>
 </div>
 <div class="switch" role="group" aria-label="Scene">
 <button id="studio" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg>Studio</button>
@@ -86,6 +104,17 @@ p{margin:0;color:#476260;line-height:1.58;font-size:clamp(15px,1.18vw,19px);text
 <section class="copy" aria-live="polite" hidden><div id="eyebrow"></div><h1></h1><p></p>
 <button class="action" hidden></button>
 <div id="help"><svg viewBox="0 0 24 24"><path d="M8 6C4 7 2 9 2 12c0 4 5 7 11 7l-3-3m3 3-3 3M16 18c4-1 6-3 6-6 0-4-5-7-11-7l3 3m-3-3 3-3"/></svg>Drag to rotate · Scroll to zoom</div></section>
+<div class="tilt" hidden>
+<div class="switch" role="group" aria-label="Solar panel direction facing the bridge">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+<button data-direction="left" title="Slope towards the service ports">Left</button>
+<button data-direction="away" title="Slope away from the bridge">Away</button>
+<button data-direction="right" title="Slope towards the antennas">Right</button>
+</div>
+<div class="switch" role="group" aria-label="Solar panel tilt">
+<button data-angle="15">15°</button><button data-angle="25">25°</button><button data-angle="45">45°</button>
+</div>
+</div>
 <div class="tools">
 <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
 <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>

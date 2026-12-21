@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { addScrewless,matches,finish,pose } from './parts.js';
+import { addScrewless,matches,finish,pose,solarSettings } from './parts.js';
 import { setting } from './setting.js';
 import { shading } from './shading.js';
 import { field } from './surface.js';
@@ -26,8 +26,9 @@ const frames={
   sensors:[[-95,29,0],[1,.05,-.06],65,92],
   exploded:[[0,300,0],[.57,.32,1],906,1070],
 };
+const sceneHash=()=>location.hash.slice(1).split('?')[0].toLowerCase();
 function initial(){
-  const id=location.hash.slice(1).toLowerCase().replace(/-screw(less|ed)$/,'');
+  const id=sceneHash().replace(/-(?:clipped|bolted|screwless|screwed)$/,'');
   // Older bridge links all open on the fitted B16.
   if(['','bridge','installation','span','dog','ute','plate'].includes(id))return 'installation';
   return id==='features'||id==='overview'?'radar':Object.hasOwn(views,id)?id:'assembly';
@@ -47,6 +48,21 @@ async function init(){
   let mount='screwless';
   const parts=[];
   model.traverse(p=>{if(p.isMesh){finish(p);parts.push(p)}});
+  const setSolar=solarSettings(parts,await load(assets.tilt));
+  const tilt=el('.tilt');
+  let direction='away',angle=25;
+  function tiltSuffix(){
+    return direction==='away'&&angle===25?'':'?tilt='+direction+'-'+angle;
+  }
+  function setTilt(nextDirection,nextAngle){
+    if(direction!==nextDirection||angle!==nextAngle){
+      setSolar(nextDirection,nextAngle);
+      direction=nextDirection;angle=nextAngle;
+    }
+    for(const b of tilt.querySelectorAll('button')){
+      b.setAttribute('aria-pressed',b.dataset.direction===direction||Number(b.dataset.angle)===angle);
+    }
+  }
   model.scale.setScalar(1000);
   scene.add(model);model.updateMatrixWorld(true);
   const env=setting(scene,renderer,model.getObjectByName('Bracket_Plate'));
@@ -72,6 +88,7 @@ async function init(){
     else paint(scene,camera,!bridge);
     canvas.dataset.mount=mount;
     canvas.dataset.drawn=view;
+    canvas.dataset.tilt=direction+angle;
     canvas.dataset.detail=String(detail);
     canvas.dataset.ready=String(!moving&&!interacting);
     fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
@@ -123,12 +140,14 @@ async function init(){
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
     for(const id of ['studio','bridge'])el('#'+id).setAttribute('aria-pressed',(id==='bridge')===bridge);
     for(const b of document.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed',b.dataset.case===mount);
-    if(bridge)return;
+    tilt.hidden=!bridge && !['assembly','solar'].includes(view);
+    if(bridge){el('main').append(tilt);return}
+    action.before(tilt);
     const [eyebrow,title,original]=views[view];
     const desc=mount==='screwless'&&view==='assembly'
       ?'Eight ribbed clips secure the lid. Four keys lock the solar carrier to the side pieces. Two keepers secure the tilted frame.'
       :mount==='screwless'&&view==='solar'
-      ?'Free the cable at J18 and the floor gland. Release both rail catches and slide the panel out with its rails. The keepers hold the frame in place.'
+      ?'Turn the same two risers for left, right or outward tilt. To slide out the panel, free the cable at J18 and the gland, then release both rail catches.'
       :original;
     el('#eyebrow').textContent=eyebrow;
     el('h1').textContent=title;
@@ -140,7 +159,7 @@ async function init(){
     cancelAnimationFrame(anim);moving=false;
     const movements=[];
     for(const part of parts){
-      const end=matches(part,mount)?pose(part.name,view,detail):null;
+      const end=matches(part,mount)?pose(part.name,view,detail,direction,angle):null;
       part.visible=!!end;
       if(!end)continue;
       end.multiplyScalar(.001);
@@ -167,7 +186,13 @@ async function init(){
       await env.loadBridge();
       if(seq!==token)return;
     }
-    const next=/-screwed$/i.test(location.hash)?'screwed':'screwless';
+    const option=new URLSearchParams(location.hash.split('?')[1]).get('tilt');
+    const setting=option?.match(/^(left|away|right)-(15|25|35|45)$/);
+    // Retain the chosen direction on old links to the steep option.
+    const steep=setting?.[2]==='35';
+    setTilt(setting?.[1]||'away',steep?45:Number(setting?.[2]||25));
+    if(steep)history.replaceState(null,'','#'+sceneHash()+tiltSuffix());
+    const next=/-(?:bolted|screwed)$/i.test(sceneHash())?'screwed':'screwless';
     const swapping=document.body.dataset.view===id&&mount!==next;
     mount=next;
     view=id;bridge=id==='installation';field.value=bridge?1:0;
@@ -176,9 +201,15 @@ async function init(){
     state.hidden=true;
     document.body.dataset.view=view;
   }
+  for(const b of tilt.querySelectorAll('button'))b.onclick=()=>{
+    setTilt(b.dataset.direction||direction,Number(b.dataset.angle)||angle);
+    const id=bridge?'bridge':view;
+    history.replaceState(null,'','#'+id+(mount==='screwed'?'-bolted':'-clipped')+tiltSuffix());
+    arrange(false,true);
+  };
   action.onclick=()=>{detail=!detail;showText();arrange(!reduced.matches&&view==='solar')};
   function route(id,variant=mount){
-    const hash='#'+id+'-'+variant;
+    const hash='#'+id+(variant==='screwed'?'-bolted':'-clipped')+tiltSuffix();
     if(location.hash===hash)select(initial()).catch(fail);
     else location.hash=hash;
   }

@@ -47,7 +47,7 @@ def transform(angle,heading):
     a=np.radians(angle)
     t=tm.transformations.rotation_matrix(np.radians(heading),[0,0,1])
     mat=t @ tm.transformations.rotation_matrix(a,[0,1,0]) @ t.T
-    mat[2,3]=PANEL_DATUM+90*np.sin(a)
+    mat[2,3]=PANEL_DATUM+b.panel_rise(angle)
     return mat
 
 

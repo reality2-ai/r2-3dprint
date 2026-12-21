@@ -15,7 +15,8 @@ def read(name):
     assert m.is_volume and m.body_count==1 and abs(m.bounds[0,2])<.001,name
     return m
 
-def parts(board,angle=25):
+def parts(board,angle=25,heading=0):
+    assert heading in (-90,0,90)
     p=v.build(board,angle)
     p['Case']=read(board)
     p['Lid']=move(rot(tm.load_mesh(QUICK/'stl/lid.stl'),180,0),0,0,73)
@@ -23,13 +24,18 @@ def parts(board,angle=25):
     frame=move(rot(read('upper-frame'),180,0),0,0,14)
     rail=rot(move(rot(read('panel-rail'),-45),0,0,-91.5),90,0)
     keeper=rot(move(read('keeper'),-87,-3.5,-5),-90,0)
-    p['Frame']=p105.fit(frame,angle)
+    p['Frame']=p105.fit(frame,angle,heading)
     p['Seal']=move(tm.load_mesh(b.STL/'shared/gasket-closed.stl'),0,0,66.6)
     clip=rot(move(tm.load_mesh(QUICK/'clip-test/ribbed.stl'),0,-67.675,-6),-90,0)
     key=rot(move(read('key'),0,-88,-2),-90,0)
     for i,s in enumerate([1,-1]):
-        p[f'Keeper{i}']=p105.fit(move(keeper,0,70.5*s,0),angle)
-        p[f'Rail{i}']=p105.fit(move(rot(rail,180*i),18,0,23.8),angle)
+        # Only the risers rotate. Keepers always enter from the X ends,
+        # with both on the high side and their jaws pointing inwards.
+        p[f'Riser{i}']=rot(p[f'Riser{i}'],heading)
+        end=rot(keeper,180 if s*heading<0 else 0)
+        y=-np.sign(heading) if heading else s
+        p[f'Keeper{i}']=p105.fit(move(end,0,70.5*y,0),angle,heading)
+        p[f'Rail{i}']=p105.fit(move(rot(rail,180*i),18,0,23.8),angle,heading)
         p[f'Shoe{i}']=c.shoe({'shoe':read('side')},s)
         for j,x in enumerate([-22,22]):
             p[f'Key{i}{j}']=move(key,x,84.75*s,0)
@@ -115,7 +121,7 @@ def verify(board):
         # the carrier cannot withdraw together in either direction.
         b.blocked(move(core,-s,0,0),case,'opposing end stop')
     print(board,'passed joint, clip, pivot, latch and travel checks',flush=True)
-    for angle in [15,25,35]:
+    for angle in [15,25,45]:
         model=parts(board,angle)
         cable=p105.cable(angle,0,c.SOLAR)
         for k,m in model.items():

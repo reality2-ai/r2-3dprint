@@ -1,6 +1,6 @@
 # MarikoNode 73 mm · Bambu Lab H2S · ASA
 
-**Grouped projects** · [B14](plates/MarikoNode-B14-H2S.3mf) or [B16](plates/MarikoNode-B16-H2S.3mf) prints a complete case and P105 mount in three plates. Plate 03 includes a two-cell holder for B14 or a three-cell holder and A2 pod for B16. Both print two flat seal joiners. See [plate contents and alternatives](plates/) for 15°, 25° and 35° tilts and reprints.
+**Grouped projects** · [B14](plates/MarikoNode-B14-H2S.3mf) or [B16](plates/MarikoNode-B16-H2S.3mf) prints a complete case and P105 mount in three plates. Plate 03 includes a two-cell holder for B14 or a three-cell holder and A2 pod for B16. Both print two flat seal joiners. See [plate contents and alternatives](plates/) for 15°, 25° and 45° tilts and reprints.
 
 ## Individual projects
 
@@ -129,7 +129,7 @@ and failed prints. See [individual estimates](estimates.csv).
 | 1 | [Lid](compact-lid.3mf) | Logo face down. Use the 9.2 mm lid that keeps the case 73 mm tall. |
 | 2 | [End shoe](compact-shoe.3mf) | Turn the second shoe 180° during assembly. |
 | 1 | [Carrier](compact-carrier.3mf) | Ribs up. Leave the lock sockets smooth. |
-| 2 | [25° spacer](compact-beam.3mf) | Or choose a matching pair of [15°](compact-beam-15.3mf) or [35°](compact-beam-35.3mf) spacers. |
+| 2 | [25° spacer](compact-beam.3mf) | Or choose a matching pair of [15°](compact-beam-15.3mf) or [45°](compact-beam-45.3mf) spacers. |
 | 1 | [P105 frame](compact-p105-frame.3mf) | Slide onto both spacers and retain with two M3 × 16 screws. |
 | 2 | [Edge rail](compact-p105-rail.3mf) | The long rail fits straight across the H2S bed with a brim. |
 

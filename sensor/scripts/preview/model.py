@@ -278,7 +278,7 @@ b14.add_variant(scene, inserts, parts['base'], parts['base-b14'], add)
 add_holder(2,-6.7,-26.7,2)
 
 for sc,name in [(assembly(25,True),'MarikoNode.glb'),(sections,'cut.glb'),(socket,'socket.glb'),
-                (assembly(15,True),'15.glb'),(assembly(35,True),'35.glb'),
+                (assembly(15,True),'15.glb'),(assembly(45,True),'45.glb'),
                 (seal(True),'seal.glb'),(seal(False),'raised.glb'),(free,'free.glb'),(tracks,'tracks.glb'),(entries,'entries.glb')]:
     sc.export(name,include_normals=False)
     g=tm.load_scene(name)

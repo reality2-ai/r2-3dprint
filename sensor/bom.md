@@ -27,7 +27,7 @@ Choose one base and one lid. Project names below are for H2S ASA. See the [STL c
 | A2 | a2-slide-key | 2 | One per PCB edge |
 | P105 | compact-shoe | 2 | Two recessed head seats per shoe. Rotate the second shoe 180° |
 | P105 | compact-carrier | 1 | Keep the lock sockets smooth |
-| P105 | compact-beam | 2 | Matching 25° pair. Substitute two compact-beam-15 or two compact-beam-35 for another tilt |
+| P105 | compact-beam | 2 | Matching 25° pair. Substitute two compact-beam-15 or two compact-beam-45 for another tilt |
 | P105 | compact-p105-frame | 1 | Check for M3x16 underneath |
 | P105 | compact-p105-rail | 2 | Rotate the second rail 180° |
 | RAK | rak-cage | 1 | Use the M3x16 marking and 10 mm webs |

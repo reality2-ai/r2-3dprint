@@ -1,11 +1,12 @@
 // The long -X wall faces the vertical bridge plane X=-111. Lift in +Z.
 // The case bottom remains completely unsupported and clear of the bracket.
-tilt = part=="beam-15" ? 15 : part=="beam-35" ? 35 : (part=="mounted" || part=="clamped" || part=="released" || part=="unclamped") ? panel_tilt : 25;
+tilt = part=="beam-15" ? 15 : part=="beam-45" ? 45 : (part=="mounted" || part=="clamped" || part=="released" || part=="unclamped") ? panel_tilt : 25;
 include <p105.scad>
 // Legacy panel and common datum retained for the existing spacer STLs.
 panel = [180,200,6];
-panel_z = height + lid_t + 33 + panel.x/2*sin(tilt);
-assert(tilt>=15 && tilt<=35 && panel.x*cos(tilt)>=108 && panel.y>=154);
+// The 45° frame slides over the 96 mm side lip at Y=99 during insertion.
+panel_z = height + lid_t + 33 + panel.x/2*sin(tilt) + (tilt==45 ? 8 : 0);
+assert(tilt>=15 && tilt<=45 && panel.x*cos(tilt)>=108 && panel.y>=154);
 assert(panel.x/2*cos(tilt)<=98,"Keep at least 10 mm between bridge and panel");
 rail_pitch = 74;
 

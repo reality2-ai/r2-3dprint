@@ -2,8 +2,8 @@
 // Board centre = XY origin, +Y toward antenna, Z=0 on the flat print bed.
 use <../../router-heltec/src/router_heltec_case.scad>
 
-part = is_undef(fixture) ? "mounted" : "fixture"; // [b14-wifi-blank,b14-rj45-blank,b14-usb-blank,b14-usb-m8,b14-blanks,b14-m8,base,base-b14,base-four,p105-frame,p105-rail,track-test,port-test,antenna-test,gland-test,lid,lid-outline,lid-colour,lid-body,lid-tree,gasket,gasket-closed,radar-test,welded-plate,plate,bracket,beam-15,beam,beam-35,shoe,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,mounted-b14,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
-panel_tilt = 25; // [15,25,35]
+part = is_undef(fixture) ? "mounted" : "fixture"; // [b14-wifi-blank,b14-rj45-blank,b14-usb-blank,b14-usb-m8,b14-blanks,b14-m8,base,base-b14,base-four,p105-frame,p105-rail,track-test,port-test,antenna-test,gland-test,lid,lid-outline,lid-colour,lid-body,lid-tree,gasket,gasket-closed,radar-test,welded-plate,plate,bracket,beam-15,beam,beam-45,shoe,carrier,joint-shoe,joint-deck,joint-foot,receiver-test,key-test,assembly,exploded,mounted,mounted-b14,clamped,released,unclamped,pressure-strip,keeper-pin,keeper-lock]
+panel_tilt = 25; // [15,25,45]
 solar_turn = 0; // [0:Away,90:Towards antennas,-90:Towards service ports]
 show_inlay = true; // Assembly preview only. Print the router insert separately.
 body = [108,156];
@@ -165,7 +165,7 @@ else if (part=="keeper-pin") through_pin(); // Metal reference only.
 else if (part=="keeper-lock") pin_lock();
 else if (part=="welded-plate") translate([0,0,111]) rotate([0,-90,0]) plate(true);
 else if (part=="plate") translate([0,0,108]) rotate([0,-90,0]) plate();
-else if (part=="beam" || part=="beam-15" || part=="beam-35") translate([0,0,riser_half]) rotate([90,0,0]) beam();
+else if (part=="beam" || part=="beam-15" || part=="beam-45") translate([0,0,riser_half]) rotate([90,0,0]) beam();
 else if (part=="key-test" || part=="receiver-test") slide_trial(part=="key-test");
 else if (part=="joint-deck" || part=="joint-shoe" || part=="joint-foot") joint_sample(part);
 else if (part=="p105-frame") translate([0,0,14]) rotate([180,0,0]) p105_frame();

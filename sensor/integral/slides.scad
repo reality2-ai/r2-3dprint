@@ -5,7 +5,12 @@ module leaf_profile(points){
     rotate([90,0,0]) linear_extrude(2*riser_half,center=true) polygon(points);
 }
 module snap_beam(){
-    compact_beam_blank();
+    difference(){
+        compact_beam_blank();
+        // At 45° the vertical end extends almost 59 mm along the head.
+        // Stop at the leaf root to keep the full upper release free.
+        if(tilt==45) panel_plane() block(-65,-41,-8,8,-22,1);
+    }
     translate([0,0,73]){
         spacer_key();
         leaf_profile([[49,.6],[71,.6],[73,-2],[73,-7.05],[75,-7.25],[76.5,-7.25],[77.73,-5.57],

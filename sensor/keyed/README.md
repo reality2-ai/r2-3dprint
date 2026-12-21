@@ -1,6 +1,6 @@
 # Captured solar mount • B14 and B16
 
-[Assembled B16](../view/MarikoNode-73.html#Screwless) · [Assembled B14](../view/MarikoNode-73.html#ScrewlessB14) · [Exploded](../view/MarikoNode-73.html#ScrewlessExploded) · [Open the offline cutaway viewer](Keyed.html) · [Compare two keys](Key-comparison-H2S.3mf) · [Test a complete side](Keyed-fit-H2S.3mf)
+[Assembled B16](../view/MarikoNode-73.html#Clipped) · [Assembled B14](../view/MarikoNode-73.html#ClippedB14) · [Exploded](../view/MarikoNode-73.html#ClippedExploded) · [Open the offline cutaway viewer](Keyed.html) · [Compare two keys](Key-comparison-H2S.3mf) · [Test a complete side](Keyed-fit-H2S.3mf)
 
 This bench prototype replaces the single lower hook that let the side pieces tip away from the box. Each leg slides sideways under two opposing shoulders in the case. Each side piece has two release tabs. The carrier slides through both 88 mm guides with matching 45° faces. Four identical printable keys then lock the carrier to both sides. Both sides cannot slide off in the same direction.
 
@@ -32,11 +32,35 @@ The test uses the production side piece, two keys, a short carrier edge and a st
 |---|---|---:|---:|
 | [B14 shell](Keyed-B14-shell-H2S.3mf) | Case, outline lid and eight ribbed clips | 282.1 g | 12 h 25 min |
 | [B16 shell](Keyed-B16-shell-H2S.3mf) | Case, outline lid and eight ribbed clips | 281.9 g | 12 h 30 min |
-| [Common mount](Keyed-mount-H2S.3mf) | Two identical side pieces, carrier and four keys | 98.1 g | 4 h 27 min |
+| [Common mount](Keyed-mount-H2S.3mf) | Two identical side pieces, carrier and four keys | 98.8 g | 4 h 35 min |
 
 The H2S projects include the breakaway webs. The case STLs in this directory represent the cleaned part for fit checks. Use the [existing front tree](../integral/stl/front-inlay.stl) if wanted. Fit the silicone tube and the eight lid clips first. Seat each side piece independently, turning the second 180° around the upright axis. Slide the carrier from the front towards the bridge. Seat all four keys before installing risers. Remove the risers before pulling the keys.
 
-The carrier retains the existing [integral riser](../integral/stl/beam.stl) tracks. Keep the pair from integral plate 2. The common mount project assumes you already have these two risers.
+## One pair of risers for three directions
+
+**Already printed the keyed mount?** Print both plates of [Keyed-upgrade-H2S.3mf](Keyed-upgrade-H2S.3mf) once. Plate 1 replaces the carrier (63.0 g, 2 h 54 min). Plate 2 replaces the upper frame and two keepers (70.7 g, 3 h 12 min). Keep your existing flat-printed outward risers, side pieces, four keys and panel rails. The old short-jaw keepers cannot lock a transverse riser. If printing from scratch the current mount and panel projects already include the replacements.
+
+**One angle, one pair.** Reuse the matching [integral risers](../integral/stl/) or print just one plate from [Keyed-risers-H2S.3mf](Keyed-risers-H2S.3mf). Each plate holds two identical risers printed flat without supports. The same set works on B14 and B16. You only need another pair if you change the angle.
+
+| Plate | Tilt | Pair of risers | ASA | Time |
+|---|---|---|---:|---:|
+| 1 | 15° | [beam-15](../integral/stl/beam-15.stl) × 2 | 41.4 g | 2 h 09 min |
+| 2 | 25° | [beam](../integral/stl/beam.stl) × 2 | 45.9 g | 2 h 19 min |
+| 3 | 45° | [beam-45](../integral/stl/beam-45.stl) × 2 | 56.7 g | 2 h 46 min |
+
+The 45° pair sits 8 mm higher than the standard tilt calculation to clear the side pieces as the frame slides on. Its upper web stops at the spring root. The two parts lie diagonally on plate 3. Keep both flat on the bed.
+
+Face the logo with the bridge behind the box. Keep the carrier, upper frame and panel facing the same way. The panel cable stays on the logo side. Turn **both risers together** to point their low ends in the chosen direction. Select the same direction in the [clipped viewer](../view/MarikoNode-73.html#ClippedSolar) and use **Riser** or **Keeper** to inspect the joint.
+
+| Panel faces | Low ends / foot releases | High ends | Keeper positions |
+|---|---|---|---|
+| Away | Front logo | Bridge | Both on the bridge edge |
+| Left | Service ports | Antenna end | Front and bridge edges at the antenna end |
+| Right | Antenna end | Service ports | Front and bridge edges at the service end |
+
+Assemble on the bench. **For right tilt, remove the external antenna whips before sliding the frame on or off.** The sockets stay in place. Refit the whips after installing the frame. The final fit clears the modelled antennas. Verify with the actual hardware, cable slack and access to the releases.
+
+The crossing tracks add 15 minutes for B14 and 17 minutes for B16 across the mount and panel projects, relative to the previous outward-only Standard plates. Added material is under 1 g per set.
 
 ## Plate 3 · P105 panel and battery holder
 
@@ -44,15 +68,15 @@ Open one of these standalone projects in Bambu Studio. Each includes one upper f
 
 | H2S project | Holder | ASA | Standard estimate | Previous Integral plate 3 |
 |---|---|---:|---:|---:|
-| [B16 panel](Keyed-B16-panel-H2S.3mf) | Three cells | 165.9 g | 7 h 11 min | 13 h 25 min |
-| [B14 panel](Keyed-B14-panel-H2S.3mf) | Two cells | 160.4 g | 6 h 58 min | 13 h 01 min |
+| [B16 panel](Keyed-B16-panel-H2S.3mf) | Three cells | 166.0 g | 7 h 20 min | 13 h 25 min |
+| [B14 panel](Keyed-B14-panel-H2S.3mf) | Two cells | 160.4 g | 7 h 05 min | 13 h 01 min |
 
 The time saving includes changing to the two-wall Standard process above with 15% grid, a 5 mm brim and supports off. The rail springs increase from 2.6 to 3.4 mm thick. The two removable keepers block the riser release tabs. Use the new frame and rails together. The old frame lacks the keeper pockets.
 
-1. Clear the brim and check the slots around both springs. Fit the risers with their high ends towards the bridge. Hold their upper tabs down while sliding the empty frame towards the bridge. Let each tab return into its pocket.
-2. **Fit the keepers before the solar panel.** Slide one onto each high end from the bridge side. The long arm follows the groove on top of the frame. The short jaw slips under the riser release tab. Check that both catches seat and the frame resists sliding back. See **Keeper** in the [cutaway viewer](Keyed.html).
-3. Fit one rail to each long panel edge, turning the second rail 180° in the panel plane. Pull both springs outwards at their centres and slide the pair and panel together from the low end towards the bridge. Keep the cable clear. Check both square catches return fully as shown in **Rail spring**. Stop if either spring binds or stays bent.
-4. To remove, support the panel, pull both rail springs outwards and slide the panel and rails off together towards the low end. Lift each keeper tip using the fingertip recess and slide it back towards the bridge. Depress the riser tabs to release the empty frame.
+1. Clear the brim and check both springs on each riser. Slide both feet into the carrier from the selected low end towards the high end. Lift the foot tabs to clear the tracks, then let them seat. Pull back gently to check both locks. Press the upper tabs down and slide the empty frame along the sloping heads from low to high. Let each tab return fully into its pocket.
+2. **Fit the two identical keepers before the panel.** Use only the two positions at the high end shown above. Start slightly low so the stepped lower jaw passes under the tab. Lift into place and slide the upper arm along the groove until its tip clicks into the recess. The outer ledge supports the thick tip for outward tilt. The raised inner pad supports the leaf for side tilt. Check that neither tab can release. See [Keeper](Keyed.html) for the outward section.
+3. Fit one rail to each long panel edge, turning the second rail 180° in the panel plane. Pull both springs outwards and slide the panel with the rails from the logo side towards the bridge for all three tilt directions. Keep the cable clear. Check that both square catches seat. Stop if either spring binds or stays bent.
+4. To change direction, support the panel, release both rails and slide the panel and rails together towards the logo. Lift the top arm of each keeper and pull out, lowering slightly to clear the tab. Release the upper tabs and slide the frame down the slope. Lift the foot releases and withdraw the risers towards the low end. Leave the carrier and keys in place. Turn both risers and repeat from step 1. Allow lead slack and avoid pulling on the gland or terminals.
 
 ## Stiffness comparison
 
@@ -69,7 +93,7 @@ The pinch calculation fixes the head and pushes the shoulders inwards. Actual th
 
 ## Verification and rebuild
 
-The rigid CAD tests check seated clearances, opposite stops, tipping around three assumed pivot heights, travel with the lower lugs retracted, estimated tab and key tip motion, and nominal riser and cable clearance at 15°, 25° and 35°. The key and tab motion is approximate. These checks cannot predict print shrinkage, usable hand force, wear, sealing, fatigue or wind resistance. Keep the trial on the bench until physically verified.
+The rigid CAD tests check seated clearances, opposite stops, tipping around three assumed pivot heights, travel with the lower lugs retracted, estimated tab and key tip motion, and nominal riser and cable clearance at 15°, 25° and 45°. The key and tab motion is approximate. These checks cannot predict print shrinkage, usable hand force, wear, sealing, fatigue or wind resistance. Keep the trial on the bench until physically verified.
 
 Use the parent project's CAD environment and Bambu Studio Flatpak. Run from this directory after generating the integral and quick-release assets and the ribbed clip. Set OPENSCAD, PYTHON and NODE_PATH to override local defaults.
 
@@ -79,9 +103,11 @@ sh mount.sh
 sh upper.sh
 python3 check.py
 python3 upper_check.py
+python3 side_check.py
 python3 key_check.py
 python3 plates.py --full
 python3 panel_plates.py
+python3 direction_plates.py
 python3 preview.py
 sh ../scripts/preview/pack.sh
 ```

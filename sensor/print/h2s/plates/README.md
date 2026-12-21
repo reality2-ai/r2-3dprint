@@ -36,7 +36,7 @@ Before a full case, try [Track and ports](Track-and-ports.3mf) with the same ASA
 ## Alternatives and reprints
 
 - For the two long panel rails, try the [32 mm fit sample](P105-rail-fit.3mf) on the existing frame first (10.2 g, 56 min). Then print [both rails together](P105-rails-only.3mf) (123.5 g, 6 h 32 min). See [fit checks](../../../p105.md#check-the-rail-fit-on-an-existing-frame).
-- For another tilt, replace plate 02 with [15°](02-Mount-15.3mf) or [35°](02-Mount-35.3mf). [25°](02-Mount-25.3mf) is the standard plate.
+- For another tilt, replace plate 02 with [15°](02-Mount-15.3mf) or [45°](02-Mount-45.3mf). [25°](02-Mount-25.3mf) is the standard plate.
 - If only the two case attachments are missing, print [Shoes only](Shoes-only.3mf).
 - For a single case plate, use [B14](01-B14.3mf), [B16](01-B16.3mf) or [B16 with four open cable entries](01-B16-four.3mf). Seal all open entries.
 - To reprint plate 01 with the outline logo, use [B14 outline](01-B14-outline.3mf) or [B16 outline](01-B16-outline.3mf). If the base is already printed, use the [outline lid alone](../compact-lid-outline.3mf).

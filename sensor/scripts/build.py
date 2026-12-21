@@ -21,7 +21,7 @@ LID_TOP = RIM + 3.2
 GROOVE = RIM - 3.2
 SIZES = {"gasket": [104, 152, 4], "gasket-closed": [104.457, 152.457, 3.2],
          "welded-plate": [72,208,8], "plate": [72,208,8]}
-BEAMS = {15: "beam-15", 25: "beam", 35: "beam-35"}
+BEAMS = {15: "beam-15", 25: "beam", 45: "beam-45"}
 PLATES = {"welded-plate": -111, "plate": -108}
 # Case-side view, measured from the bottom left of the flat plate.
 POD_TAPS = tuple(product((88,119),(16,67)))
@@ -209,9 +209,14 @@ def beam_mesh(parts, y, angle=25):
     return m.apply_translation([0, y, 0])
 
 
+def panel_rise(angle):
+    """Rise above the 33 mm datum. Allow the 45° frame to pass over the shoes."""
+    return 90*sin(radians(angle)) + (8 if angle==45 else 0)
+
+
 def inclined(m, angle=25):
     m.apply_transform(tm.transformations.rotation_matrix(radians(angle), [0, 1, 0]))
-    return m.apply_translation([0, 0, LID_TOP+33+90*sin(radians(angle))])
+    return m.apply_translation([0, 0, LID_TOP+33+panel_rise(angle)])
 
 
 PORT_Z = 61.5  # All three bulkhead axes, measured from the flat bed

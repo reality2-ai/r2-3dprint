@@ -457,7 +457,7 @@ the actual supporting structure and the seal need physical checks. See
 | --- | --- | --- |
 | 15° | [Print twice](print/compact-beam-15.3mf) | [STL](stl/solar/a1-mini/beam-15.stl) |
 | 25° | [Print twice](print/compact-beam.3mf) | [STL](stl/solar/a1-mini/beam.stl) |
-| 35° | [Print twice](print/compact-beam-35.3mf) | [STL](stl/solar/a1-mini/beam-35.stl) |
+| 45° | [Print twice](print/compact-beam-45.3mf) | [STL](stl/solar/a1-mini/beam-45.stl) |
 
 ![Keyed supports seated in the carrier](images/compact-solar.png)
 

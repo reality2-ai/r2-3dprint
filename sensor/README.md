@@ -2,9 +2,9 @@
 
 [3D viewer](view/MarikoNode-73.html) · [STL checklist](stl/) · [H2S projects](print/h2s/) · [Hardware quantities](bom.md) · [Assembly](compact.md)
 
-**Keyed prototype** · The viewer opens on the assembled B16. Select B14 inside the Screwless view for the two-cell version. See the [keyed H2S projects and assembly sequence](keyed/) for the eight lid clips, four carrier keys and two frame keepers. The [keeper section](view/MarikoNode-73.html#ScrewlessKeeper) shows how the upper frame locks to the risers.
+**Keyed prototype** · The viewer opens on the assembled B16. Choose **Clipped** or **Bolted**, then select **B14** or **B16**. The viewer remembers your board as you switch cases. See the [keyed H2S projects and assembly sequence](keyed/) for the eight lid clips, four carrier keys and two frame keepers. The [three-way solar mount](keyed/#one-pair-of-risers-for-three-directions) lets either clipped case use one pair of risers for left, outward or right tilt. The [keeper section](view/MarikoNode-73.html#ClippedKeeper) shows how the upper frame locks to the risers.
 
-**Screwed H2S print sets** · Open the [B14](print/h2s/plates/MarikoNode-B14-H2S.3mf) or [B16](print/h2s/plates/MarikoNode-B16-H2S.3mf) project in Bambu Studio. For the single-colour lid with a shallow logo outline, choose [B14 outline](print/h2s/plates/MarikoNode-B14-H2S-outline.3mf) or [B16 outline](print/h2s/plates/MarikoNode-B16-H2S-outline.3mf). Each contains three arranged plates for ASA. See [layouts, fit test and individual plates](print/h2s/plates/) or use the separate [RAK holder](print/h2s/rak-cage.3mf).
+**Bolted H2S print sets** · Open the [B14](print/h2s/plates/MarikoNode-B14-H2S.3mf) or [B16](print/h2s/plates/MarikoNode-B16-H2S.3mf) project in Bambu Studio. For the single-colour lid with a shallow logo outline, choose [B14 outline](print/h2s/plates/MarikoNode-B14-H2S-outline.3mf) or [B16 outline](print/h2s/plates/MarikoNode-B16-H2S-outline.3mf). Each contains three arranged plates for ASA. See [layouts, fit test and individual plates](print/h2s/plates/) or use the separate [RAK holder](print/h2s/rak-cage.3mf).
 
 Choose one base for the factory DFRobot SEN0676. All three use the same lid, solar mount and bridge slides.
 

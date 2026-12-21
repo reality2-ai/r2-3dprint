@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { addScrewless,matches,finish,pose } from './parts.js';
+import { addScrewless,matches,finish,pose,solarSettings } from './parts.js';
 
 // Run from this directory after installing the parent preview dependencies.
 const data=fs.readFileSync('../../../view/MarikoNode-73.glb');
@@ -85,3 +85,43 @@ for(const name of [
 assert.equal(model.children.filter(p=>p.name.startsWith('Battery_Cell')).length,3);
 for(const part of model.children)assert.doesNotMatch(part.name,/B14|^(Insert|Blank|RadioBlank)_/);
 console.log(count,'parts,',triangles,'triangles. All fitted vertices and positions match.');
+
+// Pass the packaged HTML to check every fitted solar setting and the
+// slide-out axis on both shells, including a return to the original meshes.
+if(process.argv[2]){
+  const html=fs.readFileSync(process.argv[2],'utf8');
+  const encoded=html.split('const assets=',2)[1].split(';</script>',1)[0];
+  const assets=JSON.parse(encoded);
+  assert(Buffer.from(assets.model,'base64').equals(data));
+  assert(Buffer.from(assets.screwless,'base64').equals(clips));
+  const alt=Uint8Array.from(Buffer.from(assets.tilt,'base64'));
+  const extra=(await new GLTFLoader().parseAsync(alt.buffer,'')).scene;
+  const apply=solarSettings(model.children,extra);
+  const originals=model.children.map(p=>p.geometry);
+  for(const direction of ['left','away','right'])for(const angle of [15,25,45]){
+    apply(direction,angle);
+    const slide=pose('Solar_P105Board','solar',true,direction,angle);
+    assert(Math.abs(slide.length()-119)<1e-6);
+    assert.equal(slide.y===0,direction!=='away');
+    const turn=direction==='left'?-1:direction==='right'?1:0;
+    const pitch=angle*Math.PI/180;
+    const envelope=model.getObjectByName('Solar_P105Board').geometry.attributes.position;
+    for(let i=0;i<envelope.count;i++){
+      const across=turn?-turn*envelope.getZ(i):envelope.getX(i);
+      const z=(envelope.getY(i)*1000-127-90*Math.sin(pitch)-(angle===45?8:0))*Math.cos(pitch)+across*1000*Math.sin(pitch);
+      assert(z>21.99&&z<25.61,'Panel seat '+direction+angle);
+    }
+    for(const mount of ['screwless','screwed']){
+      const active=model.children.filter(p=>matches(p,mount));
+      const rails=active.filter(p=>p.name.startsWith('Solar_P105Rail'));
+      assert.equal(rails.length,2);
+      for(const rail of rails)assert.deepEqual(pose(rail.name,'solar',true,direction,angle),slide);
+      const changed=active.filter(p=>p.geometry!==originals[model.children.indexOf(p)]);
+      const expected=direction==='away'&&angle===25?0:mount==='screwless'?12:14;
+      assert.equal(changed.length,expected);
+    }
+  }
+  apply('away',25);
+  model.children.forEach((p,i)=>assert.equal(p.geometry,originals[i]));
+  console.log('All nine solar positions passed on each mount.');
+}

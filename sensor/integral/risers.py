@@ -10,7 +10,7 @@ if __name__=='__main__':
     hp.KITS[name]=[]
     for degrees,stem in b.BEAMS.items():
         label=f'Pair-{degrees}-degrees'
-        hp.PLATES[label]=[(str(HOME/'stl'/stem),x,160,90) for x in (87,253)]
+        hp.PLATES[label]=[(str(HOME/'stl'/stem),x,160,45 if degrees==45 else 90) for x in (87,253)]
         hp.KITS[name].append(label)
     with tempfile.TemporaryDirectory(dir=Path.home()/'.cache') as tmp:
         folder=Path(tmp)

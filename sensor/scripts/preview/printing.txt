@@ -113,7 +113,7 @@ tracks at both ends. Check the first full spacer before printing the second.
 
 4. For solar, print TWO identical compact-shoe parts and ONE compact-carrier.
    Print TWO matching supports, broad sides down.
-   compact-beam-15 = 15°    compact-beam = 25°    compact-beam-35 = 35°
+   compact-beam-15 = 15°    compact-beam = 25°    compact-beam-45 = 45°
 
    Use the matching 76 mm socket spacing on both base and shoes.
    Both lips are 88 mm long. The 6 mm shelf clears the lid by 3 mm.
@@ -194,12 +194,12 @@ are separate purchases.
 
 To edit the compact enclosure open sensor/src/sensor_box.scad in OpenSCAD.
 Keep the folders together so the logo and insert references resolve.
-For part exports use base, base-b14, base-four, lid, beam, beam-15, beam-35, port-test,
+For part exports use base, base-b14, base-four, lid, beam, beam-15, beam-45, port-test,
 antenna-test, radar-test, track-test, shoe, carrier, key-test,
 receiver-test, joint-shoe, joint-deck or joint-foot as the part parameter.
 Use p105-frame for the one-piece P105 frame and
 p105-rail for the diagonal rail. For the mounted preview
-set solar_turn to 0, -90 (service) or 90 (antennas) and panel_tilt to 15, 25 or 35.
+set solar_turn to 0, -90 (service) or 90 (antennas) and panel_tilt to 15, 25 or 45.
 All three bases use the factory SEN0676 radar unit.
 
 See Load study.md for simulated results and bench checks.

@@ -25,7 +25,7 @@ export function addScrewless(model,clips){
   });
   for(const [source,name] of Object.entries(replacements)){
     const part=clips.getObjectByName(source);
-    if(!part?.isMesh)throw new Error('Missing screwless part '+source);
+    if(!part?.isMesh)throw new Error('Missing clipped part '+source);
     part.name=name;
     part.userData.mount='screwless';
     model.add(part);
@@ -33,6 +33,17 @@ export function addScrewless(model,clips){
 }
 export function matches(part,mount){
   return !part.userData.mount||part.userData.mount===mount;
+}
+
+function smooth(part){
+  if(part.geometry.attributes.normal)return;
+  // Crease detection bins coordinates at 0.01 units. Work in mm, then
+  // restore every fitted vertex in metres.
+  const g=part.geometry.toNonIndexed(),original=g.attributes.position.clone();
+  g.scale(1000,1000,1000);
+  toCreasedNormals(g,26*Math.PI/180);
+  g.setAttribute('position',original);
+  part.geometry=g;
 }
 
 export function finish(part){
@@ -59,28 +70,51 @@ export function finish(part){
   }else if(/Whip|Jumper|^Lead_|^USB_|^Solar_Lead/.test(n)){
     m.roughness=.49;m.metalness=.05;
   }
-  if(!part.geometry.attributes.normal){
-    // Flat CAD facets at sharp edges, smooth only adjacent faces within 26 degrees.
-    if(!n.startsWith('Board_Parts')){
-      // The normal helper bins coordinates at 0.01 units. Work in mm to avoid
-      // grouping unrelated faces, then restore every original vertex in metres.
-      const g=part.geometry.toNonIndexed(), original=g.attributes.position.clone();
-      g.scale(1000,1000,1000);
-      toCreasedNormals(g,26*Math.PI/180);
-      g.setAttribute('position',original);
-      part.geometry=g;
-    }
-    else m.flatShading=true;
-  }
+  if(n.startsWith('Board_Parts'))m.flatShading=true;
+  else smooth(part);
   part.castShadow=part.receiveShadow=true;
   if(!m.flatShading)weather(m,cell?'pv':plastic?'asa':'hardware');
+}
+
+// Alternate parts are already in fitted CAD coordinates. Keep finishes
+// and the scene graph, swapping only the affected geometry on demand.
+export function solarSettings(parts,alternates){
+  const lookup=new Map();
+  for(const part of parts){
+    if(!part.name.startsWith('Solar_'))continue;
+    lookup.set((part.userData.mount||'common')+'_'+part.name,part);
+  }
+  const states=new Map([['away25',new Map()]]);
+  for(const mesh of alternates.children){
+    const split=mesh.name.indexOf('_'),key=mesh.name.slice(0,split);
+    const part=lookup.get(mesh.name.slice(split+1));
+    if(!part)throw new Error('Missing solar component '+mesh.name);
+    if(!states.has(key))states.set(key,new Map());
+    states.get('away25').set(part,part.geometry);
+    states.get(key).set(part,mesh);
+  }
+  return (direction,angle)=>{
+    const key=direction+angle, selected=states.get(key);
+    if(!selected||selected.size!==states.get('away25').size)throw new Error('Incomplete solar setting '+key);
+    for(const [part,value] of selected){
+      if(value.isMesh){
+        // Smooth each mesh once, on first use, with the same crease rules
+        // as the full B16. Keep the original weathered material on the part.
+        smooth(value);
+        selected.set(part,value.geometry);
+        part.geometry=value.geometry;
+      }else part.geometry=value;
+    }
+  };
 }
 
 const pod=/^(Pod_|PodPort_|Hood_|Gasket_Pod|Keys_|Lugs_|CapFix_|Sensor_|Wires_|ADXL|LIS2)/;
 const panel=/^Solar_P105(Board|Cells|Skin|Junction|Rail)/;
 const solarDisconnect=/^(Lead_|Solar_Lead)/;
 
-export function pose(name,view,detail){
+export function pose(name,view,detail,direction='away',angle=25){
+  const turn=direction==='left'?-1:direction==='right'?1:0;
+  const pitch=T.MathUtils.degToRad(angle);
   const v=new T.Vector3();
   const side=name.endsWith('M8')?1:-1;
   if(view==='vibration'){
@@ -89,10 +123,10 @@ export function pose(name,view,detail){
   }
   if(view==='solar'&&detail){
     if(solarDisconnect.test(name))return null;
-    if(/^Solar_P105Bolt/.test(name))v.z=side*38;
+    if(/^Solar_P105Bolt/.test(name))v.set(0,side*38*turn*Math.sin(pitch),side*38*(turn?Math.cos(pitch):1));
     if(panel.test(name)){
-      const angle=25*Math.PI/180;
-      v.set(119*Math.cos(angle),-119*Math.sin(angle),0);
+      if(turn)v.x=119;
+      else v.set(119*Math.cos(pitch),-119*Math.sin(pitch),0);
     }
   }
   if(view!=='exploded')return v;
@@ -103,7 +137,10 @@ export function pose(name,view,detail){
     else if(/^Solar_(Stop|Anchor)/.test(name))v.z=side*64;
     else if(name==='Solar_Carrier')v.y=112;
     else if(name.startsWith('Solar_Key'))v.set(0,148,name.at(-2)==='0'?-43:43);
-    else if(name.startsWith('Solar_Keeper'))v.set(-48,311,name.endsWith('0')?-16:16);
+    else if(name.startsWith('Solar_Keeper')){
+      const sign=name.endsWith('0')?1:-1;
+      v.set(turn?-48*turn*sign:-48,311,turn?-16*turn:-16*sign);
+    }
     else if(name==='Solar_Feet')v.y=259;
     else if(/^Solar_Support/.test(name))v.y=189;
     else if(name==='Solar_BeamBolts')v.y=344;

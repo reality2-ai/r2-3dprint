@@ -2,7 +2,7 @@
 
 [Open the offline viewer](Integral-tabs.html) · [B14 model](Integral-B14.glb) · [B16 model](Integral-B16.glb) · [Individual STLs](stl/)
 
-Open [Empty case](Integral-tabs.html#empty) to inspect the four PCB posts and the rounded corners. In the [main viewer](../view/MarikoNode-73.html#Screwless), select **Screwless** and switch between B14 and B16. Regenerate this standalone viewer before running the main preview packer when the six-tab CAD changes.
+Open [Empty case](Integral-tabs.html#empty) to inspect the four PCB posts and the rounded corners of the six-tab prototype. To compare the newer keyed design, select **Clipped** in the [main viewer](../view/MarikoNode-73.html#Clipped) and switch between B14 and B16.
 
 Choose **Front logo** for a close-up. Switch **Clip-in tree** and **Two-colour lid** independently. The viewer opens with the contrasting front and the single-colour outline lid. [Choose the matching H2S plate](#front-and-lid-logos).
 
@@ -10,7 +10,7 @@ Select **Highlight tabs** to locate the flexible parts. Orange marks the parts t
 
 ![Section through a riser and its two sliding tracks](riser-section.png)
 
-This is a separate bench prototype for the P105 at **15°, 25° or 35° facing away from the bridge**. It uses six lid hooks, two on each long side and one on each short end, and twelve solar catches. The four M3 × 10 PCB screws remain. The radar, gland and bulkhead fittings retain their own nuts. The steel mount, keeper, bridge clamps and separate vibration pod are outside the scope of this kit.
+This is a separate bench prototype for the P105 at **15°, 25° or 45° facing away from the bridge**. It uses six lid hooks, two on each long side and one on each short end, and twelve solar catches. The four M3 × 10 PCB screws remain. The radar, gland and bulkhead fittings retain their own nuts. The steel mount, keeper, bridge clamps and separate vibration pod are outside the scope of this kit.
 
 The four tall corner columns from the original top-screw lid are gone. The four shorter PCB standoffs remain on their 75 × 97 mm centres. The inner slope under the seal starts 0.6 mm below the outer flare to avoid a ledge in the rounded corners. The gasket path and PCB mounting positions are unchanged.
 
@@ -26,7 +26,7 @@ Print a matched set. The [removable clips](../quick-release/README.md) and [scre
 
 ## Changing the tilt
 
-Choose 15°, 25° or 35° in the viewer. The full sets and standalone GLBs use 25°. Change only the pair of risers for a different angle. The tilt direction stays away from the bridge. The two risers must match.
+Choose 15°, 25° or 45° in the viewer. The full sets and standalone GLBs use 25°. Change only the pair of risers for a different angle. The tilt direction stays away from the bridge. The two risers must match.
 
 [H2S riser pairs](Integral-risers-H2S.3mf) has one angle per plate. When using a different pair for a new build, remove both 25° beams from plate 2 of the full set and keep its carrier.
 
@@ -34,7 +34,7 @@ Choose 15°, 25° or 35° in the viewer. The full sets and standalone GLBs use 2
 |---|---|---|---|
 | 1 | [15°](stl/beam-15.stl) | 66.3 g | 4 h |
 | 2 | [25°](stl/beam.stl) | 73.8 g | 4 h 23 min |
-| 3 | [35°](stl/beam-35.stl) | 80.2 g | 4 h 43 min |
+| 3 | [45°](stl/beam-45.stl) | 89.6 g | 5 h 16 min |
 
 ## H2S print projects
 

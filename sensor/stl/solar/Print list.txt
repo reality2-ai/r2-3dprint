@@ -15,7 +15,7 @@ marked M3x16. Print one of each. The two beams fit between them.
 For loose edge rails keep the M3x16 frame. Test the new rail section
 in ../fit-tests/p105-rail-fit.stl, then reprint just the two rails.
 
-For 15 or 35 degrees replace BOTH beams with beam-15 or beam-35.
+For 15 or 45 degrees replace BOTH beams with beam-15 or beam-45.
 The 3MF projects contain one part each. The main STLs match the H2S
 projects. For A1 mini PETG use the lighter carrier and beams where supplied.
 

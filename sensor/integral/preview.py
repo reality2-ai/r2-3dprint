@@ -81,7 +81,11 @@ def model(name, builder=build, destination=None):
             details[view]=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
         # The GLB downloads stay at 25 degrees. The offline viewer also
         # carries both alternative pairs and the matching panel transforms.
-        variants={angle:builder(name,angle) for angle in (15,35)}
+        poses=[('A',angle,0) for angle in (15,45)]
+        if keyed:
+            poses.extend((tag,angle,h) for tag,h in [('L',-90),('R',90)] for angle in (15,25,45))
+        variants={(tag,angle,h):builder(name,angle,h) if h else builder(name,angle)
+                  for tag,angle,h in poses}
         scene=tm.Scene()
         for stem,label,colour in [('lid-body','LidBody','f2efe6'),('lid-tree','LidTree','107853')]:
             body=move(rot(mesh(stem),180,0),0,0,73)
@@ -92,17 +96,38 @@ def model(name, builder=build, destination=None):
                                        tm.boolean.intersection([body,patch])])
                 assert body.is_volume and body.body_count==1
             add(label,body,colour)
-        for angle,parts in variants.items():
+        for (tag,angle,h),parts in variants.items():
             for label,part in parts.items():
                 if label.startswith(('Riser','Rail','Frame','Keeper')):
-                    add(f'A{angle}{label}',part,'488a89' if label=='Frame' else '254752')
+                    add(f'{tag}{angle}{label}',part,'488a89' if label=='Frame' else '254752')
             for label,m,col in p105.display_parts():
                 if label in ('Board','Skin','Cells','Junction'):
-                    add(f'A{angle}PV'+label,p105.fit(m,angle),col)
-            add(f'A{angle}PVCable',p105.cable(angle,0,c.SOLAR),'db6d30')
+                    add(f'{tag}{angle}PV'+label,p105.fit(m,angle,h),col)
+            add(f'{tag}{angle}PVCable',p105.cable(angle,h,c.SOLAR),'db6d30')
         details['extra']=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
-        for angle,parts in variants.items():
+        for (tag,angle,h),parts in variants.items():
             scene=tm.Scene()
+            if h:
+                # Follow the rear riser and its transverse keeper.
+                index=0 if h>0 else 1
+                cutter=b.box([6,210,191],[-68,0,165])
+                for label,col in [('Carrier','216664'),('Frame','306069'),
+                                  (f'Riser{index}','758d97'),(f'Keeper{index}','304d59')]:
+                    cut=tm.boolean.intersection([parts[label],cutter])
+                    assert cut.volume>0
+                    add(label,cut,col)
+                details[f'riser{tag}{angle}']=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
+                if angle==25:
+                    scene=tm.Scene()
+                    inv=np.linalg.inv(p105.transform(angle,h))
+                    cutter=b.box([55,6,40],[-73,-np.sign(h)*70.5,6])
+                    for label,col in [('Frame','306069'),(f'Riser{index}','758d97'),
+                                      (f'Keeper{index}','304d59'),(f'Rail{1-index}','486080')]:
+                        cut=tm.boolean.intersection([parts[label].copy().apply_transform(inv),cutter])
+                        assert cut.volume>0, (label,tag,angle)
+                        add(label,cut,col)
+                    details[f'keeper{tag}']=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
+                continue
             cutter=b.box([210,11,185],[0,76,170])
             for key,label,col in [('Support','Riser0','758d97'),('Deck','Carrier','216664'),
                                   ('Frame','Frame','306069')]:

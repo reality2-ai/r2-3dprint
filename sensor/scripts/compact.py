@@ -126,7 +126,7 @@ def load(directory=None, *, reinforced=False):
                 "key-test":[10,30.2,18.1],"receiver-test":[20,17,52],
                 "carrier":[160,176,20],"shoe":[88,63.2,18.1],
                 "lid": [127,176,9.2], "lid-outline": [127,176,9.2], "beam": [106,97.956,12.4],
-                "beam-15": [106,77.183,12.4], "beam-35": [106,116.906,12.4],
+                "beam-15": [106,77.183,12.4], "beam-45": [106,148.311,12.4],
                 "port-test": [72,15,38], "antenna-test": [32,21.29,36],
                 "track-test": [17,34,62.6], "radar-test": [76,76,4]}.get(key, [152,177,RIM])
         np.testing.assert_allclose(m.extents,size,atol=.002)
