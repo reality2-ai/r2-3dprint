@@ -42,18 +42,40 @@
   ],
   "rail_u": [
     [
-      94,
-      95
+      93.75,
+      94.8
     ],
     [
-      112,
-      113
+      112.2,
+      113.25
     ]
   ],
   "rail_v": [
-    10,
-    56
+    8.6,
+    56.6
   ],
+  "slide": {
+    "side_play": 0.25,
+    "depth_play": 0.09,
+    "front_rail_overlap": 0.8,
+    "channel_vvdd": [
+      [
+        8.6,
+        31,
+        6.4,
+        8.4
+      ],
+      [
+        31,
+        56.6,
+        6.51,
+        8.29
+      ]
+    ],
+    "extraction": 96,
+    "minimum_rail_gap": 0.2,
+    "minimum_front_gap": 0.36
+  },
   "closest_edge_mm": 1.25,
   "closest_box_gap_mm": [
     0.275,

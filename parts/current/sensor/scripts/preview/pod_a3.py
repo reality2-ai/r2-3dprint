@@ -155,13 +155,26 @@ def check_slide(items):
     shell = items['Shell']
     # Verify the complete swept board channel and the two limited-travel
     # features at the wider end. Include full side play in component checks.
-    b.clear(shell,wall(19.5,RIM-1,56,6.6,8.2,-.5),'full board slide')
+    slide = FIT['slide']
+    side, depth = slide['side_play'], slide['depth_play']
+    assert FIT['rail_u'] == [[93.75,94.8],[112.2,113.25]]
+    assert FIT['rail_v'] == [8.6,56.6]
+    assert slide['channel_vvdd'] == [[8.6,31,6.4,8.4],[31,56.6,6.51,8.29]]
+    assert (side,depth,slide['front_rail_overlap']) == (.25,.09,.8)
+    d0,d1 = FIT['board_d']
+    b.clear(shell,wall(19+2*side,RIM-1,56,d0-depth,d1+depth,-.5),'full board slide')
     envelopes = FIT['top_boxes_uuvvdd']
     assert len(envelopes)==39
+    left,right = FIT['rail_u']
+    rail_gap = min(min(u-left[1],right[0]-v) for u,v,*_ in envelopes.values()) - side
+    front_gap = 11.65 - max(box[-1] for box in envelopes.values()) - depth
+    assert np.isclose(rail_gap,slide['minimum_rail_gap']) and rail_gap > 0
+    assert np.isclose(front_gap,slide['minimum_front_gap']) and front_gap > 0
+    print(f'Padded feature gaps at full play: rail {rail_gap:.2f}, front {front_gap:.2f} mm')
     for label,(u,v,_,end,lo,hi) in envelopes.items():
-        b.clear(shell,wall(v-u+.5,RIM-1,end,lo-.09,hi+.09,(u+v)/2-104),label+' sweep')
+        b.clear(shell,wall(v-u+2*side,RIM-1,end,lo-depth,hi+depth,(u+v)/2-104),label+' sweep')
     for u,v,_,end,lo,hi in [FIT['tail_keepout_uuvvdd'], *FIT['jack_front_keepouts_uuvvdd']]:
-        b.clear(shell,wall(v-u+.5,RIM-1,end,lo-.09,hi+.09,(u+v)/2-104),'jack/tail sweep')
+        b.clear(shell,wall(v-u+2*side,RIM-1,end,lo-depth,hi+depth,(u+v)/2-104),'jack/tail sweep')
     # Outside the closed seal, the two cantilevers spring outwards for
     # fitting and removal. Check geometric travel, not release force.
     released = shell.copy()
