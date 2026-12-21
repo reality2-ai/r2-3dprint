@@ -1,4 +1,5 @@
 """Flat-print retrofit for the raised clipped solar mount. Dimensions in mm."""
+import argparse
 import os
 from pathlib import Path
 import shutil
@@ -99,7 +100,7 @@ def check():
     print('Both panels, three tilts and three directions passed',flush=True)
 
 
-def check_slice(gcode):
+def check_slice(gcode, clip_y):
     # Turn the slicer's X coordinates back into installed coordinates.
     centre=read(STEM).bounds.mean(axis=0)
     paths={}
@@ -107,7 +108,7 @@ def check_slice(gcode):
         if kind!='Outer wall':
             continue
         for station in (87.9,94,119,123.1):
-            cut=160+station-centre[1]
+            cut=clip_y+station-centre[1]
             if min(y,v)<=cut<max(y,v):
                 along=x+(cut-y)*(u-x)/(v-y)
                 paths.setdefault((station,z),[]).append(170-along-centre[0])
@@ -127,20 +128,29 @@ def check_slice(gcode):
                 assert (14.5<gap<15.3 if station==119 else 12.3<gap<13.1)
 
 
-def build(work):
+def build(work, with_sides=False):
     path=HERE/'stl'/STEM
     subprocess.run([os.getenv('OPENSCAD','openscad'),'--hardwarnings','--export-format',
                     'binstl','-o',path.with_suffix('.stl'),HERE/'antenna_clip.scad'],check=True)
     check()
     loc=subprocess.check_output(['flatpak','info','--show-location',h2s.APP],text=True)
     profiles=Path(loc.strip())/'files/share/BambuStudio/profiles/BBL'
-    hp.PLATES[NAME]=[(str(path),170,160,0)]
-    hp.build(work,NAME,profiles,False,profile_override='keyed-standard')
-    check_slice(work/NAME/'plate_1.gcode')
-    project=NAME+'.3mf'
-    shutil.copyfile(work/NAME/project,HERE/'upgrades'/project)
+    name = 'Antenna-clip-and-tall-sides-H2S' if with_sides else NAME
+    clip_y = 214 if with_sides else 160
+    hp.PLATES[name] = [(str(path),170,clip_y,0)]
+    if with_sides:
+        # Same tall side twice. Turn the second part around during assembly.
+        hp.PLATES[name].extend((str(HERE/'stl/side'),x,132,0) for x in (111,229))
+    hp.build(work,name,profiles,False,profile_override='keyed-standard')
+    check_slice(work/name/'plate_1.gcode',clip_y)
+    project=name+'.3mf'
+    shutil.copyfile(work/name/project,HERE/'upgrades'/project)
 
 
 if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--with-sides', action='store_true',
+                        help='Include both tall lid-clearance uprights on the clip plate')
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir=Path.home()/'.cache') as tmp:
-        build(Path(tmp))
+        build(Path(tmp), args.with_sides)
