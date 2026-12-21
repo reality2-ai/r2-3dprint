@@ -16,8 +16,24 @@ NAME = 'Antenna-clip-H2S'
 STEM = 'antenna-clip'
 
 
+def relaxed():
+    return move(rot(read(STEM), 180, 1), 0, 0, 85.8)
+
+
+def pinch(clip, travel):
+    # Imposed cantilever motion for interference checks, not a force model.
+    result = clip.copy()
+    x,y,_ = result.vertices.T
+    tongue = (abs(x)<18.4) & (y<105)
+    t = np.clip((105-y)/16,0,1)
+    x[tongue] -= np.sign(x[tongue])*travel*(t*t*(1.5-.5*t))[tongue]
+    assert result.is_volume
+    return result
+
+
 def fitted():
-    return move(rot(read(STEM), 180, 1), 0, 0, 85.6)
+    # Preload the two return ramps against the inside corners of the posts.
+    return pinch(relaxed(), .48)
 
 
 def section(board, shoe):
@@ -29,28 +45,39 @@ def section(board, shoe):
         yield name,tm.boolean.intersection([shaft,b.box([96,90,14],[0,105,81.8])]),'253642'
 
 
-def mount_check(clip, shoe):
+def mount_check(clip, shoe, *, snug=False):
     # Both returns must seat. Check restraint with the clip at mid height.
     for axis in np.eye(3):
         for sign in (-1,1):
             b.blocked(move(clip, *(axis*sign)), shoe, 'mount stop')
     # Approximate the two cams pinched during insertion. Only the inner
     # tongues move. The bearing pads remain rigid against the two posts.
-    pinched = clip.copy()
-    x,y,_ = pinched.vertices.T
-    tongue = (abs(x)<18.1) & (y<105)
-    t = np.clip((105-y)/16.2,0,1)
-    x[tongue] -= np.sign(x[tongue])*1.2*(t*t*(1.5-.5*t))[tongue]
+    if snug:
+        free = relaxed()
+        # Only the two rear ramps should spring against the 34 mm gap.
+        for side in (-1,1):
+            post = b.box([26,10,5],[30*side,94,83.5])
+            assert b.overlap(free,post) > .2
+            b.clear(clip,post,'seated hook')
+            # Moving in either direction must immediately load the joint.
+            for axis in np.eye(3)[:2]:
+                assert b.overlap(move(clip,*(axis*.1*side)),shoe) > .01
+            assert b.overlap(move(clip,0,0,side*.3),shoe) > .01
+        pinched = pinch(free,1.4)
+    else:
+        pinched = pinch(clip,1.2)
     for travel in range(17):
         b.clear(move(pinched,0,travel,0), shoe, 'pinched insertion')
-    for down in (0,.6):
+    for down in ((-.2,0,.2) if snug else (0,.6)):
         b.clear(move(clip,0,0,-down),shoe,'seated brace')
 
 
 def check():
     clip = fitted()
-    assert abs(clip.extents[2]-4)<.001
-    mount_check(clip,parts('B16')['Shoe0'])
+    assert abs(clip.extents[2]-4.6)<.001
+    jaw = clip.vertices[clip.vertices[:,1] > 105, 2]
+    assert np.isclose(np.ptp(jaw), 4)  # Both cradles stay at 20 layers.
+    mount_check(clip,parts('B16')['Shoe0'],snug=True)
     # A hard 14 mm cylinder must seat, but cannot pass the relaxed mouth.
     for x in (20, c.WIFI_X):
         gauge = b.cylinder(14,80,87,x,119)
@@ -68,11 +95,11 @@ def check():
         for angle in range(31):
             gauge=move(rot(b.cylinder(14,0,80),-angle,0),cx,119,c.PORT)
             b.clear(spread,gauge,'whip swing')
-    low = move(clip,0,0,-.6)
+    low = move(clip,0,0,-.2)
     for board in ('B14','B16'):
         p = parts(board)
         for name,m in [*p.items(),*enumerate(fittings(board))]:
-            for brace in (clip,low):
+            for brace in (clip,low,move(clip,0,0,.2)):
                 b.clear(brace,m,'installed '+str(name))
         for name in ('Clip03','Clip13'):
             catch = p[name]
@@ -86,7 +113,9 @@ def check():
         print(board,'installed and lid sweep passed',flush=True)
     # Both boards share all the solar geometry. Bound the full insertion
     # path from the antenna end, with whips folded out of the way.
-    lo,hi=clip.bounds.copy()
+    lo,hi=relaxed().bounds.copy()
+    lo[2]-=.2
+    hi[2]+=.2
     hi[1]+=16
     path=b.box(hi-lo,(hi+lo)/2)
     panels=[p105.rim(),p105.junction(),*rails(),b.box([280,150,2],[47,0,23.5])]
@@ -104,7 +133,7 @@ def check_slice(gcode, clip_y):
     # Turn the slicer's X coordinates back into installed coordinates.
     centre=read(STEM).bounds.mean(axis=0)
     paths={}
-    for z,kind,x,y,u,v in h2s.extrusions(gcode,.2,4):
+    for z,kind,x,y,u,v in h2s.extrusions(gcode,.2,4.6):
         if kind!='Outer wall':
             continue
         for station in (87.9,94,119,123.1):
@@ -112,14 +141,16 @@ def check_slice(gcode, clip_y):
             if min(y,v)<=cut<max(y,v):
                 along=x+(cut-y)*(u-x)/(v-y)
                 paths.setdefault((station,z),[]).append(170-along-centre[0])
-    for i in range(1,21):
+    for i in range(1,24):
         z=round(.2*i,2)
-        # The two noses stop after 15 layers, the springs run the full 20.
-        if i<=15:
+        # Noses run 16 layers, mount 23, jaws 20.
+        if i<=16:
             a,_,_,d=sorted(paths[87.9,z])
-            assert a < -17.4 and d > 17.4
+            assert a < -17.7 and d > 17.7
         a,l,r,d=sorted(paths[94,z])
-        assert min(l-a,d-r)>1.7
+        assert min(l-a,d-r)>2.3
+        if i>20:
+            continue
         for station in (119,123.1):
             cuts=sorted(paths[station,z])
             assert len(cuts)==8

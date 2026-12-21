@@ -29,7 +29,7 @@ module cradle(d) {
     }
 }
 
-clip_mount() {
+clip_mount(snug=true) {
     translate([20,119]) cradle(lora_d);
     translate([-12.25,119]) cradle(wifi_d);
 }
