@@ -105,12 +105,12 @@ def layout(name):
     return models
 
 
-def origin(i):
-    # Studio arranges three H2S beds in two columns with 20% gutters.
-    return (i % 2) * 408, -(i // 2) * 384, 0
+def origin(i, columns=2):
+    # Studio uses a grid of H2S beds with 20% gutters.
+    return (i % columns) * 408, -(i // columns) * 384, 0
 
 
-def prepare(project, plates):
+def prepare(project, plates, *, columns=2, settings_for=None):
     """Studio exports one bed. Give each group its own plate, preserving all mesh origins."""
     ET.register_namespace('', 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02')
     ET.register_namespace('p', 'http://schemas.microsoft.com/3dmanufacturing/production/2015/06')
@@ -133,15 +133,18 @@ def prepare(project, plates):
                 oid = item.get('objectid')
                 obj = objects[oid]
                 assert obj.find("metadata[@key='name']").get('value') == file.name
-                if name in CASES and j == 0:
+                if settings_for is not None:
+                    for key, value in settings_for(file).items():
+                        obj.insert(2, ET.Element('metadata', key=key, value=value))
+                elif name in CASES and j == 0:
                     # Keep the lid's bridge direction off the two bolt stops.
                     obj.insert(2, ET.Element('metadata', key='bridge_angle', value='0'))
                     obj.insert(2, ET.Element('metadata', key='top_shell_layers', value='90'))
-                if name not in CASES and len(plates) > 1:
+                if settings_for is None and name not in CASES and len(plates) > 1:
                     obj.insert(2, ET.Element('metadata', key='bridge_angle', value='0'))
                     obj.insert(2, ET.Element('metadata', key='bridge_speed', value='50,50,50'))
                 transform = np.fromstring(item.get('transform'), sep=' ')
-                transform[-3:] += origin(i)
+                transform[-3:] += origin(i, columns)
                 item.set('transform', ' '.join(map(str, transform)))
                 inst = ET.SubElement(plate, 'model_instance')
                 for key, value in [('object_id', oid), ('instance_id', '0'), ('identify_id', oid)]:

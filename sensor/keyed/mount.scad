@@ -31,7 +31,7 @@ module draw_key(reference=false){
         [-3.75,77.25],[-4.68,78.55],[-4.68,79.12],[-w,80.15],[-w,96],
         [-6.5,96],[-7.5,97],[-7.5,98.6]]));
 }
-module side(){
+module original_side(){
     difference(){
         union(){
             difference(){
@@ -64,6 +64,28 @@ module side(){
                 [84,9.8],[85.5,9.8],[88.2,7.1]]);
         }
         for(x=key_centres) key_slot(x);
+    }
+}
+// Keep the receiver feet and both spring roots at the original heights.
+// Raise the complete shelf with its mitres and slots as one piece.
+// The legs stay outside Y=89 through the lid's entire withdrawal path.
+service_rise=10;
+module side(){
+    intersection(){
+        original_side();
+        union(){
+            block(-54,45,80,100,27,75.9);
+            block(-53,-16,89,100,75,81);
+            block(16,44,89,100,75,81);
+        }
+    }
+    // The short returns above the spring slots tie the roots into the
+    // extensions. Leave the centre open for the short-end lid clip.
+    for(s=[-1,1]) scale([s,1,1])
+        block(17,43,89,99,76,76+service_rise+.5);
+    translate([0,0,service_rise]) intersection(){
+        original_side();
+        block(-44,44,80,100,76,97);
     }
 }
 module deck(){

@@ -5,9 +5,10 @@ from verify import HOME, holder, SCRIPTS, b, c, p105, r16, build, move, rot, sea
 import pod
 
 
-def model(name, builder=build, destination=None):
+def model(name, builder=build, destination=None, *, service_lead=None):
     fixed=builder(name)
     keyed='Keeper0' in fixed
+    lift = round(fixed['Carrier'].bounds[0,2]-p105.DECK_Z)
     scene=tm.Scene()
     def add(label,m,colour):
         m=rot(m,-90,0).apply_scale(.001)
@@ -22,8 +23,8 @@ def model(name, builder=build, destination=None):
         if key=='Seal': continue  # added with the hardware below
         add(key,m,col.get(key,'b6c5cb' if key.startswith('BoardScrew') else '254752'))
     for label,m,col in p105.display_parts():
-        if label in ('Board','Skin','Cells','Junction'): add('PV'+label,p105.fit(m,25),col)
-    add('PVCable',p105.cable(25,0,c.SOLAR),'db6d30')
+        if label in ('Board','Skin','Cells','Junction'): add('PV'+label,p105.fit(m,25,lift=lift),col)
+    add('PVCable',p105.cable(25,0,c.SOLAR,lift=lift),'db6d30')
     add('Seal',move(tm.load_mesh(b.STL/'shared/gasket-closed.stl'),0,0,66.6),'b2522c')
     for key,m,col in c.hardware(): add('Radar'+key,m,col)
     for key,m,col in c.gland_parts(): add('Gland'+key,c.advance(m,*c.SOLAR),col)
@@ -48,13 +49,13 @@ def model(name, builder=build, destination=None):
         sections=[
             ('joint',b.box([29,10,24],[56,-56,66]),[
                 ('Shell',fixed['Case'],'216664'),('Cap',fixed['Lid'],'f2efe6'),('Gasket',seal,'df3450')]),
-            ('shoe',b.box([112,39,70],[0,91,64]),[
+            ('shoe',b.box([112,39,72+lift],[0,91,65+lift/2]),[
                 ('Shell',fixed['Case'],'216664'),('End',fixed['Shoe0'],'304d59'),
                 ('Deck',fixed['Carrier'],'a8bfbc')]),
-            ('riser',b.box([194,11,143],[0,76,151]),[
+            ('riser',b.box([194,11,143],[0,76,151+lift]),[
                 ('Support',fixed['Riser0'],'758d97'),('Deck',fixed['Carrier'],'216664'),
                 ('Frame',fixed['Frame'],'306069')]),
-            ('rail',p105.fit(b.box([92,18,8],[42,83,7.55]),25),[
+            ('rail',p105.fit(b.box([92,18,8],[42,83,7.55]),25,lift=lift),[
                 ('Rail',fixed['Rail0'],'758d97'),('Frame',fixed['Frame'],'206264')])]
         if keyed:
             sections[0]=('joint',b.box([29,6,24],[56,3,66]),[
@@ -64,7 +65,7 @@ def model(name, builder=build, destination=None):
             sections.extend([
                 ('foot',b.box([6,26,45],[35,88,42]),[
                     ('Shell',fixed['Case'],'216664'),('End',fixed['Shoe0'],'304d59')]),
-                ('key',b.box([24,14,28],[22,77.75,88]),[
+                ('key',b.box([24,14,28],[22,77.75,88+lift]),[
                     ('Key',fixed['Key01'],'304d59'),('End',fixed['Shoe0'],'304d59'),
                     ('Deck',fixed['Carrier'],'a8bfbc')]),
                 ('keeper',p105.fit(b.box([59,6,46],[-72,73.5,9]),25),[
@@ -76,7 +77,7 @@ def model(name, builder=build, destination=None):
                 cut=tm.boolean.intersection([part,cutter])
                 assert cut.volume>0
                 if view in ('rail','keeper'):
-                    cut.apply_transform(np.linalg.inv(p105.transform(25,0)))
+                    cut.apply_transform(np.linalg.inv(p105.transform(25,0,lift=lift)))
                 add(key,cut,col)
             details[view]=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
         # The GLB downloads stay at 25 degrees. The offline viewer also
@@ -102,15 +103,18 @@ def model(name, builder=build, destination=None):
                     add(f'{tag}{angle}{label}',part,'488a89' if label=='Frame' else '254752')
             for label,m,col in p105.display_parts():
                 if label in ('Board','Skin','Cells','Junction'):
-                    add(f'{tag}{angle}PV'+label,p105.fit(m,angle,h),col)
-            add(f'{tag}{angle}PVCable',p105.cable(angle,h,c.SOLAR),'db6d30')
+                    add(f'{tag}{angle}PV'+label,p105.fit(m,angle,h,lift=lift),col)
+            add(f'{tag}{angle}PVCable',p105.cable(angle,h,c.SOLAR,lift=lift),'db6d30')
+        if service_lead:
+            for tag,angle,h in [('A',25,0),*poses]:
+                add(f'{tag}{angle}PVService',service_lead(angle,h),'db6d30')
         details['extra']=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
         for (tag,angle,h),parts in variants.items():
             scene=tm.Scene()
             if h:
                 # Follow the rear riser and its transverse keeper.
                 index=0 if h>0 else 1
-                cutter=b.box([6,210,191],[-68,0,165])
+                cutter=b.box([6,210,191],[-68,0,165+lift])
                 for label,col in [('Carrier','216664'),('Frame','306069'),
                                   (f'Riser{index}','758d97'),(f'Keeper{index}','304d59')]:
                     cut=tm.boolean.intersection([parts[label],cutter])
@@ -119,7 +123,7 @@ def model(name, builder=build, destination=None):
                 details[f'riser{tag}{angle}']=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
                 if angle==25:
                     scene=tm.Scene()
-                    inv=np.linalg.inv(p105.transform(angle,h))
+                    inv=np.linalg.inv(p105.transform(angle,h,lift=lift))
                     cutter=b.box([55,6,40],[-73,-np.sign(h)*70.5,6])
                     for label,col in [('Frame','306069'),(f'Riser{index}','758d97'),
                                       (f'Keeper{index}','304d59'),(f'Rail{1-index}','486080')]:
@@ -128,7 +132,7 @@ def model(name, builder=build, destination=None):
                         add(label,cut,col)
                     details[f'keeper{tag}']=base64.b64encode(scene.export(file_type='glb',include_normals=False)).decode()
                 continue
-            cutter=b.box([210,11,185],[0,76,170])
+            cutter=b.box([210,11,185],[0,76,170+lift])
             for key,label,col in [('Support','Riser0','758d97'),('Deck','Carrier','216664'),
                                   ('Frame','Frame','306069')]:
                 add(key,tm.boolean.intersection([parts[label],cutter]),col)

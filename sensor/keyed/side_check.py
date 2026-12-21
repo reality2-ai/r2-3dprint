@@ -1,4 +1,5 @@
 """Test transverse mounting of the common riser pair on both keyed shells."""
+from check import panel_transform, panel_fit, panel_cable
 from check import b, c, rot, move, np, parts, p105, fittings
 from upper_check import check_upper
 
@@ -10,16 +11,16 @@ def check_pair(angle, heading):
         deck=p['Carrier']
         stationary={k:m for k,m in p.items() if not k.startswith(('Riser','Frame','Keeper','Rail'))}
         stationary.update({f'port {i}':m for i,m in enumerate(fittings(board))})
-        cable=p105.cable(angle,heading,c.SOLAR)
-        panel=p105.fit(p105.rim(),angle,heading)
-        junction=p105.fit(p105.junction(),angle,heading)
+        cable=panel_cable(angle,heading,c.SOLAR)
+        panel=panel_fit(p105.rim(),angle,heading)
+        junction=panel_fit(p105.junction(),angle,heading)
         # Slide the empty frame along the inclined heads, from the low end.
         # Leave the removable whips off during that step. The fitted sockets
         # stay on the shell and the rails still enter from the logo end.
         whips={'port 1','port 3'} if board=='B16' else {'port 1'}
         for label,n in [('panel',panel),('junction',junction),*p.items()]:
             if label=='Frame':
-                delta=p105.transform(angle,heading)[:3,1]*np.sign(heading)*140
+                delta=panel_transform(angle,heading)[:3,1]*np.sign(heading)*140
             elif label.startswith('Keeper'):
                 delta=np.array([np.sign(n.centroid[0])*35,0,0])
             elif label.startswith('Rail') or label in ('panel','junction'):

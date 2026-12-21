@@ -54,7 +54,7 @@ def check_forks(gcode,items):
             assert half_gap+.1<-slot_l<half_gap+.55 and half_gap+.1<slot_r<half_gap+.55
 
 
-def build(tmp,full=False,standard=True):
+def build(tmp,full=False,standard=True,mount_only=False):
     profiles=Path(subprocess.check_output(['flatpak','info','--show-location',h2s.APP],text=True).strip())/'files/share/BambuStudio/profiles/BBL'
     out=HERE if standard else HERE/'heavy'
     out.mkdir(exist_ok=True)
@@ -68,12 +68,14 @@ def build(tmp,full=False,standard=True):
     side=HERE/'stl/side'
     key=HERE/'stl/key'
     if standard:
+        plate('Keyed-tall-sides-H2S',[(side,110,160,0),(side,230,160,0)])
+    if standard and not mount_only:
         # One complete lock, cut at its real station. The two keys are
         # interchangeable. The narrow fork gap identifies the stiffer one.
-        from check import parts, rot
+        from check import parts, rot, RISE
         p=parts('B16')
-        jaw=crop(p['Shoe0'],12,32,79,100,76,97)
-        edge=crop(p['Carrier'],12,32,78.5,89,81,95)
+        jaw=crop(move(p['Shoe0'],0,0,-RISE),12,32,79,100,76,97)
+        edge=crop(move(p['Carrier'],0,0,-RISE),12,32,78.5,89,81,95)
         move(rot(jaw,-90,0),0,0,99).export(tmp/'guide.stl')
         move(edge,0,0,-82).export(tmp/'ridge.stl')
         subprocess.run([os.environ.get('OPENSCAD','openscad'),'--hardwarnings','--export-format',
@@ -90,10 +92,11 @@ def build(tmp,full=False,standard=True):
     for x in (203,279):
         layers={z for z,k,_,_,u,w in paths if abs(u-x)<.45 and 127<w<132 and 11.2<=z<27.8}
         assert len(layers)>=82,(x,len(layers))
-    if full:
+    if full or mount_only:
         plate('Keyed-mount-H2S',[(HERE/'stl/deck',99,130,90),
              (side,260,72,0),(side,260,168,0),
              *[(key,91+42*i,256,0) for i in range(4)]])
+        if mount_only: return
         for board in ['B14','B16']:
             name='Keyed-'+board+'-shell-H2S'
             hp.CASES[name]=(board,'lid-outline')
@@ -104,4 +107,4 @@ def build(tmp,full=False,standard=True):
 if __name__=='__main__':
     import sys
     with tempfile.TemporaryDirectory(dir=Path.home()/'.cache') as folder:
-        build(Path(folder),'--full' in sys.argv,'--heavy' not in sys.argv)
+        build(Path(folder),'--full' in sys.argv,'--heavy' not in sys.argv,'--mount' in sys.argv)

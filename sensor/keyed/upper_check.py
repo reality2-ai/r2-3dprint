@@ -1,9 +1,10 @@
 """Clearance and withdrawal checks in panel coordinates, in millimetres."""
 from itertools import combinations
+from check import panel_transform, panel_cable
 from check import b, c, move, np, parts, p105, tm, v, rot
 
 def local_parts(angle,heading=0):
-    inv=np.linalg.inv(p105.transform(angle,heading))
+    inv=np.linalg.inv(panel_transform(angle,heading))
     return {k:m.apply_transform(inv) for k,m in parts('B16',angle,heading).items()
             if k.startswith(('Rail','Frame','Riser','Keeper'))}
 
@@ -80,7 +81,7 @@ def check_upper(angle,heading=0):
             for label,mesh in p.items():
                 if label.startswith('Rail'):continue
                 b.clear(sliding,mesh,'rail travel by '+label)
-    cable=p105.cable(angle,heading,c.SOLAR).apply_transform(np.linalg.inv(p105.transform(angle,heading)))
+    cable=panel_cable(angle,heading,c.SOLAR).apply_transform(np.linalg.inv(panel_transform(angle,heading)))
     for name,m in p.items(): b.clear(m,cable,name+' vs solar cable')
     print(angle,heading,'degree riser, keeper, rail, cable and panel checks passed',flush=True)
 

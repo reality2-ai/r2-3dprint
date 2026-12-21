@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 
+from check import panel_transform, panel_fit
 from check import HERE, b, fittings, move, np, parts, p105, read, rot, tm, v
 import h2s
 import h2s_plates as hp
@@ -94,11 +95,11 @@ def check():
                 fixed = {name: m for name, m in parts(board, angle, heading).items()
                          if not name.startswith('Rail')}
                 fixed.update({f'port{i}': m.copy() for i, m in enumerate(ports)})
-                inv = np.linalg.inv(p105.transform(angle, heading))
+                inv = np.linalg.inv(panel_transform(angle, heading))
                 for m in fixed.values():
                     m.apply_transform(inv)
                 for mesh in [*pair, *panel]:
-                    assert p105.fit(mesh, angle, heading).bounds[0,0] > -108
+                    assert panel_fit(mesh, angle, heading).bounds[0,0] > -108
                     for label, m in fixed.items():
                         b.clear(mesh, m, 'installed vs '+label)
                 for rail in pair:

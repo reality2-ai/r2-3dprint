@@ -32,13 +32,26 @@ const descriptions={
   riser:'Cut through the riser and its tracks. Lift the right tab to free the foot. Press the left tab down to free the upper frame.',
   rail:'Cut through one edge rail. Pull the middle of the spring outwards to clear the frame socket.'
 }
+let travel
 if(keyed){
+  const label=document.createElement('label')
+  label.hidden=true
+  label.textContent='Lift and slide '
+  label.style.cssText='position:absolute;bottom:6px;left:8px;background:#fff;padding:6px 10px;border-radius:8px'
+  travel=document.createElement('input')
+  travel.type='range'
+  travel.max='180'
+  travel.value='180'
+  travel.style.verticalAlign='middle'
+  travel.oninput=()=>{placeLid();draw()}
+  label.append(travel)
+  stage.append(label)
   root.querySelector('header small').textContent='MARIKONODE 73  /  KEYED PROTOTYPE'
   root.querySelector('h1').textContent='Clip-on lid and keyed solar mount'
   root.querySelector('[data-mode=case]').textContent='Lid clips'
   root.querySelector('[data-mode=shoe]').textContent='Side piece'
   root.querySelector('#tint').parentElement.lastChild.textContent=' Highlight catches'
-  for(const [mode,text,after] of [['foot','Foot','shoe'],['key','Key','foot'],['keeper','Keeper','riser']]){
+  for(const [mode,text,after] of [['access','Lid access','case'],['foot','Foot','shoe'],['key','Key','foot'],['keeper','Keeper','riser']]){
     const button=document.createElement('button')
     button.dataset.mode=mode
     button.textContent=text
@@ -52,6 +65,7 @@ if(keyed){
     nav.append(button)
   }
   Object.assign(descriptions,{
+    access:'Move the slack lead towards USB and remove all eight lid clips. Lift the lid 8 mm, then slide it 150 mm towards the tree logo. Leave all four solar keys in place.',
     case:'Eight removable ribbed clips hold the lid over the gasket. Fit three along each long side and one on each end.',
     joint:'The short toe seats in the outer wall. Squeeze the lid down and press the upper jaw over the bevel. The red tube stays inside the clip.',
     all:'Eight clips secure the lid. Four keys lock the solar carrier and two keepers secure the upper frame. Select a joint for a closer look.',
@@ -98,7 +112,7 @@ function highlight(m,group){
     shader.fragmentShader='varying vec3 posCAD; uniform bool showTabs;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec3 p=posCAD;
-      float h=p.z-${127+90*Math.sin(angle)+(degrees===45?8:0)};
+      float h=p.z-${127+(keyed?10:0)+90*Math.sin(angle)+(degrees===45?8:0)};
       vec3 u=${roll
         ? `vec3(p.x,${Math.cos(angle)}*p.y+(${roll*Math.sin(angle)})*h,${Math.cos(angle)}*h-(${roll*Math.sin(angle)})*p.y)`
         : `vec3(${Math.cos(angle)}*p.x-${Math.sin(angle)}*h,p.y,${Math.sin(angle)}*p.x+${Math.cos(angle)}*h)`};
@@ -111,8 +125,17 @@ let angle='25',heading='A',model
 function draw(){renderer.render(scene,camera)}
 const frontColour=root.querySelector('#frontColour'),lidColour=root.querySelector('#lidColour')
 frontColour.onchange=lidColour.onchange=()=>view(true)
+function placeLid(){
+  if(mode!=='access'||!travel||!model)return
+  const t=Number(travel.value)
+  model.traverseVisible(m=>{
+    if(m.isMesh&&m.name.startsWith('Lid'))
+      m.position.set(Math.max(0,t-30)/1000,.008*Math.min(t/30,1),0)
+  })
+}
 function view(keepCamera=false){
   if (!assembled[board]) return
+  if(travel)travel.parentElement.hidden=mode!=='access'
   renderer.toneMapping=mode==='empty'?T.LinearToneMapping:T.NoToneMapping
   renderer.toneMappingExposure=mode==='empty'?2.0:1
   if (model) scene.remove(model)
@@ -134,8 +157,12 @@ function view(keepCamera=false){
     if(k==='FrontTree')m.visible &&= frontColour.checked
     if(k.startsWith('Lid'))m.visible &&= (k!=='Lid')===lidColour.checked
     if(mode==='inside'&&/^(Lid|Clip)/.test(k))m.visible=false
+    if(k==='PVService'&&mode!=='access')m.visible=false
+    if(mode==='access'&&/^(Clip|PVCable)/.test(k))m.visible=false
     if(mode==='explode'&&k==='PVCable')m.visible=false
     m.position.set(0,mode==='holder'&&k==='Batteryframe'?.024:0,0)
+    // Fit the camera to the fully open lid so the slider never pushes it off screen.
+    if(mode==='access'&&k.startsWith('Lid'))m.position.set(.15,.008,0)
     if(mode==='explode'){
       const sign=k.endsWith('0')?1:-1
       if(k.startsWith('Lid'))m.position.y=.076
@@ -156,9 +183,9 @@ function view(keepCamera=false){
     }
     if(m.visible)bounds.expandByObject(m,true)
   })
-  if(keepCamera){draw();return}
+  if(keepCamera){placeLid();draw();return}
   const centre=bounds.getCenter(new T.Vector3())
-  const direction=mode==='foot'?[1,.06,-.08]:mode==='key'?[.12,.06,-1]:mode==='keeper'?[-.12,.08,1]:mode==='holder'?[1,.45,.54]:mode==='empty'?[.18,1,.035]:mode==='front'?[1,.06,.02]:mode==='shoe'?[-.28,.38,-1]:mode==='riser'?(side?[1,.13,-.12]:[.03,.05,1]):mode==='rail'?[.07,1,-.35]:mode==='joint'?[.22,.15,1]:mode==='inside'?[.28,1,.2]:mode==='solar'?[.7,-.75,1]:mode==='case'?[1,.43,.54]:[1,.52,.92]
+  const direction=mode==='access'?[.46,.32,-1]:mode==='foot'?[1,.06,-.08]:mode==='key'?[.12,.06,-1]:mode==='keeper'?[-.12,.08,1]:mode==='holder'?[1,.45,.54]:mode==='empty'?[.18,1,.035]:mode==='front'?[1,.06,.02]:mode==='shoe'?[-.28,.38,-1]:mode==='riser'?(side?[1,.13,-.12]:[.03,.05,1]):mode==='rail'?[.07,1,-.35]:mode==='joint'?[.22,.15,1]:mode==='inside'?[.28,1,.2]:mode==='solar'?[.7,-.75,1]:mode==='case'?[1,.43,.54]:[1,.52,.92]
   // Fit the visible vertices in camera space with a small margin on each side.
   const back=new T.Vector3(...direction).normalize()
   const right=new T.Vector3().crossVectors(camera.up,back).normalize()
@@ -187,6 +214,7 @@ function view(keepCamera=false){
     ? 'Turn the same two risers so the low ends face '+low+'. '+(heading==='R'?'Fit the empty frame before attaching the antennas. ':'')+'Slide the panel in from the logo side.'
     : side && mode==='keeper'?'Use the two slots at the high end. Slide one keeper in from the logo side and one from the bridge side. The raised pad goes under the tab.'
     : descriptions[mode]
+  placeLid()
   draw()
 }
 function resize(){
@@ -202,7 +230,7 @@ root.querySelectorAll('button').forEach(b=>b.onclick=()=>{
   if(b.dataset.angle||b.dataset.heading){
     angle=b.dataset.angle||angle
     heading=b.dataset.heading||heading
-    if(!['all','solar','explode','riser'].includes(mode))mode='all'
+    if(!['all','solar','explode','riser','access'].includes(mode))mode='all'
   }
   view()
 })

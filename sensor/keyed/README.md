@@ -6,6 +6,44 @@ This bench prototype replaces the single lower hook that let the side pieces tip
 
 The case, side pieces and carrier must be changed together. **The new feet do not fit the original integral-tab case.** The new case uses the eight thicker [ribbed lid clips](../quick-release/clip-test/ribbed.stl) with the [plain single-colour outline lid](../quick-release/stl/lid.stl). The seal and the four PCB screws are unchanged. The original projects remain separate.
 
+## One H2S project
+
+Open [MarikoNode-Clipped-H2S.3mf](MarikoNode-Clipped-H2S.3mf) **as a project** in Bambu Studio to retain plate names, placement and object settings. Select and slice one plate at a time. The project uses a 0.4 mm nozzle, 0.20 mm Standard and ASA with supports off.
+
+For a complete clipped enclosure and solar mount, print **six plates**. Choose **1 or 2**, print **3, 4 and 5**, choose **6, 7 or 8**, then choose **9 or 10**. For example, a B16 with the DFRobot panel at 45° uses **2, 3, 4, 5, 8 and 10**. Both panel options work with the same three tilt directions.
+
+| Plate | Print | ASA | Estimate |
+|---:|---|---:|---:|
+| 1 | B14 shell, two-cell holder and two tube joiners | 238.0 g | 10 h 23 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 243.4 g | 10 h 43 min |
+| 3 | Single-colour outline lid and eight ribbed clips | 58.4 g | 3 h 04 min |
+| 4 | Two taller sides, carrier and four keys | 101.9 g | 4 h 43 min |
+| 5 | Upper frame and two keepers | 70.7 g | 3 h 12 min |
+| 6 | Two 15° risers | 41.4 g | 2 h 09 min |
+| 7 | Two 25° risers | 45.9 g | 2 h 19 min |
+| 8 | Two 45° risers | 56.7 g | 2 h 46 min |
+| 9 | Voltaic P105 rails | 75.6 g | 3 h 28 min |
+| 10 | DFRobot FIT0600 rails, 280 × 150 mm | 93.2 g | 4 h 22 min |
+| 11 | Optional B16 A2 vibration pod, cap and keys | 14.3 g | 1 h 02 min |
+| 12 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
+
+Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The bridge bracket and metal hardware are separate. Run `python all_plates.py` in the sensor build environment to regenerate and verify the project.
+
+## Remove the lid with the solar kit attached
+
+[Two taller sides only · H2S](Keyed-tall-sides-H2S.3mf) · [Single side STL](stl/side.stl) · [Try the lid slider](../view/MarikoNode-73.html#ClippedAccess) · [Offline cutaway](Keyed.html#lid)
+
+Already have the keyed mount? Print the two identical replacement sides once for either board. The H2S estimate is **36.5 g ASA and 1 h 58 min**. Swap both sides as a pair during initial refitting. Reuse the shell, lid, clips, keys, carrier, risers, keepers and panel kit. The current common mount plate already includes the taller pair.
+
+The shelf now sits 13 mm above the closed lid. The feet and spring roots stay at their original height. The whole carrier and solar assembly sit 10 mm higher.
+
+1. Support the box on the bench. Make sure you can reach the rear clips and have 150 mm of clear space in front. Ease the slack solar lead towards the USB side, clear of the lid's travel. Stop if it pulls on the gland or the panel.
+2. Release all eight lid clips. Leave the four solar keys and the two keepers installed.
+3. Lift the lid evenly by **8 mm** to clear the rim and relaxed tube. Keep it level and slide it **150 mm towards the tree logo**. Avoid dragging the skirt over the seal.
+4. Check the tube is seated and clear of debris. Slide the raised lid back, lower it squarely and refit the clips in opposing pairs. Return the lead to its drip loop.
+
+The [clearance check](service_check.py) covers both shells and all nine tilt settings. The viewer illustrates a loose cable. Verify actual slack, access to the clips, print tolerances and seal seating on the bench. The fixed carrier still limits access from directly above.
+
 ## Start with the keys
 
 [Key comparison plate](Key-comparison-H2S.3mf) · 4.9 g of ASA · 42 min
@@ -18,7 +56,7 @@ The slot narrows from 2.8 to 1.7 mm, leaving two 3.15 mm arms within the same 8 
 
 ## Test a complete side
 
-The test uses the production side piece, two keys, a short carrier edge and a stand with the two case sockets at their actual spacing. Studio estimates 30.5 g and 2 h 01 min with the same Standard settings.
+The test uses the production side piece, two keys, a short carrier edge and a stand with the two case sockets at their actual spacing. Studio estimates 32.1 g and 2 h 05 min with the same Standard settings.
 
 1. Remove the brim. **Snip out the thin vertical web at the open end of each socket** and trim the ends flush. Each 0.55 mm web supports the socket roof while printing. Check the two lips are clear. There are two webs on the stand and four on the full case.
 2. Face the openings in the stand. Pull both release tabs just far enough to clear the socket faces. Line the flared feet up with the open ends of the slots. Slide them sideways approximately 8 mm to their stops and let both tabs drop behind the sockets.
@@ -32,7 +70,7 @@ The test uses the production side piece, two keys, a short carrier edge and a st
 |---|---|---:|---:|
 | [B14 shell](Keyed-B14-shell-H2S.3mf) | Case, outline lid and eight ribbed clips | 282.1 g | 12 h 25 min |
 | [B16 shell](Keyed-B16-shell-H2S.3mf) | Case, outline lid and eight ribbed clips | 281.9 g | 12 h 30 min |
-| [Common mount](Keyed-mount-H2S.3mf) | Two identical side pieces, carrier and four keys | 98.8 g | 4 h 35 min |
+| [Common mount](Keyed-mount-H2S.3mf) | Two identical side pieces, carrier and four keys | 101.9 g | 4 h 43 min |
 
 The H2S projects include the breakaway webs. The case STLs in this directory represent the cleaned part for fit checks. Use the [existing front tree](../integral/stl/front-inlay.stl) if wanted. Fit the silicone tube and the eight lid clips first. Seat each side piece independently, turning the second 180° around the upright axis. Slide the carrier from the front towards the bridge. Seat all four keys before installing risers. Remove the risers before pulling the keys.
 

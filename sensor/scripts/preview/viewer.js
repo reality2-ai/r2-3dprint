@@ -1114,7 +1114,7 @@ async function init(){
  else if(compact&&start==='FrameLocks')select('P105',true);
  else select(radioEnd?'Ports':Object.hasOwn(presets,start)?start:view);
  const clipViews={'':'all',Screwless:'all',ScrewlessB14:'all',ScrewlessBattery:'holder',
-   ScrewlessShoes:'shoe',ScrewlessLid:'case',ScrewlessEmpty:'empty',ScrewlessSolar:'solar',
+   ScrewlessShoes:'shoe',ScrewlessLid:'case',ScrewlessAccess:'access',ScrewlessEmpty:'empty',ScrewlessSolar:'solar',
    ScrewlessKey:'key',ScrewlessKeeper:'keeper',ScrewlessRail:'rail',ScrewlessExploded:'explode'};
  if(compact&&Object.hasOwn(clipViews,start)){
    selectedBoard=start==='ScrewlessB14'?'B14':'B16';

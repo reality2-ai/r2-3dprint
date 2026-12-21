@@ -3,12 +3,12 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]/'keyed'))
-from check import b, c, p105, parts, rot, tm
+from check import b, c, p105, parts, rot, tm, panel_cable, panel_fit
 
 
 def alternatives():
-    # The main scene already carries both outward 25° mounts. Share the
-    # laminate and its floor lead across cases, as in the default assembly.
+    # The main scene already carries both outward 25° mounts. Use each
+    # mount’s own panel height and keep the floor gland in place.
     scene = tm.Scene()
     bolted = {name:tm.load_mesh(b.STL/'solar'/f'{name}.stl') for name in b.BEAMS.values()}
     panel = list(p105.display_parts())
@@ -23,7 +23,8 @@ def alternatives():
                 scene.add_geometry(model, geom_name=key, node_name=key)
 
             clipped = parts('B16',angle,turn)
-            add('common','LeadAway',p105.cable(angle,turn,c.SOLAR))
+            add('screwed','LeadAway',p105.cable(angle,turn,c.SOLAR))
+            add('screwless','LeadAway',panel_cable(angle,turn,c.SOLAR))
             add('screwless','P105Adapter',clipped['Frame'])
             for i,end in enumerate(('RF','M8')):
                 add('screwless','P105Rail'+end,clipped[f'Rail{i}'])
@@ -39,8 +40,9 @@ def alternatives():
                         screw=mesh.submesh([mesh.triangles_center[:,1]*sign>0],append=True)
                         add('screwed','P105Bolt'+end,p105.fit(screw,angle,turn))
                 else:
-                    mount='screwed' if label in ('Adapter','RailM8','RailRF') else 'common'
-                    add(mount,'P105'+label,p105.fit(mesh,angle,turn))
+                    add('screwed','P105'+label,p105.fit(mesh,angle,turn))
+                    if label in ('Board','Skin','Cells','Junction'):
+                        add('screwless','P105'+label,panel_fit(mesh,angle,turn))
     return scene.export(file_type='glb',include_normals=False)
 
 

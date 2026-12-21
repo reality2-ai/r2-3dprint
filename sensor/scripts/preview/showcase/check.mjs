@@ -51,25 +51,27 @@ assert.deepEqual(pose('Solar_P105RailRF','solar',true),pose('Solar_P105Board','s
 assert.equal(pose('Solar_P105Adapter','solar',true).length(),0);
 // The panel lead meets the internal jacket at the floor. No intermediate
 // coupler or loose lead should remain when the panel is slid out.
-const cableParts=[];
-model.traverse(part=>{
-  if(!part.isMesh||!/^(Lead_|Solar_Lead)/.test(part.name))return;
-  cableParts.push(part.name);
-  assert.equal(pose(part.name,'solar',true),null,part.name);
-});
-assert.deepEqual(cableParts.sort(),[
-  'Lead_CoreGND','Lead_CorePV','Lead_GND','Lead_Jacket','Lead_PV','Solar_LeadAway'
-]);
-for(const name of ['Solar_LeadAway','Lead_Jacket']){
-  const points=model.getObjectByName(name).geometry.attributes.position;
-  let rim=0;
-  for(let i=0;i<points.count;i++){
-    if(Math.abs(points.getY(i))>1e-7)continue;
-    const radius=Math.hypot(points.getX(i)*1000-15,points.getZ(i)*1000+57);
-    assert(Math.abs(radius-1.6)<.001,name);
-    rim++;
+for(const mount of ['screwless','screwed']){
+  const cableParts=[];
+  model.traverse(part=>{
+    if(!matches(part,mount)||!part.isMesh||!/^(Lead_|Solar_Lead)/.test(part.name))return;
+    cableParts.push(part.name);
+    assert.equal(pose(part.name,'solar',true),null,part.name);
+  });
+  assert.deepEqual(cableParts.sort(),[
+    'Lead_CoreGND','Lead_CorePV','Lead_GND','Lead_Jacket','Lead_PV','Solar_LeadAway'
+  ]);
+  for(const name of ['Solar_LeadAway','Lead_Jacket']){
+    const points=model.children.find(p=>p.name===name&&matches(p,mount)).geometry.attributes.position;
+    let rim=0;
+    for(let i=0;i<points.count;i++){
+      if(Math.abs(points.getY(i))>1e-7)continue;
+      const radius=Math.hypot(points.getX(i)*1000-15,points.getZ(i)*1000+57);
+      assert(Math.abs(radius-1.6)<.001,name);
+      rim++;
+    }
+    assert(rim>=16,name);
   }
-  assert(rim>=16,name);
 }
 // Both presentation scenes need the complete fitted B16, without the
 // alternative B14 shell, battery holder, blanks or uninstalled cable paths.
@@ -105,14 +107,15 @@ if(process.argv[2]){
     assert.equal(slide.y===0,direction!=='away');
     const turn=direction==='left'?-1:direction==='right'?1:0;
     const pitch=angle*Math.PI/180;
-    const envelope=model.getObjectByName('Solar_P105Board').geometry.attributes.position;
-    for(let i=0;i<envelope.count;i++){
-      const across=turn?-turn*envelope.getZ(i):envelope.getX(i);
-      const z=(envelope.getY(i)*1000-127-90*Math.sin(pitch)-(angle===45?8:0))*Math.cos(pitch)+across*1000*Math.sin(pitch);
-      assert(z>21.99&&z<25.61,'Panel seat '+direction+angle);
-    }
     for(const mount of ['screwless','screwed']){
       const active=model.children.filter(p=>matches(p,mount));
+      const datum=mount==='screwless'?137:127;
+      const envelope=active.find(p=>p.name==='Solar_P105Board').geometry.attributes.position;
+      for(let i=0;i<envelope.count;i++){
+        const across=turn?-turn*envelope.getZ(i):envelope.getX(i);
+        const z=(envelope.getY(i)*1000-datum-90*Math.sin(pitch)-(angle===45?8:0))*Math.cos(pitch)+across*1000*Math.sin(pitch);
+        assert(z>21.99&&z<25.61,'Panel seat '+direction+angle);
+      }
       const rails=active.filter(p=>p.name.startsWith('Solar_P105Rail'));
       assert.equal(rails.length,2);
       for(const rail of rails)assert.deepEqual(pose(rail.name,'solar',true,direction,angle),slide);

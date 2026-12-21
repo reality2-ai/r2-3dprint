@@ -3,10 +3,12 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 
 import { weather } from './surface.js';
 // The two exports use the same datum. Keep a single fitted board, bracket,
-// sensor pod, cable harness and PV laminate in both scenes.
+// sensor pod and internal harness. The clipped panel sits higher.
 export function addScrewless(model,clips){
   const replacements={
     Case:'Body_Shell',Lid:'Lid_Cover',FrontTree:'Front_Tree',
+    PVBoard:'Solar_P105Board',PVSkin:'Solar_P105Skin',PVCells:'Solar_P105Cells',
+    PVJunction:'Solar_P105Junction',PVCable:'Solar_LeadAway',
     Carrier:'Solar_Carrier',Frame:'Solar_P105Adapter',
     Shoe0:'Solar_ShoeRadio',Shoe1:'Solar_ShoeM8',
     Riser0:'Solar_Support1',Riser1:'Solar_Support0',
@@ -20,7 +22,7 @@ export function addScrewless(model,clips){
     for(const seat of [0,1,2,3])replacements['Clip'+side+seat]='Lid_Clip'+side+seat;
   }
   model.traverse(p=>{
-    if(p.isMesh && /^(Body_Shell|Lid_|Inlay_|Solar_(Shoe|Stop|Anchor|Feet|Carrier|Support|P105Adapter|P105Rail|P105Bolt|BeamBolts))/.test(p.name))
+    if(p.isMesh && /^(Body_Shell|Lid_|Inlay_|Solar_(Shoe|Stop|Anchor|Feet|Carrier|Support|P105|LeadAway|BeamBolts))/.test(p.name))
       p.userData.mount='screwed';
   });
   for(const [source,name] of Object.entries(replacements)){

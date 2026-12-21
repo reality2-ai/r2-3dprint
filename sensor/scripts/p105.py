@@ -42,17 +42,17 @@ def rail(side):
     return m.apply_translation([*CENTRE,0])
 
 
-def transform(angle,heading):
+def transform(angle,heading,*,lift=0):
     # Change the tilt axis without swinging the long edge across the bridge.
     a=np.radians(angle)
     t=tm.transformations.rotation_matrix(np.radians(heading),[0,0,1])
     mat=t @ tm.transformations.rotation_matrix(a,[0,1,0]) @ t.T
-    mat[2,3]=PANEL_DATUM+b.panel_rise(angle)
+    mat[2,3]=PANEL_DATUM+b.panel_rise(angle)+lift
     return mat
 
 
-def fit(part,angle,heading=0):
-    return part.copy().apply_transform(transform(angle,heading))
+def fit(part,angle,heading=0,*,lift=0):
+    return part.copy().apply_transform(transform(angle,heading,lift=lift))
 
 
 def rounded(width,height,r,z0,z1):
@@ -118,10 +118,10 @@ def beam_bolts():
         b.cylinder(5.5,9.5,12.5,-18,y))])
 
 
-def cable(angle,heading,solar):
+def cable(angle,heading,solar,*,lift=0):
     # Pass over the outer crossbar, with a drip loop at the floor.
     local=[[120,0,-12],[120,0,20],[68,0,20]]
-    path=tm.transform_points(local,transform(angle,heading))
+    path=tm.transform_points(local,transform(angle,heading,lift=lift))
     return b.lead([(*solar,0),(*solar,-30),(*solar,-45),(52,57,-45),(128,25,-25),
                    (128,0,34),*path], diameter=CABLE_OD)
 
