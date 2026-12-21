@@ -1,7 +1,7 @@
 """A3 dry fit, in mm. U offset from 104, absolute V, D from the plate."""
 from pathlib import Path
 from functools import lru_cache
-import os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 import numpy as np
 import trimesh as tm
 
@@ -23,7 +23,11 @@ union,cut = tm.boolean.union,tm.boolean.difference
 LUGS = [(u-104,v) for u,v in b.POD_TAPS]
 SEAT = -14
 FACE = -16.5
-D = 8.2 + 1.3 + 16.45 - 9
+# Snapshot of r2-pcbs / Bridge Vibration / concept / A3-slide.json.
+FIT = json.loads((HERE/'vibration-a3.json').read_text())
+D = FIT['jack_centre_ud'][1]
+assert FIT['seat_v']==SEAT and np.isclose(D,8.2-1.3+9)
+PAD, SCREW = 11, 16
 RIM = FACE-17
 
 
@@ -40,14 +44,15 @@ def world(m):
 
 
 def board():
-    return union([wall(28,28,56,6.6,8.2),wall(14,7.9,28.1,6.6,8.2),
-                  wall(24,-10.5,8,6.6,8.2)])
+    points = np.array(FIT['outline_uv'],float) - [104,0]
+    return p.slab(p.CS([points[::-1].copy()]), *FIT['board_d'])
 
 
 def jack(centre):
     # Flange, conservatively boxed rear body and open nose. No tail pin detail.
     return cut([union([wall(30.3,SEAT,-11.5,centre-9,centre+9),
                        wall(19.05,-12,5.92,8.2,centre+9),
+                       *[wall(5,SEAT,-.33,8.2,centre+8,s*12) for s in (-1,1)],
                        wall(16,-22.9,-13.9,centre-7,centre+7)]),
                 wall(12.6,-23,-10,centre-5.9,centre+5.9)])
 
@@ -66,70 +71,117 @@ def warning():
     return move(label,0,(RIM+FACE)/2,32.4)
 
 
-def assembly(hood=False):
-    half = 23 if hood else 19
-    holes=[p.cyl(3.4,-1,6,x,y) for x,y in LUGS]
-    rear=union([wall(44,7.9,72,0,3.2),wall(half*2,SEAT,8,0,3.2),
-                wall(25,30,55,3,6.6)])
-    # Locate the sensor head at its edges, without assuming mounting holes.
-    # Two rails have 0.2 mm lateral clearance per edge. The floor fixes V.
-    supports=[wall(1.5,31,54,3,7.8,s*14.95) for s in (-1,1)]
-    rear=cut([union([rear,*supports]),*holes])
-    # The backplate and shell ears share the four original M3 tapping positions.
-    ears=[wall(12,10,22,3.2,5.2,x) for x in (-15,15)]
-    outer=union([wall(36,24,61,3.2,17),wall(44,60,72,3.2,5.2),
-                 wall(19,7.9,25,3.2,17),*ears,wall(half*2+6,RIM,9.8,3.2,32.4)])
-    inner=union([wall(32,27.5,56.8,2,13.5),wall(15,7.9,28,2,13.5),
-                 wall(33,-12,8.4,2,27.2),wall(15,7,9,2,14),
-                 wall(34 if hood else 32,-14.2,-11,2,26.6),wall(half*2+1,RIM-1,SEAT+.45,2,30.2)])
-    # Rear-loading C-shaped seat for a trial seal. Clip windows never
-    # enter the sealed volume. The rear edge is open below the floor.
-    slots=[]
-    for sign in [-1,1]:
-        for z in [10,20]:
-            slots.append(wall(6,-31,-16.3,z-.6,z+.6,sign*(half+1)))
-        slots.append(wall(6,-16.5,-15.9,9.4,20.6,sign*(half+1)))
-    shell=cut([outer,inner,*holes,*slots])
-    for s in [-1,1]:
-        # Rib immediately below floor, with finger purchase on the outside.
-        shell=union([shell,wall(2.35,-19.5,-16.5,11,19,s*(half-.25)),
-                     wall(1.5,-22,-18,11,19,s*(half+3.5))])
-    # Four pressure lands register the front edges over the solid rear seat.
-    # Allow 0.15 mm above the nominal board for a trial insulating shim.
-    lands=[wall(4.15,y-1.5,y+1.5,8.35,13.9,sign*14.025)
-           for sign in (-1,1) for y in (32,52)]
+def rounded(w, v0, v1, d0, d1, r, x=0):
+    return move(p.slab(p.rect(w,v1-v0,r),d0,d1),x,(v0+v1)/2,0)
+
+
+def floor():
+    # The independent floor seal is a single closed loop around the entire
+    # RJ45 flange. Its recess faces up in the print. Stops seat at V=-14.
+    def rim(width, back, front, radius, base, top):
+        section = p.rect(width,front-back,radius)
+        return move(p.turn(p.slab(section,-top,-base),0,90),0,0,(front+back)/2)
+    groove = cut([rim(36.6,2.1,29.45,2.4,SEAT-.55,SEAT+.1),
+                  rim(33.4,3.7,27.85,.8,SEAT-.6,SEAT+.2)])
+    cap = cut([rim(38,1.75,29.9,2.75,FACE,SEAT),groove,
+               wall(16.55,FACE-1,SEAT+1,D-7.275,D+7.275),
+               *[axial(3.2,FACE-1,SEAT+1,s*12,D-s*4.5) for s in [-1,1]]])
+    seal = tm.boolean.intersection([groove,wall(40,FACE,SEAT,0,32)])
+    assert seal.is_volume and seal.body_count==1 and seal.euler_number==0
+    return cap,seal
+
+
+def sleeve():
+    # Solid back, roof and mounting ears. Screws stay outside the channel.
+    # Front tools pass above the shallow cover on the 11 mm pads.
+    spine = rounded(24,7,61,0,13.8,2.4,-.5)
+    pads = [rounded(43,y-7,y+5,0,PAD,3,-.5) for y in (16,67)]
+    # Tie the closed top into the full-width upper mounting pad.
+    crown = rounded(24,54,68,0,PAD,2,-.5)
+    skirt = rounded(44,RIM,9.8,0,32.4,1.6)
+    shell = union([spine,*pads,crown,skirt])
+    holes=[p.cyl(3.4,-1,PAD+1,x,y) for x,y in LUGS]
+    # A 19 mm board moves straight up on the two outside strips.
+    # Leave 0.25 mm on each edge and 0.2 mm each face for the slide.
+    # At the sensor end the rails tighten and the rear seat becomes solid.
+    ways=[wall(19.5,7,56.6,6.4,8.4,-.5),
+          wall(17.4,7,56.6,8.25,11.65,-.5),
+          wall(17,7,31,4.8,6.6,-.5)]
+    shell=cut([shell,*holes,*ways,
+               wall(32.4,SEAT-.1,8.6,4,26.9),
+               wall(38.6,RIM-1,SEAT,1.45,30.2),
+               wall(16,RIM-1,-19,-1,2)])
+    # Reduce running clearance only where it matters for vibration coupling.
+    lands=[wall(19.5,31,56.6,6.2,6.51,-.5)]
+    for s in (-1,1):
+        lands.append(wall(1.15,31,56.6,8.29,8.6,-.5+s*9.275))
     shell=union([shell,*lands])
+    # The slots and release ledges are entirely below the gasket face.
+    slots=[]
+    for s in (-1,1):
+        for z in (10,21):
+            slots.append(wall(7,-31,-16.1,z-.6,z+.6,s*21))
+        slots.append(wall(7,-16.5,-15.7,9.4,21.6,s*21))
+    shell=cut([shell,*slots])
+    for s in (-1,1):
+        # 1 mm overlap under the floor with a tapered entry for snapping in.
+        section = p.CS([np.array([[18,-16.5],[18,-17.3],[19.6,-20.5],[19.6,-16.5]])])
+        hook = p.slab(section,11,20)
+        tab = wall(1.5,-22,-18,11,20,22.5)
+        if s<0:
+            hook,tab=[m.apply_scale([-1,1,1]) for m in (hook,tab)]
+        shell=union([shell,hook,tab])
     label=warning()
-    # Prove that the full lettering has 1.8 mm of solid backing in the skirt.
     lo,hi=label.bounds
-    assert FACE-hi[1]>1.8 and lo[1]-RIM>1.8 and half-hi[0]>2
-    backing=wall(33,lo[1],hi[1],30.2,31.999)
+    assert FACE-hi[1]>1.8 and lo[1]-RIM>1.8 and 19-hi[0]>2
     shell=cut([shell,label])
-    b.filled(shell,backing,"skirt warning wall")
+    b.filled(shell,wall(33,lo[1],hi[1],30.2,31.999),'skirt warning wall')
     assert shell.is_volume and shell.body_count==1
-    cap=cut([wall(half*2,FACE,SEAT,3.2,29.7),
-             wall(16.55,FACE-1,SEAT+1,D-7.275,D+7.275),
-             *[axial(3.2,FACE-1,SEAT+1,s*12,D-s*4.5) for s in [-1,1]]])
-    # Indicative gasket section only, excluding the joint across the rear lid.
-    seal=cut([wall(half*2-.8,SEAT,SEAT+.45,3.2,29.3),
-              wall(34.6 if hood else 32.6,SEAT-.1,SEAT+1,2,26.95)])
-    # Recess an open-ended perimeter seal into the back. Compression stops
-    # remain at D3.2. The floor and both lower junctions need wet testing.
-    outline=p.CS.square((32,29.3),center=True).translate((0,42.15))
-    outline+=p.CS.square((15,20),center=True).translate((0,18))
-    outline+=p.CS.square((33,20.4),center=True).translate((0,-1.8))
-    outline+=p.CS.square((32,6),center=True).translate((0,-14))
-    groove=outline.offset(1.75)-outline.offset(.25)
-    recess=tm.boolean.intersection([p.slab(groove,2.8,3.25),wall(50,SEAT-.01,63,2.7,4)])
-    rear=cut([rear,recess])
-    packing=tm.boolean.intersection([recess,wall(50,SEAT,63,2.8,3.2)])
-    seal=union([seal,packing])
-    result={'Back':rear,'Shell':shell,'Floor':cap,'Seal':seal,'PCB':board(),'Jack':jack(D)}
+    return shell
+
+
+def assembly():
+    cap,seal=floor()
+    result={'Shell':sleeve(),'Floor':cap,'Seal':seal,'PCB':board(),'Jack':jack(D)}
     for name,m,_ in p.sensor_board():
         result[name]=move(m,0,42,0)
     for i,(x,y) in enumerate(LUGS):
-        result['M3_'+str(i)]=move(p.socket_cap(3,10),x,y,5.2)
+        result['M3_'+str(i)]=move(p.socket_cap(3,SCREW),x,y,PAD)
     return result
+
+
+def check_slide(items):
+    """Conservative swept boxes from below the skirt to the registered floor."""
+    shell = items['Shell']
+    # Verify the complete swept board channel and the two limited-travel
+    # features at the wider end. Include full side play in component checks.
+    b.clear(shell,wall(19.5,RIM-1,56,6.6,8.2,-.5),'full board slide')
+    envelopes = FIT['top_boxes_uuvvdd']
+    assert len(envelopes)==39
+    for label,(u,v,_,end,lo,hi) in envelopes.items():
+        b.clear(shell,wall(v-u+.5,RIM-1,end,lo-.09,hi+.09,(u+v)/2-104),label+' sweep')
+    for u,v,_,end,lo,hi in [FIT['tail_keepout_uuvvdd'], *FIT['jack_front_keepouts_uuvvdd']]:
+        b.clear(shell,wall(v-u+.5,RIM-1,end,lo-.09,hi+.09,(u+v)/2-104),'jack/tail sweep')
+    # Outside the closed seal, the two cantilevers spring outwards for
+    # fitting and removal. Check geometric travel, not release force.
+    released = shell.copy()
+    x,y,z = released.vertices.T
+    tabs=(abs(x)>17.9)&(z>9.5)&(z<21.5)&(y<=FACE)&(y>-31)
+    t=np.clip((y+31)/(31+FACE),0,1)
+    x[tabs]+=np.sign(x[tabs])*1.6*(t*t*(1.5-.5*t))[tabs]
+    assert released.is_volume
+    for sign in (-1,1):
+        catch = wall(2,FACE-.6,FACE,11,20,sign*18)
+        b.blocked(catch,shell,'cap hook')
+    b.blocked(move(items['Floor'],0,-.5,0),shell,'floor captured')
+    # A rectangular swept gauge includes all corners of the moving floor.
+    b.clear(wall(38,RIM-1,SEAT,1.75,29.9),released,'released floor passage')
+    b.filled(shell,move(items['Seal'],0,.55,0),'seal seating land')
+    b.filled(shell,wall(32.4,SEAT,8.6,0,3.95),'integral lower back')
+    b.filled(shell,wall(19.5,8.6,56.6,0,4.7,-.5),'integral upper back')
+    b.filled(shell,wall(19.5,56.6,58,0,13.75,-.5),'solid roof')
+    assert PAD+3<14.1 and SCREW-PAD==5
+    print('Board, 39 feature envelopes, jack, seal, cap release and continuous back passed')
 
 
 def screen(items):
@@ -139,7 +191,7 @@ def screen(items):
         b.clear(m,v,n+' vs '+q)
     for n,m in items.items():
         for x,y in LUGS:
-            b.clear(m,p.cyl(10,8.21,85,x,y),'driver vs '+n)
+            b.clear(m,p.cyl(10,PAD+3.01,85,x,y),'driver vs '+n)
     fixed={n:world(m) for n,m in items.items()}
     def gauge(m,label):
         for n,ref in fixed.items():
@@ -168,7 +220,7 @@ def lower_tool(s,stop):
     return union([head,tm.util.concatenate(sweep).convex_hull])
 
 
-def tool_and_access(items,hood):
+def tool_and_access(items):
     case=case_mesh()
     sight=world(wall(33,RIM+1.8,FACE-1.8,32.41,260))
     b.clear(sight,case,'warning visibility')
@@ -196,32 +248,10 @@ def tool_and_access(items,hood):
                         b.clear(tool,move(clamp.nut(other*37,z),dx,0,0),'adjacent nut')
                 for name,m in items.items():
                     b.clear(tool,world(m),'spanner vs '+name)
-    for dist in [0.1,.5,1,2,4,6,8,10,12,14,16,18,20,22,24,26,28]:
-        sh=move(items['Shell'],0,0,dist)
-        for name,m in items.items():
-            if name!='Shell' and not name.startswith('M3'):
-                b.clear(m,sh,'housing fit vs '+name)
-    # Conventional plug release from behind, below the steel. The hood
-    # is an alternative to direct finger access and needs separate threads.
-    if hood:
-        for s in (-1,1):
-            b.clear(axial(7,-105,FACE,s*13.5,D+s*4.5),items['Shell'],'hood fastener access')
-        hood_box=wall(40,FACE-86.3,FACE,D-12.5,D+12.5)
-        b.clear(hood_box,items['Shell'],'hood insertion')
-        b.clear(hood_box,items['Back'],'hood rear access')
-        # Hardware envelope only. A real boot must not cover the cap releases.
-        for s in (-1,1):
-            boss=axial(6,SEAT,FACE+6,s*13.5,D+s*4.5)
-            for name in ('PCB','Shell','Seal'):
-                b.clear(boss,items[name],'boss vs '+name)
-        # A bare 2.5 mm cap cannot provide 5 mm deep blind fixings.
-        for s in (-1,1):
-            assert b.overlap(axial(6,SEAT,SEAT+3,s*13.5,D+s*4.5),items['Jack'])>0
-    else:
-        thumb=wall(14,RIM-5,-23.4,0,D-3)
-        for name in ['Back','Shell','Floor','Jack']:
-            b.clear(thumb,items[name],'rear latch access '+name)
-    print('Outward spanner, front-loading shell and access gauges passed',flush=True)
+    thumb=wall(14,RIM-5,-23.4,0,D-3)
+    for name in ['Shell','Floor','Jack']:
+        b.clear(thumb,items[name],'rear latch access '+name)
+    print('Outward spanner and latch access gauges passed',flush=True)
 
 
 def lift():
@@ -235,7 +265,7 @@ def lift():
 
 # Lock the orientation and origin for both printer projects and every viewer.
 # The skirt faces down in use. Only the floor rotates to print flat.
-STEMS = {'Shell':'a3-shell','Back':'a3-back','Floor':'a3-floor'}
+STEMS = {'Shell':'a3-shell','Floor':'a3-floor'}
 REMOTE = (p.PLATE+D,0,-51-10.4)
 
 
@@ -262,14 +292,14 @@ def plug():
 
 def check_plug(items):
     for name,m,_ in plug():
-        for obj in ('Floor','Jack','Shell','Back','Seal'):
+        for obj in ('Floor','Jack','Shell','Seal'):
             for off in (0,-2,-6,-12,-24,-40):
                 b.clear(move(m,0,off,0),items[obj],name+' withdrawal vs '+obj)
 
 
 def units():
     parts=assembly()
-    labels={'Back':('Pod_Back','365666'),'Shell':('Pod_Sleeve','287975'),
+    labels={'Shell':('Pod_Sleeve','287975'),
             'Floor':('Hood_Cap','e6dabe'),'Seal':('Gasket_Pod','e99848'),
             'PCB':('Sensor_PCB','126a55'),'Jack':('PodPort_A3Jack','8f9fa8')}
     for name,m in parts.items():
@@ -277,6 +307,14 @@ def units():
         if name.startswith('M3_'):
             label,col='Lugs_M3'+name[-1],'bcc8d0'
         yield label,move(m,0,-42,0),col
+    # Mechanical envelopes for the trial top-side layout. The two sensor
+    # package models above already occupy U1 and U2.
+    features=[]
+    for name,(u0,u1,v0,v1,d0,d1) in FIT['top_boxes_uuvvdd'].items():
+        if name in ('U1','U2'):
+            continue
+        features.append(wall(u1-u0,v0-42,v1-42,d0,d1,(u0+u1)/2-104))
+    yield 'Sensor_Features',tm.util.concatenate(features),'b7ae97'
     for s in (-1,1):
         # #4-40 mounting head envelopes only. Verify the casting before fit.
         yield 'CapFix_Jack'+str(s),move(axial(5.25,FACE-1.6,FACE,s*12,D-s*4.5),0,-42,0),'b5c2ca'
@@ -308,8 +346,9 @@ def export(study,plate,add):
 if __name__=='__main__':
     items=assembly()
     screen(items)
+    check_slide(items)
     lift()
-    tool_and_access(items,False)
+    tool_and_access(items)
     check_plug(items)
     PRINT.mkdir(exist_ok=True)
     for stem,mesh in print_meshes(items):

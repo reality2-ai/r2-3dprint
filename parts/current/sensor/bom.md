@@ -7,8 +7,8 @@ See [the order checklist](fittings.md) for loose connectors and leads. Use r16.m
 | Mariko case with PCB, without solar | 2 | 12 | 0 |
 | P105 mount alone | 8 | 0 | 10 |
 | Mariko case with PCB and P105, combined | 10 | 12 | 10 |
-| A3 bench pod alone | 3 | 4 | 0 |
-| Mariko case, P105 and A3 bench pod, combined | 13 | 16 | 10 |
+| A3 bench pod alone | 2 | 0 | 4 |
+| Mariko case, P105 and A3 bench pod, combined | 12 | 12 | 14 |
 | Cage for an existing RAK solar box | 1 | 0 | 8 |
 
 These are fitted quantities, excluding spares, test pieces, logo and battery holder or joiners. Plate 03 adds two holder parts and two flat joiners (one spare) for a total of 14 pieces on either board across all three plates. Use M3 × 0.5 socket head cap screws, measured under the head. The model allows for Ø5.5 × 3 mm heads and a 2.5 mm hex key. No separate M3 nuts or washers are counted. Keep the longer screws away from the main lid.
@@ -22,7 +22,7 @@ Choose one base and one lid. Project names below are for H2S ASA. See the [STL c
 | B14 | base-b14 | 1 | USB-C and LoRa. Solar entry open, three solid pads. No blanks |
 | B16E2 | compact | 1 | One solar entry, three solid pads, USB-C, A3 sensor, LoRa and Wi-Fi |
 | Mariko | compact-lid-outline, compact-lid or compact-lid-two-colour | 1 | Face down. Choose the single-colour outline, insert recess or flush two-colour tree |
-| A3 trial | a3-shell, a3-back, a3-floor | 1 each | Print separately from the bolted case |
+| A3 trial | a3-shell, a3-floor | 1 each | Print separately from the bolted case |
 | P105 | compact-shoe | 2 | Two recessed head seats per shoe. Rotate the second shoe 180° |
 | P105 | compact-carrier | 1 | Keep the lock sockets smooth |
 | P105 | compact-beam | 2 | Matching 25° pair. Substitute two compact-beam-15 or two compact-beam-45 for another tilt |
@@ -45,7 +45,7 @@ The **logo-inlay** is optional. Each [H2S set](print/h2s/plates/) includes one c
 | M3 × 16 | 2 | Low spacer feet into smooth carrier sockets |
 | M3 × 16 | 2 | Recessed frame screws into spacer tops |
 | M3 × 16 | 2 | Rail stops into tapped frame sides |
-| M3 × 10 | 4 | A3 lugs to tapped plate |
+| M3 × 16 | 4 | A3 lugs to tapped plate |
 | #4-40 | 2 | Trial A3 jack fixings. Confirm gasket, engagement and length before ordering |
 | M3 × 16 | 8 | RAK cage only, from below into factory inserts. Check the nominal 3.4 mm thread engagement on the actual box |
 

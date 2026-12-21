@@ -80,11 +80,12 @@ for(const name of [
   'Solar_Carrier','Solar_P105Adapter','Solar_P105Board','Solar_Support0','Solar_Support1',
   'Body_Shell','Lid_Cover','Pod_Sleeve','Sensor_PCB','ADXL355_Lid','LIS2DW12_Package',
   'Radar_Lens','Board_R16','Board_J10','Board_J18','Battery_base','Battery_frame',
-  'WiFi_Whip','LoRa_Whip','USB_Body','MainPort_Socket','Jumper_Cable','Pod_Back','PodPort_A3Jack','Jumper_A3Plug'
+  'WiFi_Whip','LoRa_Whip','USB_Body','MainPort_Socket','Jumper_Cable','Hood_Cap','Gasket_Pod','Sensor_Features','PodPort_A3Jack','Jumper_A3Plug'
 ]){
   assert(model.getObjectByName(name),name);
 }
 assert(!model.getObjectByName('PodPort_Jacket'));
+assert(!model.getObjectByName('Pod_Back'));
 assert.equal(model.children.filter(p=>p.name.startsWith('Battery_Cell')).length,3);
 for(const part of model.children)assert.doesNotMatch(part.name,/B14|^(Insert|Blank|RadioBlank)_/);
 console.log(count,'parts,',triangles,'triangles. All fitted vertices and positions match.');

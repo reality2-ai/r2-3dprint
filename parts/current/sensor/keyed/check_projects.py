@@ -52,7 +52,7 @@ def check():
             assert full.total() == 30 and full['ribbed.stl'] == 8
             assert full['antenna-clip.stl'] == full['cable-clip.stl'] == 1
             assert full[f'battery-{case+1}-protected-two-part-frame.stl'] == 1
-    assert h[11] == Counter(['a3-shell.stl','a3-back.stl','a3-floor.stl'])
+    assert h[11] == Counter(['a3-shell.stl','a3-floor.stl'])
     assert not any('a2-' in part for project in (h,m) for plate in project.values() for part in plate)
     assert h[10] == Counter(['fit0600-rf.stl','fit0600-usb.stl'])
     for i in (11,12):

@@ -12,7 +12,7 @@ const views={
   assembly:['MarikoNode 73','River & bridge sensing','The radar tracks river level. Two accelerometers measure bridge vibration from a pod on the steel mounting plate.'],
   solar:['Voltaic P105','Slide-out solar panel','Free the cable at J18 and the floor gland. Remove both side screws. The panel and both rails slide out together while the frame stays on the case.'],
   radar:['80 GHz radar','River level','The downward-facing lens measures the gap to the water from 0.15 to 40 m. When the river rises, that gap shrinks.'],
-  vibration:['A3 direct RJ45','Bridge vibration','The lead unplugs under the pod. Both accelerometers stay on the bridge. Sensor only. No Ethernet or PoE. Seal and fit under review.'],
+  vibration:['A3 direct RJ45','Bridge vibration','Both accelerometers slide in from below. The one-piece housing stays on the bridge. Sensor only. No Ethernet or PoE. Seal and fit under review.'],
   exploded:['Assembly detail','Inside the sensor','The enclosure and electronics are on the left. The solar mount is on the right. Wiring is hidden for clarity.'],
 };
 // Target, camera direction, minimum vertical and horizontal framing in millimetres.

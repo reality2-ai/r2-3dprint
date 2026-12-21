@@ -46,7 +46,7 @@ For the guide alone, open [Cable-clip-H2S.3mf](Cable-clip-H2S.3mf) in Bambu Stud
 | [![B14 with the large jaw empty](cable-B14.png)](route-B14.png) | [![B16 with both cables seated](cable-B16.png)](route-B16.png) |
 | [Full B14 route](route-B14.png) | [Full B16 route](route-B16.png) |
 
-**Check reach first.** The yellow guide sits at the USB end, opposite the antenna brace. In the P105 model the orange solar lead needs about 620–685 mm from the panel junction to the case floor, plus the internal run to the terminals. The blue B16 lead uses about 548 mm of exposed cable between the two plug boots, before extra slack or terminations. These are example paths, not cut lengths. Keep the direct route for either lead if it is too short, too stiff or would hang in front of the radar. Either jaw can stay empty.
+**Check reach first.** The yellow guide sits at the USB end, opposite the antenna brace. In the P105 model the orange solar lead needs about 620–685 mm from the panel junction to the case floor, plus the internal run to the terminals. The blue B16 lead uses about 549 mm of exposed cable between the two plug boots, before extra slack or terminations. These are example paths, not cut lengths. Keep the direct route for either lead if it is too short, too stiff or would hang in front of the radar. Either jaw can stay empty.
 
 1. Turn the printed guide over with the smaller jaw towards the tree logo. Slide the two central hooks between the posts at the USB end until both catch. Check that the outer pads sit against the posts.
 2. Press the cable jackets in sideways through the rounded mouths. The small jaw is for a 3.2 mm solar lead and the large one for a 5.8 mm sensor lead. Leave the plugs assembled. Stop if a jaw stays spread or marks the jacket.

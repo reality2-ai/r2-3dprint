@@ -9,8 +9,8 @@ are needed. For an existing B16 shell use B14 inserts/b14-usbc-blanks.3mf.
 See b14-inserts.md for retrofit details and the J12 and J15 harness.
 For the P105 mount start with STL/Solar/Print list.txt. Print shoe.stl
 twice and carrier.stl once to connect the assembly to the case.
-For the A3 bench fit see a3.md. Print the shell, back and floor.
-Use four M3 x 10 for the plate. Confirm the separate jack hardware.
+For the A3 bench fit see a3.md. Print the one-piece sleeve and floor.
+Use four M3 x 16 for the plate. Confirm the separate jack hardware.
 Tap all four pod positions M3 x 0.5. The steel drawings show a 2.5 mm
 tap drill. Printed bench plates have 2.65 mm pilots.
 Keep the M3 x 10 screws for the lid (8) and PCB (4). Use M3 x 16 for

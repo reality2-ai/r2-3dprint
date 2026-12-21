@@ -43,7 +43,7 @@ def parts():
         yield SENSOR / 'stl/case' / name, 'B14 inserts/' + name
     for name in ('b14-usbc-blanks.3mf', 'b14-inserts.3mf'):
         yield SENSOR / 'print/h2s/r16' / name, 'B14 inserts/' + name
-    for key in ('shell','back','floor'):
+    for key in ('shell','floor'):
         part = 'a3-' + key + '.stl'
         yield SENSOR / 'stl/a3-pod' / part, 'A3 bench fit/STL/' + part
     for name in ('r16.md', 'a3.md', 'bracket-fit.md', 'vibration-pod.md', 'fittings.md', 'fittings.csv'):

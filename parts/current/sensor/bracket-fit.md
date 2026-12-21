@@ -26,7 +26,7 @@ load capacity or lock security. Keep them off the bridge.
 
 Choose **Printed bracket** and select **H2S · one piece** or **A1 mini**
 in Assembled or Exploded. Both show the ASA pod mounted with four
-real M3 × 10 screws. Tap all four Ø2.65 plate pilots M3 × 0.5 first.
+real M3 × 16 screws. Tap all four Ø2.65 plate pilots M3 × 0.5 first.
 Toggle the pod and screws under Parts to inspect the bare bracket.
 Choose **Lock nut** to move the red nut through its last four turns.
 **Thread section** shows where it seats against the plate. The colours

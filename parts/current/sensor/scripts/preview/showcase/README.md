@@ -1,6 +1,6 @@
 # MarikoNode 73 presentation viewer
 
-This viewer uses **one** copy of the full B16 [MarikoNode 73 GLB](../../../view/MarikoNode-73.glb). Studio and On bridge use the same parts at the same coordinates. The Solar demonstration moves the panel and rails together, with the disconnected leads hidden. Exploded separates the two assemblies for clarity. Vibration hides the main case to show the [A3 direct RJ45 trial](../../../a3.md). The bridge, scenery, weathered red single-cab ute and anchor hardware are illustrative.
+This viewer uses **one** copy of the full B16 [MarikoNode 73 GLB](../../../view/MarikoNode-73.glb). Studio and On bridge use the same parts at the same coordinates. The Solar demonstration moves the panel and rails together, with the disconnected leads hidden. Exploded separates the two assemblies for clarity. Vibration hides the main case to show the [A3 slide-in RJ45 trial](../../../a3.md). The bridge, scenery, weathered red single-cab ute and anchor hardware are illustrative.
 
 The default **Clipped** option uses the [keyed B16](../../../keyed/Keyed-B16.glb) with its clip-in tree, outline lid, eight ribbed clips, four carrier keys, two upper frame keepers and the [antenna brace](../../../keyed/upgrades/#clip-on-antenna-brace). The four PCB screws stay in the enclosure. Switching cases preserves the camera and the panel or pod detail. Append `-bolted` for the earlier case or `-clipped` to any scene link, such as `#bridge-clipped` or `#exploded-clipped`.
 

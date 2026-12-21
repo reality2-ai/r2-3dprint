@@ -72,7 +72,7 @@ const offsets={Entry:0,Lead:0,M8:0,Inlay:303,Gasket:246,LoRa:0,WiFi:0,Solar:340,
 let insideEntries=false, glandDetail=false;
 // The RAK enclosure and the 73 mm case share one plate and clamp assembly.
 const podTabs={Mount:'A3 mount',Pod:'Bridge link',Connectors:'Connectors',USBC:'USB-C',PodOpen:'Open pod',Sensors:'Accelerometers',Disconnect:'Removal',J10:'J10 underside'};
-const podLabels={Hood:'RJ45 floor',Pod:'A3 shell and back',Gasket:'Trial seal',Lugs:'Four mounting screws',CapFix:'Jack screws',Sensor:'A3 PCB envelope',ADXL355:'ADXL355',LIS2DW12:'LIS2DW12',PodPort:'Downward RJ45',MainPort:'Case socket',Jumper:'Sensor lead',USB:'USB-C service',Cap:'USB cap',Tail:'J10 lead',Bracket:'208 mm plate & clamps',Pin:'Keeper',Lock:'Lock',WiFi:'Wi-Fi',LoRa:'LoRa',Lid:'Cover',Inlay:'Tree insert'};
+const podLabels={Hood:'RJ45 floor',Pod:'One-piece A3 sleeve',Gasket:'Trial seal',Lugs:'Four mounting screws',CapFix:'Jack screws',Sensor:'A3 PCB envelope',ADXL355:'ADXL355',LIS2DW12:'LIS2DW12',PodPort:'Downward RJ45',MainPort:'Case socket',Jumper:'Sensor lead',USB:'USB-C service',Cap:'USB cap',Tail:'J10 lead',Bracket:'208 mm plate & clamps',Pin:'Keeper',Lock:'Lock',WiFi:'Wi-Fi',LoRa:'LoRa',Lid:'Cover',Inlay:'Tree insert'};
 const sensorParts=['Sensor','ADXL355','LIS2DW12'];
 const fixedPod=['Pod','Gasket','Hood',...sensorParts,'PodPort','Lugs','CapFix'];
 const e2Only=new Set([...fixedPod.filter(id=>id!=='Gasket'),'WiFi','Jumper','Tail','MainPort','RadarWire','Lead']);
@@ -80,7 +80,7 @@ const podTargets={Mount:[-85,0],Pod:[-25,43],Connectors:[-32,86],USBC:[16,83],Po
 let podClosed=false,removalStep=0,socketEnd=0;
 const tags=[];
 function setupPod(){
- presets.Mount=[[540,98,114],9,152,21,'A3 · 46.5 × 105.5 mm bench shell · Four M3 × 10 screws into the 208 mm steel plate'];
+ presets.Mount=[[540,98,114],9,152,21,'A3 · 46.5 × 105.5 mm bench shell · Four M3 × 16 screws into the 208 mm steel plate'];
  presets.Pod=[[465,-100,347],-8,328,21,'A3 · Removable lead at both ends · No Ethernet or PoE'];
  const socketViews=[
    [[1,79],[[105,80,520],23,123,21,'Service end · Sensor link on the left · Capped USB-C on the right']],
@@ -94,7 +94,7 @@ function setupPod(){
  focusSocket(0);
  presets.USBC=[[110,65,490],19,63,21,'Entaniya CA158 · Ø15.8 mm D cutout · 15 mm across flat to edge · Cap and nut illustrative'];
  presets.PodOpen=[[540,68,35],9,143,26,''];
- presets.Sensors=[[510,0,0],31.6,40,21,'A3 · 28 mm head · U1 ADXL355 measures vibration · U2 LIS2DW12 detects motion'];
+ presets.Sensors=[[510,0,0],31.6,40,21,'A3 · 19 mm slide-in PCB · U1 ADXL355 measures vibration · U2 LIS2DW12 detects motion'];
  presets.J10=[[190,-520,105],32,106,21,'J10 · Rear socket faces +X · Attach the sensor lead before seating the board'];
  presets.Disconnect=[[470,75,240],8,381,21,''];
  const all=Object.keys({...studyLabels,...podLabels});
@@ -196,15 +196,16 @@ const studyTabs={...podTabs,B14:'Retrofit blanks',SlidePod:'A3 housing',R16:'Boa
 const sleeveViews=[
  [[525,-195,155],8,144,25,'A3 · RJ45 faces down inside a 17 mm skirt · Bench fit only'],
  [[485,103,120],12,160,25,'208 mm bridge plate · Four M3 taps for the pod · Centre holes unused'],
- [[490,110,165],12,145,26,'Back carrier · Rigid support and edge guides locate the sensor head'],
+ [[490,110,165],12,145,26,'One-piece sleeve · Closed roof and integral back · Load from below'],
  [[470,40,100],10,144,26,'PCB envelope · Both accelerometers face out · Confirm the component keepouts'],
  [[275,-530,155],-32,78,25,'Recessed floor · Jack on the PCB · Access the plug latch from behind'],
- [[355,-175,145],7,155,26,'Front-loading shell removed · Check the seal at both floor corners']
+ [[490,-65,155],-37,242,25,'Release both tabs · Draw the board and sealed floor down as a unit']
 ];
 let sleeveStep=0;
 function placeSleeve(p,id){
  if(['Bracket','Pin','Lock'].includes(id))p.visible=p.visible&&sleeveStep===1;
- if(sleeveStep===2)p.visible=p.visible&&p.name==='Pod_Back';
+ if(sleeveStep===2)p.visible=p.visible&&p.name==='Pod_Sleeve';
+ if(sleeveStep===5&&id!=='Pod'&&id!=='Lugs')p.position.y-=.096;
  if(sleeveStep===3)p.visible=p.visible&&(sensorParts.includes(id)||id==='PodPort');
 }
 const studyLabels={...podLabels,RadarWire:'J6 radar leads',Board:'B16E2 board',Body:'Compact base',Radar:'Factory radar',Entry:'PG7 solar gland',Lead:'Solar wiring',Legacy:'B16E1 outline'};
@@ -226,7 +227,7 @@ function setupStudy(){
  presets.B14=[];
  presets.SlidePod=sleeveViews[0];hidden.SlidePod=[];
  podTargets.SlidePod=[-87,0];
- el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="sleeve" role="group" aria-label="ASA pod assembly" hidden><button>Pod</button><button>Plate</button><button>Back</button><button>PCB</button><button>RJ45</button><button>Open</button></div>');
+ el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="sleeve" role="group" aria-label="ASA pod assembly" hidden><button>Pod</button><button>Plate</button><button>Sleeve</button><button>PCB</button><button>RJ45</button><button>Slide out</button></div>');
  el('#sleeve').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{sleeveStep=i;apply();pose()});
  presets.J15=[[-115,460,280],43,41,19,'J15 · 15 mm for an upward right-angle USB-C plug · Straight tail fit unverified'];
  presets.R16=[[115,655,115],49,205,19,'B16E2 · 87 × 137 mm · R16 corners · 75 × 97 mm post pattern'];
@@ -265,7 +266,7 @@ const rakTabs={RAK:'Assembled',RAKSolar:'Solar lid',RAKBelow:'Underneath',RAKCag
 const rakLabels={Body:'RAK holder',Box:'RAK box & solar lid',Bolts:'Eight M3 × 16 screws',Radar:'Radar envelope',M8:'M8 connector',LoRa:'LoRa antenna',Bracket:'Bridge bracket & clamps',Pin:'Keeper pin',Lock:'Padlock'};
 let fullPlate=true;
 const kitTabs={PrintBracket:'Assembled',PrintExploded:'Exploded',PrintBolt:'Bolt & nut',PrintThread:'Thread travel',PrintPlate:'Screw into plate',PrintJam:'Lock nut',PrintSeat:'Thread section',PrintPod:'A3 pod'};
-const kitLabels={Plate:'Backplate',TestBack:'A3 pod',TestBolts:'M3 × 10 screws',Ends:'Keyed ends',Studs:'Threaded bolts',Nuts:'Clamp nuts',Jam:'Plate lock nuts',Strips:'Pressure strips',Pin:'Keeper pin'};
+const kitLabels={Plate:'Backplate',TestBack:'A3 pod',TestBolts:'M3 × 16 screws',Ends:'Keyed ends',Studs:'Threaded bolts',Nuts:'Clamp nuts',Jam:'Plate lock nuts',Strips:'Pressure strips',Pin:'Keeper pin'};
 const kitPair=['PrintBolt','PrintThread'];
 function placePrintPart(p,id){
  // The GLB stores fitted coordinates. Start every pose from those vertices.
@@ -316,7 +317,7 @@ if(compact){
  el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="plateStyle" role="group" aria-label="Printed backplate" hidden><button>H2S · one piece</button><button>A1 mini</button></div>');
  el('#plateStyle').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{fullPlate=i===0;select(view)});
  presets.PrintBracket=[[105,85,485],0,142,16,''];
- presets.PrintExploded=[[285,270,465],6,245,16,'Red nuts lock against the plate · Gold nuts drive the blue strips · Four M3 × 10 screws hold the A3 pod'];
+ presets.PrintExploded=[[285,270,465],6,245,16,'Red nuts lock against the plate · Gold nuts drive the blue strips · Four M3 × 16 screws hold the A3 pod'];
  presets.PrintBolt=[[165,105,490],0,52,16,'Matched print threads · 1.5 mm pitch · 0.25 mm radial clearance in the nut'];
  setupStudy();
  delete labels.M8;
@@ -325,7 +326,7 @@ if(compact){
  presets.PrintThread=[[65,85,490],0,39,16,'Turn the nut along the bolt · One turn moves it 1.5 mm'];
  presets.PrintJam=[[-420,170,135],19,59,16,'Hold the bolt head still · Turn the red nut against the plate · Gold nut adjusts the clamp'];
  presets.PrintSeat=[[0,0,300],0,23,17,'Red nut bears on the plate · 1.25 mm pitch inside the plate · 1.5 mm outside'];
- presets.PrintPod=[[42,50,310],-19,141,22,'A3 pod · Same four mounting points as the steel plate · Use real M3 × 10 screws'];
+ presets.PrintPod=[[42,50,310],-19,141,22,'A3 pod · Same four mounting points as the steel plate · Use real M3 × 16 screws'];
  presets.PrintPlate=[[-310,215,470],0,173,16,'Screw the small end into the plate · 1.25 mm per turn · Stop at the shoulder'];
  el('#description').insertAdjacentHTML('beforebegin','<div class="choice" id="travel" hidden><label for="turns">Turns</label><input type="range" id="turns" min="0" max="18" value="8" step="0.05"><output for="turns"></output></div>');
  el('#turns').oninput=apply;
@@ -496,7 +497,7 @@ function resize(){
  if(!h||!w)return;
  renderer.setSize(w,h,false);
  const v=glandDetail?78:view==='Seal'&&raised?40:presets[view][2];
- const width={B14:insertStep===3?110:94,SlidePod:[135,245,124,95,92,125][sleeveStep],Mount:246,J10:110,J15:53,Pod:400,Connectors:socketEnd?95:163,USBC:155,PodOpen:76,Sensors:54,Disconnect:430,R16:210,PVRoute:206,R16Outline:115,J18:32,SolarGland:75,PrintBracket:259,PrintExploded:325,PrintBolt:109,PrintThread:73,PrintPlate:305,PrintJam:81,PrintSeat:27,RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:glandDetail?52:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
+ const width={B14:insertStep===3?110:94,SlidePod:[135,245,124,95,92,170][sleeveStep],Mount:246,J10:110,J15:53,Pod:400,Connectors:socketEnd?95:163,USBC:155,PodOpen:76,Sensors:54,Disconnect:430,R16:210,PVRoute:206,R16Outline:115,J18:32,SolarGland:75,PrintBracket:259,PrintExploded:325,PrintBolt:109,PrintThread:73,PrintPlate:305,PrintJam:81,PrintSeat:27,RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:glandDetail?52:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
  // All controls sit outside the canvas, including the tilt and step buttons.
  const half=Math.max(v,width*h/w)*.5;
  // Match the two projections at the orbit target, including on narrow screens.
@@ -624,7 +625,7 @@ function apply(){
    el('#socketEnds').hidden=view!=='Connectors';
    el('#socketEnds').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===socketEnd)));
    presets.PodOpen[3]=podClosed?25:26;
-   presets.PodOpen[4]=podClosed?'A3 · Four M3 × 10 mounting screws · Two jack fasteners':'A3 · Rear carrier, PCB and recessed floor · RJ45 faces down';
+   presets.PodOpen[4]=podClosed?'A3 · Four M3 × 16 mounting screws · Two jack fasteners':'A3 · Slide-in PCB and recessed floor · RJ45 faces down';
    el('#sleeve').hidden=view!=='SlidePod';
    el('#sleeve').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===sleeveStep)));
    presets.SlidePod=sleeveViews[sleeveStep];

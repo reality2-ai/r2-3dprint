@@ -37,7 +37,7 @@ For a B16 with the P105 at 45°, print **2, 3, 4, 5, 6, 7, 13** once each and **
 
 | Part | H2S | A1 mini |
 |---|---:|---:|
-| [B16 A3 direct RJ45 pod](parts/current/sensor/a3.md) · bench fit only | 11 | 14 |
+| [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only | 11 | 14 |
 | Front tree in a contrasting colour | 12 | 15 |
 
 Use the same sides for B14 and B16. Each clip snaps on separately. Keep the direct gland route if you don’t need the cable guide. [Fitting the clips](parts/current/sensor/keyed/upgrades/) · [Assembly and lid removal](parts/current/sensor/keyed/) · [Bridge bracket](parts/current/sensor/bracket-fit.md)

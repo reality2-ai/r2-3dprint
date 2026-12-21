@@ -22,10 +22,9 @@ BASE = (105, 160)
 LID = (170, 160)
 
 
-def a3_plate(x, y, spacing):
-    # Open backs face the bed, recessed floor sits on its flat outer face.
-    return [('a3-pod/a3-shell',x-spacing,y,0),('a3-pod/a3-back',x,y,0),
-            ('a3-pod/a3-floor',x+spacing,y,0)]
+def a3_plate(x, y):
+    # The integral back rests flat. The socket floor prints groove up.
+    return [('a3-pod/a3-shell',x-33,y,0), ('a3-pod/a3-floor',x+33,y,0)]
 
 
 def mini_groups(tmp, stl, integral):
@@ -48,7 +47,7 @@ def mini_groups(tmp, stl, integral):
         base,frame,*joiners = hp.battery_parts(count,90,90)
         groups[f'{board} holder + seal pins'] = [
             (base[0],45,85,0),(frame[0],130,85,90),*[(f,x,145,r) for f,x,_,r in joiners]]
-    groups['B16 A3 RJ45 - bench fit'] = a3_plate(90,90,54)
+    groups['B16 A3 slide-in - bench fit'] = a3_plate(90,90)
     groups['Optional - front tree'] = [(integral/'front-inlay',90,90,0)]
     return groups
 
@@ -87,7 +86,7 @@ def h2s_groups(tmp, stl, integral):
             (integral/b.BEAMS[angle], x, 160, 45 if angle == 45 else 90) for x in (86, 254)]
     groups['Panel - Voltaic P105'] = [(stl/'panel-rail',170,y,-45) for y in (115,205)]
     groups['Panel - DFRobot FIT0600'] = [(stl/'fit0600-rf',170,115,0),(stl/'fit0600-usb',170,205,0)]
-    groups['B16 A3 RJ45 - bench fit'] = a3_plate(170,160,70)
+    groups['B16 A3 slide-in - bench fit'] = a3_plate(170,160)
     groups['Optional - front tree'] = [(integral/'front-inlay',170,160,0)]
     return groups
 
