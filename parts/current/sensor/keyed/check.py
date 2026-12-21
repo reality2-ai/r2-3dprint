@@ -90,6 +90,14 @@ def verify(board):
     deck=p['Carrier']
     check_warning(p,board)
     v.check_corners(case)
+    # No blind vertical cuts in the roofs of the bridge bolt tracks.
+    for y in (-43,43):
+        b.filled(case,b.box([1,3,16],[-60,y,61.6]),'solid track roof and rim')
+    # The other six flutes still open below the skirt.
+    for x,y in [(60.5,-43),(60.5,43),*b.corners(24,85)]:
+        drain=b.cylinder(1.8,52,69.79,x,y)
+        b.clear(case,drain,'open skirt outlet')
+        b.clear(p['Lid'],drain,'skirt clearance')
     for (a,m),(k,n) in combinations(p.items(),2):
         b.clear(m,n,a+' against '+k)
     for name,mesh in p.items():

@@ -4,6 +4,18 @@ use <pockets.scad>
 // the six integral hooks with the removable clip pattern on a plain lid.
 include <../integral/case.scad>
 module stations() {}
+
+// The two -X flutes would terminate inside the M10 track roofs.
+// Leave the bridge face solid and keep only the six open outlets.
+module skirt_drains() {
+    for (s=[-1,1]) {
+        translate([rim_size.x/2+1.5,s*43,flare_z])
+            cylinder(r=3,h=height-flare_z+eps);
+        for (x=[-24,24]) translate([x,s*(rim_size.y/2+1.5),flare_z])
+            cylinder(r=3,h=height-flare_z+eps);
+    }
+}
+
 module shell_blank(b14) {
     difference() {
         base(wifi=!b14,link=!b14,columns=false);
