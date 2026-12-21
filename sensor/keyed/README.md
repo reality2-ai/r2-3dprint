@@ -78,6 +78,18 @@ The time saving includes changing to the two-wall Standard process above with 15
 3. Fit one rail to each long panel edge, turning the second rail 180° in the panel plane. Pull both springs outwards and slide the panel with the rails from the logo side towards the bridge for all three tilt directions. Keep the cable clear. Check that both square catches seat. Stop if either spring binds or stays bent.
 4. To change direction, support the panel, release both rails and slide the panel and rails together towards the logo. Lift the top arm of each keeper and pull out, lowering slightly to clear the tab. Release the upper tabs and slide the frame down the slope. Lift the foot releases and withdraw the risers towards the low end. Leave the carrier and keys in place. Turn both risers and repeat from step 1. Allow lead slack and avoid pulling on the gland or terminals.
 
+## DFRobot FIT0600 alternative for the clipped B14 and B16
+
+[H2S plate for both rails](Keyed-FIT0600-H2S.3mf) · [Fitted preview](FIT0600.png) · [OpenSCAD](fit0600.scad) · [RF rail](stl/fit0600-rf.stl) · [USB rail](stl/fit0600-usb.stl)
+
+Print this plate once per **280 × 150 mm** panel. It uses 93.2 g ASA and takes an estimated 4 h 22 min on the H2S Standard profile with the outer faces down and supports off. Reuse the keyed upper frame, two keepers, risers and everything below them. If starting from scratch, skip the two P105 rails on plate 3 and keep the other parts.
+
+1. Place the [DFRobot panel](https://www.dfrobot.com/product-1775.html) face up with the cable outlet towards the front logo. Fit **RF** along the antenna side and **USB** along the service side. The labels are recessed into the inside edges. Both longer extensions point towards the cable. The catches line up with different positions in the frame.
+2. Check that all four eyelets sit freely in the open pockets. The slot is 2.7 mm high for a nominal 2 mm sheet. The trial pockets allow 3 mm below the sheet. The fit check assumes Ø12 mm eyelets centred 7.5 mm from each corner edge. Check the actual fittings before applying force.
+3. Install the keepers as above. Hold both rail catches out and slide the panel and rails together from the logo end towards the bridge. Check both catches seat and resist withdrawal. Allow cable slack through the full tilt range.
+
+Run `python fit0600.py` in the sensor build environment to regenerate the STLs, test the clearances and slice the plate. The CAD checks cover the three angles and three directions on both shells. The extra projection needs a physical check for flex and wind loading before field use.
+
 ## Stiffness comparison
 
 The [key model](key_check.py) compares in-plane deflection using the printed cross-section and the same assumed elastic properties as the [earlier study](../strength.md). It represents two perimeter walls as a 0.8 mm border and counts only the 1.6 mm combined skins in the interior, ignoring the grid. The ideal solid case is a separate sensitivity check. The assembly clearances and friction are excluded.
