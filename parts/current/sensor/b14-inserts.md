@@ -2,7 +2,7 @@
 
 ## New B14 print
 
-Use **plate 1** of the [H2S project](../../../MarikoNode-H2S.3mf) for the B14 shell and two-cell holder. See the [plate guide](../../../) for the rest of the build.
+Use the **B14 case** plate of the [H2S project](../../../MarikoNode-H2S.3mf) for the B14 shell and two-cell holder. See the [plate guide](../../../) for the rest of the build.
 Keep USB-C, LoRa and the underside solar gland. The other three floor
 pads stay closed. B14 uses its onboard Wi-Fi antenna and accelerometers,
 so the wall is continuous at both the Wi-Fi and RJ45 positions.
@@ -13,7 +13,7 @@ Choose **B14** in the [73 mm viewer](view/MarikoNode-73.html#ClippedB14). See [B
 
 The B14 preview uses the submitted KiCad outline and component positions.
 Package shapes are approximate. The [battery view](view/MarikoNode-73.html#ClippedB14Battery) shows the USB receptacle and short illustrative leads. The complete harness is omitted.
-Plate 1 includes the [two-cell holder](print/h2s/plates/B14-two-cell-holder.3mf).
+The B14 plate includes the [two-cell holder](print/h2s/plates/B14-two-cell-holder.3mf).
 The viewer shows a trial base centre at X −6.7 mm, Y −26.7 mm relative to
 the case centre, long axis along Y, with 2 mm allowed for mounting material
 above the PCB. Check actual terminal blocks, plugs, wiring and lid clearance

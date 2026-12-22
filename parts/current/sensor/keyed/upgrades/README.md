@@ -1,6 +1,6 @@
 # Retrofits for an existing clipped case
 
-The [combined printer projects](../../../../../) include the antenna clip and optional cable guide on **H2S plate 3** and **A1 mini plate 4**. The split mount uses A1 mini plate 5 or [archived H2S](../../../../archive/sensor/keyed/MarikoNode-split-rails-H2S.3mf) plate 4.
+The [combined printer projects](../../../../../) include the antenna clip and optional cable guide on the white clips plate. The split mount uses the A1 mini tall sides plate or [archived H2S](../../../../archive/sensor/keyed/MarikoNode-split-rails-H2S.3mf) plate 4.
 
 The [H2S project](../#one-h2s-project) covers both panels. Use the new upright pair with its one-piece cradle. The carrier and keys below belong to the earlier split mount. The [antenna brace](#clip-on-antenna-brace) and [cable guide](#clip-on-cable-guide) can also be reprinted individually. These replacements fit the keyed mount with four removable keys.
 

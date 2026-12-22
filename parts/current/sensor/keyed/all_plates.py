@@ -10,6 +10,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+import plate_plan as plan
 from plates import support, check_forks
 from check import HERE, QUICK, b, read, tm
 from inlay import check_lugs
@@ -44,26 +45,26 @@ def a3_plate(tmp, x, y):
 
 def mini_groups(tmp, stl, integral):
     # Keep all meshes at full scale. Long rails print diagonally, one per run.
-    groups = {f'{board} case': [(tmp/board,90,90,0)] for board in ('B14','B16')}
-    groups['White - outline lid'] = [(QUICK/'stl/lid',90,90,0)]
-    groups['White - clips + keys'] = [
+    groups = {board: [(tmp/board,90,90,0)] for board in ('B14','B16')}
+    groups['white'] = [(QUICK/'stl/lid',90,90,0)]
+    groups['clips'] = [
         *[(QUICK/'clip-test/ribbed',x,y,0) for y in (14,39) for x in (30,70,110,150)],
         *[(stl/'key',x,66,0) for x in (30,70,110,150)],
         *[(stl/'keeper',x,154,0) for x in (30,150)],
         (stl/'antenna-clip',90,154,0),
         (stl/'cable-clip',90,105,0)]
-    groups['Common - tall sides'] = [(stl/'side',90,y,0) for y in (47,133)]
-    groups['Common - carrier'] = [(stl/'deck',90,90,0)]
-    groups['Common - upper frame'] = [(stl/'upper-frame',90,90,0)]
-    for angle in (15,25,45):
-        groups[f'Tilt {angle} deg - print twice'] = [(integral/b.BEAMS[angle],90,90,0)]
-    groups['P105 rail - print twice'] = [(stl/'panel-rail',90,90,0)]
+    groups['sides'] = [(stl/'side',90,y,0) for y in (47,133)]
+    groups['carrier'] = [(stl/'deck',90,90,0)]
+    groups['frame'] = [(stl/'upper-frame',90,90,0)]
+    for angle in plan.ANGLES:
+        groups[f'tilt{angle}'] = [(integral/b.BEAMS[angle],90,90,0)]
+    groups['rail'] = [(stl/'panel-rail',90,90,0)]
     for board,count in [('B14',2),('B16',3)]:
         base,frame,*joiners = hp.battery_parts(count,90,90)
-        groups[f'{board} holder + seal pins'] = [
+        groups['holder'+board[1:]] = [
             (base[0],45,85,0),(frame[0],130,85,90),*[(f,x,145,r) for f,x,_,r in joiners]]
-    groups['B16 A3 slide-in - bench fit'] = a3_plate(tmp,90,90)
-    groups['Optional - front tree'] = [(integral/'front-inlay',90,90,0)]
+    groups['pod'] = a3_plate(tmp,90,90)
+    groups['tree'] = [(integral/'front-inlay',90,90,0)]
     return groups
 
 
@@ -83,26 +84,24 @@ def mini_settings(profiles):
 def h2s_groups(tmp, stl, integral):
     groups = {}
     for board, count in [('B14', 2), ('B16', 3)]:
-        groups[f'{board} case + {count} cells'] = [
+        groups[board] = [
             (tmp/board, *BASE, 0), *hp.battery_parts(count, 255, 156)]
-    groups['White - lid + all clips'] = [
+    groups['white'] = [
         (QUICK/'stl/lid', *LID, 0),
         # Keep all eight small footprints behind the lid, away from the door
         # at Y=0. The side guides leave room for separate 5 mm brims.
         *[(QUICK/'clip-test/ribbed', x, 278, 0) for x in range(51,290,34)],
         (stl/'antenna-clip',286,160,0),
         (stl/'cable-clip',60,160,90)]
-    # The common mounts take either one-piece cradle. Keep 4–11 aligned
-    # with the holder and cradle numbers in the solar viewer.
-    for title, objects in solar.layouts():
-        groups[title] = []
+    for key, objects in solar.layouts():
+        groups[key] = []
         for label, mesh, x, y in objects:
             assert mesh.is_volume and mesh.body_count == 1, label
             stem = tmp/label
             mesh.export(stem.with_suffix('.stl'))
-            groups[title].append((stem,x,y,0))
-    groups['B16 A3 slide-in - bench fit'] = a3_plate(tmp,170,160)
-    groups['Optional - front tree'] = [(integral/'front-inlay',170,160,0)]
+            groups[key].append((stem,x,y,0))
+    groups['pod'] = a3_plate(tmp,170,160)
+    groups['tree'] = [(integral/'front-inlay',170,160,0)]
     return groups
 
 
@@ -113,9 +112,13 @@ def layout(tmp, mini=False):
     groups = arrange(tmp, HERE/'stl', HERE.parent/'integral/stl')
     limits = dict(bed=MINI,margin=1,clearance=5) if mini else {}
     plates = {}
-    for i,(key,items) in enumerate(groups.items(),1):
+    labels = plan.MINI if mini else plan.H2S
+    assert groups.keys() == labels.keys(), groups.keys() ^ labels.keys()
+    assert len(set(labels.values())) == len(labels)
+    for i,(role,key) in enumerate(labels.items(),1):
+        items = groups[role]
         hp.PLATES[key] = [(str(stem),x,y,r) for stem,x,y,r in items]
-        spacing = dict(clearance=16) if not mini and 4<=i<=11 else limits
+        spacing = dict(clearance=16) if role in plan.UPRIGHTS or role in plan.PANELS else limits
         # Unique names also distinguish otherwise identical gasket joiners.
         plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,**spacing)]
     return plates
@@ -215,25 +218,27 @@ def check(tmp,plates,mini):
     base = (90,90) if mini else BASE
     result = json.loads((tmp/'result.json').read_text())
     assert result['return_code']==0, result['error_string']
-    for i,((key,group),plate) in enumerate(zip(plates.items(),result['sliced_plates'],strict=True),1):
+    labels = plan.MINI if mini else plan.H2S
+    for i,((role,key),plate) in enumerate(zip(labels.items(),result['sliced_plates'],strict=True),1):
+        group = plates[key]
         assert plate['id']==i and plate['filament_change_times']==0
         print(i,*h2s.plate_estimate(plate,key,[file.name for file,_ in group]),flush=True)
         gcode = tmp/f'plate_{i}.gcode'
-        if i in (1,2):
+        if role in ('B14','B16'):
             h2s.check_stop_paths(gcode,base)
         if any(f == 'case/gasket-joiner' for f,*_ in hp.PLATES[key]):
             hp.check_joiners(gcode,key)
             hp.check_usb_pocket(gcode,key)
             hp.check_copper_exits(gcode,key)
-        if i==2:
+        if role=='B16':
             check_warning_paths(gcode, base)
-        if i==3:
+        if role=='white':
             h2s.check_logo_paths(gcode,(90,90) if mini else LID,outline=True)
         if any(Path(f).name == 'key' for f,*_ in hp.PLATES[key]):
             check_forks(gcode,[(Path(f),x,y,r) for f,x,y,r in hp.PLATES[key]])
-        if key.startswith('B16 A3 slide-in'):
+        if role=='pod':
             check_catch_webs(gcode,mini)
-        if key=='Optional - front tree':
+        if role=='tree':
             check_lugs(gcode,(90,90) if mini else (170,160))
     if not mini:
         solar.check_solar(tmp)
@@ -242,7 +247,10 @@ def check(tmp,plates,mini):
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--slice-check',action='store_true',help='Also run local toolpath checks')
+    parser.add_argument('--printer', choices=('h2s', 'mini'), help='Build only H2S or A1 mini')
     args = parser.parse_args()
-    for mini in (False, True):
+    for printer, mini in [('h2s', False), ('mini', True)]:
+        if args.printer and args.printer != printer:
+            continue
         with tempfile.TemporaryDirectory(dir=Path.home()/'.cache') as tmp:
             build(Path(tmp), HERE.parents[3], mini, args.slice_check)

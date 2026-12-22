@@ -4,6 +4,9 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from study import b, tm, np, rot, joint, cradle, crop, model, parts, place, panel_transform
 import h2s
+import plate_plan as plan
+
+PLATE = plan.numbers(plan.H2S)
 
 
 def sample(holder):
@@ -29,11 +32,11 @@ def layouts():
     for (a,d), pair in pairs.items():
         tag = 'Side' if d else 'Rear-exit'
         labels = ['short','tall'] if d else ['antenna','USB']
-        yield f'{tag} {a} deg', [(f'{tag}-{a}-{label}',rot(h,-90*s,0),170-65*s,160)
+        yield plan.upright(a,d), [(f'{tag}-{a}-{label}',rot(h,-90*s,0),170-65*s,160)
                                 for label,h,s in zip(labels,pair,[1,-1])]
     for df in (False,True):
         panel = 'FIT0600' if df else 'P105'
-        yield panel+' cradle and clips', [(panel,cradle.cradle(df),170,146),
+        yield panel, [(panel,cradle.cradle(df),170,146),
             ('pin',pin,64,272),('pin',pin,176,272),('rear-stop',cradle.key(),282,272)]
 
 
@@ -73,7 +76,10 @@ def fine_lips(project,models):
 def verify_lip_paths(folder):
     # Check the inner edge on both rails, away from the end stops.
     # Each sliced row must overlap the one below with the 0.42 mm bead.
-    for plate,x0,y0,df in ((10,205,146,False),(11,205,146,True)):
+    x0, y0 = 205, 146
+    for panel in plan.PANELS:
+        plate = PLATE[panel]
+        df = panel == 'FIT0600'
         start = 42
         inner = {-1:{},1:{}}
         for z,kind,x,y,u,w in h2s.extrusions(folder/f'plate_{plate}.gcode',start,start+5.6):
@@ -92,7 +98,8 @@ def verify_lip_paths(folder):
 
 def verify_upright_roofs(folder):
     """Check all three bore roofs in each printed fork, including side slopes."""
-    for plate in range(4,10):
+    for role in plan.UPRIGHTS:
+        plate = PLATE[role]
         # Facets are from the final bed-oriented exports, in plate coordinates.
         files = sorted(folder.glob(f'{plate:02d}-??-*.stl'))
         assert len(files)==2
@@ -140,7 +147,9 @@ def verify_fork_roofs(folder):
     """Both cradles must bridge across the narrow crown."""
     # Pocket centres in the supplied bed orientations. First full layer
     # over the pocket is 0.20 above its 17 + 3.6 mm roof.
-    for plate,cx,rows in [(10,154.75,(76,216)),(11,126,(76,216))]:
+    rows = (76,216)
+    for panel,cx in [('P105',154.75),('FIT0600',126)]:
+        plate = PLATE[panel]
         paths = {cy:[] for cy in rows}
         for _,kind,x,y,u,v in h2s.extrusions(folder/f'plate_{plate}.gcode',20.8,20.8):
             if kind!='Bridge' or not min(x,u)<cx<max(x,u):
@@ -156,7 +165,8 @@ def verify_fork_roofs(folder):
 def check_solar(folder):
     verify_upright_roofs(folder)
     verify_fork_roofs(folder)
-    for i in (10,11):
+    for panel in plan.PANELS:
+        i = PLATE[panel]
         for x in (64,176):
             verify_pin(folder/f'plate_{i}.gcode',x,272)
     verify_lip_paths(folder)

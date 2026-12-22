@@ -166,9 +166,10 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
             'To release, squeeze both tips together and pull the pin out by its wide head.'
         $('#board').hidden=rail
         $('#recipe').hidden=trial
-        const cradlePlate=df?11:10
+        const cradlePlate=poses.plates[df?'FIT0600':'P105']
+        const casePlate=poses.plates[options.board?'B16':'B14']
         $('#recipe').textContent=rail?'H2S · Plate '+cradlePlate+' · Cradle section':
-            'H2S plates · '+(options.board+1)+' + 3 + '+plate+' + '+cradlePlate
+            'H2S plates · '+[casePlate,poses.plates.white,plate,cradlePlate].join(' + ')
         $('#info').hidden=trial
         $('#info').textContent=rail ?
             (overlay ? 'Orange shows material added to the shallow lip. The new tip is '+(df?'4.07':'4.97')+' mm thick.' :

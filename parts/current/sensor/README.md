@@ -2,7 +2,7 @@
 
 ## Start here for the clipped B14 or B16
 
-Open [MarikoNode-H2S.3mf](../../../MarikoNode-H2S.3mf) as a project. Print **four plates** for the curved-rail solar mount. Choose a shell (1 or 2), the white lid and clips (3), one upright pair (4–9) and one cradle (10 or 11). Keep the fine layers on the curved lips. Optional extras are the [A3 pod](a3.md) on 12 and the contrasting logo on 13.
+Open [MarikoNode-H2S.3mf](../../../MarikoNode-H2S.3mf) as a project. Print **four plates** for the curved-rail solar mount. Choose a shell, the white lid and clips, one upright pair and one cradle. Keep the fine layers on the curved lips. Optional extras are the [A3 pod](a3.md) and the contrasting logo.
 
 [Choose your plates by angle and direction](../../../) · [3D viewer](view/MarikoNode-73.html#Clipped) · [Assembly and lid access](tree-solar/) · [A1 mini split mount](../../../MarikoNode-A1-mini.3mf) · [Retrofits](keyed/upgrades/) · [Archive](../../archive/sensor/)
 

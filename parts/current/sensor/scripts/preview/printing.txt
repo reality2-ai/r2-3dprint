@@ -3,16 +3,16 @@ MarikoNode 73  |  Clipped B14 and B16
 Open the project for your printer in Bambu Studio. Keep the plate layout
 and layer ranges. Review and slice only your chosen plates.
 
-For the H2S, print the case on 1 (B14) or 2 (B16), the lid and clips on 3,
-one pair of uprights from 4 to 9 and a cradle on 10 (P105) or 11 (FIT0600).
-The A3 trial on 12 and contrasting tree on 13 are optional.
+See Plate guide.md for the plate numbers. For the H2S, print one case
+(B14 or B16), the white lid and clips, one pair of uprights and one
+cradle (P105 or FIT0600). The A3 trial and contrasting tree are optional.
 See Solar/README.md for assembly.
 
 For the A1 mini, use the split mount instructions in Plate guide.md.
 The split mount and the one-piece H2S cradle have different parts.
 
-The two-cell USB pocket prints with the base on H2S plate 1 or A1 mini
-plate 12. Leave the leads clear of the side catch. For a replacement base,
+The two-cell USB pocket prints on the H2S B14 case plate or the A1 mini
+B14 holder plate. Leave the leads clear of the side catch. For a replacement base,
 use plate 2 of B12-B14-USB-holder-H2S.3mf. Plate 1 tests the plug fit.
 The loose USB base STL ends in -usb-base.stl. Use the regular frame.
 

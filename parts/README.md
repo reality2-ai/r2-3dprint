@@ -12,6 +12,6 @@ For a **new clipped B14 or B16**, go straight to the [two printer projects and p
 
 Run build instructions for individual devices relative to `parts/current/` unless they specify a device directory. Keep related designs together here because the sensor shares the holder, logo and RAK sources.
 
-From the repository root, run `python3 parts/current/sensor/keyed/all_plates.py` in the CAD environment to regenerate both top-level projects. This needs the Bambu Studio Flatpak. It verifies the mesh positions and project settings. The optional `--slice-check` runs additional local toolpath checks. Neither command sends a job to a printer.
+The [plate plan](current/sensor/keyed/plate_plan.py) sets the order and names in both printer projects. See [build options](current/sensor/tree-solar/#rebuild) to update the tables, rebuild a single printer or slice both projects locally. These commands do not send a print job.
 
-Run `python3 parts/current/sensor/keyed/check_projects.py` to compare the kit contents without a slicer. It checks the six P105 combinations, both battery sizes, the FIT0600 pair and the optional plates using only Python 3.10 or later.
+From the repository root, run `python3 parts/current/sensor/keyed/check_projects.py` to compare the saved 3MFs, guide tables and both viewers without a slicer. It checks all 24 H2S kits and the A1 mini parts using Python 3.10 or later.

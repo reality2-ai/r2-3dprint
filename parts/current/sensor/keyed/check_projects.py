@@ -1,9 +1,12 @@
-"""Compare plate selections in the two shipped, unsliced Bambu projects."""
+"""Check saved Bambu projects, plate guides and both offline viewers."""
 from collections import Counter
 import json
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
+
+import plate_guide
+import plate_plan as plan
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -41,7 +44,7 @@ def check_arched_joints(archive, doc):
     assert not expected, expected
 
 
-def plates(name, printer, material):
+def plates(name, printer, material, labels):
     with ZipFile(ROOT / name) as archive:
         assert archive.testzip() is None
         cfg = json.loads(archive.read('Metadata/project_settings.config'))
@@ -70,52 +73,71 @@ def plates(name, printer, material):
             assert len(ranges)==2 and checked == {'P105.stl','FIT0600.stl'}
     objects = {o.get("id"):attr(o,"name") for o in doc.findall("object")}
     result = {}
-    for p in doc.findall('plate'):
+    for (role, label), p in zip(labels.items(), doc.findall('plate'), strict=True):
         number = int(attr(p,'plater_id'))
         assert number == len(result)+1
-        label = attr(p,'plater_name')
-        white = (3,) if printer == 'Bambu Lab H2S' else (3,4)
-        assert label and label.startswith('White - ') == (number in white)
-        # Each object has a unique plate and copy prefix, e.g. 03-01-lid.stl.
-        result[number] = Counter(objects.pop(attr(inst,'object_id')).split('-',2)[2]
-                                 for inst in p.findall('model_instance'))
-        assert result[number]
+        assert attr(p,'plater_name') == label, (name,number,label)
+        assert label.startswith('White - ') == (role in ('white','clips'))
+        result[role] = Counter()
+        for inst in p.findall('model_instance'):
+            obj = objects.pop(attr(inst,'object_id'))
+            prefix, _, part = obj.split('-',2)
+            assert int(prefix) == number, (name,number,obj)
+            result[role][part] += 1
+        assert result[role]
     assert not objects
     return result
 
 
-def kit(project, *numbers):
-    return sum((project[n] for n in numbers), Counter())
+def kit(project, *roles):
+    return sum((project[n] for n in roles), Counter())
+
+
+def check_viewers():
+    sensor = Path(__file__).resolve().parents[1]
+    for page in (sensor/'tree-solar/Tree-solar.html', sensor/'view/MarikoNode-73.html'):
+        data = page.read_bytes().split(b'const treePoses=',1)[1].split(b',treeData=',1)[0]
+        poses = json.loads(data)
+        assert poses['plates'] == plan.viewer_plates(), f'Rebuild {page.name}'
+        assert {k for k in poses if k.startswith('A')} == {
+            k for k in poses['plates'] if k.startswith('A')}, page.name
 
 
 def check():
-    h = plates('MarikoNode-H2S.3mf', 'Bambu Lab H2S', 'ASA')
-    m = plates('MarikoNode-A1-mini.3mf', 'Bambu Lab A1 mini', 'PETG')
+    h = plates('MarikoNode-H2S.3mf', 'Bambu Lab H2S', 'ASA', plan.H2S)
+    m = plates('MarikoNode-A1-mini.3mf', 'Bambu Lab A1 mini', 'PETG', plan.MINI)
     assert (len(h),len(m)) == (13,15)
     assert not any('a2-' in part for project in (h,m) for plate in project.values() for part in plate)
     lid = Counter(['lid.stl'])
     clips = Counter({'ribbed.stl':8, 'antenna-clip.stl':1, 'cable-clip.stl':1})
-    assert h[3] == lid + clips
-    assert m[3] == lid and m[4] == clips + Counter({'key.stl':4, 'keeper.stl':2})
-    assert m[5] == Counter({'side.stl':2})
-    assert h[12] == m[14] == Counter(['a3-shell.stl','a3-floor.stl'])
-    assert h[13] == m[15] == Counter(['front-inlay.stl'])
+    assert h['white'] == lid + clips
+    assert m['white'] == lid and m['clips'] == clips + Counter({'key.stl':4, 'keeper.stl':2})
+    assert m['sides'] == Counter({'side.stl':2})
+    for role, part in [('carrier','deck'), ('frame','upper-frame'), ('rail','panel-rail'),
+                       ('tilt15','beam-15'), ('tilt25','beam'), ('tilt45','beam-45')]:
+        assert m[role] == Counter([part+'.stl'])
+    assert h['pod'] == m['pod'] == Counter(['a3-shell.stl','a3-floor.stl'])
+    assert h['tree'] == m['tree'] == Counter(['front-inlay.stl'])
     assert not any(part.endswith('-rail-test.stl') for plate in h.values() for part in plate)
     assert not any({'fork.stl','lugs.stl'} & plate.keys() for plate in h.values())
-    for panel,name in [(10,'P105'),(11,'FIT0600')]:
-        assert h[panel] == Counter({name+'.stl':1,'pin.stl':2,'rear-stop.stl':1})
-    for case in (1,2):
-        assert h[case] == kit(m,case,case+11)
-        assert h[case][f'battery-{case+1}-protected-two-part-frame.stl'] == 1
-        base = 'usb-base' if case == 1 else 'base'
-        assert h[case][f'battery-{case+1}-protected-two-part-{base}.stl'] == 1
-        for angle,outward,side in [(15,4,5),(25,6,7),(45,8,9)]:
-            for number,kind in [(outward,'Rear-exit'),(side,'Side')]:
-                ends = ('short','tall') if number==side else ('USB','antenna')
-                assert h[number] == Counter(f'{kind}-{angle}-{end}.stl' for end in ends)
-                for panel in (10,11):
-                    assert kit(h,case,3,number,panel).total() == 22
-    print('Verified 24 H2S kits, four arched pockets, two fine-layer bands and shared mini parts.')
+    for panel in ('P105','FIT0600'):
+        assert h[panel] == Counter({panel+'.stl':1,'pin.stl':2,'rear-stop.stl':1})
+    for case, holder, count, base in [('B14','holder14',2,'usb-base'), ('B16','holder16',3,'base')]:
+        assert m[case] == Counter([case+'.stl'])
+        assert h[case] == kit(m,case,holder)
+        assert m[holder] == Counter({f'battery-{count}-protected-two-part-frame.stl':1,
+                                     f'battery-{count}-protected-two-part-{base}.stl':1,
+                                     'gasket-joiner.stl':2})
+        for angle in (15,25,45):
+            for role,kind,ends in [('rear','Rear-exit',('USB','antenna')),
+                                   ('side','Side',('short','tall'))]:
+                pair = role + str(angle)
+                assert h[pair] == Counter(f'{kind}-{angle}-{end}.stl' for end in ends)
+                for panel in ('P105','FIT0600'):
+                    assert kit(h,case,'white',pair,panel).total() == 22
+    plate_guide.update()
+    check_viewers()
+    print('Verified 24 H2S kits, four arched pockets, two fine-layer bands, mini parts, guides and viewers.')
 
 
 if __name__ == '__main__':

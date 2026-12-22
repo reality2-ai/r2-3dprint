@@ -6,6 +6,7 @@ from study import (HERE, KEYED, b, c, v, tm, np, parts, fittings, fitted, model,
                    base_items, panel_transform, panel_cable, parked_lead, rot, LIFT, TRAVEL)
 from check import p105, move
 from print_trial import sample
+from plate_plan import viewer_plates
 import joint
 import cradle
 
@@ -30,8 +31,7 @@ def build():
     scene = tm.Scene()
     p = parts('B16')
     poses = {}
-    plates = {}
-    plate_numbers = iter(range(4,10))
+    plates = viewer_plates()
 
     def add(name, mesh, colour):
         m = mesh.copy()
@@ -109,10 +109,6 @@ def build():
                 add('TestCut'+name,section,colour)
         tag = f'A{a}D{d+90}'
         poses[tag] = panel_transform(a,d).T.flatten().tolist()
-        if d>=0:
-            plates[tag] = next(plate_numbers)  # Same sequence as print_trial.layouts.
-        else:
-            plates[tag] = plates[f'A{a}D180']
         for i,h in enumerate(pair):
             add(tag+'H'+str(i),h,'de8838' if i==0 else 'f2ac51')
         add(tag+'Lead',panel_cable(a,d,c.SOLAR),'293a3f')
