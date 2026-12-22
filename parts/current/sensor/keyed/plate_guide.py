@@ -50,13 +50,13 @@ For a B16 with the P105 at 45°, print **{once}** once each and **{m['tilt45']},
 | Part | H2S | A1 mini |
 |---|---:|---:|
 | [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | {h['pod']} | {m['pod']} |
-| Front tree in a contrasting colour | {h['tree']} | {m['tree']} |"""
+| Glue-in front tree in a contrasting colour | {h['tree']} | {m['tree']} |"""
 
 
 # Recorded slice estimates follow the parts, even if plates are reordered.
 ESTIMATES = {
-    'B14': ('B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners', '238.5 g', '10 h 21 min'),
-    'B16': ('B16 shell, three-cell holder and two tube joiners', '242.8 g', '10 h 38 min'),
+    'B14': ('B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners', '239.5 g', '10 h 24 min'),
+    'B16': ('B16 shell, three-cell holder and two tube joiners', '243.8 g', '10 h 41 min'),
     'white': ('White outline lid, eight clips, antenna brace and optional cable guide', '63.0 g', '3 h 19 min'),
     'rear15': ('Outward 15°, rear exit', '45.9 g', '2 h 31 min'),
     'side15': ('Sideways 15° pair', '49.7 g', '2 h 45 min'),
@@ -64,10 +64,10 @@ ESTIMATES = {
     'side25': ('Sideways 25° pair', '58.5 g', '3 h 06 min'),
     'rear45': ('Outward 45°, rear exit', '71.8 g', '3 h 31 min'),
     'side45': ('Sideways 45° pair', '68.6 g', '3 h 38 min'),
-    'P105': ('Voltaic P105 cradle, two pins and stop', '128.2 g', '5 h 45 min'),
+    'P105': ('Voltaic P105 cradle, two pins and stop', '128.2 g', '5 h 46 min'),
     'FIT0600': ('DFRobot FIT0600 cradle, two pins and stop', '142.2 g', '6 h 24 min'),
     'pod': ('[B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs', '28.4 g', '1 h 41 min'),
-    'tree': ('Optional front tree, separately printable in a contrasting colour', '0.9 g', '24 min'),
+    'tree': ('Optional flush front tree, print separately and glue in', '0.9 g', '24 min'),
 }
 
 

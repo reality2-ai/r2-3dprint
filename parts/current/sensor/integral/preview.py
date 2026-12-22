@@ -29,7 +29,7 @@ def model(name, builder=build, destination=None, *, service_lead=None):
         scene.add_geometry(m,geom_name=label,node_name=label)
     def mesh(name):
         return tm.load_mesh(HOME/'stl'/(name+'.stl'))
-    add('FrontTree',seated(mesh('front-inlay')),'f2efe6')
+    add('FrontTree',seated(mesh('front-inlay'),flush=keyed),'f2efe6')
     for key,m in fixed.items():
         col={'AntennaBrace':'e59724','Case':'216664','Lid':'f2efe6','PCB':'225c80','Frame':'488a89','Carrier':'426970'}
         if key=='Seal': continue  # added with the hardware below

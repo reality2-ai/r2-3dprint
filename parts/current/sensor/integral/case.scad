@@ -103,10 +103,11 @@ module cap(mark=true){
 }
 if(model=="B14" || model=="B16") shell(model=="B14");
 if(model=="lid") translate([0,0,73]) rotate([180,0,0]) cap();
+function tree_seat() = front_depth;
 if(model=="closed"){
     color("Teal") shell(false);
     color("Ivory") cap();
-    if(show_inlay) color("Ivory") on_front(front_depth) front_inlay();
+    if(show_inlay) color("Ivory") on_front(tree_seat()) front_inlay();
 }
 include <slides.scad>
 if(model=="shoe") translate([0,0,99]) rotate([-90,0,0]) snap_shoe();

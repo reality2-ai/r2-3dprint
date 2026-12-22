@@ -1,6 +1,7 @@
 """Check saved Bambu projects, plate guides and both offline viewers."""
 from collections import Counter
 import json
+import math
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -15,20 +16,36 @@ def attr(item, key):
     return item.find(f"metadata[@key='{key}']").get('value')
 
 
-def check_arched_joints(archive, doc):
-    """Reject older flat-roof meshes even if the plate labels still match."""
+def check_front_wall(vertices):
+    """Reject a shell with the former shallow pocket or missing backing."""
+    # Bambu stores each mesh about its bounding box centre. At the front
+    # wall, X = 54 at the rim. Measure normal to the 0.75 degree draft.
+    angle = math.radians(.75)
+    depths = [round((69-x)*math.cos(angle)+(z-34.9)*math.sin(angle),2)
+              for x,y,z in vertices if x>63 and abs(y)<22.1 and -33<z<18]
+    assert depths.count(1.6)>100, 'missing glue recess'
+    assert depths.count(1.2)>=6*16, 'missing seating stops'
+    assert depths.count(3.85)>=4, 'missing local wall backing'
+
+
+def check_geometry(archive, doc, h2s):
     model = ET.fromstring(archive.read('3D/3dmodel.model'))
     components = {o.get('id'):o.find('.//{*}component') for o in model.iterfind('.//{*}object')}
-    expected = {'P105.stl':2, 'FIT0600.stl':2}
+    expected = {'P105.stl':2, 'FIT0600.stl':2} if h2s else {}
+    cases = {'B14.stl','B16.stl'}
     for obj in doc.findall('object'):
         part = attr(obj,'name').split('-',2)[2]
-        if part not in expected:
+        if part not in expected and part not in cases:
             continue
         component = components[obj.get('id')]
         path = next(v for k,v in component.attrib.items() if k.endswith('}path'))
         mesh = ET.fromstring(archive.read(path.lstrip('/')))
         vertices = [tuple(float(v.get(axis)) for axis in 'xyz')
                     for v in mesh.iterfind('.//{*}vertex')]
+        if part in cases:
+            check_front_wall(vertices)
+            cases.remove(part)
+            continue
         bed = min(z for x,y,z in vertices)
         # Lugs down. Each crown is 3.7 mm wide and runs 18 mm across
         # the pocket. The 45° slopes close 6.4 mm on either side.
@@ -41,7 +58,7 @@ def check_arched_joints(archive, doc):
         assert len(ends)==2*expected.pop(part), (part,ends)
         assert all(abs(b-a-18)<.01 for a,b in zip(ends[::2],ends[1::2])), (part,ends)
         assert all((x,y) in crown for x in (left,right) for y in ends), part
-    assert not expected, expected
+    assert not expected and not cases, (expected, cases)
 
 
 def plates(name, printer, material, labels):
@@ -53,8 +70,8 @@ def plates(name, printer, material, labels):
         assert cfg['filament_type'] == [material]
         assert cfg['nozzle_diameter'] == ['0.4'] and cfg['enable_support'] == '0'
         doc = ET.fromstring(archive.read('Metadata/model_settings.config'))
+        check_geometry(archive, doc, printer == 'Bambu Lab H2S')
         if printer == 'Bambu Lab H2S':
-            check_arched_joints(archive,doc)
             ranges = ET.fromstring(archive.read('Metadata/layer_config_ranges.xml'))
             # Bambu can serialise metadata in arbitrary order. Layer range
             # indices refer to the build list, not the metadata list.

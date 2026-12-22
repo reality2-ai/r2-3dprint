@@ -1,6 +1,6 @@
 use <../src/sensor_warning.scad>
 use <pockets.scad>
-// Keep the current shell, logo recess, posts and solar sockets. Replace
+// Keep the current shell, posts and solar sockets. Replace
 // the six integral hooks with the removable clip pattern on a plain lid.
 include <../integral/case.scad>
 module stations() {}
@@ -16,9 +16,35 @@ module skirt_drains() {
     }
 }
 
+// The existing tree is 1.2 mm thick. Limit seating to that depth on
+// broad parts of the artwork. The remaining 0.4 mm accommodates glue
+// and roughness in the upright print. All distances normal to the face.
+tree_depth=1.6;
+function tree_seat() = front_thickness;
+module front_mark() {
+    on_front(tree_depth) difference() {
+        linear_extrude(tree_depth+.04)
+            offset(delta=.26) front_profile();
+        for (p=[[0,-20],[0,-12],[0,3],[0,20.7],[-18.7,1.54],[18.7,1.54]])
+            translate([p.x,p.y,-eps]) cylinder(d=1.8,h=tree_depth-front_thickness+eps);
+    }
+}
+
+// Back the blind cut from the floor upwards, tapering into the inner wall.
+// 3 mm shell + 0.85 backing - 1.6 recess leaves over 2.2 mm of material.
+module tree_backing() {
+    on_front(wall+.85)
+        translate([0,-25.3,0]) rotate([-90,0,0]) linear_extrude(49.8)
+            polygon([[-24,-1],[24,-1],[22,0],[-22,0]]);
+}
+if (model=="tree-pocket") front_mark();
+
 module shell_blank(b14) {
     difference() {
-        base(wifi=!b14,link=!b14,columns=false);
+        union() {
+            base(wifi=!b14,link=!b14,columns=false);
+            tree_backing();
+        }
         clip_seats();
         // Above the sensor nut, inset from the left solar release.
         if (!b14) let(z=43.4)

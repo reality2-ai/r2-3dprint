@@ -43,7 +43,7 @@ def build():
     for k,m in p.items():
         if k.startswith(('Case','Lid','Clip','Seal')):
             add('B16Case' if k=='Case' else k,m,{'Case':'397172','Lid':'eeeade','Seal':'24292d'}.get(k,'e3ded0'))
-    add('Tree', v.seated(tm.load_mesh(KEYED.parent/'integral/stl/front-inlay.stl')), 'fff7e2')
+    add('Tree', v.seated(v.load('front-inlay'),flush=True), 'fff7e2')
     for k,m,col in c.hardware():
         add('Radar'+k,m,'242931')
     for k,m,col in c.gland_parts():

@@ -16,11 +16,11 @@ Print **four plates**. Choose a shell, the white lid and clips, one pair of upri
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 238.5 g | 10 h 21 min |
-| 2 | B16 shell, three-cell holder and two tube joiners | 242.8 g | 10 h 38 min |
+| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 239.5 g | 10 h 24 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 243.8 g | 10 h 41 min |
 | 3 | White outline lid, eight clips, antenna brace and optional cable guide | 63.0 g | 3 h 19 min |
 | 12 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
-| 13 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
+| 13 | Optional flush front tree, print separately and glue in | 0.9 g | 24 min |
 
 <!-- End plate guide -->
 
@@ -29,6 +29,16 @@ Print **four plates**. Choose a shell, the white lid and clips, one pair of upri
 Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
 Keep the white plate in its saved layout. The lid sits face down in the centre and all eight lid clips have separate brims along the rear, away from the door. To replace just two clips, keep the middle two objects ending in `ribbed.stl` enabled and disable the remaining objects. To omit the cable guide, disable the object ending in `cable-clip.stl`. See [individual clip reprints](upgrades/) for the antenna brace and cable guide.
+
+## Flush front tree
+
+The [tree](../integral/stl/front-inlay.stl) is unchanged. Use the optional front tree plate on either printer. The new B14 and B16 shells have a blind **1.6 mm recess** with six stops at **1.2 mm**. The 0.4 mm gap behind the tree allows for adhesive and uneven printing. A local 0.85 mm backing leaves 2.25 mm of solid wall at the deepest cut in CAD. The two leaf tips now have clearance.
+
+Print the tree flat in the supplied orientation. Try it dry with the roots down. Lay a straightedge across the wall to check that the face sits level. Clear any loose strands without cutting the stops. Apply small dots of adhesive compatible with your plastic on the broad recessed areas between the stops. Keep adhesive off the stops so the tree seats fully. Hold it level while the adhesive sets.
+
+The [H2S fit sample](upgrades/Flush-tree-fit-H2S.3mf) prints a section of the actual front wall upright and one tree. Both use the same spool. Allow about 1 h 21 min and 9.8 g of ASA. If you already have a spare tree, disable the tree object. The sample is a separate reprint and the main projects keep their existing plate numbers.
+
+Earlier shells have a 0.8 mm pocket. Reprinting the tree alone leaves the same raised face on those shells.
 
 ## Split mount reference
 
@@ -123,6 +133,7 @@ Use the parent project's CAD environment and Bambu Studio Flatpak. Run from this
 
 ```sh
 sh shell.sh
+python3 tree_fit.py
 sh mount.sh
 sh upper.sh
 python3 check.py

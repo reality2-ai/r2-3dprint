@@ -16,6 +16,10 @@ B14 holder plate. Leave the leads clear of the side catch. For a replacement bas
 use plate 2 of B12-B14-USB-holder-H2S.3mf. Plate 1 tests the plug fit.
 The loose USB base STL ends in -usb-base.stl. Use the regular frame.
 
+The optional 1.2 mm front tree seats on six stops. Dry-fit it flush
+and use small dots of glue between the stops. Flush-tree-fit-H2S.3mf
+prints the upright wall section and tree together for a fit check.
+
 The case sockets in the loose STL files omit the temporary print
 webs included in the projects. The projects include the solar parts.
 The printed bracket and A3 pod are for bench fitting. Field strength,

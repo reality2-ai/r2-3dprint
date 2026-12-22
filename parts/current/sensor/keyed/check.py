@@ -85,11 +85,29 @@ def check_warning(p,board):
         b.clear(sight,move(rot(m,-90,0),*pod.MAIN),'warning visibility '+name)
 
 
+def check_tree(case):
+    """Gauge the blind seat in the local frame of the drafted front wall."""
+    tree = v.load('front-inlay')
+    np.testing.assert_allclose(tree.extents[2],1.2,atol=.001)
+    for lift in (.005, .21, .41, .61, .81, 1.01):
+        b.clear(case,v.seated(tree,lift,flush=True),'front tree insertion')
+    contact = tm.boolean.intersection([case,v.seated(tree,-.05,flush=True)])
+    assert contact.body_count == 6, 'tree stops'
+    assert .72 < contact.volume < .79, contact.volume
+    # A full rectangular gauge covers the tree including both leaf tips.
+    # Avoid coincident faces at the floor and the inner face of the backing.
+    gauge = v.seated(b.box([42.4,46.8,2.24],[0,0,-2.725]),lift=.8)
+    b.filled(case,gauge,'continuous backing behind tree')
+    for name,mesh,_ in (*v.r16.radar_leads(),*v.r16.solar()):
+        b.clear(case,mesh,'tree backing vs '+name)
+
+
 def verify(board):
     p=parts(board)
     case=p['Case']
     deck=p['Carrier']
     check_warning(p,board)
+    check_tree(case)
     v.check_corners(case)
     c.check_head_lips(case)
     r16_case.check_service(case, link=board=="B16")

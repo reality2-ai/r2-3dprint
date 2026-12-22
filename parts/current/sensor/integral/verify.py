@@ -29,12 +29,13 @@ def move(m,*xyz):
     return m.copy().apply_translation(xyz)
 
 
-def seated(tree, lift=0):
+def seated(tree, lift=0, *, flush=False):
     """Rotate the bed face onto the 0.75 degree drafted front."""
     z=27.4
     surface=54+(z-69.8)*np.tan(np.radians(.75))
     upright=rot(rot(tree,90,0),90)
-    return move(rot(move(upright,lift-.8,0,0),.75,1),surface,0,z)
+    depth = tree.extents[2] if flush else .8
+    return move(rot(move(upright,lift-depth,0,0),.75,1),surface,0,z)
 
 
 def check_corners(case):

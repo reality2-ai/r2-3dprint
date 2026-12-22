@@ -59,9 +59,11 @@ For a B16 with the P105 at 45°, print **2, 3, 4, 5, 6, 7, 13** once each and **
 | Part | H2S | A1 mini |
 |---|---:|---:|
 | [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | 12 | 14 |
-| Front tree in a contrasting colour | 13 | 15 |
+| Glue-in front tree in a contrasting colour | 13 | 15 |
 
 <!-- End plate guide -->
+
+**Front tree** · The B14 and B16 cases now take the same 1.2 mm tree flush with the wall. Dry-fit it on the six stops and glue it in. [Test just the wall and tree on H2S](parts/current/sensor/keyed/upgrades/Flush-tree-fit-H2S.3mf) · [Fitting notes](parts/current/sensor/keyed/#flush-front-tree)
 
 The same solar parts fit B14 and B16 on each printer. Each clip snaps on separately. Keep the direct gland route if you don’t need the cable guide. [Fitting the clips](parts/current/sensor/keyed/upgrades/) · [Assembly and lid removal](parts/current/sensor/tree-solar/) · [Bridge bracket](parts/current/sensor/bracket-fit.md)
 

@@ -33,7 +33,9 @@ def parts():
         yield ROOT.parents[1] / name, name
     yield ROOT.parents[1] / 'README.md', 'Plate guide.md'
     yield SENSOR / 'keyed/upgrades/B12-B14-USB-holder-H2S.3mf', 'B12-B14-USB-holder-H2S.3mf'
-    yield SENSOR / 'keyed/Keyed-B14.glb', 'Keyed-B14.glb'
+    yield SENSOR / 'keyed/upgrades/Flush-tree-fit-H2S.3mf', 'Flush-tree-fit-H2S.3mf'
+    for board in ('B14','B16'):
+        yield SENSOR / f'keyed/Keyed-{board}.glb', f'Keyed-{board}.glb'
     for part in ('B14','B16','antenna-clip','cable-clip'):
         yield SENSOR / 'keyed/stl' / (part+'.stl'), 'STL/' + part+'.stl'
     for part in ('quick-release/stl/lid','quick-release/clip-test/ribbed',

@@ -18,7 +18,7 @@ Open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle, Standa
 | 7 | Sideways 25° pair | 58.5 g | 3 h 06 min |
 | 8 | Outward 45°, rear exit | 71.8 g | 3 h 31 min |
 | 9 | Sideways 45° pair | 68.6 g | 3 h 38 min |
-| 10 | Voltaic P105 cradle, two pins and stop | 128.2 g | 5 h 45 min |
+| 10 | Voltaic P105 cradle, two pins and stop | 128.2 g | 5 h 46 min |
 | 11 | DFRobot FIT0600 cradle, two pins and stop | 142.2 g | 6 h 24 min |
 
 <!-- End plate guide -->

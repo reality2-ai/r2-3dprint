@@ -17,7 +17,7 @@ def bundle():
         if i<4:add('Radio'+str(i),m)
     for name,mesh,_ in section('B16',p['Shoe0']):
         if name!='Brace':add('Antenna'+name,mesh)
-    add('Tree',v.seated(v.load('front-inlay')))
+    add('Tree',v.seated(v.load('front-inlay'),flush=True))
     for name,m in p.items():
         if name.startswith(('Shoe','Case','Carrier','Key','Clip','Lid')):
             add(name,m)
