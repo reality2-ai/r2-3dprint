@@ -80,20 +80,20 @@ def check():
     mount_check(clip,parts('B16')['Shoe0'],snug=True)
     # A hard 14 mm cylinder must seat, but cannot pass the relaxed mouth.
     for x in (20, c.WIFI_X):
-        gauge = b.cylinder(14,80,87,x,119)
+        gauge = b.cylinder(14,80,87,x,c.WHIP_Y)
         b.clear(gauge,clip,'14 mm grip')
         b.blocked(move(gauge,0,4,0),clip,'jaw capture')
     # Sweep a nominal whip in from the open side, with its hinge at Z49.5.
     # Impose jaw spread for a clearance check only. This is not a force model.
     spread=clip.copy()
     x,y,_=spread.vertices.T
-    t=np.clip((y-110)/13,0,1)
+    t=np.clip((y-(c.WHIP_Y-9))/13,0,1)
     for cx in (20,c.WIFI_X):
         x[:] += (abs(x-cx)<11)*np.sign(x-cx)*1.3*t*t*(3-2*t)
     assert spread.is_volume
     for cx in (20,c.WIFI_X):
         for angle in range(31):
-            gauge=move(rot(b.cylinder(14,0,80),-angle,0),cx,119,c.PORT)
+            gauge=move(rot(b.cylinder(14,0,80),-angle,0),cx,c.WHIP_Y,c.PORT)
             b.clear(spread,gauge,'whip swing')
     low = move(clip,0,0,-.2)
     for board in ('B14','B16'):
@@ -136,7 +136,7 @@ def check_slice(gcode, clip_y):
     for z,kind,x,y,u,v in h2s.extrusions(gcode,.2,4.6):
         if kind!='Outer wall':
             continue
-        for station in (87.9,94,119,123.1):
+        for station in (87.9,94,c.WHIP_Y,c.WHIP_Y+4.1):
             cut=clip_y+station-centre[1]
             if min(y,v)<=cut<max(y,v):
                 along=x+(cut-y)*(u-x)/(v-y)
@@ -151,12 +151,12 @@ def check_slice(gcode, clip_y):
         assert min(l-a,d-r)>2.3
         if i>20:
             continue
-        for station in (119,123.1):
+        for station in (c.WHIP_Y,c.WHIP_Y+4.1):
             cuts=sorted(paths[station,z])
             assert len(cuts)==8
             for offset in (0,4):
                 gap=cuts[offset+2]-cuts[offset+1]
-                assert (14.5<gap<15.3 if station==119 else 12.3<gap<13.1)
+                assert (14.5<gap<15.3 if station==c.WHIP_Y else 12.3<gap<13.1)
 
 
 def build(work, with_sides=False):

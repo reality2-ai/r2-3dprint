@@ -92,7 +92,7 @@ def verify(board):
     check_warning(p,board)
     v.check_corners(case)
     c.check_head_lips(case)
-    r16_case.check_usb(case)
+    r16_case.check_service(case, link=board=="B16")
     c.check_antenna_seat(case,20)
     if board == "B16":
         c.check_antenna_seat(case,c.WIFI_X)

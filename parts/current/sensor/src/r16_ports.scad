@@ -3,7 +3,8 @@
 sensor_x = -18.5;
 usb_x = 18.5;
 service_z = 18.5;
-service_face = 78.5;
+// Just inside the drafted wall at the low edge of the RJ45 washer.
+service_face = 77.1;
 service_land = 2.7;
 sensor_d = 20.8;
 sensor_flat = 9; // +X from centre to the flat
@@ -19,9 +20,11 @@ module r16_ports(cut,link=true) {
     for (x=link ? [sensor_x,usb_x] : [usb_x]) r16_service(x) {
         od = x==usb_x ? 23 : 30;
         if (cut) {
-            // Clear the rotating Ø29 nut below the solar slide. Trim at
-            // most 1 mm from the foot, well below the sliding key.
-            if (x==sensor_x) cylinder(d=30.5,h=12);
+            // Flatten the draft under the gasket. Keep tool clearance
+            // below the slide, with a 45° transition back into the wall.
+            seat_d = x==sensor_x ? 30.5 : 23;
+            cylinder(d1=seat_d,d2=seat_d+1,h=.5);
+            translate([0,0,.5-eps]) cylinder(d=seat_d+1,h=12);
             // Back relief leaves a flat sealing land in the drafted end.
             translate([0,0,-6]) cylinder(d=od+2,h=6-service_land);
             if (x==usb_x)
@@ -31,7 +34,11 @@ module r16_ports(cut,link=true) {
                 // Flat to opposite edge 19.4. Flat on the positive X side.
                 translate([-21,-15,-7]) cube([21+sensor_flat,30,10]);
             }
-        } else translate([0,0,-2]) cylinder(d1=od+3.6,d2=od,h=2);
+        } else {
+            // Back only the high side of the draft inside the cavity.
+            // Retain full clamping thickness without an exterior boss.
+            translate([0,0,-service_land]) cylinder(d1=od+1,d2=od+2,h=.5);
+        }
     }
 }
 

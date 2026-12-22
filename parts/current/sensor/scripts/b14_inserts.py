@@ -17,13 +17,13 @@ OUT = b.STL / 'case'
 
 
 def placed(part, x, distance=0):
-    # Print Z goes into the box. The flange seats on the exterior at Y=-78.5.
-    return b.end_axis(part.copy(), x, 18.5, 1, -78.5 - 1.6 - distance)
+    # Print Z goes into the box. The flange seats on the exterior at the common service face.
+    return b.end_axis(part.copy(), x, 18.5, 1, -compact.SERVICE_FACE - 1.6 - distance)
 
 
 def wifi_placed(part, distance=0):
-    # The flange is 1.6 mm above the bed, seated at case Y=79.
-    return b.end_axis(part.copy(), compact.WIFI_X, compact.PORT, -1, 80.6 + distance)
+    # The flange is 1.6 mm above the bed, seated at the antenna face.
+    return b.end_axis(part.copy(), compact.WIFI_X, compact.PORT, -1, compact.RADIO_FACE + 1.6 + distance)
 
 
 def check_wifi(part):
@@ -84,7 +84,7 @@ def check(folder):
     for base in ['base','base-four','port-test']:
         wall = tm.load_mesh(OUT / (base+'.stl'))
         if base == 'port-test':
-            wall.apply_translation([0,-78.5,0])
+            wall.apply_translation([0,-compact.SERVICE_FACE,0])
         for name, (part,x) in parts.items():
             for distance in (0, .5, 1.5, 3, 10):
                 b.clear(wall, placed(part,x,distance), base+' insertion '+name)

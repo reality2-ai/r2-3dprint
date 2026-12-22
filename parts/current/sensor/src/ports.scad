@@ -15,7 +15,8 @@ solar_xy = [15,57]; // compact floor, +Y towards the antennas
 spare_xy = [for (sx=[-1,1], sy=[-1,1]) if (sx<0 || sy<0)
     [sx*solar_xy.x, sy*solar_xy.y]];
 port_z = 49.5;  // shared centre height above the print bed
-port_shift = 1;
+// Skim the 0.75° draft to a vertical seat at the lower edge of the relief.
+port_shift = -0.45;
 port_land = 2.4;
 m8_lip = 1; // Optional M8 reducer only.
 port_rim = 16;
@@ -38,13 +39,11 @@ module coupling_relief() {
 // Clear the plug locally under the flare instead of standing the whole
 // connector out on a cone. Local cylinder axis points outwards.
 module antenna_port(cut) {
-    // Smooth on both sides. The flange or the nut can face the antenna.
-    translate([0,port_shift,0]) rotate([-90,0,0]) {
-        if (cut) {
-            translate([0,0,-6]) cylinder(d1=19+2*(6-port_land),d2=19,h=6-port_land);
-            translate([0,0,-6]) cylinder(d=radio_bore,h=8);
-            coupling_relief();
-        } else translate([0,0,-2]) cylinder(d1=24,d2=20,h=2);
+    // Cut directly into the end wall. The flange or the nut can face the antenna.
+    if (cut) translate([0,port_shift,0]) rotate([-90,0,0]) {
+        translate([0,0,-6]) cylinder(d1=19+2*(6-port_land),d2=19,h=6-port_land);
+        translate([0,0,-6]) cylinder(d=radio_bore,h=8);
+        coupling_relief();
     }
 }
 

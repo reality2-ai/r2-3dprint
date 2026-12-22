@@ -14,7 +14,7 @@ PCB_SEAT = 6.6  # integral rear rails
 PCB_TOP = PCB_SEAT + 1.6
 CENTRE = 42-10.4
 PLATE = -103.8
-MAIN = (-18.5,-78.5,18.5)
+MAIN = (-18.5,-c.SERVICE_FACE,18.5)
 REMOTE = (PLATE+10,0,8-10.4)
 
 
@@ -86,7 +86,7 @@ def connector(point,key):
 
 
 def service(m):
-    return move(turn(m,0,90),18.5,-78.5,18.5)
+    return move(turn(m,0,90),18.5,-c.SERVICE_FACE,18.5)
 
 
 def ports():
@@ -124,12 +124,12 @@ def parts(case):
     for name,m,tint in pod_a3.plug():
         yield name,pod_a3.world(m),tint
     px,py,pz=pod_a3.REMOTE
-    yield 'Jumper_Cable',harness([(-18.5,-140.35,18.5),(-18.5,-194,18.5),
+    yield 'Jumper_Cable',harness([(-18.5,MAIN[1]-61.85,18.5),(-18.5,-194,18.5),
           (-62,-196,-62),(px,-117,-100),(px,py,-100),(px,py,pz)],5.8),'e28430'
     # The existing straight Wi-Fi lead would run through E2's L4.
     # Trial 2.4 mm coax turning upward above L4, with the bulkhead unchanged.
     yield 'WiFi_Tail',move(turn(cable([(0,0,0),(0,0,1),(0,5,6),(0,5,12)],2.4),0,90),
-                           c.WIFI_X,65,c.PORT),'db8233'
+                           c.WIFI_X,c.RADIO_FACE-14,c.PORT),'db8233'
     yield 'Body_Shell',case,'256564'
     yield from ports()
     # Connect the rear E2 jack before lowering the board. Panel location
@@ -137,7 +137,7 @@ def parts(case):
     yield 'Tail_MainPlug',box([21,11.7,6.45],[4.62,-60.25,34.975]),'bed2d7'
     yield 'Tail_MainLatch',box([4.5,4.2,1.5],[5,-60.25,38.95]),'b7c9d1'
     yield 'Tail_MainBoot',box([8,10,7],[19.12,-60.25,34.975]),'455963'
-    yield 'Tail_Main',harness([(-18.5,-53.9,18.5),(-18.5,-42,18.5),(-23,-37,35),
+    yield 'Tail_Main',harness([(-18.5,MAIN[1]+24.6,18.5),(-18.5,-42,18.5),(-23,-37,35),
           (31,-37,35),(31,-60.25,34.975),(23.12,-60.25,34.975)],5.2),'479dc0'
 
 

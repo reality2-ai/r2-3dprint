@@ -235,13 +235,16 @@ Inspect the [R16 USB-C and A3 sockets](view/MarikoNode-73.html#Ports) or the
 
 The USB-C port has an 11.4 mm round opening for the 11 mm threaded
 barrel of the [ePartners GA8005-1](https://epartners.co.nz/products/usb-socket-with-lead-type-c-waterproof). For an earlier 15.85 mm D opening,
-use the [stepped reducer](keyed/upgrades/#usb-c-retrofit). The RJ45 flat stays in place.
+use the [stepped reducer](keyed/upgrades/#usb-c-retrofit). The B16 RJ45 flat stays in place.
+Both service fittings clamp a 2.7 mm wall. The outer seats sit flush at
+the lower edge with a shallow transition into the tapered wall above.
+B14 keeps a solid wall in the RJ45 position.
 
 ### Antenna seats
 
 The 6.5 mm LoRa and Wi-Fi holes have smooth clamping faces on both
-sides of a 2.4 mm wall. The outer seat is 1 mm proud of the nominal
-wall. Either side can take the nut. Hold the opposite fitting while
+sides of a 2.4 mm wall. The outer seat is cut into the tapered wall.
+Either side can take the nut. Hold the opposite fitting while
 tightening to avoid twisting the coax. Check the seal, available thread
 and that the antenna screws fully home. The model checks an 18 mm
 washer on either face and a 24 mm coupling from 1 mm beyond the face.

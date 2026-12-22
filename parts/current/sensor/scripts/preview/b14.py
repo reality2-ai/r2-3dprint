@@ -6,6 +6,7 @@ import numpy as np
 import trimesh as tm
 import r16
 import pod
+from compact import SERVICE_FACE
 
 from b14_inserts import OUT, placed, wifi_placed
 from build import box, clear, cylinder, hex_prism
@@ -40,7 +41,7 @@ def export(scene, add):
             add('Bead_' + stem.replace('-', '_'), placed(guide, x), 'd93340', target=kit)
 
     # Expose the far side of the service-end sample in the exploded view.
-    sample = tm.load_mesh(OUT / 'port-test.stl').apply_translation([0, -78.5, 0])
+    sample = tm.load_mesh(OUT / 'port-test.stl').apply_translation([0, -SERVICE_FACE, 0])
     section = tm.boolean.intersection([sample, box([80, 32, 20], [0, -75, 9])])
     add('Body_Section', section, '397888', target=kit)
 

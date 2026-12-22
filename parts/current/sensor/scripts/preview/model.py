@@ -119,7 +119,7 @@ add('Lock_Body',lock,'ec9b30',metal=.28,target=rak)
 add('Lock_Shackle',shackle,'cfdae1',metal=.54,target=rak)
 rak.export('rak.glb',include_normals=False)
 add('Pin_Retainer',short.keeper_pin(),'dba33d',False,.55)
-add('LoRa_Tail',short.b.end_axis(cylinder(4,53,65),20,short.PORT,1),'db8233')
+add('LoRa_Tail',short.b.end_axis(cylinder(4,53,short.RADIO_FACE-14),20,short.PORT,1),'db8233')
 for radio in ANTENNAS:
     fitting,whip=antenna(radio,2.4)
     add(radio+"_RPSMA",fitting,"dba33d",False,.55)

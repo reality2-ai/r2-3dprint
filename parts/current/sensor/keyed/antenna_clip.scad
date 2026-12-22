@@ -5,6 +5,7 @@ use <clip_mount.scad>
 lora_d = 14;
 wifi_d = 14;
 jaw = 2.5;
+whip_y = 77.55 + 40; // flush antenna face to swivel axis
 $fn = 64;
 
 module cradle(d) {
@@ -30,6 +31,6 @@ module cradle(d) {
 }
 
 clip_mount(snug=true) {
-    translate([20,119]) cradle(lora_d);
-    translate([-12.25,119]) cradle(wifi_d);
+    translate([20,whip_y]) cradle(lora_d);
+    translate([-12.25,whip_y]) cradle(wifi_d);
 }

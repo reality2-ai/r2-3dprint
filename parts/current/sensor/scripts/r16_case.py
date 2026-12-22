@@ -18,9 +18,32 @@ PARTS = ("port-test", "base", "base-four", "base-b14")
 def check_usb(wall):
     # Gauge both limits. A larger hole passes the thread test but loses the seat.
     b.clear(wall, b.end_axis(b.cylinder(11.38,70,84),18.5,18.5,-1), "GA8005-1 bore")
-    land = tm.boolean.difference([b.cylinder(21.95,75.81,78.49),
-                                  b.cylinder(11.45,75,79)])
+    land = tm.boolean.difference([b.cylinder(21.95,c.SERVICE_FACE-2.69,c.SERVICE_FACE-.01),
+                                  b.cylinder(11.45,73,79)])
     b.filled(wall,b.end_axis(land,18.5,18.5,-1),"USB continuous 2.7 mm land")
+
+
+def check_service(wall, link):
+    sockets = [(18.5, 22)]
+    if not link:
+        # Test solid material across both omitted apertures within the wall draft.
+        b.filled(wall, b.end_axis(b.cylinder(21, 75.4, 76.8), -18.5, 18.5, -1), "closed RJ45")
+        b.filled(wall, b.end_axis(b.cylinder(7, 75.4, 77), -12.25, 49.5), "closed Wi-Fi")
+    else:
+        sockets.append((-18.5, 30))
+        ring = c.annulus(29.95, 20.9, c.SERVICE_FACE-2.69, c.SERVICE_FACE-.01)
+        b.filled(wall, b.end_axis(ring, -18.5, 18.5, -1), "RJ45 continuous 2.7 mm land")
+        # Gauge the D flat as well as the round part of the panel hole.
+        plug = b.end_axis(b.cylinder(20.70, 70, 84), -18.5, 18.5, -1)
+        plug = tm.boolean.difference([plug, b.box([6, 16, 24], [-6.55, -77, 18.5])])
+        b.clear(wall, plug, "sensor socket")
+        b.filled(wall, b.box([.9, 2.5, 2], [-8.9, -c.SERVICE_FACE+1.35, 18.5]), "sensor flat")
+    check_usb(wall)
+    for x, diameter in sockets:
+        b.clear(wall, b.end_axis(b.cylinder(diameter, c.SERVICE_FACE+.01, 140), x, 18.5, -1),
+                "plug withdrawal")
+        b.clear(wall, b.end_axis(b.cylinder(diameter, 73, c.SERVICE_FACE-2.71), x, 18.5, -1),
+                "rear relief")
 
 
 def check(part, mesh):
@@ -28,25 +51,8 @@ def check(part, mesh):
         raise ValueError(f"{part} must be a single closed solid")
     wall = mesh.copy()
     if part == "port-test":
-        wall.apply_translation([0, -78.5, 0])
-    sockets = [(18.5, 22)]
-    if part == "base-b14":
-        # Test solid material across both omitted apertures within the wall draft.
-        b.filled(wall, b.end_axis(b.cylinder(21, 75.4, 76.8), -18.5, 18.5, -1), "closed RJ45")
-        b.filled(wall, b.end_axis(b.cylinder(7, 75.4, 77), -12.25, 49.5), "closed Wi-Fi")
-    else:
-        sockets.append((-18.5, 30))
-        # Gauge the D flat as well as the round part of the panel hole.
-        plug = b.end_axis(b.cylinder(20.70, 70, 84), -18.5, 18.5, -1)
-        plug = tm.boolean.difference([plug, b.box([6, 16, 24], [-6.55, -77, 18.5])])
-        b.clear(wall, plug, "sensor socket")
-        b.filled(wall, b.box([.9, 2.5, 2], [-8.9, -77.15, 18.5]), "sensor flat")
-    check_usb(wall)
-    for x, diameter in sockets:
-        b.clear(wall, b.end_axis(b.cylinder(diameter, 78.51, 140), x, 18.5, -1),
-                "plug withdrawal")
-        b.clear(wall, b.end_axis(b.cylinder(diameter, 73, 75.79), x, 18.5, -1),
-                "rear relief")
+        wall.apply_translation([0, -c.SERVICE_FACE, 0])
+    check_service(wall, link=part != "base-b14")
     if part == "port-test":
         return
     b.filled(wall, b.box([3, 1, 3], [-20, -76, 49.5]), "closed M8 position")

@@ -38,6 +38,9 @@ LID_CLAMPS = b.CLAMPS + CORNER_CLAMPS
 RIM = 69.8
 PCB = 40.7
 PORT = 49.5
+RADIO_FACE = 77.55
+SERVICE_FACE = 77.1
+WHIP_Y = RADIO_FACE + 40
 WIFI_X = -12.25
 RECEIVER_X = 38
 SHOE_TRAVEL = 8.25
@@ -58,7 +61,7 @@ def shift(mesh, dz, dy=0):
 def radio_port(mesh, name):
     # The shared fittings are drawn at the original fit gauge coordinates.
     dx = WIFI_X-b.ANTENNAS["WiFi"][0] if name=="WiFi" else 0
-    return advance(mesh,dx,1,PORT-b.PORT_Z)
+    return advance(mesh,dx,RADIO_FACE-78,PORT-b.PORT_Z)
 
 
 @lru_cache(maxsize=1)
@@ -163,12 +166,13 @@ def check_antenna_seat(case, x):
     """Clear both faces for the nut or the flange in either orientation."""
     def axis(mesh):
         return b.end_axis(mesh,x,PORT,1)
-    filled(case,axis(annulus(18.9,6.58,76.6,79)),"2.4 mm antenna land")
+    face = RADIO_FACE
+    filled(case,axis(annulus(18.9,6.58,face-2.4,face)),"2.4 mm antenna land")
     clear(case,axis(cylinder(6.46,75,86)),"round antenna bore")
     # Circular gauges include every rotational position of a 13 mm hex.
-    clear(case,axis(cylinder(18,68,76.6)),"inside antenna nut and washer")
-    clear(case,axis(cylinder(18,79,88)),"outside antenna nut and washer")
-    clear(case,axis(cylinder(24,80.01,125)),"antenna coupling access")
+    clear(case,axis(cylinder(18,68,face-2.4)),"inside antenna nut and washer")
+    clear(case,axis(cylinder(18,face,88)),"outside antenna nut and washer")
+    clear(case,axis(cylinder(24,RADIO_FACE+1.01,125)),"antenna coupling access")
 
 
 def check_head_lips(case):
@@ -363,7 +367,7 @@ def check(parts):
             if name=="WiFi":
                 # The nearby lid screw and groove are fixed to the shell.
                 # Compare the seat from the inner clamping face outwards.
-                zone = b.end_axis(cylinder(20.9,76.61,80.01),x,PORT,side)
+                zone = b.end_axis(cylinder(20.9,RADIO_FACE-2.39,RADIO_FACE+1.01),x,PORT,side)
             section = tm.boolean.intersection([case,zone])
             # Allow for STL rounding when moving the sample back onto the case.
             delta = section.volume + b.overlap(sample,zone) - 2*b.overlap(sample,section)
@@ -406,11 +410,11 @@ def check(parts):
             clear(case,drain,"drain outlet")
             clear(lid,drain,"skirt clearance")
         for radio,x,side in CONNECTORS:
-            face,land = 79,2.4
+            face,land = RADIO_FACE,2.4
             rear = face-14
             exit_path = b.end_axis(cylinder(8,rear-12,rear),x,PORT,side)
             check_antenna_seat(case,x)
-            plug_space = b.end_axis(cylinder(24,80.01,125),x,PORT,side)
+            plug_space = b.end_axis(cylinder(24,RADIO_FACE+1.01,125),x,PORT,side)
             fittings = b.antenna(radio,land)
             installed = [radio_port(o,radio) for o in fittings]
             # Fit bulkheads after the PCB. Their tails overhang the edges.
@@ -572,12 +576,12 @@ def check_solar(parts):
     clear(coupon,slide_lock(1),'trial stop pilot')
     blocked(shift(key,1),coupon,'trial uplift')
     # Include both external plug withdrawal envelopes at the R16 service end.
-    fittings = [b.end_axis(cylinder(d,78.51,140),x,18.5,-1)
+    fittings = [b.end_axis(cylinder(d,SERVICE_FACE+.01,140),x,18.5,-1)
                 for x,d in ((-18.5,30),(18.5,22))]
     for radio in b.ANTENNAS:
         fittings.extend(radio_port(p,radio) for p in b.antenna(radio,2.4))
     for _,x,s in CONNECTORS:
-        fittings.append(b.end_axis(cylinder(24,80.01,125),x,PORT,s))
+        fittings.append(b.end_axis(cylinder(24,RADIO_FACE+1.01,125),x,PORT,s))
     # Disconnect the lead and remove only the two carrier locks. The shell,
     # lid, both shoes, side locks and connected antennas remain in place.
     # All the moving parts sit above the horizontal elbows. Sweep the

@@ -15,6 +15,8 @@ Run `python3 plates.py --mount` and `python3 direction_plates.py` from `sensor/k
 
 ## Clip-on antenna brace
 
+**Match the clip to the shell.** The flush antenna seats move the whip centres 1.45 mm closer to the case. Use the current clip with the current shell. Keep the previous clip for a shell with raised collars. If you need to reprint that clip, the earlier H2S plate is in commit `378dc72`. Both use the same tall sides.
+
 [See B16 fitted](../../view/MarikoNode-73.html#ClippedAntenna) · [See B14 fitted](../../view/MarikoNode-73.html#ClippedB14Antenna) · [Offline cutaway](../Keyed.html#antenna)
 
 Select **Show cutaway** to see the two hooks behind the uprights. Switch between B14 and B16 to check the antenna positions.
