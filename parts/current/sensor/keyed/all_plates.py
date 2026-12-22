@@ -115,7 +115,7 @@ def layout(tmp, mini=False):
     plates = {}
     for i,(key,items) in enumerate(groups.items(),1):
         hp.PLATES[key] = [(str(stem),x,y,r) for stem,x,y,r in items]
-        spacing = dict(clearance=16) if not mini and 4<=i<=13 else limits
+        spacing = dict(clearance=16) if not mini and 4<=i<=12 else limits
         # Unique names also distinguish otherwise identical gasket joiners.
         plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,**spacing)]
     return plates

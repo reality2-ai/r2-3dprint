@@ -16,7 +16,7 @@ def check_arched_joints(archive, doc):
     """Reject older flat-roof meshes even if the plate labels still match."""
     model = ET.fromstring(archive.read('3D/3dmodel.model'))
     components = {o.get('id'):o.find('.//{*}component') for o in model.iterfind('.//{*}object')}
-    expected = {'P105.stl':2, 'FIT0600.stl':2, 'lugs.stl':1}
+    expected = {'P105.stl':2, 'FIT0600.stl':2}
     for obj in doc.findall('object'):
         part = attr(obj,'name').split('-',2)[2]
         if part not in expected:
@@ -91,17 +91,17 @@ def kit(project, *numbers):
 def check():
     h = plates('MarikoNode-H2S.3mf', 'Bambu Lab H2S', 'ASA')
     m = plates('MarikoNode-A1-mini.3mf', 'Bambu Lab A1 mini', 'PETG')
-    assert (len(h),len(m)) == (15,15)
+    assert (len(h),len(m)) == (14,15)
     assert not any('a2-' in part for project in (h,m) for plate in project.values() for part in plate)
     lid = Counter(['lid.stl'])
     clips = Counter({'ribbed.stl':8, 'antenna-clip.stl':1, 'cable-clip.stl':1})
     assert h[3] == lid + clips
     assert m[3] == lid and m[4] == clips + Counter({'key.stl':4, 'keeper.stl':2})
     assert m[5] == Counter({'side.stl':2})
-    assert h[14] == m[14] == Counter(['a3-shell.stl','a3-floor.stl'])
-    assert h[15] == m[15] == Counter(['front-inlay.stl'])
+    assert h[13] == m[14] == Counter(['a3-shell.stl','a3-floor.stl'])
+    assert h[14] == m[15] == Counter(['front-inlay.stl'])
     assert h[10] == Counter(['P105-rail-test.stl','FIT0600-rail-test.stl'])
-    assert h[13] == Counter(['fork.stl','lugs.stl','pin.stl'])
+    assert not any({'fork.stl','lugs.stl'} & plate.keys() for plate in h.values())
     for panel,name in [(11,'P105'),(12,'FIT0600')]:
         assert h[panel] == Counter({name+'.stl':1,'pin.stl':2,'rear-stop.stl':1})
     for case in (1,2):
@@ -115,7 +115,7 @@ def check():
                 assert h[number] == Counter(f'{kind}-{angle}-{end}.stl' for end in ends)
                 for panel in (11,12):
                     assert kit(h,case,3,number,panel).total() == 22
-    print('Verified 24 H2S kits, five arched pockets, four fine-layer bands, fit samples and shared mini parts.')
+    print('Verified 24 H2S kits, four arched pockets, four fine-layer bands, fit samples and shared mini parts.')
 
 
 if __name__ == '__main__':

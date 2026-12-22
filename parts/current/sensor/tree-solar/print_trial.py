@@ -7,7 +7,7 @@ import h2s
 
 
 def sample(holder):
-    # Section of the tall sideways 25° holder. Trim back the plain ends and
+    # Viewer cutaway only. Section of the tall sideways 25° holder. Trim back the plain ends and
     # tie the three fingers together with a short flat foot outside the lugs.
     z = panel_transform(25,90)[2,3]
     fingers = crop(holder,[78,37,31],[0,-68.5,z+20])
@@ -25,7 +25,6 @@ def sample(holder):
 def layouts():
     p = parts('B16')
     pairs = {(a,d):pair for a,d,pair in model(p) if d>=0}
-    fork,lug = sample(pairs[25,90][1])
     pin = joint.pin()
     for (a,d), pair in pairs.items():
         tag = 'Side' if d else 'Rear-exit'
@@ -39,7 +38,6 @@ def layouts():
         panel = 'FIT0600' if df else 'P105'
         yield panel+' cradle and clips', [(panel,cradle.cradle(df),170,146),
             ('pin',pin,64,272),('pin',pin,176,272),('rear-stop',cradle.key(),282,272)]
-    yield 'Test - pin and joint', [('fork',fork,170,110),('lugs',lug,170,165),('pin',pin,170,210)]
 
 
 def verify_pin(gcode, x0, y0):
@@ -144,10 +142,10 @@ def verify_upright_roofs(folder):
 
 
 def verify_fork_roofs(folder):
-    """The two cradles and joint coupon must bridge across the narrow crown."""
+    """Both cradles must bridge across the narrow crown."""
     # Pocket centres in the supplied bed orientations. First full layer
     # over the pocket is 0.20 above its 17 + 3.6 mm roof.
-    for plate,cx,rows in [(11,154.75,(76,216)),(12,126,(76,216)),(13,170,(164.75,))]:
+    for plate,cx,rows in [(11,154.75,(76,216)),(12,126,(76,216))]:
         paths = {cy:[] for cy in rows}
         for _,kind,x,y,u,v in h2s.extrusions(folder/f'plate_{plate}.gcode',20.8,20.8):
             if kind!='Bridge' or not min(x,u)<cx<max(x,u):
@@ -163,7 +161,6 @@ def verify_fork_roofs(folder):
 def check_solar(folder):
     verify_upright_roofs(folder)
     verify_fork_roofs(folder)
-    verify_pin(folder/'plate_13.gcode',170,210)
     for i in (11,12):
         for x in (64,176):
             verify_pin(folder/f'plate_{i}.gcode',x,272)

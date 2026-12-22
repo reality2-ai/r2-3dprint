@@ -199,8 +199,8 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
         trial=!trial
         $('#full').hidden=trial
         $('#test').hidden=!trial
-        $('#toggle').textContent=trial?'Full mount':'Plate 13 joint'
-        $('#tag').textContent=trial?'H2S · Plate 13':'H2S · Clipped case'
+        $('#toggle').textContent=trial?'Full mount':'Joint detail'
+        $('#tag').textContent=trial?'H2S · Cradle joint':'H2S · Clipped case'
         options.stage=0
         update()
         reset()

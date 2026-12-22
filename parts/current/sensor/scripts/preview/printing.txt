@@ -5,8 +5,8 @@ and layer ranges. Review and slice only your chosen plates.
 
 For the H2S, print the case on 1 (B14) or 2 (B16), the lid and clips on 3,
 one pair of uprights from 4 to 9 and a cradle on 11 (P105) or 12 (FIT0600).
-Plate 10 tests the channels. Plate 13 tests the joint. The A3 trial on 14
-and contrasting tree on 15 are optional. See Solar/README.md for assembly.
+Plate 10 tests the channels. The A3 trial on 13 and contrasting tree
+on 14 are optional. See Solar/README.md for assembly.
 
 For the A1 mini, use the split mount instructions in Plate guide.md.
 The split mount and the one-piece H2S cradle have different parts.

@@ -101,7 +101,7 @@ def offline_bundle(destination):
         for source, target in parts():
             if target == 'Start here.txt':
                 guide = ("Open MarikoNode-73.html in a WebGL 2 browser after extraction.\n"
-                         "Plate 13 shows the joint. Facing the bridge, Left slopes towards USB-C,\n"
+                         "Facing the bridge, Left slopes towards USB-C,\n"
                          "Right towards the antennas.\n\n")
                 bundle.writestr(prefix + target, guide + source.read_text())
             else:

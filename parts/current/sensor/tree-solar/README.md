@@ -19,15 +19,14 @@ Open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle, Standa
 | 10 | Optional P105 and FIT0600 channel tests | 17.2 g | 1 h 19 min |
 | 11 | Voltaic P105 cradle, two pins and stop | 128.2 g | 5 h 46 min |
 | 12 | DFRobot FIT0600 cradle, two pins and stop | 142.2 g | 6 h 24 min |
-| 13 | Optional fork, pin and mating lug test | 17.8 g | 1 h 15 min |
 
-For a complete build, print the [shell and lid](../../../../) first. Add **11 or 12** and one plate from **4–9**. Plate 13 checks the fork, pin and cradle pocket. It does not test panel entry or establish a safe load.
+For a complete build, print the [shell and lid](../../../../) first. Add **11 or 12** and one plate from **4–9**. Each cradle plate includes the two mounting pins and the panel stop.
 
 ## Check the upright joint
 
-The arched joint is standard on the P105 and FIT0600 cradles and on the plate 13 test piece. Open [the roof section](Tree-solar.html#joint) to see how the middle finger sits under the cradle. Two 45° slopes reduce the flat span from 16.5 to 3.7 mm. The nominal gap between each slope and the curved shoulder is about 0.27 mm. The roof clears the top of the middle finger, so check for rocking as well as pin fit.
+The arched joint is standard on the P105 and FIT0600 cradles. Open [the roof section](Tree-solar.html#joint) to see how the middle finger sits under the cradle. Two 45° slopes reduce the flat span from 16.5 to 3.7 mm. The nominal gap between each slope and the curved shoulder is about 0.27 mm. The roof clears the top of the middle finger, so check for rocking as well as pin fit.
 
-Plate 13 prints a section taken directly from the P105 cradle with the lugs down, as on plates 11 and 12. Keep the supplied orientation and supports off. After cooling, check the roof for droop and loose strands. The middle finger should seat fully and the pin should slide through all five holes until both tips spring out. The smoother upright shoulders retain the original socket and pin dimensions.
+Print the cradle on plate 11 or 12 with the lugs down and supports off. After cooling, check the roof for droop and loose strands. The middle finger should seat fully and the pin should slide through all five holes until both tips spring out. The smoother upright shoulders retain the original socket and pin dimensions.
 
 The H2S slice check covers three pin bores on each of the 12 uprights. In the supplied orientations, the roofs bridge across the short dimension. These are the nominal flat widths in the CAD.
 
@@ -48,7 +47,7 @@ The underside follows a circular arc from 45° at the wall to 16° from horizont
 
 ## Assemble away from the bridge
 
-1. Check the two main pins and short stop for clear slots, spring return and sound layers. Remove brims. Test plate 13 first if the fork joint is unfamiliar.
+1. Check the two main pins and short stop for clear slots, spring return and sound layers. Remove brims.
 2. Fit the two uprights to the case sockets. Check that the four feet and their release catches seat fully. For a side slope, the short holder goes on the downhill end. Swap ends and turn both through 180° to reverse it. The outward pair has dedicated antenna and USB sides.
 3. Feed the panel cable through the opening, keeping the P105 junction below the sheet or the FIT0600 outlet above it. With the short clip out, slide the panel towards the tree logo from the bridge end. For outward tilt this is downhill. For side tilt slide along the contour. Fit the short stop from above behind the panel. Check both tips reopen underneath. Do not force a binding panel or ferrule.
 4. Approach vertically until the cradle is about 25 mm from its seat, measured perpendicular to the panel. Move the last 25 mm perpendicular to its face until the lugs nest in the upright fingers. A long diagonal approach can catch the tall antenna on a side slope. Fit the two long pins from the bridge end, with their broad flat faces parallel to the panel. Check both tips on each pin. Squeeze the tips for removal. Fit the antenna brace and move the loose cable aside for lid service.

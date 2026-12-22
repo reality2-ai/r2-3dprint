@@ -15,9 +15,9 @@ Print **four plates**. Choose a shell, the white lid and clips, one pair of upri
 | 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 238.5 g | 10 h 20 min |
 | 2 | B16 shell, three-cell holder and two tube joiners | 242.8 g | 10 h 37 min |
 | 3 | White outline lid, eight clips, antenna brace and optional cable guide | 63.0 g | 3 h 19 min |
-| 4–13 | [Uprights, test pieces and cradles with their fasteners](../tree-solar/#print) | Varies | See table |
-| 14 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
-| 15 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
+| 4–12 | [Uprights, channel samples and cradles with their fasteners](../tree-solar/#print) | Varies | See table |
+| 13 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
+| 14 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
 
 **B16 sensor socket** — Plate 2 has a recessed warning above the 8P8C socket. It reads **SENSOR ONLY / NO ETHERNET / NO PoE**. Keep this connection separate from network and PoE equipment. The [lettering](../src/sensor_warning.scad) uses 0.64 mm strokes cut 0.60 mm into the 3 mm wall and prints in the shell colour. Check the warning is legible after printing. B14 has a solid wall here.
 
