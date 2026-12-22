@@ -57,7 +57,7 @@ have 14 mm wide, 24 mm high roots. Their Ø7 bores run at Z = 7 mm,
 
 ### Printable bracket for bench testing
 
-![Printed test bracket with the four-lug ASA pod](images/compact-printed.png)
+![Printed test bracket with the earlier ASA pod](images/compact-printed.png)
 
 [Printed bracket](view/MarikoNode-73.html#PrintBracket) · [Exploded](view/MarikoNode-73.html#PrintExploded) · [Bolt and nut](view/MarikoNode-73.html#PrintBolt) · [Thread travel](view/MarikoNode-73.html#PrintThread) · [Screw into plate](view/MarikoNode-73.html#PrintPlate) · [Lock nut](view/MarikoNode-73.html#PrintJam) · [Thread section](view/MarikoNode-73.html#PrintSeat) · [Fitted GLB](view/MarikoNode-73-bracket-fit.glb)
 

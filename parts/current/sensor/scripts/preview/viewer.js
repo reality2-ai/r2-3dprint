@@ -80,7 +80,7 @@ const podTargets={Mount:[-85,0],Pod:[-25,43],Connectors:[-32,86],USBC:[16,83],Po
 let podClosed=false,removalStep=0,socketEnd=0;
 const tags=[];
 function setupPod(){
- presets.Mount=[[540,98,114],9,152,21,'A3 · 46.5 × 105.5 mm bench shell · Four M3 × 16 screws into the 208 mm steel plate'];
+ presets.Mount=[[540,98,114],9,152,21,'A3 · 44 mm wide sleeve · Four recessed M3 × 16 screws · 208 mm plate'];
  presets.Pod=[[465,-100,347],-8,328,21,'A3 · Removable lead at both ends · No Ethernet or PoE'];
  const socketViews=[
    [[1,79],[[105,80,520],23,123,21,'Service end · Sensor link on the left · Capped USB-C on the right']],
@@ -196,7 +196,7 @@ const studyTabs={...podTabs,B14:'Retrofit blanks',SlidePod:'A3 housing',R16:'Boa
 const sleeveViews=[
  [[525,-195,155],8,144,25,'A3 · RJ45 faces down inside a 17 mm skirt · Bench fit only'],
  [[485,103,120],12,160,25,'208 mm bridge plate · Four M3 taps for the pod · Centre holes unused'],
- [[490,110,165],12,145,26,'One-piece sleeve · Closed roof and integral back · Load from below'],
+ [[490,110,165],12,145,26,'One-piece sleeve · Solid sides, closed roof and back · Load from below'],
  [[470,40,100],10,144,26,'PCB envelope · Both accelerometers face out · Confirm the component keepouts'],
  [[275,-530,155],-32,78,25,'Recessed floor · Jack on the PCB · Access the plug latch from behind'],
  [[490,-65,155],-37,242,25,'Release both tabs · Draw the board and sealed floor down as a unit']

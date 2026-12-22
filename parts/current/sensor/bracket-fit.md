@@ -87,7 +87,7 @@ weld centres. Capture the strips and nuts before welding the bolt ends.
    stationary and finger-tighten the inner nut against the plate.
    Check the shoulder stays seated. Mark the nut and plate so you can
    spot movement. Keep the inner nuts in place during normal removal.
-   The four smaller pilots take the A3 lug screws. Fit the pod before installing the keeper.
+   The four smaller pilots take the recessed A3 mounting screws. Fit the pod before installing the keeper.
 4. Hold the plate upright. Push the strips back towards the plate and
    lower the empty case over the four heads. Advance the nuts evenly
    towards the heads until the strips just touch the case lips. Use

@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from plates import support, check_forks
-from check import HERE, QUICK, b, read
+from check import HERE, QUICK, b, read, tm
 from inlay import check_lugs
 import h2s
 import h2s_plates as hp
@@ -22,9 +22,20 @@ BASE = (105, 160)
 LID = (170, 160)
 
 
-def a3_plate(x, y):
-    # The integral back rests flat. The socket floor prints groove up.
-    return [('a3-pod/a3-shell',x-33,y,0), ('a3-pod/a3-floor',x+33,y,0)]
+def a3_plate(tmp, x, y):
+    # Only the two catch tips start in mid-air with the solid back down.
+    # Bridge the 1.2 mm slot to each tip with a thin web, accessible
+    # from outside. Keep the service STL and slide checks free of print aids.
+    stem = tmp/'a3-shell'
+    shell = tm.load_mesh(b.STL/'a3-pod/a3-shell.stl')
+    webs = [b.box([1.1,.48,1.8],[s*21.45,-17.1,10]) for s in (-1,1)]
+    for web in webs:
+        assert abs(b.overlap(shell,web)-1.1*.48*.6)<.001
+    printable = tm.boolean.union([shell,*webs])
+    assert printable.is_volume and printable.body_count==1
+    assert abs(printable.volume-shell.volume-2*1.1*.48*1.2)<.01
+    printable.export(stem.with_suffix('.stl'))
+    return [(stem,x-33,y,0), ('a3-pod/a3-floor',x+33,y,0)]
 
 
 def mini_groups(tmp, stl, integral):
@@ -47,7 +58,7 @@ def mini_groups(tmp, stl, integral):
         base,frame,*joiners = hp.battery_parts(count,90,90)
         groups[f'{board} holder + seal pins'] = [
             (base[0],45,85,0),(frame[0],130,85,90),*[(f,x,145,r) for f,x,_,r in joiners]]
-    groups['B16 A3 slide-in - bench fit'] = a3_plate(90,90)
+    groups['B16 A3 slide-in - bench fit'] = a3_plate(tmp,90,90)
     groups['Optional - front tree'] = [(integral/'front-inlay',90,90,0)]
     return groups
 
@@ -86,7 +97,7 @@ def h2s_groups(tmp, stl, integral):
             (integral/b.BEAMS[angle], x, 160, 45 if angle == 45 else 90) for x in (86, 254)]
     groups['Panel - Voltaic P105'] = [(stl/'panel-rail',170,y,-45) for y in (115,205)]
     groups['Panel - DFRobot FIT0600'] = [(stl/'fit0600-rf',170,115,0),(stl/'fit0600-usb',170,205,0)]
-    groups['B16 A3 slide-in - bench fit'] = a3_plate(170,160)
+    groups['B16 A3 slide-in - bench fit'] = a3_plate(tmp,170,160)
     groups['Optional - front tree'] = [(integral/'front-inlay',170,160,0)]
     return groups
 
@@ -151,6 +162,22 @@ def build(tmp, output, mini=False, slice_check=False):
     print(name,len(plates),'plates',len(models),'objects')
 
 
+def check_catch_webs(gcode, mini):
+    """Check both external print aids on every layer of the 1.2 mm slot."""
+    cx,cy = (57,90) if mini else (137,160)
+    # The bed centres the sleeve bounds. The CAD origin is 19.25 mm below that.
+    row = cy-19.25-17.1
+    found = set()
+    for z,_,x,y,u,v in h2s.extrusions(gcode,9.6,10.6):
+        if max(abs(y-row),abs(v-row)) > .24:
+            continue
+        for side in (-1,1):
+            centre = cx + side*21.45
+            if min(x,u) < centre-.2 and max(x,u) > centre+.2:
+                found.add((side,z))
+    assert found == {(side,i/5) for side in (-1,1) for i in range(48,54)}
+
+
 def check_warning_paths(gcode, base):
     """Check the recessed outer-wall paths for every printed character."""
     # The case bounding box is centred at X -15. The label is at X -10.
@@ -196,6 +223,8 @@ def check(tmp,plates,mini):
             h2s.check_logo_paths(gcode,(90,90) if mini else LID,outline=True)
         if any(Path(f).name == 'key' for f,*_ in hp.PLATES[key]):
             check_forks(gcode,[(Path(f),x,y,r) for f,x,y,r in hp.PLATES[key]])
+        if key.startswith('B16 A3 slide-in'):
+            check_catch_webs(gcode,mini)
         if key=='Optional - front tree':
             check_lugs(gcode,(90,90) if mini else (170,160))
 

@@ -45,7 +45,7 @@ The **logo-inlay** is optional. Each [H2S set](print/h2s/plates/) includes one c
 | M3 × 16 | 2 | Low spacer feet into smooth carrier sockets |
 | M3 × 16 | 2 | Recessed frame screws into spacer tops |
 | M3 × 16 | 2 | Rail stops into tapped frame sides |
-| M3 × 16 | 4 | A3 lugs to tapped plate |
+| M3 × 16 | 4 | A3 sleeve to tapped plate |
 | #4-40 | 2 | Trial A3 jack fixings. Confirm gasket, engagement and length before ordering |
 | M3 × 16 | 8 | RAK cage only, from below into factory inserts. Check the nominal 3.4 mm thread engagement on the actual box |
 

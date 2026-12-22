@@ -91,7 +91,7 @@ if(keyed){
     nav.append(button)
   }
   Object.assign(descriptions,{
-    pod:'A3 bench fit · One-piece sleeve with a recessed bottom seal. Use Withdraw PCB to see the slide or Show cutaway for both sensors. No Ethernet or PoE.',
+    pod:'A3 bench fit · Closed roof and back. Slide the PCB, RJ45 and sealed floor out from below. Show cutaway reveals both sensors. No Ethernet or PoE.',
     antenna:'The gold brace clips behind both solar uprights. Swing the antennas into the open jaws. Select Show cutaway to see the hooks.',
     access:'Move the slack lead towards USB and remove all eight lid clips. Lift the lid 8 mm, then slide it 150 mm towards the tree logo. Leave all four solar keys in place.',
     case:'Eight removable ribbed clips hold the lid over the gasket. Fit three along each long side and one on each end.',

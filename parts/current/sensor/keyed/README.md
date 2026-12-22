@@ -22,7 +22,7 @@ For a complete clipped enclosure and solar mount, print **six plates**. Choose *
 | 8 | Two 45° risers | 56.7 g | 2 h 46 min |
 | 9 | Voltaic P105 rails | 75.6 g | 3 h 28 min |
 | 10 | DFRobot FIT0600 rails, 280 × 150 mm | 93.2 g | 4 h 22 min |
-| 11 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only | Re-slice | — |
+| 11 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
 | 12 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
 
 **B16 sensor socket** — Plate 2 has a recessed warning above the 8P8C socket. It reads **SENSOR ONLY / NO ETHERNET / NO PoE**. Keep this connection separate from network and PoE equipment. The [lettering](../src/sensor_warning.scad) uses 0.64 mm strokes cut 0.60 mm into the 3 mm wall and prints in the shell colour. Check the warning is legible after printing. B14 has a solid wall here.

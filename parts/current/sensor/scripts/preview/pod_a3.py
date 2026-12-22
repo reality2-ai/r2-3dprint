@@ -27,7 +27,9 @@ FACE = -16.5
 FIT = json.loads((HERE/'vibration-a3.json').read_text())
 D = FIT['jack_centre_ud'][1]
 assert FIT['seat_v']==SEAT and np.isclose(D,8.2-1.3+9)
-PAD, SCREW = 11, 16
+PAD, SCREW = 11, 16  # Bearing plane and under-head length.
+BODY, WIDTH = 14.25, 44
+SHOULDER = 10.35  # Below the keeper and both lower driver sweeps.
 RIM = FACE-17
 
 
@@ -92,15 +94,20 @@ def floor():
 
 
 def sleeve():
-    # Solid back, roof and mounting ears. Screws stay outside the channel.
-    # Front tools pass above the shallow cover on the 11 mm pads.
-    spine = rounded(24,7,61,0,13.8,2.4,-.5)
-    pads = [rounded(43,y-7,y+5,0,PAD,3,-.5) for y in (16,67)]
-    # Tie the closed top into the full-width upper mounting pad.
-    crown = rounded(24,54,68,0,PAD,2,-.5)
-    skirt = rounded(44,RIM,9.8,0,32.4,1.6)
-    shell = union([spine,*pads,crown,skirt])
-    holes=[p.cyl(3.4,-1,PAD+1,x,y) for x,y in LUGS]
+    # A single rounded rectangle from the closed roof to the drip edge.
+    # Only the jack needs extra depth. End that step below the keeper,
+    # with a sloping top edge to shed water. Print with the back down.
+    blank = rounded(WIDTH,RIM,72,0,32.4,3)
+    profile = p.CS([np.array([[RIM-1,-1],[73,-1],[73,BODY],
+                              [SHOULDER,BODY],[SHOULDER,29.4],
+                              [SHOULDER-4,33.4],[RIM-1,33.4]])])
+    # Map the V,D profile to the side of the housing and extrude across U.
+    along_u = p.slab(profile,-23,23).apply_transform(
+        [[0,0,1,0],[1,0,0,0],[0,1,0,0],[0,0,0,1]])
+    shell = tm.boolean.intersection([blank,along_u])
+    # Screw columns are solid and isolated from the slide channel.
+    holes = [p.cyl(d,lo,BODY+1,x,y) for x,y in LUGS
+             for d,lo in ((3.4,-1),(6.6,PAD))]
     # A 19 mm board moves straight up on the two outside strips.
     # Leave 0.25 mm on each edge and 0.2 mm each face for the slide.
     # At the sensor end the rails tighten and the rear seat becomes solid.
@@ -193,7 +200,14 @@ def check_slide(items):
     b.filled(shell,wall(32.4,SEAT,8.6,0,3.95),'integral lower back')
     b.filled(shell,wall(19.5,8.6,56.6,0,4.7,-.5),'integral upper back')
     b.filled(shell,wall(19.5,56.6,58,0,13.75,-.5),'solid roof')
-    assert PAD+3<14.1 and SCREW-PAD==5
+    # Retain material between each fastener and the board, even at the
+    # counterbore. Each cap sits below the face and bears on 11 mm of ASA.
+    assert PAD+3 < BODY and SCREW-PAD == 5
+    for x,y in LUGS:
+        ring = c.annulus(9,3.45,.01,PAD-.01)
+        b.filled(shell,move(ring,x,y,0),'solid M3 column')
+        b.filled(shell,move(c.annulus(9,6.65,PAD,BODY-.01),x,y,0),'isolated M3 recess')
+        b.clear(shell,p.cyl(6.5,PAD+.01,85,x,y),'cap insertion')
     print('Board, 39 feature envelopes, jack, seal, cap release and continuous back passed')
 
 
@@ -204,7 +218,7 @@ def screen(items):
         b.clear(m,v,n+' vs '+q)
     for n,m in items.items():
         for x,y in LUGS:
-            b.clear(m,p.cyl(10,PAD+3.01,85,x,y),'driver vs '+n)
+            b.clear(m,p.cyl(10,BODY+.01,85,x,y),'driver vs '+n)
     fixed={n:world(m) for n,m in items.items()}
     def gauge(m,label):
         for n,ref in fixed.items():
@@ -271,7 +285,7 @@ def lift():
     # Sweeping the fixed envelope down is equivalent to lifting the case.
     case=case_mesh()
     for dx in [-clamp.TAKEUP,0]:
-        for probe in (wall(45,-130,72,0,17),wall(55,-180,9.8,0,32.4)):
+        for probe in (wall(45,-130,72,0,17),wall(55,-180,SHOULDER,0,32.4)):
             b.clear(move(case,dx,0,0),world(probe),'lift sweep')
     print('Clipped B16 vertical lift clear')
 
