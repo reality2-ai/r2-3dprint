@@ -8,7 +8,7 @@ const perspective=new T.PerspectiveCamera(32,1,.25,10000);
 const orthographic=new T.OrthographicCamera(-200,200,200,-200,.25,10000);
 let camera=perspective, distance=1;
 const bytes=s=>Uint8Array.from(atob(s), c=>c.charCodeAt(0)).buffer;
-const glbs=data.map(bytes);
+const glbs=Object.entries(data).map(([id,raw])=>[Number(id),bytes(raw)]);
 const clampModels=[11,12,13,28]; // The B14 shell shares both cutaways.
 const solarParts={Carrier:'Solar_Carrier',Frame:'Solar_P105Adapter'};
 const assemblies={15:3,25:0,45:4};
@@ -731,7 +731,7 @@ function apply(){
    if(caption)el('#caption').textContent=caption;
  }
  for(const b of el('#tilt').querySelectorAll(':scope > button'))b.setAttribute('aria-pressed',String(parseInt(b.textContent)===angle));
- models.forEach((m,i)=>{m.visible=i===section || (free && i===7);if(!m.visible)return;
+ models.forEach(([i,m])=>{m.visible=i===section || (free && i===7);if(!m.visible)return;
  m.traverse(p=>{if(!p.isMesh)return;const id=p.name.split('_')[0];
  p.visible=inputs[id].checked && (id!=='Inlay'||inputs.Lid.checked) && !(free && p.name==='Gasket_Closed');p.position.y=p.userData.y+lift(id,p.name);
  if(compact){
@@ -898,15 +898,11 @@ function select(k,inside=false,detail=false,compare=false){
    document.documentElement.classList.toggle('kit',kit);
    if(rak)available[k]=Object.keys(rakLabels);
    document.documentElement.classList.toggle('rak',rak);
-   const model=kit?'PrintBracket':rak?'RAK':'Bolted';
+   const model=kit?'PrintBracket':'RAK';
    document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===model)));
-   if(model==='Bolted'){
-     selectedBoard=useB14?'B14':'B16';
-     el('#boltedBoards').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.board===selectedBoard)));
-   }
-   el('#topbar span').textContent=kit?'73 mm · Printed bracket':rak?'73 mm · RAK holder':'73 mm · Bolted';
-   el('#edition').textContent=kit?'MARIKONODE 73  /  FIT TEST':rak?'RAK UNIFY  /  150 × 100 × 45 MM':'MARIKONODE 73  /  '+(useB14?'B14':'B16E2');
-   el('h1').textContent=kit?'Printed bridge bracket':rak?'RAK bridge holder':'Bolted lid and solar mount';
+   el('#topbar span').textContent=kit?'73 mm · Printed bracket':'73 mm · RAK holder';
+   el('#edition').textContent=kit?'MARIKONODE 73  /  FIT TEST':'RAK UNIFY  /  150 × 100 × 45 MM';
+   el('h1').textContent=kit?'Printed bridge bracket':'RAK bridge holder';
    el('#note').textContent=k==='B14'?'B14 retrofit · Printed inserts shown at size · Panel fittings illustrative · Check fit and sealing.':k==='SlidePod'?'A3 · Trial shell and gasket · Verify retention, sealing and vibration response on the bench.':podTabs[k]?'A3 fit study · Keep both centre anchor holes free · Verify fittings and seals before use.':study?'B16E2 · Y31 · Fixed J18 terminal · Lead routing and seals need a bench check.':kit?'Bench fit only · Print at 100% · Keep plastic hardware off the bridge.':rak?'RAK, fittings and radar shown for fit · Radar projection is illustrative.':caseNote;
    if(useB14&&!kit&&!rak&&k!=='B14'){
      el('#note').textContent='B14 · Trial two-cell placement. Check terminal and wire clearance.';
@@ -983,17 +979,7 @@ function chooseModel(model,detail='all'){
  }
  // The bracket and RAK views have no board selector. Keep the last case
  // selection available when returning to either enclosure.
- useB14=model==='Bolted'&&selectedBoard==='B14';
- select(model==='Bolted'?'Assembled':model);
-}
-function chooseBoltedBoard(board){
- if(board===selectedBoard)return;
- useB14=board==='B14';
- if(view==='B14'||!compatible(view)){
-   select(view==='B14'||view==='Connectors'?'Ports':podTabs[view]||view==='SlidePod'?'Assembled':'Access');
-   return;
- }
- select(view,insideEntries,glandDetail,true);
+ select(model);
 }
 
 // Match the clipped viewer's primary views. Keep the longer inspection
@@ -1036,14 +1022,14 @@ async function init(){
  const underside=new T.DirectionalLight(0xfff9f1,2.35);
  underside.position.set(215,-225,110);scene.add(underside);
  const loader=new GLTFLoader();
- models=await Promise.all(glbs.map(async buffer=>{
+ models=await Promise.all(glbs.map(async ([index,buffer])=>{
  const {scene:m}=await loader.parseAsync(buffer,''); m.scale.setScalar(1000);
  m.traverse(p=>{if(!p.isMesh)return;p.castShadow=p.receiveShadow=true;
  // The 0.02 mm STEP cell faces sit almost flush with the laminate.
  if(p.name==='Solar_P105Cells')Object.assign(p.material,{polygonOffset:true,polygonOffsetFactor:-.1,polygonOffsetUnits:-4});
  if(p.geometry.index)p.geometry=p.geometry.toNonIndexed();p.geometry.computeVertexNormals();
  if(!p.material.userData.converted){p.material.color.convertSRGBToLinear();p.material.userData.converted=true}p.userData.y=p.position.y;
- });scene.add(m);return m;}));
+ });scene.add(m);return [index,m];}));
  if(compact){
    el('#ports').insertAdjacentHTML('beforeend','<div id="serviceType" role="group" aria-label="B14 service fitting" hidden></div>');
    for(const [id,title] of Object.entries(serviceNames)){
@@ -1054,19 +1040,13 @@ async function init(){
      el('#serviceType').append(button);
    }
    const cases=el('#cases');
-   for(const [model,title] of Object.entries({Tree:'Clipped',Screwless:'Split rails',Bolted:'Bolted',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
+   for(const [model,title] of Object.entries({Tree:'Clipped',Screwless:'Split rails',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
      const button=document.createElement('button');
      button.dataset.model=model;
      button.textContent=title;
      button.onclick=()=>chooseModel(model);
      cases.append(button);
    }
-   const boards=el('#clipTemplate').content.querySelector('.boards').cloneNode(true);
-   boards.id='boltedBoards';
-   boards.setAttribute('role','group');
-   boards.setAttribute('aria-label','Board');
-   for(const button of boards.querySelectorAll('button'))button.onclick=()=>chooseBoltedBoard(button.dataset.board);
-   el('header nav').append(boards);
    const parts=el('details');
    document.addEventListener('click',event=>{
      if(!parts.contains(event.target))parts.open=false;
@@ -1106,29 +1086,18 @@ async function init(){
  }
  // Preserve previously shared links and accept the current label in new ones.
  const start=location.hash.slice(1).replace(/^Clipped/i,'Screwless');
- useB14=compact&&['BoltedB14','B14Case','B14','B14WiFi','B14USB'].includes(start);
- radioEnd=compact&&start==='RadioPorts';
- if(compact&&start==='B14USB')select('Ports');
- else if(compact&&start==='B14WiFi'){insertStep=5;select('B14')}
- else if(compact&&start==='PrintSnap')select('PrintSeat');
- else if(compact&&start==='EntryClearance')select('Entries',true);
- else if(compact&&start==='SolarClip')select('SolarGland');
- else if(compact&&start==='PG7')select('Entries',false,true);
- else if(compact&&start==='Sockets')select('Slides',true);
- else if(compact&&start==='SolarExploded')select('Exploded',true);
- else if(compact&&start==='FrameLocks')select('P105',true);
- else select(radioEnd?'Ports':Object.hasOwn(presets,start)?start:view);
  const treeViews={'':'all',joint:'all',Screwless:'all',ScrewlessB14:'all',ScrewlessAccess:4,
     ScrewlessSolar:3,ScrewlessRail:5,ScrewlessExploded:1,ScrewlessShoes:2};
- const clipViews={Split:'all',ScrewlessBattery:'holder',
+ const clipViews={Split:'all',ScrewlessBattery:'holder',ScrewlessB14Battery:'holder',
    ScrewlessLid:'case',ScrewlessEmpty:'empty',
    ScrewlessPod:'pod',ScrewlessAntenna:'antenna',ScrewlessB14Antenna:'antenna',ScrewlessKey:'key',ScrewlessKeeper:'keeper'};
- if(compact&&Object.hasOwn(treeViews,start)){
-   selectedBoard=start==='ScrewlessB14'?'B14':'B16';
-   chooseModel('Tree',treeViews[start]);
- }else if(compact&&Object.hasOwn(clipViews,start)){
-   selectedBoard=start.startsWith('ScrewlessB14')?'B14':'B16';
-   chooseModel('Screwless',clipViews[start]);
+ selectedBoard=/B14/i.test(start)?'B14':'B16';
+ const tab=start==='PrintSnap'?'PrintSeat':start;
+ if(Object.hasOwn(rakTabs,tab)||Object.hasOwn(kitTabs,tab))chooseModel(tab);
+ else{
+   select('RAK');
+   if(Object.hasOwn(clipViews,start))chooseModel('Screwless',clipViews[start]);
+   else chooseModel('Tree',Object.hasOwn(treeViews,start)?treeViews[start]:'all');
  }
  el('#msg').remove();new ResizeObserver(resize).observe(el('#stage'));
 }

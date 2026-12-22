@@ -11,7 +11,11 @@ Open **one file** from this folder in Bambu Studio. Choose **Open as project** t
 
 **For the white parts, load white ASA for H2S plate 3 or white PETG for A1 mini plates 3 and 4.** These plates give you the face-down outline lid, eight lid clips, the antenna clip and an optional cable guide. The mini also includes four keys and two keepers for its split mount. Use your case colour for the rest of the standard build. Each plate uses one spool. No AMS is required.
 
+Keep the saved layout on **H2S plate 3**. The eight lid clips sit in a row at the back, away from the door.
+
 The **cable guide** is on H2S plate **3** and A1 mini plate **4**. If you want to skip it, disable just the object ending in `cable-clip.stl` before slicing. [Individual reprints](parts/current/sensor/keyed/upgrades/) are available separately.
+
+The **B12/B14 two-cell holder** includes the USB plug pocket on the fixed base. Print **H2S plate 1** or **A1 mini plate 12** for the holder. The top lifts off without moving the wires. [Fit sample and base-only reprint](parts/current/battery-holder/#b12-and-b14--two-cell-base-with-usb-plug-pocket) · [Complete holder reprint for H2S](parts/current/sensor/print/h2s/plates/B14-two-cell-holder.3mf)
 
 ## H2S · four plates for a clipped case
 
@@ -22,17 +26,16 @@ Open [the 3D model](parts/current/sensor/tree-solar/Tree-solar.html) locally to 
 | Case and matching battery holder | **1** B14, two cells · **2** B16, three cells |
 | White parts | **3** lid and clips |
 | One pair of uprights | Choose from the table below |
-| Cradle including two pins and one panel stop | **14** Voltaic P105 · **15** DFRobot FIT0600 |
+| Cradle including two pins and one panel stop | **11** Voltaic P105 · **12** DFRobot FIT0600 |
 
 | Tilt and lid access | 15° | 25° | 45° |
 |---|---:|---:|---:|
-| Outward, low · lid exits at the back | 11 | 12 | 10 |
-| Outward, tall · lid exits at either end | 4 | 6 | 8 |
+| Outward · lid exits at the back | 4 | 6 | 8 |
 | Left or right · swap the short and tall sides | 5 | 7 | 9 |
 
-The viewer opens on **B16, P105, 25° low**. Print **2, 3, 12 and 14**. If the wall blocks rear access, use **6** in place of 12. To upgrade an existing clipped case with the same feet, print only the uprights and cradle.
+The viewer opens on **B16, P105, 25° outward**. Print **2, 3, 6 and 11**. If a wall blocks the rear, lift the case off its bracket before removing the lid. To upgrade an existing clipped case with the same feet, print only the uprights and cradle.
 
-**Keep the 0.08 mm layer bands on the curved lips.** Plate **13** tests both panel channels and **16** tests the pin joint. Check fit with your panel before printing the full cradle. [Assembly, lid access and bench checks](parts/current/sensor/tree-solar/). This mount has no verified wind rating.
+**Keep the 0.08 mm layer bands on the curved lips.** Plate **10** tests both panel channels and **13** tests the pin joint. Check fit with your panel before printing the full cradle. [Assembly, lid access and bench checks](parts/current/sensor/tree-solar/). This mount has no verified wind rating.
 
 ## A1 mini · split mount
 
@@ -51,13 +54,13 @@ For a B16 with the P105 at 45°, print **2, 3, 4, 5, 6, 7, 13** once each and **
 
 | Part | H2S | A1 mini |
 |---|---:|---:|
-| [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | 17 | 14 |
-| Front tree in a contrasting colour | 18 | 15 |
+| [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | 14 | 14 |
+| Front tree in a contrasting colour | 15 | 15 |
 
 The same solar parts fit B14 and B16 on each printer. Each clip snaps on separately. Keep the direct gland route if you don’t need the cable guide. [Fitting the clips](parts/current/sensor/keyed/upgrades/) · [Assembly and lid removal](parts/current/sensor/tree-solar/) · [Bridge bracket](parts/current/sensor/bracket-fit.md)
 
 ## Looking for something else?
 
-[Parts library](parts/) · [Bolted cases and RAK mounts](parts/current/sensor/print/) · [Routers, battery holders and tools](parts/current/) · [Archived designs](parts/archive/) · [Work in progress](parts/working/)
+[Parts library](parts/) · [RAK mounts and bracket kits](parts/current/sensor/print/) · [Routers, battery holders and tools](parts/current/) · [Archived designs](parts/archive/) · [Work in progress](parts/working/)
 
 The two projects above cover the current clipped B14 and B16. Specialised profiles and earlier builds remain separate. Run `./start-ai.sh` from this directory for a development session. See [project notes](CLAUDE.md) before editing designs.

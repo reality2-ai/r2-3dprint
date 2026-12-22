@@ -131,7 +131,7 @@ def holder(name):
     width=20*cells+1.5
     result={}
     for k in ('base','frame'):
-        m=tm.load_mesh(b.ROOT.parent/f'battery-holder/stl/battery-{cells}-protected-two-part-{k}.stl')
+        m=tm.load_mesh(b.STL/(b.battery_stem(cells,k)+'.stl'))
         if k=='frame': m=move(rot(m,180,0),0,width,20.7)
         result['Battery'+k]=move(rot(m,90),x+width/2,y-30,r16.TOP+pad)
     for i in range(cells):

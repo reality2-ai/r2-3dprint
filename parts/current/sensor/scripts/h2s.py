@@ -20,6 +20,7 @@ import trimesh as tm
 from build import BEAMS, STL, ROOT, beam_mesh, clear, corners, cylinder, filled
 
 OUT = ROOT / 'print/h2s'
+LEGACY = ROOT.parents[1] / 'archive/sensor/bolted/print/h2s'
 MACHINE = 'Bambu Lab H2S 0.4 nozzle'
 FILAMENT = 'Generic ASA @BBL H2S 0.4 nozzle'
 PROCESS = '0.20mm Standard @BBL H2S'
@@ -159,8 +160,9 @@ def layout(folder, name):
 def project_path(name):
     # Keep the service-end sample and the case bases together.
     if name == 'base-b14' or name in B14_PLATES or name in {compact.FILES[key] for key in (*compact.BASES, 'port-test')}:
-        return OUT / 'r16' / (name + '.3mf')
-    return OUT / (name + '.3mf')
+        return LEGACY / 'r16' / (name + '.3mf')
+    folder = OUT if name == 'compact-track-test' else LEGACY
+    return folder / (name + '.3mf')
 
 
 def studio_command(work):
@@ -488,11 +490,11 @@ def release(mesh, work, profiles, check_only=False):
         with tempfile.TemporaryDirectory() as scratch:
             for filename, path in reinforced.items():
                 shutil.copyfile(path, Path(scratch) / filename)
-                verify(OUT / Path(filename).with_suffix('.3mf'), Path(scratch), profiles)
+                verify(project_path(Path(filename).stem), Path(scratch), profiles)
         for filename, data in presets.items():
             assert json.loads((OUT / filename).read_text()) == json.loads(data), filename
         expected = {project_path(p.stem) for p in projects}
-        assert {p for p in expected if p.parent == OUT} == set(OUT.glob('*.3mf'))
+        assert {p for p in expected if p.parent == LEGACY} == set(LEGACY.glob('*.3mf'))
         assert all(p.is_file() for p in expected)
         return
     OUT.mkdir(parents=True, exist_ok=True)
@@ -501,11 +503,11 @@ def release(mesh, work, profiles, check_only=False):
         shutil.copyfile(mesh / filename, path)
     for project in projects:
         dest = project_path(project.stem)
-        dest.parent.mkdir(exist_ok=True)
+        dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(project, dest)
     for filename, data in presets.items():
         (OUT / filename).write_text(data)
-    with (OUT / 'estimates.csv').open('w', newline='') as f:
+    with (LEGACY / 'estimates.csv').open('w', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['Project', 'Grams per print', 'Minutes per print'])
         writer.writerows(rows)

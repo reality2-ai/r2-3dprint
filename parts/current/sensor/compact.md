@@ -1,18 +1,20 @@
 # MarikoNode · 73 mm case for the intact DFRobot SEN0676
 
+> The bolted enclosure and its solar frame are archived. For clipped B14 and B16 builds, use the [current plate guide](../../../).
+
 ## Current R16 case
 
 [View both side ports](view/MarikoNode-73.html#Ports) · [Assembly and seal checks](r16.md) · [Print list](bom.md)
 
-For B14 use [base-b14](print/h2s/r16/base-b14.3mf) with [B14 wiring](b14-inserts.md). For B16E2 start with the [H2S port sample](print/h2s/r16/compact-port-test.3mf).
-Use the [single solar entry base](print/h2s/r16/compact.3mf) or [four open entries](print/h2s/r16/compact-four.3mf).
+For B14 use [base-b14](../../archive/sensor/bolted/print/h2s/r16/base-b14.3mf) with [B14 wiring](b14-inserts.md). For B16E2 start with the [H2S port sample](../../archive/sensor/bolted/print/h2s/r16/compact-port-test.3mf).
+Use the [single solar entry base](../../archive/sensor/bolted/print/h2s/r16/compact.3mf) or [four open entries](../../archive/sensor/bolted/print/h2s/r16/compact-four.3mf).
 See the [STL checklist](stl/) for the case, solar mount, pod and bench bracket.
 Print two identical [clamp plates](stl/bracket-fit/clamp-plate.stl) for the bench bracket.
 The lid, slides and panel carrier are shared. For the ordered B16E2 use the [Phoenix solar harness](r16.md#solar-through-the-floor).
 
-For a flush logo, the [two-colour H2S lid](print/h2s/r16/compact-lid-two-colour.3mf)
+For a flush logo, the [two-colour H2S lid](../../archive/sensor/bolted/print/h2s/r16/compact-lid-two-colour.3mf)
 prints the tree first with one change to the lid colour. See the
-[printing notes](print/h2s/README.md#two-colour-lid-in-one-print).
+[printing notes](../../archive/sensor/bolted/print/h2s/README.md#two-colour-lid-in-one-print).
 
 ### A3 vibration pod
 
@@ -26,7 +28,7 @@ Use **M3 × 10** for the eight lid screws and allow four more for the PCB.
 Check screw head clearance on the populated board. Use **M3 × 16** for
 all ten solar fasteners. Keep the longer screws away from the lid.
 
-**Bambu Lab H2S** — [ASA print guide](print/h2s/README.md) · [Nine fit samples](print/h2s/fit-plate.3mf) · [Standard base](print/h2s/r16/compact.3mf)
+**Bambu Lab H2S** — [ASA print guide](../../archive/sensor/bolted/print/h2s/README.md) · [Nine fit samples](../../archive/sensor/bolted/print/h2s/fit-plate.3mf) · [Standard base](../../archive/sensor/bolted/print/h2s/r16/compact.3mf)
 
 The viewer and H2S projects use [reinforced solar spacers, carrier and joint samples](stl/solar/).
 A1 mini PETG projects for shared parts are linked below.
@@ -184,8 +186,8 @@ against the intact jacket and grips it under a gentle pull.
 
 **Test the actual fitting before printing the case.** The PG7 dimensions are
 provisional. Jaycar does not specify a panel cutout or thread length.
-Print the [H2S ASA](print/h2s/compact-gland-test.3mf) or
-[A1 mini PETG](print/compact-gland-test.3mf) [test strip](stl/fit-tests/gland-test.stl).
+Print the [H2S ASA](../../archive/sensor/bolted/print/h2s/compact-gland-test.3mf) or
+[A1 mini PETG](../../archive/sensor/bolted/print/compact-gland-test.3mf) [test strip](stl/fit-tests/gland-test.stl).
 Start with the middle Ø12.8 mm hole. The others are Ø12.4 and Ø13.2 mm.
 Each reproduces the Ø25 mm inside recess and 2 mm floor seat. Check the
 barrel slips through, the outside washer covers the hole and the inside
@@ -251,12 +253,12 @@ washer on either face and a 24 mm coupling from 1 mm beyond the face.
 
 ## Test prints and hardware
 
-- [USB-C and A3 socket test](print/h2s/r16/compact-port-test.3mf) · [STL](stl/case/port-test.stl) · about 65 minutes and 8 g of ASA.
+- [USB-C and A3 socket test](../../archive/sensor/bolted/print/h2s/r16/compact-port-test.3mf) · [STL](stl/case/port-test.stl) · about 65 minutes and 8 g of ASA.
   Check the RJ45 flat, USB bore, seals, nuts, plug and tool access on both ports.
-- [Antenna test](print/compact-antenna-test.3mf) · [STL](stl/fit-tests/antenna-test.stl) · about 50 minutes and 10 g of PETG.
+- [Antenna test](../../archive/sensor/bolted/print/compact-antenna-test.3mf) · [STL](stl/fit-tests/antenna-test.stl) · about 50 minutes and 10 g of PETG.
   The same sample fits both antenna types. Try each pigtail and check
   that the antenna screws fully home and pivots clear of the rim.
-- [Radar seat test](print/compact-seat-test.3mf) · [STL](stl/fit-tests/seat-test.stl) · about 34 minutes.
+- [Radar seat test](../../archive/sensor/bolted/print/compact-seat-test.3mf) · [STL](stl/fit-tests/seat-test.stl) · about 34 minutes.
   Try the actual shoulder and threaded neck in the 49 mm hole through the
   4 mm floor. The model assumes a face gasket under the shoulder inside
   (49 mm ID, 52 mm OD, 1 mm compressed) and an 8 mm thick G1½ retaining
@@ -268,7 +270,7 @@ washer on either face and a 24 mm coupling from 1 mm beyond the face.
   leaving a [2.4 mm retaining lip](view/MarikoNode-73.html#Tracks) above
   the shank. The nominal Ø10 mm shank has 0.6 mm clearance at the top.
   Check that the head bears on the roof and the shank stays clear.
-  Check for sag and full bearing with the [H2S ASA trial](print/h2s/plates/Track-and-ports.3mf).
+  Check for sag and full bearing with the [H2S ASA trial](../../archive/sensor/bolted/print/h2s/plates/Track-and-ports.3mf).
   The case
   sits 4.4 mm higher on the same welded or tapped plate to retain 10 mm
   of material above the heads. Check the keeper and padlock on the full base.
@@ -280,7 +282,7 @@ load capacity and radar performance still need physical testing.
 
 ## Lid and seal
 
-Print one [bevelled lid](print/compact-lid.3mf) ([STL](stl/case/lid.stl))
+Print one [bevelled lid](../../archive/sensor/bolted/print/compact-lid.3mf) ([STL](stl/case/lid.stl))
 logo face down. Allow about 94 g of PETG and 3 h 12 min on the A1 mini.
 **Print the lid and base as a pair.** The corner screws now sit
 at X = ±54.25 mm and Y = ±76.25 mm from the case centre. The matching
@@ -325,8 +327,8 @@ without using its mounting holes. [See the fitting sequence](view/MarikoNode-73.
 
 | Upper mount | A1 mini project | Mesh |
 | --- | --- | --- |
-| One-piece frame | [3MF](print/compact-p105-frame.3mf) | [STL](stl/solar/p105-frame.stl) |
-| Edge rail, print twice | [3MF](print/compact-p105-rail.3mf) | [STL](stl/solar/p105-rail.stl) |
+| One-piece frame | [3MF](../../archive/sensor/bolted/print/compact-p105-frame.3mf) | [STL](stl/solar/p105-frame.stl) |
+| Edge rail, print twice | [3MF](../../archive/sensor/bolted/print/compact-p105-rail.3mf) | [STL](stl/solar/p105-rail.stl) |
 
 ![Fit the same rail to each long edge](images/compact-p105-edge-rails.png)
 ![Slide the panel and both rails onto the frame together](images/compact-p105-slide-panel.png)
@@ -351,13 +353,13 @@ both at Z = 49.5 mm. See the [service port drawing dimensions](r16.md).
 
 | Print one of each | A1 mini project | Mesh |
 | --- | --- | --- |
-| Trial receiver | [3MF](print/compact-receiver-test.3mf) | [STL](stl/fit-tests/receiver-test.stl) |
-| Trial key | [3MF](print/compact-key-test.3mf) | [STL](stl/fit-tests/key-test.stl) |
-| Trial shoe lip | [3MF](print/compact-joint-shoe.3mf) | [STL](stl/fit-tests/joint-shoe.stl) |
-| Trial carrier | [3MF](print/compact-joint-deck.3mf) | [STL](stl/fit-tests/a1-mini/joint-deck.stl) |
-| Trial dovetail foot | [3MF](print/compact-joint-foot.3mf) | [STL](stl/fit-tests/a1-mini/joint-foot.stl) |
-| Reversible end shoe, print twice | [3MF](print/compact-shoe.3mf) | [STL](stl/solar/shoe.stl) |
-| Ribbed carrier | [Carrier](print/compact-carrier.3mf) | [STL](stl/solar/a1-mini/carrier.stl) |
+| Trial receiver | [3MF](../../archive/sensor/bolted/print/compact-receiver-test.3mf) | [STL](stl/fit-tests/receiver-test.stl) |
+| Trial key | [3MF](../../archive/sensor/bolted/print/compact-key-test.3mf) | [STL](stl/fit-tests/key-test.stl) |
+| Trial shoe lip | [3MF](../../archive/sensor/bolted/print/compact-joint-shoe.3mf) | [STL](stl/fit-tests/joint-shoe.stl) |
+| Trial carrier | [3MF](../../archive/sensor/bolted/print/compact-joint-deck.3mf) | [STL](stl/fit-tests/a1-mini/joint-deck.stl) |
+| Trial dovetail foot | [3MF](../../archive/sensor/bolted/print/compact-joint-foot.3mf) | [STL](stl/fit-tests/a1-mini/joint-foot.stl) |
+| Reversible end shoe, print twice | [3MF](../../archive/sensor/bolted/print/compact-shoe.3mf) | [STL](stl/solar/shoe.stl) |
+| Ribbed carrier | [Carrier](../../archive/sensor/bolted/print/compact-carrier.3mf) | [STL](stl/solar/a1-mini/carrier.stl) |
 
 The receiver and key samples use about 12 g combined. Tap the blind
 Ø2.65 pilot M3. Slide the key in from the open end, with the wide end
@@ -370,8 +372,8 @@ edge for curl or droop. The sample covers the front key only.
 ![Three interlocking printed samples with both M3 retainers](images/compact-joints.png)
 
 **Already printed the carrier?** Slide the new 32 mm foot sample through each
-track by hand, without a screw. Use the [H2S ASA foot](print/h2s/compact-joint-foot.3mf)
-or the [A1 mini PETG foot](print/compact-joint-foot.3mf) in the same material
+track by hand, without a screw. Use the [H2S ASA foot](../../archive/sensor/bolted/print/h2s/compact-joint-foot.3mf)
+or the [A1 mini PETG foot](../../archive/sensor/bolted/print/compact-joint-foot.3mf) in the same material
 as the planned risers. The 12.4 mm key leaves a nominal 0.2 mm per side.
 Check for first-layer flare and try the full 102 mm key before printing a pair.
 
@@ -451,9 +453,9 @@ the actual supporting structure and the seal need physical checks. See
 
 | Panel tilt | A1 mini project | Mesh |
 | --- | --- | --- |
-| 15° | [Print twice](print/compact-beam-15.3mf) | [STL](stl/solar/a1-mini/beam-15.stl) |
-| 25° | [Print twice](print/compact-beam.3mf) | [STL](stl/solar/a1-mini/beam.stl) |
-| 45° | [Print twice](print/compact-beam-45.3mf) | [STL](stl/solar/a1-mini/beam-45.stl) |
+| 15° | [Print twice](../../archive/sensor/bolted/print/compact-beam-15.3mf) | [STL](stl/solar/a1-mini/beam-15.stl) |
+| 25° | [Print twice](../../archive/sensor/bolted/print/compact-beam.3mf) | [STL](stl/solar/a1-mini/beam.stl) |
+| 45° | [Print twice](../../archive/sensor/bolted/print/compact-beam-45.3mf) | [STL](stl/solar/a1-mini/beam-45.stl) |
 
 ![Keyed supports seated in the carrier](images/compact-solar.png)
 
@@ -465,9 +467,9 @@ version needs cables in all four glands or sealed blanks.
 
 | Base | H2S ASA | STL |
 | --- | --- | --- |
-| B14, USB-C and LoRa | [3MF](print/h2s/r16/base-b14.3mf) | [base-b14.stl](stl/case/base-b14.stl) |
-| B16E2, solar only | [3MF](print/h2s/r16/compact.3mf) | [base.stl](stl/case/base.stl) |
-| B16E2, all four | [3MF](print/h2s/r16/compact-four.3mf) | [base-four.stl](stl/case/base-four.stl) |
+| B14, USB-C and LoRa | [3MF](../../archive/sensor/bolted/print/h2s/r16/base-b14.3mf) | [base-b14.stl](stl/case/base-b14.stl) |
+| B16E2, solar only | [3MF](../../archive/sensor/bolted/print/h2s/r16/compact.3mf) | [base.stl](stl/case/base.stl) |
+| B16E2, all four | [3MF](../../archive/sensor/bolted/print/h2s/r16/compact-four.3mf) | [base-four.stl](stl/case/base-four.stl) |
 
 Both B16E2 versions have USB-C, a vibration sensor port and two antenna positions.
 Print with the floor down.

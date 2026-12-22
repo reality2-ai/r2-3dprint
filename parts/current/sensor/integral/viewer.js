@@ -199,7 +199,7 @@ function view(keepCamera=false){
       if(withdrawing&&k.startsWith('A3Jumper_A3'))m.visible=false
       if(cutaway.checked&&/^(A3Pod_Sleeve|A3Jumper_A3|A3Lugs)/.test(k))m.visible=false
     }
-    if(mode==='holder')m.visible=k==='Batterybase'||k==='Batteryframe'
+    if(mode==='holder')m.visible=k.startsWith('Battery')
     if(mode==='empty')m.visible=k==='Case'||k==='FrontTree'
     if(k==='FrontTree')m.visible &&= frontColour.checked
     if(k.startsWith('Lid'))m.visible &&= (k!=='Lid')===lidColour.checked
@@ -268,6 +268,7 @@ function view(keepCamera=false){
     : side && mode==='keeper'?'Use the two slots at the high end. Slide one keeper in from the logo side and one from the bridge side. The raised pad goes under the tab.'
     : mode==='antenna'?(section?'The two inner hooks catch behind the uprights. Squeeze the tips together to release the brace.':descriptions.antenna)
       +(board==='B14'?' The Wi-Fi cradle stays empty on B14.':'')
+    : mode==='holder'&&board==='B14'?'The USB plug stays on the fixed two-cell base when you lift the top. Keep the wires clear of the catch. Wire colours are illustrative.'
     : withdrawing?'Unplug and release both tabs. The board, RJ45 and recessed floor slide down together. The one-piece sleeve stays bolted to the plate.'
     : descriptions[mode]
   if(withdrawing)placeCartridge()

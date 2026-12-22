@@ -2,24 +2,18 @@
 
 ## New B14 print
 
-In OpenSCAD choose `mounted-b14` for the assembled preview or `base-b14` for the shell.
-
-Print **base-b14.3mf** (H2S ASA) or **base-b14.stl** and the shared lid.
+Use **plate 1** of the [H2S project](../../../MarikoNode-H2S.3mf) for the B14 shell and two-cell holder. See the [plate guide](../../../) for the rest of the build.
 Keep USB-C, LoRa and the underside solar gland. The other three floor
 pads stay closed. B14 uses its onboard Wi-Fi antenna and accelerometers,
 so the wall is continuous at both the Wi-Fi and RJ45 positions.
 No blanks or sealant joints are needed there. Check the fitted ports and
 lid for leaks on an empty enclosure before installing electronics.
 
-Choose **B14** at the top of the [73 mm viewer](view/MarikoNode-73.html#B14Case).
-[Board & ports → Ports](view/MarikoNode-73.html#B14USB) shows the solid
-wall beside the USB-C socket. **LoRa only** shows the opposite end.
-**USB-C** shows the socket open or capped. See [B14 wiring](#b14-wiring)
-for the separate USB harness. The GLB export follows the selected assembly.
+Choose **B14** in the [73 mm viewer](view/MarikoNode-73.html#ClippedB14). See [B14 wiring](#b14-wiring) for the separate USB harness.
 
 The B14 preview uses the submitted KiCad outline and component positions.
-Package shapes are approximate and the internal harness is omitted.
-Plate 03 includes the [two-cell holder](print/h2s/plates/B14-two-cell-holder.3mf).
+Package shapes are approximate. The [battery view](view/MarikoNode-73.html#ClippedB14Battery) shows the USB receptacle and short illustrative leads. The complete harness is omitted.
+Plate 1 includes the [two-cell holder](print/h2s/plates/B14-two-cell-holder.3mf).
 The viewer shows a trial base centre at X −6.7 mm, Y −26.7 mm relative to
 the case centre, long axis along Y, with 2 mm allowed for mounting material
 above the PCB. Check actual terminal blocks, plugs, wiring and lid clearance
@@ -39,12 +33,12 @@ positions as a wiring diagram.
 
 ### Blanks for an existing shell with USB-C
 
-Open **b14-usbc-blanks.3mf** on the H2S. Print one **b14-wifi-blank.stl**
+Open [b14-usbc-blanks.3mf](../../archive/sensor/bolted/print/h2s/r16/b14-usbc-blanks.3mf) on the H2S. Print one **b14-wifi-blank.stl**
 and one **b14-rj45-blank.stl**. The GA8005-1 mounts directly in the new round
 11.4 mm opening. For an older Ø15.85 mm D opening use the
 [USB retrofit](keyed/upgrades/#usb-c-retrofit) with the new socket.
 
-For a different service fitting, **b14-inserts.3mf** includes the same
+For a different service fitting, [b14-inserts.3mf](../../archive/sensor/bolted/print/h2s/r16/b14-inserts.3mf) includes the same
 two blanks and both optional inserts for the **new round opening**. Use **b14-usb-m8.stl** for the
 RAK fitting or **b14-usb-blank.stl** to close the port entirely.
 

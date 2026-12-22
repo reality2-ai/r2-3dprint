@@ -4,7 +4,7 @@ For a **new clipped B14 or B16**, go straight to the [two printer projects and p
 
 | Folder | What belongs here |
 |---|---|
-| [current](current/) | Current device sources, individual STLs, assembly instructions and special-purpose projects. Start with [clipped cases](current/sensor/keyed/), [bolted cases and RAK](current/sensor/print/), or [battery holders](current/battery-holder/). |
+| [current](current/) | Current device sources, individual STLs, assembly instructions and special-purpose projects. Start with [clipped cases](current/sensor/keyed/), [RAK and bracket kits](current/sensor/print/), or [battery holders](current/battery-holder/). |
 | [working](working/) | Fit studies and unfinished concepts. Keep these separate from print releases. |
 | [archive](archive/) | Previous versions, comparison prints and superseded plate layouts. Use only to match an older build. |
 

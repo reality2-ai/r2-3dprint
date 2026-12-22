@@ -2,36 +2,6 @@ import * as T from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import { weather } from './surface.js';
-// The two exports use the same datum. Keep a single fitted board, bracket,
-// sensor pod and internal harness. The clipped panel sits higher.
-export function addScrewless(model,clips){
-  const replacements={
-    Case:'Body_Shell',Lid:'Lid_Cover',FrontTree:'Front_Tree',
-    AntennaBrace:'Solar_AntennaBrace',
-    BoardScrew0:'Board_Screw0',BoardScrew1:'Board_Screw1',
-    BoardScrew2:'Board_Screw2',BoardScrew3:'Board_Screw3'
-  };
-  for(const part of ['P105Board','P105Skin','P105Cells','P105Junction','LeadAway','P105Adapter',
-    'CradlePin0','CradlePin1','CradleStop','Support0','Support1'])replacements[part]='Solar_'+part;
-  for(const side of [0,1]){
-    for(const seat of [0,1,2,3])replacements['Clip'+side+seat]='Lid_Clip'+side+seat;
-  }
-  model.traverse(p=>{
-    if(p.isMesh && /^(Body_Shell|Lid_|Inlay_|Solar_(Shoe|Stop|Anchor|Feet|Carrier|Support|P105|LeadAway|BeamBolts))/.test(p.name))
-      p.userData.mount='screwed';
-  });
-  for(const [source,name] of Object.entries(replacements)){
-    const part=clips.getObjectByName(source);
-    if(!part?.isMesh)throw new Error('Missing clipped part '+source);
-    part.name=name;
-    part.userData.mount='screwless';
-    model.add(part);
-  }
-}
-export function matches(part,mount){
-  return !part.userData.mount||part.userData.mount===mount;
-}
-
 function smooth(part){
   if(part.geometry.attributes.normal)return;
   // Crease detection bins coordinates at 0.01 units. Work in mm, then
@@ -62,7 +32,7 @@ export function finish(part){
     m.roughness=n==='Radar_Lens'?.36:.57;
     m.metalness=0;
   }else if(plastic){
-    if(part.userData.mount==='screwless')m.color.set(n==='Front_Tree'?0x08634c:n==='Solar_AntennaBrace'?0xe59724:0xefece1);
+    if(!pod.test(n))m.color.set(n==='Front_Tree'?0x08634c:n==='Solar_AntennaBrace'?0xe59724:0xefece1);
     m.roughness=.55;m.metalness=.03;
   }else if(/Whip|Jumper|^Lead_|^USB_|^Solar_Lead/.test(n)){
     m.roughness=.49;m.metalness=.05;
@@ -79,7 +49,7 @@ export function solarSettings(parts,alternates){
   const lookup=new Map();
   for(const part of parts){
     if(!part.name.startsWith('Solar_'))continue;
-    lookup.set((part.userData.mount||'common')+'_'+part.name,part);
+    lookup.set(part.name,part);
   }
   const states=new Map([['away25',new Map()]]);
   for(const mesh of alternates.children){
@@ -89,12 +59,6 @@ export function solarSettings(parts,alternates){
     if(!states.has(key))states.set(key,new Map());
     states.get('away25').set(part,part.geometry);
     states.get(key).set(part,mesh);
-  }
-  // Only the clipped shell changes between low and tall outward pairs.
-  for(const angle of [15,25,45]){
-    const tall=states.get('tall'+angle);
-    for(const [part,value] of states.get('away'+angle))
-      if(part.userData.mount==='screwed')tall.set(part,value);
   }
   return (direction,angle)=>{
     const key=direction+angle, selected=states.get(key);
@@ -112,27 +76,25 @@ export function solarSettings(parts,alternates){
 }
 
 const pod=/^(Pod_|PodPort_|Hood_|Gasket_Pod|Keys_|Lugs_|CapFix_|Sensor_|Wires_|ADXL|LIS2)/;
-const panel=/^Solar_P105(Board|Cells|Skin|Junction|Rail)/;
+const panel=/^Solar_P105(Board|Cells|Skin|Junction)/;
 const solarDisconnect=/^(Lead_|Solar_Lead)/;
 
-export function pose(name,view,detail,direction='away',angle=25,mount='screwed'){
+export function pose(name,view,detail,direction='away',angle=25){
   const turn=direction==='left'?-1:direction==='right'?1:0;
   const pitch=T.MathUtils.degToRad(angle);
   const v=new T.Vector3();
-  const side=name.endsWith('M8')?1:-1;
   if(view==='vibration'){
     if(!pod.test(name)&&!name.startsWith('Bracket_')&&!name.startsWith('Jumper_A3'))return null;
     if(detail&&!/^(Sensor_|PodPort_|ADXL|LIS2)/.test(name))return null;
   }
   if(view==='solar'&&detail){
     if(solarDisconnect.test(name))return null;
-    if(/^Solar_P105Bolt/.test(name))v.set(0,side*38*turn*Math.sin(pitch),side*38*(turn?Math.cos(pitch):1));
-    if(mount==='screwless'&&name==='Solar_CradleStop')return null;
+    if(name==='Solar_CradleStop')return null;
     if(panel.test(name)){
       if(turn)v.x=119;
       else v.set(119*Math.cos(pitch),-119*Math.sin(pitch),0);
       // The clipped panel enters from the high end, towards the logo.
-      if(mount==='screwless')v.negate();
+      v.negate();
     }
   }
   if(view!=='exploded')return v;
@@ -140,21 +102,13 @@ export function pose(name,view,detail,direction='away',angle=25,mount='screwed')
   if(/^(Lead_|Solar_Lead|Tail_|Jumper_|RadarWire_)/.test(name))return null;
   if(name.startsWith('Solar_')){
     if(name==='Solar_AntennaBrace')v.z=-75;
-    else if(/^Solar_Shoe/.test(name))v.z=side*19;
-    else if(/^Solar_(Stop|Anchor)/.test(name))v.z=side*64;
-    else if(name==='Solar_Carrier')v.y=112;
     else if(name.startsWith('Solar_CradlePin'))v.set(-117,286,0);
     else if(name==='Solar_CradleStop')v.set(-70,386,0);
-    else if(name==='Solar_Feet')v.y=259;
     else if(/^Solar_Support/.test(name)){
-      if(mount==='screwless')v.set(0,84,name.endsWith('0')?-36:36);
-      else v.y=189;
+      v.set(0,84,name.endsWith('0')?-36:36);
     }
-    else if(name==='Solar_BeamBolts')v.y=344;
     else if(name==='Solar_P105Adapter')v.y=286;
     else{
-      if(/^Solar_P105Bolt/.test(name))v.z=side*143;
-      if(/^Solar_P105Rail/.test(name))v.z=side*78;
       v.y=460;
     }
     return v.add(new T.Vector3(214,0,-134));

@@ -5,6 +5,18 @@ from verify import ARCHIVE, HOME, holder, SCRIPTS, b, c, p105, r16, build, move,
 import pod
 
 
+def usb_housing():
+    """Illustrative 10 x 4.5 x 6 mm housing, in fixed cradle coordinates."""
+    shroud=tm.boolean.difference([b.box([6,4.5,10],[46,-4.65,8.4]),
+                                  b.box([5.2,3.5,9],[46.6,-4.65,8.4])])
+    yield 'Housing',shroud,'f3eee2'
+    for i,colour in enumerate(['383d40','27816c','f2ede4','b64731']):
+        z=5.4+i*2
+        yield 'Pin'+str(i),b.box([4.2,.5,.5],[46.1,-4.65,z]),'a68546'
+        wire=b.lead([(43,-4.65,z),(37,-5.4,z),(30,-8,z),(20,-9,z-1),(8,-9,z-1)],1.26)
+        yield 'Wire'+str(i),wire,colour
+
+
 def model(name, builder=build, destination=None, *, service_lead=None):
     fixed=builder(name)
     keyed='Keeper0' in fixed
@@ -55,6 +67,9 @@ def model(name, builder=build, destination=None, *, service_lead=None):
         add('PCB'+label,m,col)
     for key,m in holder(name).items():
         add(key,m,'118194' if key.startswith('Cell') else 'dcaf64')
+    if name=='B14':
+        for key,m,col in usb_housing():
+            add('BatteryUSB'+key,move(rot(m,90),14.05,-56.7,r16.TOP+2),col)
     details={}
     if name=='B16':
         assembly=scene

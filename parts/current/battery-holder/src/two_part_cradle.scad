@@ -22,6 +22,8 @@
 // No centre rails (they would be under 1 mm thick): the roof joins the bars,
 // with slots in both side rails. The thermistor bead
 // drops into the notch between two cells and their bottoms, on a lower post.
+include <usb_ph4.scad>
+usb_clip = false; // Optional B12/B14 two-cell base with the right-side PH4 grip
 part = "assembly"; // base, frame, frame-print, assembly, exploded, section and build probes
 cells = 2; // cells side by side: 2, or 3 (user: three-cell version, at most 60 mm wide)
 slim = true; // dividers instead of separate shells (see above); false: earlier two-cell design
@@ -224,6 +226,10 @@ module polarity_cut(x,y,z,positive) {
 }
 
 module base() {
+    if(usb_clip) {
+        assert(cells==2 && slim);
+        usb_ph4(deck_top);
+    }
     difference() {
         // Use the same 2D coordinate grid as slim_profile for the deck edges.
         if(slim) rotate([90,0,90]) linear_extrude(foot_l) offset(delta=0) square([base_w,deck_top]);
@@ -419,6 +425,9 @@ else if(part=="base") base();
 else if(part=="frame") frame();
 // Turned over (rotate to preserve the key orientation).
 else if(part=="frame-print") translate([0,base_w,frame_top]) rotate([180,0,0]) frame();
+else if(part=="usb-sample") intersection() {
+    base(); box(38,52,-12,3.5,-1,frame_top+1);
+}
 else if(part=="frame-taped") {
     // The frame as taped on the bench, with the strips in place.
     color("Goldenrod") render() frame();
@@ -485,6 +494,7 @@ else if(part=="section") {
 else {
     lift = part=="exploded" ? 25 : 0;
     color("SteelBlue") render() base();
+    if(usb_clip) usb_ph4_envelope(deck_top);
     translate([0,0,lift]) {
         color("Goldenrod") render() frame();
         color([0.72,0.38,0.18]) tape_preview();

@@ -96,7 +96,7 @@ def main():
             import h2s
             location = subprocess.check_output(["flatpak", "info", "--show-location", h2s.APP], text=True)
             profiles = Path(location.strip()) / "files/share/BambuStudio/profiles/BBL"
-            dest = b.ROOT / "print/h2s/r16"
+            dest = h2s.LEGACY / "r16"
             dest.mkdir(exist_ok=True)
             for part in PARTS:
                 name = c.FILES[part]

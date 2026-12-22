@@ -3,7 +3,7 @@
 <style>
 __VIEWER_STYLES__
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-[hidden],html.screwless #inspection,html:is(.rak,.kit) :is(#caseViews,#boltedBoards),
+[hidden],html.screwless #inspection,html:is(.rak,.kit) #caseViews,
 html:not(.rak) #rakViews,html:not(.kit) #kitViews{display:none}
 #topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:white;border-bottom:1px solid #dce4e2;padding:12px 16px}
 #topbar strong{font-size:18px;letter-spacing:-.04em}
@@ -41,7 +41,7 @@ summary:hover,select:hover{box-shadow:0 0 0 2px #6baba7}
  #cases{width:100%}#cases button{flex:auto}
  #inspection header nav{width:100%;margin-left:0}
  #parts{right:auto;left:0}
- #boltedBoards{margin-left:auto}
+
 }
 @media(max-width:700px){
  #topbar{padding:10px;gap:6px}
@@ -89,6 +89,6 @@ summary:hover,select:hover{box-shadow:0 0 0 2px #6baba7}
 <section id="screwless" hidden></section>
 <template id="clipTemplate">__CLIP_TEMPLATE__</template>
 <script>const clipModels=__CLIP_MODELS__;</script>
-<script>const data=['__MAIN__','__CUT__','__SOCKET__','__LOW__','__HIGH__','__SEAL__','__RAISED__','__FREE__','__TRACKS__','__ENTRIES__'];</script>
+<script>const data=__NATIVE_MODELS__;</script>
 <script>__SCRIPT__</script>
 </html>

@@ -34,6 +34,13 @@ def cylinder(diameter, z0, z1, x=0, y=0):
                                 ).apply_translation([x, y, (z0+z1)/2])
 
 
+def battery_stem(cells, part):
+    """Relative to STL. The two-cell USB pocket stays on the fixed base."""
+    if cells == 2 and part == 'base':
+        part = 'usb-base'
+    return f'../../battery-holder/stl/battery-{cells}-protected-two-part-{part}'
+
+
 def box(size, centre):
     return tm.creation.box(extents=size).apply_translation(centre)
 

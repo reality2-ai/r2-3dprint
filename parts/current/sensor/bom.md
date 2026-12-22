@@ -1,5 +1,7 @@
 # MarikoNode 73 mm mechanical bill of materials
 
+> The bolted enclosure and its solar frame are archived. For clipped B14 and B16 builds, use the [current plate guide](../../../).
+
 See [the order checklist](fittings.md) for loose connectors and leads. Use r16.md for B16E2 assembly checks. Count one steel bracket per new mounting location. A Mariko case and a RAK cage can take turns on the same bracket.
 
 | Build | Required prints | M3 × 10 | M3 × 16 |

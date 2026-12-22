@@ -28,25 +28,23 @@ def bracket_bundle(destination):
 
 
 def parts():
-    replacements = {'base-b14': 'base-b14', 'base': 'compact', 'base-four': 'compact-four', 'port-test': 'compact-port-test'}
     yield from shared_parts()
-    for part, name in replacements.items():
-        yield SENSOR / 'stl/case' / (part + '.stl'), 'STL/' + part + '.stl'
-        yield SENSOR / 'print/h2s/r16' / (name + '.3mf'), 'H2S ASA/' + name + '.3mf'
-    for stem in ('lid', 'lid-body', 'lid-tree', 'logo-inlay', 'logo-root-fit', 'gasket-joiner'):
-        name = stem + '.stl'
-        yield SENSOR / 'stl/case' / name, 'STL/' + name
-    project = 'compact-lid-two-colour.3mf'
-    yield SENSOR / 'print/h2s/r16' / project, 'H2S ASA/' + project
-    yield SENSOR / 'b14-inserts.md', 'b14-inserts.md'
-    for name in ('b14-rj45-blank.stl', 'b14-usb-blank.stl', 'b14-usb-m8.stl', 'b14-wifi-blank.stl'):
-        yield SENSOR / 'stl/case' / name, 'B14 inserts/' + name
-    for name in ('b14-usbc-blanks.3mf', 'b14-inserts.3mf'):
-        yield SENSOR / 'print/h2s/r16' / name, 'B14 inserts/' + name
+    for name in ('MarikoNode-H2S.3mf','MarikoNode-A1-mini.3mf'):
+        yield ROOT.parents[1] / name, name
+    yield ROOT.parents[1] / 'README.md', 'Plate guide.md'
+    yield SENSOR / 'keyed/upgrades/B12-B14-USB-holder-H2S.3mf', 'B12-B14-USB-holder-H2S.3mf'
+    yield SENSOR / 'keyed/Keyed-B14.glb', 'Keyed-B14.glb'
+    for part in ('B14','B16','antenna-clip','cable-clip'):
+        yield SENSOR / 'keyed/stl' / (part+'.stl'), 'STL/' + part+'.stl'
+    for part in ('quick-release/stl/lid','quick-release/clip-test/ribbed',
+                 'integral/stl/front-inlay','stl/case/gasket-joiner'):
+        yield SENSOR / (part+'.stl'), 'STL/' + Path(part).name + '.stl'
+    for name in ('README.md','loads.md','Tree-solar.html'):
+        yield SENSOR / 'tree-solar' / name, 'Solar/' + name
     for key in ('shell','floor'):
         part = 'a3-' + key + '.stl'
         yield SENSOR / 'stl/a3-pod' / part, 'A3 bench fit/STL/' + part
-    for name in ('r16.md', 'a3.md', 'bracket-fit.md', 'vibration-pod.md', 'fittings.md', 'fittings.csv'):
+    for name in ('a3.md', 'bracket-fit.md', 'vibration-pod.md', 'fittings.md', 'fittings.csv'):
         yield SENSOR / name, name
 
 
@@ -54,39 +52,28 @@ def shared_parts():
     for source, target in bracket_parts():
         yield source, 'Bracket fit test/' + target
     yield HERE / 'printing.txt', 'Start here.txt'
-    yield SENSOR / 'bom.md', 'bom.md'
     for file in sorted((SENSOR / 'print/h2s').iterdir()):
         if file.suffix in ('.3mf', '.json', '.csv'):
             yield file, 'H2S ASA/' + file.name
     for file in sorted((SENSOR / 'print/h2s/plates').iterdir()):
         if file.suffix in ('.3mf', '.csv', '.pdf', '.png'):
             yield file, 'H2S ASA/plates/' + file.name
-    yield SENSOR / 'stl/solar/Print list.txt', 'STL/Solar/Print list.txt'
     yield SENSOR / 'view' / (NAME + '.glb'), NAME + '.glb'
     for picture in ('compact-rak','compact-rak-below'):
         yield SENSOR / 'images' / (picture+'.png'), 'RAK holder/images/'+picture+'.png'
     yield SENSOR / 'stl/rak-cage.stl', 'RAK holder/rak-cage.stl'
     yield SENSOR / 'print/rak-cage.3mf', 'RAK holder/rak-cage.3mf'
-    for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a3-bracket','solar-gland','bracket-full','a3-pod','a3-open'):
+    for part in ('rak','bracket-fit','bracket-seat','a3-bracket','bracket-full','a3-pod','a3-open'):
         file = NAME + '-' + part + '.glb'
         yield SENSOR / 'view' / file, file
-    yield SENSOR / 'p105.md', 'P105 mounting.md'
     yield SENSOR / 'vibration.md', 'Fabrication/vibration.md'
-    for folder, pattern, target in [
-        ('stl/solar', '*.stl', 'STL/Solar'),
-        ('stl/fit-tests', '*.stl', 'STL/Fit tests'),
-        ('stl/solar/a1-mini', '*.stl', 'STL/Solar/A1 mini'),
-        ('stl/fit-tests/a1-mini', '*.stl', 'STL/Fit tests/A1 mini'),
-        ('print', 'compact*.3mf', 'Bambu Studio'),
-    ]:
-        for file in sorted((SENSOR / folder).glob(pattern)):
-            yield file, target + '/' + file.name
     for pattern in ['sensor/src/*.scad', 'router-heltec/src/logo_inlay.scad',
                     'router-heltec/src/mariko_logo_vector.scad',
                     'router-heltec/src/router_heltec_case.scad',
                     'router-heltec/stl/router-heltec-logo-*.stl',
                     'sensor/test/gasket-joiner.scad',
                     'battery-holder/stl/battery-[23]-protected-two-part-*.stl',
+                    'battery-holder/src/usb_ph4.scad',
                     'battery-holder/src/two_part_cradle.scad']:
         for file in sorted(ROOT.glob(pattern)):
             yield file, file.relative_to(ROOT).as_posix()
@@ -94,14 +81,6 @@ def shared_parts():
         yield SENSOR / 'fabrication' / name, 'Fabrication/' + name
     for name in ['plate.stl', 'welded-plate.stl', 'gasket.stl', 'gasket-closed.stl']:
         yield SENSOR / 'stl/shared' / name, 'Reference/' + name
-
-
-def load_study(bundle, prefix):
-    """Include results without repository-only links and build instructions."""
-    study = (SENSOR / 'strength.md').read_text().split('## Reproduce')[0]
-    study = '\n'.join(line for line in study.splitlines()
-                      if not line.startswith(('[Assembly notes]', '![')))
-    bundle.writestr(prefix + 'Load study.md', study.strip() + '\n')
 
 
 def holder_guide(bundle,prefix,offline=False):
@@ -118,18 +97,17 @@ def offline_bundle(destination):
     """Rebuild the companion archive without putting the offline HTML in the CAD ZIP."""
     with ZipFile(destination, 'w', ZIP_DEFLATED, compresslevel=9) as bundle:
         prefix = NAME + '-review/'
-        load_study(bundle, prefix)
         holder_guide(bundle,prefix,offline=True)
         for source, target in parts():
             if target == 'Start here.txt':
                 guide = ("Open MarikoNode-73.html in a WebGL 2 browser after extraction.\n"
-                         "Joints shows the trial pieces. Facing the bridge, Left slopes towards USB-C,\n"
+                         "Plate 13 shows the joint. Facing the bridge, Left slopes towards USB-C,\n"
                          "Right towards the antennas.\n\n")
                 bundle.writestr(prefix + target, guide + source.read_text())
             else:
                 bundle.write(source, prefix + target)
         bundle.write(SENSOR / 'view' / (NAME + '.html'), prefix + NAME + '.html')
-        for file in sorted((SENSOR / 'images').glob('compact-*.png')):
+        for file in sorted((SENSOR / 'images').glob('compact-rak*.png')):
             bundle.write(file, prefix + 'Previews/' + file.stem[8:].title() + '.png')
 
 
@@ -138,7 +116,6 @@ def build(output):
     page = (SENSOR / 'view' / (NAME + '.html')).read_text()
     archive = output / ARCHIVE
     with ZipFile(archive, 'w', ZIP_DEFLATED, compresslevel=9) as bundle:
-        load_study(bundle, archive.stem + '/')
         holder_guide(bundle,archive.stem + '/')
         for source, target in parts():
             bundle.write(source, archive.stem + '/' + target)

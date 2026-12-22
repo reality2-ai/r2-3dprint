@@ -63,9 +63,9 @@ def check():
     base = dict(base_items(p))
     slide_checks(base)
     closed = squeeze(1.15)
-    for a,d,rear,pair in model(p):
-        print(a,d,rear,flush=True)
-        transform = panel_transform(a,d,rear)
+    for a,d,pair in model(p):
+        print(a,d,flush=True)
+        transform = panel_transform(a,d)
         inv = np.linalg.inv(transform)
         frames = (base['Frame'],base['DFFrame'])
         for i,h in enumerate(pair):
@@ -96,20 +96,20 @@ def check():
                 sliding = move(tip,dx,0,0)
                 for part in (bearing,*frames):
                     b.clear(sliding,part,'pin travel')
-            sweep = place(strut(seated,move(seated,-90,0,0)),a,d,rear)
+            sweep = place(strut(seated,move(seated,-90,0,0)),a,d)
             for k,m in fixed.items():
                 b.clear(sweep,m,'pin access '+k)
         # An extended diagonal approach can hit the tall LoRa antenna.
         # Lower vertically first, then engage the fingers along their axis.
         for frame in (*frames,base['P105'],base['Sheet'],base['Outlet'],
                       base['Stop'],cradle.p105.junction()):
-            entry = place(move(frame,0,0,25),a,d,rear)
+            entry = place(move(frame,0,0,25),a,d)
             for rise in (1,4,10,18,30,45,60,80,100,130,160):
                 dropping = move(entry,0,0,rise)
                 for part in (*pair,*fixed.values()):
                     b.clear(dropping,part,'vertical approach')
             for dz in (0,3,10,17,21,25):
-                dropping = place(move(frame,0,0,dz),a,d,rear)
+                dropping = place(move(frame,0,0,dz),a,d)
                 for name,part in fixed.items():
                     b.clear(dropping,part,'frame entry vs '+name)
 

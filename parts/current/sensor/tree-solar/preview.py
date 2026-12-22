@@ -31,7 +31,7 @@ def build():
     p = parts('B16')
     poses = {}
     plates = {}
-    plate_numbers = iter(range(4,13))
+    plate_numbers = iter(range(4,10))
 
     def add(name, mesh, colour):
         m = mesh.copy()
@@ -94,10 +94,10 @@ def build():
         add(tag+'Panel',sheet,'466991')
     for cell in range(10):
         add('DFCell'+str(cell), b.box([20,124,.15],[-63+21*cell,0,24.58]),'294866')
-    for a,d,rear,pair in model(p):
+    for a,d,pair in model(p):
         if (a,d)==(25,90):
             fork,lug = sample(pair[1])
-            fork = rot(fork,-90,0).apply_transform(np.linalg.inv(panel_transform(a,d,rear)))
+            fork = rot(fork,-90,0).apply_transform(np.linalg.inv(panel_transform(a,d)))
             # Section the print meshes through the pin axis to show the
             # support-free roof and clearance to the middle finger.
             for name,mesh,colour in [
@@ -107,16 +107,17 @@ def build():
                 add('Test'+name,mesh,colour)
                 section=tm.boolean.intersection([mesh,cradle.block(-50,50,-40,0,-30,30)])
                 add('TestCut'+name,section,colour)
-        tag = f'A{a}D{d+90}' + ('R' if rear else 'F')
-        poses[tag] = panel_transform(a,d,rear).T.flatten().tolist()
+        tag = f'A{a}D{d+90}'
+        poses[tag] = panel_transform(a,d).T.flatten().tolist()
         if d>=0:
             plates[tag] = next(plate_numbers)  # Same sequence as print_trial.layouts.
         else:
-            plates[tag] = plates[f'A{a}D180F']
+            plates[tag] = plates[f'A{a}D180']
         for i,h in enumerate(pair):
             add(tag+'H'+str(i),h,'de8838' if i==0 else 'f2ac51')
-        add(tag+'Lead',panel_cable(a,d,c.SOLAR,rear),'293a3f')
-        add(tag+'Parked',parked_lead(a,d,rear),'293a3f')
+        add(tag+'Lead',panel_cable(a,d,c.SOLAR),'293a3f')
+        if d:
+            add(tag+'Parked',parked_lead(a,d),'293a3f')
     glb = scene.export(file_type='glb',include_normals=False)
     data = base64.b64encode(glb).decode()
     js = subprocess.check_output(['esbuild',str(HERE/'view.js'),'--bundle','--global-name=TreeViewer','--minify'],text=True)

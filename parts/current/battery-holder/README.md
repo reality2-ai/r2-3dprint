@@ -1,12 +1,32 @@
 # Compact Radar Sensor Box battery holders
 
+## B12 and B14 · two-cell base with USB plug pocket
+
+[3D fit study with the top lifted](images/USB-holder.html#top-off) · [H2S project](../sensor/keyed/upgrades/B12-B14-USB-holder-H2S.3mf) · [Replacement base STL](stl/battery-2-protected-two-part-usb-base.stl)
+
+**H2S plate 1 and A1 mini plate 12** include this base and the standard top. For a [complete H2S holder reprint](../sensor/print/h2s/plates/B14-two-cell-holder.3mf), allow about 1 h 27 min and 18.8 g of ASA including the two gasket joiners.
+
+Pair this base with the [standard two-cell contact frame](stl/battery-2-protected-two-part-frame.stl). The USB plug and wires stay on the base when the frame lifts off for battery changes. The earlier trial with a pocket on the top is incompatible with this base. The three-cell build is unchanged.
+
+With the cell positives pointing up, the pocket sits on the right, above the frame catch. The plug's 10 mm side lies parallel to the battery, the 4.5 mm side points out and the 6 mm depth runs along the cell. The pocket joins the full 3.2 mm deck across 7.2 mm. A 1.15 mm gap above the deck lets the outer battery wall flex. The nominal grip interference is 0.25 mm.
+
+For a fit check or a replacement base, open the separate [H2S project](../sensor/keyed/upgrades/B12-B14-USB-holder-H2S.3mf).
+
+1. Print **plate 1** to test the plug in the small pocket first (1.0 g ASA, estimated 29 min including setup). Check the wire exit and any raised moulding features.
+2. Print **plate 2** for the complete replacement base (9.7 g, estimated 50 min). Print flat with the pocket opening upwards. Both plates were sliced without supports.
+3. Ease the outer arm away and seat the housing with the wires passing the narrow end stop towards the negative ends. Route them clear of the frame catch. Check the lip has returned and test cell and top removal before mounting permanently. The pocket provides no electrical connection or strain relief.
+
+The study uses the B12 and B14 layout with holder centre at KiCad (36.8, 95.2) mm. The wire colours in the model are illustrative. See the [board-specific USB notes](../sensor/b14-inserts.md#b14-wiring) before making a harness. Check the actual connector and wire bends on the bench.
+
+Set `usb_clip=true` in [OpenSCAD](src/two_part_cradle.scad) with two cells. Use `part="base"` or `part="usb-sample"`. To regenerate, run `scripts/usb_ph4.py` with the sensor CAD environment, then `scripts/usb_view.py` with esbuild on PATH and NODE_PATH pointing to the sensor preview dependencies.
+
 ## Two protected 18650s, two parts: clip base and taped contact frame
 
 The one-piece end-arm holder below worked, but dropped with the cells in, an end
 bar tore off its arms, and threading sticky copper tape through its 0.6 mm
 notches was very difficult. As the user suggested, it is now two parts.
 
-- [Base](stl/battery-2-protected-two-part-base.stl) ·
+- [USB pocket base](stl/battery-2-protected-two-part-usb-base.stl) · [Plain base](stl/battery-2-protected-two-part-base.stl) ·
   [contact frame](stl/battery-2-protected-two-part-frame.stl) ·
   [parametric source](src/two_part_cradle.scad)
 - **Keyed base and frame, two or three cells.** Print both parts from the same
@@ -20,7 +40,7 @@ notches was very difficult. As the user suggested, it is now two parts.
   with a longer ramp and a taller window for the hook to return into. The
   contact planes, centre spacing and board footprint stay in place.
 - **Two-cell dimensions.**
-  Base 60 × 41.5 × 17.0 mm; frame 73.8 × 41.5 mm, top 20.7 mm.
+  The base measures 60 × 50.4 × 17.0 mm including the pocket, or 60 × 41.5 × 17.0 mm without it. The frame measures 73.8 × 41.5 mm with its top at 20.7 mm.
   - One cradle block per clip section, drawn for 18.5 mm cells (`fit_d`).
     The outer walls have 25° lips and the divider has small 15° lips on both
     faces. See the three-cell section below for why.

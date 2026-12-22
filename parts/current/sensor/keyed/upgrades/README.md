@@ -57,6 +57,10 @@ For the guide alone, open [Cable-clip-H2S.3mf](Cable-clip-H2S.3mf) in Bambu Stud
 
 Run `python3 cable_clip.py` from `sensor/keyed` to rebuild the test print. The CAD checks cover nominal seating and imposed jaw spread, lid withdrawal and P105 routing in all three directions at 15°, 25° and 45°. Check the actual cable diameter, bend limit and length on the bench. Retention, fatigue and wind loads still need physical testing.
 
+## B12 and B14 plug pocket
+
+The main H2S and A1 mini projects include the pocket on the fixed base. For a fit sample or a base-only reprint, open [B12-B14-USB-holder-H2S.3mf](B12-B14-USB-holder-H2S.3mf). Plate 1 checks the internal plug fit. Plate 2 replaces only the two-cell base. Keep the standard top. See [orientation and installation](../../../battery-holder/#b12-and-b14--two-cell-base-with-usb-plug-pocket) and the [interactive preview](../../../battery-holder/images/USB-holder.html).
+
 ## USB-C retrofit
 
 Open [GA8005-USB-fit-H2S.3mf](GA8005-USB-fit-H2S.3mf) for a small ASA trial.

@@ -2,28 +2,28 @@
 
 [Choose your printer](../../../../) · [A1 mini project](../../../../MarikoNode-A1-mini.3mf)
 
-Before printing a shell, you can try the [single M10 track](../print/h2s/compact-track-test.3mf) on the upper bolt. The [centre section](../view/MarikoNode-73.html#Tracks) shows the 2.4 mm retaining lip. Hold one hex flat upwards and check that the head seats fully without the shank touching the lip.
+Before printing a shell, you can try the [single M10 track](../print/h2s/compact-track-test.3mf) on the upper bolt. Check the 2.4 mm retaining lip. Hold one hex flat upwards and check that the head seats fully without the shank touching the lip.
 
 ## One H2S project
 
 Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) **as a project** in Bambu Studio to retain plate names, placement and object settings. Select and slice one plate at a time. The project uses a 0.4 mm nozzle, 0.20 mm Standard and ASA with supports off.
 
-Print **four plates**. Choose a shell, the white lid and clips, one pair of uprights and one cradle. See the [plate guide by angle](../../../../), [3D model](../view/MarikoNode-73.html#Clipped) and [solar assembly and lid access](../tree-solar/). Keep the fine layer settings on the curved lips. The default B16, P105 and low 25° combination uses **2, 3, 12 and 14**.
+Print **four plates**. Choose a shell, the white lid and clips, one pair of uprights and one cradle. See the [plate guide by angle](../../../../), [3D model](../view/MarikoNode-73.html#Clipped) and [solar assembly and lid access](../tree-solar/). Keep the fine layer settings on the curved lips. The default B16, P105 and 25° outward combination uses **2, 3, 6 and 11**.
 
 | Plate | Print | ASA | Estimate |
 |---:|---|---:|---:|
-| 1 | B14 shell, two-cell holder and two tube joiners | 238.1 g | 10 h 19 min |
-| 2 | B16 shell, three-cell holder and two tube joiners | 242.8 g | 10 h 38 min |
-| 3 | White outline lid, eight clips, antenna brace and optional cable guide | 63.0 g | 3 h 20 min |
-| 4–16 | [Uprights, test pieces and cradles with their fasteners](../tree-solar/#print) | Varies | See table |
-| 17 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
-| 18 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
+| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 238.5 g | 10 h 20 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 242.8 g | 10 h 37 min |
+| 3 | White outline lid, eight clips, antenna brace and optional cable guide | 63.0 g | 3 h 19 min |
+| 4–13 | [Uprights, test pieces and cradles with their fasteners](../tree-solar/#print) | Varies | See table |
+| 14 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
+| 15 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
 
 **B16 sensor socket** — Plate 2 has a recessed warning above the 8P8C socket. It reads **SENSOR ONLY / NO ETHERNET / NO PoE**. Keep this connection separate from network and PoE equipment. The [lettering](../src/sensor_warning.scad) uses 0.64 mm strokes cut 0.60 mm into the 3 mm wall and prints in the shell colour. Check the warning is legible after printing. B14 has a solid wall here.
 
 Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
-Leave the lid face down on plate 3. To omit the cable guide, disable the object ending in `cable-clip.stl`. See [individual clip reprints](upgrades/) for the antenna brace and cable guide.
+Keep plate 3 in its saved layout. The lid sits face down in the centre and all eight lid clips have separate brims along the rear, away from the door. To replace just two clips, keep the middle two objects ending in `ribbed.stl` enabled and disable the rest of plate 3. To omit the cable guide, disable the object ending in `cable-clip.stl`. See [individual clip reprints](upgrades/) for the antenna brace and cable guide.
 
 ## Split mount reference
 
@@ -132,6 +132,8 @@ python3 ../scripts/preview/pod_a3.py
 python3 ../tree-solar/study.py
 python3 ../tree-solar/motion.py
 python3 ../tree-solar/preview.py
+python3 ../../battery-holder/scripts/usb_ph4.py
+python3 ../../battery-holder/scripts/usb_view.py
 python3 all_plates.py --slice-check
 python3 check_projects.py
 python3 preview.py

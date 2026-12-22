@@ -15,8 +15,16 @@ import numpy as np
 import trimesh as tm
 
 import h2s
+from build import battery_stem
 
-OUT = h2s.OUT / 'plates'
+OUT = h2s.LEGACY / 'plates'
+
+
+def project_path(name):
+    folder = h2s.OUT / 'plates' if name in ('B14-two-cell-holder','B16-three-cell-holder') else OUT
+    return folder / (name + '.3mf')
+
+
 BASE, LID = (90, 160), (250, 160)
 CASES = {
     f'01-{board}{suffix}': (base, 'lid' + suffix)
@@ -27,8 +35,7 @@ CASES['01-B16-four'] = ('base-four', 'lid')
 
 
 def battery_parts(cells, x, y):
-    prefix = f'../../battery-holder/stl/battery-{cells}-protected-two-part-'
-    return [(prefix + 'base', x, y-58, 0), (prefix + 'frame', x, y+62, 90),
+    return [(battery_stem(cells,'base'), x, y-58, 0), (battery_stem(cells,'frame'), x, y+62, 90),
             ('case/gasket-joiner', x-12, y, 0), ('case/gasket-joiner', x+12, y, 0)]
 
 
@@ -155,6 +162,28 @@ def prepare(project, plates, *, columns=2, settings_for=None, bed=(340, 320)):
     temp.replace(project)
 
 
+def check_usb_pocket(gcode, key):
+    """Cut across the two-cell base at X=46, through both USB jaws."""
+    for stem, cx, cy, angle in PLATES[key]:
+        if not stem.endswith('-protected-two-part-usb-base'):
+            continue
+        assert angle == 0
+        rows = {}
+        for z, kind, x, y, u, v in h2s.extrusions(gcode, .2, 15.2):
+            if kind != 'Outer wall' or not min(x,u) <= cx+16 < max(x,u):
+                continue
+            offset = y + (v-y)*(cx+16-x)/(u-x) - cy
+            if offset < -16.45:
+                rows.setdefault(z, []).append(offset)
+        # Deck, two separate arms, grip rib and the two returned lips.
+        assert all(min(rows[i/5]) < -24.5 for i in range(1,76)), key
+        for height in (4, 8, 11, 13, 14.4):
+            outer, inner = sorted(rows[height])[1:3]
+            assert len(rows[height]) == 4 and outer < -22 and inner > -20, key
+        assert sorted(rows[13])[1] > -23.5, key
+        assert sorted(rows[14.4])[2] < -19, key
+
+
 def check_copper_exits(gcode, key):
     """Probe both edges of both bars on the upside-down 73.8 mm frame."""
     for stem, cx, cy, angle in PLATES[key]:
@@ -211,7 +240,7 @@ def build(folder, name, profiles, check_only, *, profile_override=None):
     profile = profile_override or profile
     project = work / (name + '.3mf')
     if check_only:
-        shutil.copyfile(OUT / project.name, project)
+        shutil.copyfile(project_path(name), project)
     else:
         h2s.export_project(work, profiles, name, profile, models)
         if name in CASES or name in KITS:
@@ -232,6 +261,7 @@ def build(folder, name, profiles, check_only, *, profile_override=None):
             h2s.check_logo_paths(work / 'plate_1.gcode', LID, outline=profile in ('compact-lid-outline', 'keyed-outline'))
         if any(stem == 'case/gasket-joiner' for stem, *_ in PLATES[key]):
             check_joiners(work / f'plate_{i}.gcode', key)
+            check_usb_pocket(work / f'plate_{i}.gcode', key)
             check_copper_exits(work / f'plate_{i}.gcode', key)
         if key == 'Track-and-ports':
             h2s.check_track_bridges(work / 'plate_1.gcode', [PLATES[key][0][1:3]])
@@ -251,9 +281,10 @@ def main():
         projects = [*KITS, *PLATES]
         rows = [row for name in projects for row in build(folder, name, profiles, args.check_only)]
         if not args.check_only:
-            OUT.mkdir(exist_ok=True)
+            OUT.mkdir(parents=True, exist_ok=True)
+            (h2s.OUT / 'plates').mkdir(parents=True, exist_ok=True)
             for name in projects:
-                shutil.copyfile(folder / name / (name + '.3mf'), OUT / (name + '.3mf'))
+                shutil.copyfile(folder / name / (name + '.3mf'), project_path(name))
             with (OUT / 'estimates.csv').open('w', newline='') as f:
                 writer = csv.writer(f, lineterminator='\n')
                 writer.writerow(['Project', 'Plate', 'Grams', 'Minutes'])

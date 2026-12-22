@@ -38,7 +38,7 @@ for(const [x,y,z,power] of [[3,1,5,2.05],[-2,1,2,1.1],[1,-2,.4,.65]]){
     sun.position.set(x,y,z)
     scene.add(sun)
 }
-const options = {board:board==='B16'?1:0,angle:1,direction:1,exit:0,panel:0,view,stage:0,lip:1}
+const options = {board:board==='B16'?1:0,angle:1,direction:1,panel:0,view,stage:0,lip:1}
 let trial=false
 function reset(){
     if(trial && options.stage===3) camera.position.set(0,1,0)
@@ -54,13 +54,12 @@ function fitCamera(){
     orbit.minDistance=rail||roof?18:140
     const exploded = options.view===1
     const dir=camera.position.clone().sub(orbit.target).normalize()
-    const rear=options.direction===1 && options.exit===0
+    const rear=options.direction===1
     const steepLow=rear && options.angle===2
-    const tall=options.angle===2 && options.direction===1 && !rear
-    const length=exploded?(tall?1190:1040):(tall?880:steepLow?815:765)
+    const length=exploded?1040:steepLow?815:765
     const extra=options.panel===1&&options.view!==2?80:0
-    orbit.target.set(extra?33:10,0,(exploded?150:101)+(tall?32:steepLow?13:0))
-    if(options.view===4) orbit.target.set(rear?-102:0,0,tall?109:85)
+    orbit.target.set(extra?33:10,0,(exploded?150:101)+(steepLow?13:0))
+    if(options.view===4) orbit.target.set(rear?-102:0,0,85)
     if(options.view===3) orbit.target.set(-95,0,options.direction===1 && options.angle===2 ? 215 : 146)
     if(trial) orbit.target.set(options.stage===2?0:-42,-5,options.stage===0?15:0)
     if(roof) orbit.target.set(0,0,4)
@@ -96,12 +95,9 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
     }
     function update(){
         const d=[-90,0,90][options.direction],a=[15,25,45][options.angle]
-        const outward=d===0
-        const rear=outward && options.exit===0
-        $('#exitChoice').hidden=trial || !outward
-        const tag='A'+a+'D'+(d+90)+(rear?'R':'F')
+        const rear=d===0
+        const tag='A'+a+'D'+(d+90)
         const plate=poses.plates[tag]
-        const drop=rear ? poses['A'+a+'D90F'][14]-poses[tag][14] : 0
         const frame=new T.Matrix4().fromArray(poses[tag])
         const load=options.view===3,explode=options.view===1,holders=options.view===2,df=options.panel===1
         const rail=!trial && options.view===5
@@ -170,21 +166,20 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
             'To release, squeeze both tips together and pull the pin out by its wide head.'
         $('#board').hidden=rail
         $('#recipe').hidden=trial
-        $('#recipe').textContent=rail?'H2S · Plate 13 · Rail samples':
-            'H2S plates · '+(options.board+1)+' + 3 + '+plate+' + '+(df?15:14)
+        $('#recipe').textContent=rail?'H2S · Plate 10 · Rail samples':
+            'H2S plates · '+(options.board+1)+' + 3 + '+plate+' + '+(df?12:11)
         $('#info').hidden=trial
         $('#info').textContent=rail ?
             (overlay ? 'Orange shows material added to the shallow lip. The new tip is '+(df?'4.07':'4.97')+' mm thick.' :
              previous ? 'The earlier lip eased from 45° to 35° close to the wall.' :
-             'Plate 13 tests this channel. The arc runs from 45° at the wall to 16° at the tip.')+
+             'Plate 10 tests this channel. The arc runs from 45° at the wall to 16° at the tip.')+
             (df?' Gold shows the eyelet envelope.':' Blue shows the 3.6 mm panel.') :
             rear ?
             (service ? 'Unclip, lift 8 mm and slide back. Take the case off first if the wall blocks access.' :
-             'Plate '+plate+' lowers the panel by '+Number(drop.toFixed(1))+' mm. The lid slides back. Choose Front if a wall blocks access.') :
-            outward && !service ? 'Plate '+plate+' leaves room to slide the lid towards the tree logo with either panel fitted.' :
+             'The lid slides out the back. Remove the case from the bracket first if the bridge blocks access.') :
             service ?
             'Slide left for back or right for front. The lid lifts 8 mm first. Move the cable aside for front access.' :
-            (d?'Swap the tall and short holders to reverse the slope. ':'Use a matched pair for the outward slope. ')+(df?'The DFRobot sheet is a size reference.':'Two pins secure the cradle. The short clip closes the entry.')
+            'Swap the two side holders to reverse the slope. '+(df?'The DFRobot sheet is a size reference.':'Two pins secure the cradle. The short clip closes the entry.')
         for(const [key,v] of Object.entries(options))
             root.querySelectorAll('#'+key+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v))
         render()
@@ -204,8 +199,8 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
         trial=!trial
         $('#full').hidden=trial
         $('#test').hidden=!trial
-        $('#toggle').textContent=trial?'Full mount':'Plate 16 joint'
-        $('#tag').textContent=trial?'H2S · Plate 16':'H2S · Clipped case'
+        $('#toggle').textContent=trial?'Full mount':'Plate 13 joint'
+        $('#tag').textContent=trial?'H2S · Plate 13':'H2S · Clipped case'
         options.stage=0
         update()
         reset()

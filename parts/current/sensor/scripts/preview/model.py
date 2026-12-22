@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import track_sections, router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, ROOT, box, cylinder, installed_lid, bracket_mesh, beam_mesh
+from build import battery_stem, STL, track_sections, router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, ROOT, box, cylinder, installed_lid, bracket_mesh, beam_mesh
 import numpy as np, trimesh as tm
 from math import radians, sin,cos
 from trimesh.visual.material import PBRMaterial
@@ -134,7 +134,7 @@ def add_holder(cells,x0,y0,pad):
     prefix='Battery_B14_' if cells==2 else 'Battery_'
     width=20*cells+1.5
     for part in ('base','frame'):
-        h=tm.load_mesh(ROOT.parent / f'battery-holder/stl/battery-{cells}-protected-two-part-{part}.stl')
+        h=tm.load_mesh(STL/(battery_stem(cells,part)+'.stl'))
         if part=='frame':
             h.apply_transform(np.diag([1,-1,-1,1])).apply_translation([0,width,20.7])
         h.apply_transform(tm.transformations.rotation_matrix(np.pi/2,[0,0,1]))

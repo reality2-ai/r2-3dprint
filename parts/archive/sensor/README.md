@@ -4,6 +4,7 @@
 
 | Archive | Contents |
 |---|---|
+| [Bolted B14 and B16](bolted/) | Retired case, lid, separate solar carrier, grouped projects and fit samples. |
 | [A2 pod](a2/) | Retired captive lead. Use the [A3 direct RJ45 trial](../../current/sensor/a3.md) for bench fitting. |
 | [Keyed standalone projects](keyed/) | Old shell, mount, panel and riser layouts, plus key and side fit trials. Plate numbering differs from the combined project. |
 | [Integral tabs](integral/) | Six-hook cases, trials, two-colour lid options, estimates and offline viewer. [Assembly notes](../../current/sensor/integral/) |

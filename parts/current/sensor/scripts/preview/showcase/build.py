@@ -26,9 +26,8 @@ def build(target):
     logo = ElementTree.parse(SENSOR.parent / 'mariko-sticker.svg').find('.//*[@id="tree"]')
     assets = {p.stem: 'data:image/jpeg;base64,' + encoded(p)
               for p in sorted((HERE / 'assets').glob('*.jpg'))}
-    assets['model'] = encoded(SENSOR / 'view/MarikoNode-73.glb')
     clipped, tilt = fitted_scenes()
-    assets['screwless'] = base64.b64encode(clipped).decode('ascii')
+    assets['model'] = base64.b64encode(clipped).decode('ascii')
     assets['tilt'] = base64.b64encode(tilt).decode('ascii')
     page = (HERE / 'index.html').read_text()
     page = page.replace('__TREE__', logo.attrib['d']).replace('__DATA__', json.dumps(assets))

@@ -38,7 +38,7 @@ def model(name):
     cells,x,y,pad=(2,-6.7,-26.7,2) if name=='B14' else (3,0,-17.2,.8)
     width=20*cells+1.5
     for k in ('base','frame'):
-        m=tm.load_mesh(b.ROOT.parent/f'battery-holder/stl/battery-{cells}-protected-two-part-{k}.stl')
+        m=tm.load_mesh(b.STL/(b.battery_stem(cells,k)+'.stl'))
         if k=='frame': m=move(rot(m,180,0),0,width,20.7)
         add('Battery'+k,move(rot(m,90),x+width/2,y-30,42.3+pad),'dcaf64')
     for i in range(cells):

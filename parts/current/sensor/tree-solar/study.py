@@ -15,27 +15,24 @@ import cradle
 TRAVEL = 300  # Clear the larger panel and its entire outlet.
 
 # Height at the centre of the cradle, measured from the case bottom.
-# Outward limited by the FIT0600 runners / outlet during lid travel.
-# Sideways must also keep the downhill fork above the antenna window.
-HEIGHT = {15: (140.5,125), 25: (165,145), 45: (218.64,155)}
-# Rear withdrawal clears the downhill rail with the lid level.
-REAR_HEIGHT = {45:185, 15:119, 25:135}  # Plate order 10–12.
+# Outward slopes use rear lid withdrawal. Sideways slopes keep the
+# downhill fork above the antenna window and allow either lid exit.
+HEIGHT = {15: (119,125), 25: (135,145), 45: (185,155)}
 
 
-def panel_transform(a,d,rear=False):
-    assert not rear or d==0
+def panel_transform(a,d):
     result=original_pose(a,d)
-    result[2,3]=REAR_HEIGHT[a] if rear else HEIGHT[a][int(bool(d))]
+    result[2,3]=HEIGHT[a][int(bool(d))]
     return result
 
 
-def panel_cable(a,d,solar,rear=False):
-    lift = panel_transform(a,d,rear)[2,3]-p105.transform(a,d)[2,3]
+def panel_cable(a,d,solar):
+    lift = panel_transform(a,d)[2,3]-p105.transform(a,d)[2,3]
     return p105.cable(a,d,solar,lift=lift)
 
 
-def parked_lead(a,d,rear=False):
-    tip = tm.transform_points([[149,0,-14],[120,0,-15],[120,0,20],[68,0,20]],panel_transform(a,d,rear))
+def parked_lead(a,d):
+    tip = tm.transform_points([[149,0,-14],[120,0,-15],[120,0,20],[68,0,20]],panel_transform(a,d))
     return b.lead([(*c.SOLAR,0),(*c.SOLAR,-38),(100,-5,-36),
                   (119,-110,15),(119,-110,100),(157,-110,103),*tip],3.2)
 
@@ -52,8 +49,8 @@ def local(mesh):
     return mesh.copy().apply_transform(np.linalg.inv(panel_transform(25, 0)))
 
 
-def place(mesh, angle, direction, rear=False):
-    return mesh.copy().apply_transform(panel_transform(angle, direction, rear))
+def place(mesh, angle, direction):
+    return mesh.copy().apply_transform(panel_transform(angle, direction))
 
 
 def fixtures(board, p):
@@ -87,12 +84,9 @@ def model(p):
     for angle in (15, 25, 45):
         for direction in (0, 90):
             holders = [joint.holder(foot,angle,direction,s,panel_transform(angle,direction)) for s in (1,-1)]
-            yield angle, direction, False, holders
+            yield angle, direction, holders
             if direction:
-                yield angle, -90, False, [rot(h, 180) for h in reversed(holders)]
-    for angle in REAR_HEIGHT:
-        pose = panel_transform(angle,0,True)
-        yield angle, 0, True, [joint.holder(foot,angle,0,s,pose) for s in (1,-1)]
+                yield angle, -90, [rot(h, 180) for h in reversed(holders)]
 
 
 def check():
@@ -110,15 +104,16 @@ def check():
                 plate=tm.load_mesh(b.STL/'shared'/(name+'.stl'))
                 b.clear(sweep,b.bracket_mesh({name:plate},name),name)
     base = dict(base_items(p))
-    for a, d, rear, pair in model(p):
+    for a, d, pair in model(p):
+        rear = d == 0
         fixed = {name:{k:m for k,m in items.items() if not (rear and k=='front')}
                  for name,items in both.items()}
         print(a, d, 'rear' if rear else 'front', 'pair cm³', round(sum(h.volume for h in pair)/1000), flush=True)
-        top = {k:place(m,a,d,rear)
+        top = {k:place(m,a,d)
                for k,m in base.items()}
-        top['Junction'] = place(p105.junction(),a,d,rear)
-        top['lead'] = panel_cable(a,d,c.SOLAR,rear)
-        top['parked'] = parked_lead(a,d,rear)
+        top['Junction'] = place(p105.junction(),a,d)
+        top['lead'] = panel_cable(a,d,c.SOLAR)
+        top['parked'] = parked_lead(a,d)
         # With the lid going back the lead can stay at the front.
         b.clear(top['lead'],fixed['B16']['back'],'rear withdrawal vs lead')
         mount_check(fitted(),pair[0],snug=True)
@@ -134,7 +129,7 @@ def check():
         if rear:
             # Front clips pull out horizontally under the descending rails.
             # Allow 2 mm normal to the panel throughout the 15 mm pull.
-            normal = panel_transform(a,d,rear)[:3,2]
+            normal = panel_transform(a,d)[:3,2]
             for items in fixed.values():
                 for j in range(3):
                     limit = (items[f'release0{j}'].vertices @ normal).max()
@@ -150,7 +145,7 @@ def check():
                     b.blocked(move(h,step,0,0),items['Case'],'foot slide')
                     b.blocked(move(h,0,step*.6,0),items['Case'],'foot splay')
                     for axis in np.eye(3):
-                        offset = panel_transform(a,d,rear)[:3,:3] @ (axis*step)
+                        offset = panel_transform(a,d)[:3,:3] @ (axis*step)
                         for frame in ('Frame','DFFrame'):
                             assert any(b.overlap(move(h,*offset),top[k]) > .01
                                        for k in (frame,'Pin'+str(i))), (a,d,i,offset)

@@ -15,7 +15,7 @@ import trimesh as tm
 import h2s
 
 STL = h2s.STL / 'case'
-PROJECT = h2s.OUT / 'r16/compact-lid-two-colour.3mf'
+PROJECT = h2s.LEGACY / 'r16/compact-lid-two-colour.3mf'
 PARTS = ('tree', 'body')
 GREEN = '#107853'
 

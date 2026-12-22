@@ -5,7 +5,7 @@ CS = b.md.CrossSection
 
 def branch(points,r0,r1):
     # Smooth cubic centreline with a round terminal at each end.
-    t=np.linspace(0,1,25)
+    t=np.linspace(0,1,49)
     v=1-t
     xy = np.stack([v**3,3*v*v*t,3*v*t*t,t**3],axis=1)@np.array(points)
     r = r0*v+r1*t
@@ -18,23 +18,31 @@ def branch(points,r0,r1):
 
 def face(shape, depth):
     # Grow from the outside print face back towards the case.
-    data=shape.simplify(.025).extrude(depth).to_mesh()
+    data=shape.simplify(.012).extrude(depth).to_mesh()
     return move(rot(tm.Trimesh(data.vert_properties[:,:3],data.tri_verts),90,0),0,99,0)
 
 
-def roots(foot):
-    # Preserve both socket tongues, the flat window lands and the original
-    # free length of each catch. The outside spring has a 3.4 mm thick anchor.
-    def curve(points):
-        t=np.linspace(0,1,30)
-        u=1-t
-        return list(np.stack([u**3,3*t*u*u,3*u*t*t,t**3],axis=1)@points)
+def curve(points):
+    t=np.linspace(0,1,49)
+    u=1-t
+    return list(np.stack([u**3,3*t*u*u,3*u*t*t,t**3],axis=1)@points)
 
+def shoulders():
     outer=curve([(43,49),(43,63),(46,66),(46,76)])
     outer+=curve([(46,76),(46,86),(36,89),(36,96)])[1:]
     shoulder=CS([[(34,49),*outer,(34,96)]])
-    wing=curve([(-52.3,81),(-52.3,88),(-36,89),(-36,96)])
-    anchor=CS([[(-52.3,76),(-34,76),(-34,96),*wing[::-1]]])
+    inner=curve([(-43,76),(-43,87),(-36,90),(-36,96)])
+    shoulder+=CS([[(-34,76),(-34,96),*inner[::-1]]])
+    wing=curve([(-51.85,80),(-51.85,88),(-36,89),(-36,96)])
+    anchor=CS([[(-51.85,76),(-34,76),(-34,96),*wing[::-1]]])
+    return shoulder,anchor
+
+
+def roots(foot):
+    # Replace the old square ledges above both slides with the curved
+    # shoulders. Leave everything below the catch anchors untouched.
+    foot=tm.boolean.difference([foot,*[b.box([30,40,20],[55*s,94,86]) for s in (-1,1)]])
+    shoulder,anchor=shoulders()
     # A pair of curling roots leaves the centre free for the lid clip.
     frond=branch([(25,78),(16,78),(13.5,70),(15.5,65)],3,2)
     frond+=branch([(15.5,65),(17,61),(21,62),(20,66)],2,1.8)
@@ -87,8 +95,27 @@ def web(side, angle, direction, pose, prof):
         root+=branch([(crown[0]*.27,86+.30*span),
                       (crown[0]*.39,86+.59*span),
                       (crown[0],crown[1]-.2*span),tuple(crown)],7.8,6.7)
-    root=root.offset(2.1).offset(-2.1).simplify(.05)
+    # Close the tiny gaps between converging stems before rounding. These
+    # leave near-tangent loops on the higher half of the sideways pair.
+    if direction and side<0:
+        if angle==15:
+            for sign in (-1,1):
+                root+=CS.circle(3,48).translate((29*sign,125.4))
+        elif angle==45:
+            root+=CS.circle(5.3,48).translate((0,95))
+    root=root.offset(2.1).offset(-2.1).simplify(.015)
     root-=CS.square([34,10]).translate((-17,76))
+    # Blend the perimeter where the ribs grow from the shoulders. Restrict
+    # the blend to the outside, well clear of the antenna and socket lands.
+    shoulder,_=shoulders()
+    # The USB foot is turned through 180 degrees, including its catch.
+    if side<0:
+        shoulder=shoulder.mirror((1,0))
+    rim=root+shoulder
+    smooth=rim.offset(4).offset(-4)
+    for s in (-1,1):
+        band=CS.square([26,23]).translate((26 if s>0 else -52,79))
+        root+=(smooth ^ band)
     data=root.extrude(10).to_mesh()
     raw=tm.Trimesh(data.vert_properties[:,:3],data.tri_verts)
     raw=move(rot(raw,90,0),0,94*side+5,0)

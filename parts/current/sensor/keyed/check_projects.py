@@ -46,13 +46,18 @@ def plates(name, printer, material):
         assert archive.testzip() is None
         cfg = json.loads(archive.read('Metadata/project_settings.config'))
         assert cfg['printer_model'] == printer
+        assert cfg['curr_bed_type'] == 'Textured PEI Plate'
         assert cfg['filament_type'] == [material]
         assert cfg['nozzle_diameter'] == ['0.4'] and cfg['enable_support'] == '0'
         doc = ET.fromstring(archive.read('Metadata/model_settings.config'))
         if printer == 'Bambu Lab H2S':
             check_arched_joints(archive,doc)
             ranges = ET.fromstring(archive.read('Metadata/layer_config_ranges.xml'))
-            sequence = [attr(obj,'name').split('-',2)[2] for obj in doc.findall('object')]
+            # Bambu can serialise metadata in arbitrary order. Layer range
+            # indices refer to the build list, not the metadata list.
+            names = {obj.get('id'):attr(obj,'name').split('-',2)[2] for obj in doc.findall('object')}
+            model = ET.fromstring(archive.read('3D/3dmodel.model'))
+            sequence = [names[item.get('objectid')] for item in model.findall('{*}build/{*}item')]
             checked = set()
             for obj in ranges.findall('object'):
                 part = sequence[int(obj.get('id'))-1]
@@ -86,29 +91,31 @@ def kit(project, *numbers):
 def check():
     h = plates('MarikoNode-H2S.3mf', 'Bambu Lab H2S', 'ASA')
     m = plates('MarikoNode-A1-mini.3mf', 'Bambu Lab A1 mini', 'PETG')
-    assert (len(h),len(m)) == (18,15)
+    assert (len(h),len(m)) == (15,15)
     assert not any('a2-' in part for project in (h,m) for plate in project.values() for part in plate)
     lid = Counter(['lid.stl'])
     clips = Counter({'ribbed.stl':8, 'antenna-clip.stl':1, 'cable-clip.stl':1})
     assert h[3] == lid + clips
     assert m[3] == lid and m[4] == clips + Counter({'key.stl':4, 'keeper.stl':2})
     assert m[5] == Counter({'side.stl':2})
-    assert h[17] == m[14] == Counter(['a3-shell.stl','a3-floor.stl'])
-    assert h[18] == m[15] == Counter(['front-inlay.stl'])
-    assert h[13] == Counter(['P105-rail-test.stl','FIT0600-rail-test.stl'])
-    assert h[16] == Counter(['fork.stl','lugs.stl','pin.stl'])
-    for panel,name in [(14,'P105'),(15,'FIT0600')]:
+    assert h[14] == m[14] == Counter(['a3-shell.stl','a3-floor.stl'])
+    assert h[15] == m[15] == Counter(['front-inlay.stl'])
+    assert h[10] == Counter(['P105-rail-test.stl','FIT0600-rail-test.stl'])
+    assert h[13] == Counter(['fork.stl','lugs.stl','pin.stl'])
+    for panel,name in [(11,'P105'),(12,'FIT0600')]:
         assert h[panel] == Counter({name+'.stl':1,'pin.stl':2,'rear-stop.stl':1})
     for case in (1,2):
         assert h[case] == kit(m,case,case+11)
         assert h[case][f'battery-{case+1}-protected-two-part-frame.stl'] == 1
-        for angle,tall,side,low in [(15,4,5,11),(25,6,7,12),(45,8,9,10)]:
-            for number,kind in [(tall,'Outward'),(side,'Side'),(low,'Rear-exit')]:
+        base = 'usb-base' if case == 1 else 'base'
+        assert h[case][f'battery-{case+1}-protected-two-part-{base}.stl'] == 1
+        for angle,outward,side in [(15,4,5),(25,6,7),(45,8,9)]:
+            for number,kind in [(outward,'Rear-exit'),(side,'Side')]:
                 ends = ('short','tall') if number==side else ('USB','antenna')
                 assert h[number] == Counter(f'{kind}-{angle}-{end}.stl' for end in ends)
-                for panel in (14,15):
+                for panel in (11,12):
                     assert kit(h,case,3,number,panel).total() == 22
-    print('Verified 36 H2S kits, five arched pockets, four fine-layer bands, fit samples and shared mini parts.')
+    print('Verified 24 H2S kits, five arched pockets, four fine-layer bands, fit samples and shared mini parts.')
 
 
 if __name__ == '__main__':

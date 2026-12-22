@@ -17,12 +17,11 @@ Use an illustrative uniform net pressure of 1,000 Pa normal to the panel. This i
 | Panel centre forward of pin group e, mm | 18 | 47 |
 | Forward lug reaction per side, equal sharing, N | 17.3 | 40.4 |
 | Forward lug reaction if one side carries F, N | 34.5 | 80.8 |
-| Outward 45° tall moment at case feet, N·m | 3.52 | 3.26 |
-| Outward 45° low moment at case feet, N·m | 2.73 | 2.26 |
+| Outward 45° moment at case feet, N·m | 2.73 | 2.26 |
 
 For a simplified two-reaction model of each side, the lug centres are at ±16.5 mm. For a side carrying fraction f of the load, the forward reaction is f F (0.5 + e/33) and the rear reaction is f F (0.5 − e/33). At equal sharing the larger panel gives +40.4 N and −19.4 N per side. Opposite signs indicate prying. Actual contact shifts between shoulders, fingers and pin. The one-side example is a sensitivity check only. None of these numbers are strengths or upper bounds.
 
-For outward tilt the 45° reference height H at X=0 is 218.64 mm on plate 8 and 185 mm on plate 10. The feet are centred near Z=42.5 mm and separated by 76 mm along X on each side. With the origin midway between all four feet, the magnitude of the pitch moment from the panel alone is F × abs((H − 42.5) sin(45°) − e) / 1000. On plate 8 the resulting opposing force couple across the two rows is about 46 N for the P105 and 43 N for the FIT0600, before superimposing the direct forces. Horizontal loads at the slide catches, torsion and side slopes require separate evaluation.
+For outward tilt the 45° reference height H at X=0 is 185 mm on plate 8. The feet are centred near Z=42.5 mm and separated by 76 mm along X on each side. With the origin midway between all four feet, the magnitude of the pitch moment from the panel alone is F × abs((H − 42.5) sin(45°) − e) / 1000. On plate 8 the resulting opposing force couple across the two rows is about 36 N for the P105 and 30 N for the FIT0600, before superimposing the direct forces. Horizontal loads at the slide catches, torsion and side slopes require separate evaluation.
 
 ## Before use on a bridge
 

@@ -87,11 +87,12 @@ def h2s_groups(tmp, stl, integral):
             (tmp/board, *BASE, 0), *hp.battery_parts(count, 255, 156)]
     groups['White - lid + all clips'] = [
         (QUICK/'stl/lid', *LID, 0),
-        *[(QUICK/'clip-test/ribbed', x, 34, 0) for x in (95,145,195,245)],
-        *[(QUICK/'clip-test/ribbed', x, 288, 0) for x in (56,96,244,284)],
+        # Keep all eight small footprints behind the lid, away from the door
+        # at Y=0. The side guides leave room for separate 5 mm brims.
+        *[(QUICK/'clip-test/ribbed', x, 278, 0) for x in range(51,290,34)],
         (stl/'antenna-clip',286,160,0),
-        (stl/'cable-clip',170,288,0)]
-    # The common mounts take either one-piece cradle. Keep 4–13 aligned
+        (stl/'cable-clip',60,160,90)]
+    # The common mounts take either one-piece cradle. Keep 4–10 aligned
     # with the holder and channel numbers in the solar viewer.
     for title, objects in solar.layouts():
         groups[title] = []
@@ -114,7 +115,7 @@ def layout(tmp, mini=False):
     plates = {}
     for i,(key,items) in enumerate(groups.items(),1):
         hp.PLATES[key] = [(str(stem),x,y,r) for stem,x,y,r in items]
-        spacing = dict(clearance=16) if not mini and 4<=i<=16 else limits
+        spacing = dict(clearance=16) if not mini and 4<=i<=13 else limits
         # Unique names also distinguish otherwise identical gasket joiners.
         plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,**spacing)]
     return plates
@@ -222,6 +223,7 @@ def check(tmp,plates,mini):
             h2s.check_stop_paths(gcode,base)
         if any(f == 'case/gasket-joiner' for f,*_ in hp.PLATES[key]):
             hp.check_joiners(gcode,key)
+            hp.check_usb_pocket(gcode,key)
             hp.check_copper_exits(gcode,key)
         if i==2:
             check_warning_paths(gcode, base)

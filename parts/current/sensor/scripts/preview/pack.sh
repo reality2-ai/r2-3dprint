@@ -16,11 +16,12 @@ from base64 import b64encode
 import os,sys
 src=Path(sys.argv[1])
 page=(src/'page.html').read_text()
-for token,file in [('__MAIN__','MarikoNode.glb'),('__CUT__','cut.glb'),('__SOCKET__','socket.glb'),
-                   ('__LOW__','15.glb'),('__HIGH__','45.glb'),
-                   ('__SEAL__','seal.glb'),('__RAISED__','raised.glb'),('__FREE__','free.glb'),('__TRACKS__','tracks.glb'),('__ENTRIES__','entries.glb')]:
-    assert page.count(token)==1
-    page=page.replace(token,b64encode(Path(file).read_bytes()).decode())
+# Only RAK and the bracket use the native viewer. Keep the preset indices.
+import json
+models={15:'rak',16:'bracket-fit',17:'bracket-seat',22:'a3-bracket',24:'bracket-full'}
+page=page.replace('__NATIVE_MODELS__',json.dumps({
+    i:b64encode(Path(name+'.glb').read_bytes()).decode() for i,name in models.items()
+}))
 # Share the controls with the integral prototype, using the keyed CAD throughout.
 clips=(src.parents[1]/'integral/template.html').read_text()
 css=clips.split('<style>',1)[1].split('</style>',1)[0].replace('100dvh','100%')
@@ -40,14 +41,18 @@ page = page.replace('__TREE_TEMPLATE__',markup).replace('__TREE_DATA__',payload)
 out=src.parents[1]/'view'
 out.mkdir(exist_ok=True)
 name='MarikoNode-73'
-extra="','".join(b64encode(Path(n+'.glb').read_bytes()).decode()
-                  for n in ['joints','clamp','loose','tight','bracket','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a3-bracket','solar-gland','bracket-full','a3-pod','a3-open','b14','clamp-b14'])
-page=page.replace("];</script>", ",'"+extra+"'];</script>",1)
 for part in ('clamp','bracket','entries','rak','bracket-fit','bracket-seat','pg7','r16','r16-compare','pod','a3-bracket','solar-gland','bracket-full','a3-pod','a3-open'):
     (out/f'MarikoNode-73-{part}.glb').write_bytes(Path(part+'.glb').read_bytes())
 page=page.replace('<html lang="en">','<html lang="en" data-compact="true">')
 page=page.replace('Sensor enclosure','73 mm · SEN0676 · H2S ASA').replace('MarikoNode · 3D','MarikoNode 73 · H2S ASA · 3D')
 page=page.replace('Bare PCBs, panel and lock simplified · Seal and lens performance unverified.', 'Factory radar and lock shown as envelopes · Confirm fittings and seals on the bench.')
 (out/(name+'.html')).write_text(page)
-(out/(name+'.glb')).write_bytes(Path('fitted.glb').read_bytes())
+PY
+"${PYTHON:-python3}" - "$src" <<'PY'
+from pathlib import Path
+import sys
+src = Path(sys.argv[1])
+sys.path.insert(0,str(src/'showcase'))
+from solar import fitted_scenes
+(src.parents[1]/'view/MarikoNode-73.glb').write_bytes(fitted_scenes('fitted.glb')[0])
 PY
