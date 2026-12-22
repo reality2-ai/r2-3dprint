@@ -267,7 +267,10 @@ external hexes. Check the actual thread reach.
   lens clearance with your parts. Leak-test the joint without electronics.
 - [Slide test](print/compact-track-test.3mf) · [STL](stl/fit-tests/track-test.stl) · about 82 minutes.
   The common B14, B16 and RAK tracks taper at 60° to an 11.6 mm flat for a
-  16 mm AF M10 head with one flat up. The shaft opening closes at 45°.
+  16 mm AF M10 head with one flat up. The 45° sides of the shaft slot end in a 5.6 mm flat,
+  leaving a [2.4 mm retaining lip](view/MarikoNode-73.html#Tracks) above
+  the shank. The nominal Ø10 mm shank has 0.6 mm clearance at the top.
+  Check that the head bears on the roof and the shank stays clear.
   Check for sag and full bearing with the [H2S ASA trial](print/h2s/plates/Track-and-ports.3mf).
   The case
   sits 4.4 mm higher on the same welded or tapped plate to retain 10 mm

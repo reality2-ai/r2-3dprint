@@ -104,8 +104,9 @@ flat, repeat the sample with local support under that area before printing a cas
   These samples omit the end stops. The individual projects let you reprint
   just the sample you need.
 - **Bridge fit** — print [the track separately](compact-track-test.3mf)
-  (21.2 g, 1 h 34 min). The 60° shoulders leave an 11.6 mm flat over
-  a 16 mm across-flats M10 head. Fit with a flat facing up. Check both
+  (21.3 g, 1 h 33 min). The 60° shoulders leave an 11.6 mm flat over
+  a 16 mm across-flats M10 head. Fit with a flat facing up. Check the
+  2.4 mm retaining lip clears the shank and captures the top of the head. Check both
   shoulders for rubbing and the centre for sag. Check the fit again on the full plate under clamp pressure.
 - **Lid** — keep the logo face down in the supplied orientation. At layer 5
   (1 mm), the longest measured gap under a bridge stroke drops from 42 mm

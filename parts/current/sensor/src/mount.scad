@@ -29,7 +29,13 @@ shaft_slot = 13;
 // for a sliding fit and for the tapped plate's Ø18 round stop washer.
 stop_flat = 11.6;
 haunch = (head_slot-stop_flat)/2*tan(60);
-shaft_flat = 1.8;
+// Retain the top edge of the head across the whole 5.2 mm outer wall.
+// With the upper M10 centred 8 mm below the seat, the short bridge
+// clears the top of the shank by 0.6 mm. Both flanks stay at 45 degrees.
+head_lip = 2.4;
+shaft_top = track_seat-head_lip;
+shaft_flat = 5.6;
+assert(8-head_lip >= 5.5 && (8-head_lip+shaft_flat/2)/sqrt(2) >= 5.5);
 shaft_rise = (shaft_slot-shaft_flat)/2;
 
 include <compact_details.scad>
@@ -48,9 +54,9 @@ module bolt_track() {
         // Close the shaft throat at 45° above the M10 shank. Keep the
         // full-depth head pocket and the flat load stop behind it.
         half = shaft_slot/2;
-        shoulder = track_seat-shaft_rise;
+        shoulder = shaft_top-shaft_rise;
         yz_profile(-70,front+71,[[-half,-1],[half,-1],[half,shoulder],
-            [shaft_flat/2,track_seat],[-shaft_flat/2,track_seat],[-half,shoulder]]);
+            [shaft_flat/2,shaft_top],[-shaft_flat/2,shaft_top],[-half,shoulder]]);
         // Parallel to both upper faces of a flat-up M10 hex head.
         hull() {
             pocket_slice(-1,head_slot);

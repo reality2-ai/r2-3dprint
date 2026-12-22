@@ -90,6 +90,7 @@ def verify(board):
     deck=p['Carrier']
     check_warning(p,board)
     v.check_corners(case)
+    c.check_head_lips(case)
     # No blind vertical cuts in the roofs of the bridge bolt tracks.
     for y in (-43,43):
         b.filled(case,b.box([1,3,16],[-60,y,61.6]),'solid track roof and rim')

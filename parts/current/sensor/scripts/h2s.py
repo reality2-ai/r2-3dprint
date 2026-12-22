@@ -314,20 +314,32 @@ def check_logo_paths(gcode, centre=(170, 160), *, outline=False):
 
 
 def check_track_bridges(gcode, centres):
-    """The first roof layer must bridge the 11.6 mm flat from shoulder to shoulder."""
+    """Check both landings across the 8.3 mm pocket or its 11.6 mm flat."""
+    lip = list(extrusions(gcode, 50.4, 50.4))
     paths = list(extrusions(gcode, 52.8, 52.8))
     for cx, cy in centres:
+        # First layer over the shank must land on both sides of the V.
+        spans = [x-cx for _, feature, u, v, x, y in lip
+                 if feature == 'Bridge' and cx-8.5 < x < cx-3.3 and abs(u-x) <= .1
+                 and min(v,y) <= cy-3 and max(v,y) >= cy+3]
+        assert spans and min(spans) < -6 and max(spans) > -5.8, (gcode, cx, cy, spans)
         crossings = []
         for _, feature, u, v, x, y in paths:
             if feature != 'Bridge' or abs((u+x)/2-cx) > 4 or abs((v+y)/2-cy) > 4:
                 continue
             if np.hypot(x-u, y-v) < 8:
                 continue
-            # The preceding layer opens to about 11.72 mm at its midpoint.
-            if abs(u-x) > .1 or min(v,y) > cy-6 or max(v,y) < cy+6:
+            # The new lip gives Studio a nearer landing along X. Check
+            # at least 0.1 mm beyond each pocket edge in either direction.
+            if abs(v-y) <= .1 and min(u,x) <= cx-3.4 and max(u,x) >= cx+5.1:
+                crossings.append(('X',y-cy))
+            elif abs(u-x) <= .1 and min(v,y) <= cy-6 and max(v,y) >= cy+6:
+                crossings.append(('Y',x-cx))
+            else:
                 raise ValueError(f'{gcode}: check bridge landing near {cx,cy}')
-            crossings.append(x-cx)
-        assert crossings and min(crossings) < -2 and max(crossings) > 3, (gcode, cx, cy)
+        assert len({axis for axis,_ in crossings}) == 1, (gcode, cx, cy)
+        offsets = [offset for _,offset in crossings]
+        assert min(offsets) < -2 and max(offsets) > 3, (gcode, cx, cy)
 
 
 def check_stop_paths(gcode, centre=(170, 160)):

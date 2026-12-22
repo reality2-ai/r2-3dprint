@@ -159,9 +159,24 @@ def split_pin_access():
             box([29,3.2,12],[-82,-74,LOCK_Z-9]))
 
 
+def check_head_lips(case):
+    """Check the centre of each lip independently of the two side shoulders."""
+    import clamp
+    for y in (-37,37):
+        # Full 2.4 mm return over the head's upper flat, 5.2 mm wall.
+        filled(case,box([5.18,9.2,2.38],[-66.4,y,51.4]),"continuous upper M10 lip")
+        # An 11 mm gauge reserves at least 0.5 mm around the 10 mm shank.
+        clear(case,clamp.along_x(cylinder(11,-70,-63.79),y,44.6),"upper shank clearance")
+        # Isolate a central strip so shoulder contact alone cannot pass.
+        stop = box([.2,5,2.2],[-63.7,y,51.4])
+        clear(case,stop,"seated head behind upper lip")
+        blocked(case,advance(stop,-.2),"positive capture at top centre")
+
+
 def check_mount(parts):
     case = parts["base"]
     track = parts["track-test"]
+    check_head_lips(case)
     # Full roof thickness over the entire head path. Only the two remote
     # outside corners of the 34 mm wide track are rounded.
     filled(track,box([17,28,10],[0,0,57.6]),"10 mm bearing roof")

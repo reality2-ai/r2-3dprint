@@ -2,6 +2,8 @@
 
 [Choose your printer](../../../../) · [A1 mini project](../../../../MarikoNode-A1-mini.3mf)
 
+Before printing a shell, you can try the [single M10 track](../print/h2s/compact-track-test.3mf) on the upper bolt. The [centre section](../view/MarikoNode-73.html#Tracks) shows the 2.4 mm retaining lip. Hold one hex flat upwards and check that the head seats fully without the shank touching the lip.
+
 ## One H2S project
 
 Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) **as a project** in Bambu Studio to retain plate names, placement and object settings. Select and slice one plate at a time. The project uses a 0.4 mm nozzle, 0.20 mm Standard and ASA with supports off.
@@ -10,8 +12,8 @@ For a complete clipped enclosure and solar mount, print **six plates**. Choose *
 
 | Plate | Print | ASA | Estimate |
 |---:|---|---:|---:|
-| 1 | B14 shell, two-cell holder and two tube joiners | 238.0 g | 10 h 22 min |
-| 2 | B16 shell, three-cell holder and two tube joiners | 243.6 g | 10 h 45 min |
+| 1 | B14 shell, two-cell holder and two tube joiners | 238.7 g | 10 h 23 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 244.3 g | 10 h 44 min |
 | 3 | White outline lid, eight ribbed clips, four keys, two keepers, antenna clip and optional cable guide | Re-slice | — |
 | 4 | Two taller sides and carrier | Re-slice | — |
 | 5 | Upper frame | Re-slice | — |

@@ -352,7 +352,7 @@ if(compact){
  labels.Pin='Full-length pin';
  labels.Bracket='Bracket & clamps';
  presets.Bracket=[[285,132,440],26,154,14,''];
- presets.Tracks[4]='Left · Upper stud seat     /     Right · Track lip held between the blue strip and stud head';
+ presets.Tracks[4]='Left · Head seat     /     Centre · 2.4 mm lip above the M10 shank     /     Right · Clamp strip and head';
  presets.Lift[4]='Pin and padlock removed · Clamps released · Case lifted 90 mm';
  hidden.Exploded=['Lead'];
  hidden.Lugs=hidden.Lugs.filter(id=>!['Pin','Lock','Bracket'].includes(id));
@@ -497,7 +497,7 @@ function resize(){
  if(!h||!w)return;
  renderer.setSize(w,h,false);
  const v=glandDetail?78:view==='Seal'&&raised?40:presets[view][2];
- const width={B14:insertStep===3?110:94,SlidePod:[135,245,124,95,92,170][sleeveStep],Mount:246,J10:110,J15:53,Pod:400,Connectors:socketEnd?95:163,USBC:155,PodOpen:76,Sensors:54,Disconnect:430,R16:210,PVRoute:206,R16Outline:115,J18:32,SolarGland:75,PrintBracket:259,PrintExploded:325,PrintBolt:109,PrintThread:73,PrintPlate:305,PrintJam:81,PrintSeat:27,RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:glandDetail?52:215,Tracks:86,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
+ const width={B14:insertStep===3?110:94,SlidePod:[135,245,124,95,92,170][sleeveStep],Mount:246,J10:110,J15:53,Pod:400,Connectors:socketEnd?95:163,USBC:155,PodOpen:76,Sensors:54,Disconnect:430,R16:210,PVRoute:206,R16Outline:115,J18:32,SolarGland:75,PrintBracket:259,PrintExploded:325,PrintBolt:109,PrintThread:73,PrintPlate:305,PrintJam:81,PrintSeat:27,RAK:355,RAKSolar:352,RAKBelow:370,RAKLift:390,RAKCage:295,RAKParts:425,P105:panelStep===4?350:panelStep===1?265:400,Remove:removeStep===2?510:380,Bracket:compact&&bracketStep!==2?245:v,Clamp:clampStep?v:268,Access:279,Lugs:compact&&[1,2].includes(keeperStep)?v:246,Entries:glandDetail?52:215,Tracks:125,Exploded:compact?[970,560,525][explodeStep]:320,Section:compact?204:182,Slides:290}[view]||v;
  // All controls sit outside the canvas, including the tilt and step buttons.
  const half=Math.max(v,width*h/w)*.5;
  // Match the two projections at the orbit target, including on narrow screens.

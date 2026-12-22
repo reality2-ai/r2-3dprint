@@ -331,20 +331,24 @@ def pin(d=6, start=22, end=72):
 
 
 def track_sections(parts, hardware=None):
-    # Two orthogonal cuts of the same seated upper bolt, at the same scale.
-    # Work in the test piece's coordinates. Face both cuts towards -Y.
+    # Three orthogonal cuts of the same seated upper bolt, at the same scale.
+    # Work in the test piece's coordinates. Face all three cuts towards -Y.
     if hardware is None:
         hardware = [welded_bolts()]
     local = [piece.copy().apply_translation([60.5,-37,0]) for piece in hardware]
     front = box([2,36,36],[.7,0,49])
+    axial = box([30,1,36],[-6,0,49])
     plan = box([30,36,1],[-6,0,49])
     for part in (parts["track-test"], *local):
         stop = tm.boolean.intersection([part,front])
         stop.apply_transform(tm.transformations.rotation_matrix(radians(-90), [0,0,1]))
-        stop.apply_translation([-21,.7,-49])
+        stop.apply_translation([-40,.7,-49])
+        # Centreline through the shank shows the return above the V.
+        side = tm.boolean.intersection([part,axial])
+        side.apply_translation([6,0,-49])
         slot = tm.boolean.intersection([part,plan])
-        slot.apply_transform([[0,1,0,21],[0,0,1,-49],[1,0,0,6],[0,0,0,1]])
-        yield slot if stop.is_empty else tm.util.concatenate([stop,slot])
+        slot.apply_transform([[0,1,0,40],[0,0,1,-49],[1,0,0,6],[0,0,0,1]])
+        yield tm.util.concatenate([m for m in (stop,side,slot) if not m.is_empty])
 
 
 def check_bridge_holes(plate,name,studs):
