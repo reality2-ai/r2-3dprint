@@ -2,19 +2,9 @@
 
 ## Start here for the clipped B14 or B16
 
-See [the printer guide](../../../) for both machines, including the [A1 mini PETG project](../../../MarikoNode-A1-mini.3mf). The table below uses H2S plate numbers.
+Open [MarikoNode-H2S.3mf](../../../MarikoNode-H2S.3mf) as a project. Print **four plates** for the curved-rail solar mount. Choose a shell (1 or 2), the white lid and clips (3), one upright pair (4–12) and one cradle (14 or 15). Keep the fine layers on the curved lips. Use 13 to check the channel and 16 to test the pin. Optional extras are the [A3 pod](a3.md) on 17 and the contrasting logo on 18.
 
-Open **[MarikoNode-H2S.3mf](../../../MarikoNode-H2S.3mf)** as a project in Bambu Studio. This one file covers both boards and both solar panels. Slice **six plates** for a complete case and solar mount with H2S, 0.4 mm nozzle, 0.20 mm Standard, ASA and supports off.
-
-| Selection | Plates to print |
-|---|---|
-| Choose one shell and battery holder | **1** B14 with two cells or **2** B16 with three cells |
-| Always print all three | **3** white outline lid, eight lid clips, four keys, two keepers, antenna clip and optional cable guide, **4** tall sides and carrier, **5** upper frame |
-| Choose one tilt | **6** for 15°, **7** for 25° or **8** for 45° |
-| Choose one panel | **9** Voltaic P105 or **10** DFRobot FIT0600 |
-| Optional extras | **11** [B16 A3 bench fit](a3.md), **12** contrasting front tree |
-
-[Plate times and assembly](keyed/) · [3D viewer](view/MarikoNode-73.html#Clipped) · [Lid removal](view/MarikoNode-73.html#ClippedAccess) · [Retrofits for existing keyed cases](keyed/upgrades/) · [Archived prototypes](../../archive/sensor/)
+[Choose your plates by angle and direction](../../../) · [3D viewer](view/MarikoNode-73.html#Clipped) · [Assembly and lid access](tree-solar/) · [A1 mini split mount](../../../MarikoNode-A1-mini.3mf) · [Retrofits](keyed/upgrades/) · [Archive](../../archive/sensor/)
 
 The bridge mount is separate. See [bridge hardware](#bridge-hardware) for the printed test bracket and steel version.
 

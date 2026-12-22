@@ -2,7 +2,9 @@
 
 For a new build, use the [combined B14 and B16 project](../../../current/sensor/keyed/#one-h2s-project). The old sets group the parts differently. Their plate numbers only apply to these files.
 
-| Earlier project | Equivalent selection in the combined project |
+The [12-plate split-rail project](MarikoNode-split-rails-H2S.3mf) preserves the last version with separate risers, keys and a carrier. The table below refers to this archive.
+
+| Earlier project | Equivalent selection in the split-rail project |
 |---|---|
 | B14 or B16 shell with lid and clips | 1 or 2, plus 3 |
 | Common mount | 4 |

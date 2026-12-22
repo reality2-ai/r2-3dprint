@@ -7,19 +7,13 @@ import { weather } from './surface.js';
 export function addScrewless(model,clips){
   const replacements={
     Case:'Body_Shell',Lid:'Lid_Cover',FrontTree:'Front_Tree',
-    PVBoard:'Solar_P105Board',PVSkin:'Solar_P105Skin',PVCells:'Solar_P105Cells',
-    PVJunction:'Solar_P105Junction',PVCable:'Solar_LeadAway',
-    Carrier:'Solar_Carrier',Frame:'Solar_P105Adapter',
     AntennaBrace:'Solar_AntennaBrace',
-    Shoe0:'Solar_ShoeRadio',Shoe1:'Solar_ShoeM8',
-    Riser0:'Solar_Support1',Riser1:'Solar_Support0',
-    Rail0:'Solar_P105RailRF',Rail1:'Solar_P105RailM8',
     BoardScrew0:'Board_Screw0',BoardScrew1:'Board_Screw1',
     BoardScrew2:'Board_Screw2',BoardScrew3:'Board_Screw3'
   };
+  for(const part of ['P105Board','P105Skin','P105Cells','P105Junction','LeadAway','P105Adapter',
+    'CradlePin0','CradlePin1','CradleStop','Support0','Support1'])replacements[part]='Solar_'+part;
   for(const side of [0,1]){
-    replacements['Keeper'+side]='Solar_Keeper'+side;
-    for(const end of [0,1])replacements['Key'+side+end]='Solar_Key'+side+end;
     for(const seat of [0,1,2,3])replacements['Clip'+side+seat]='Lid_Clip'+side+seat;
   }
   model.traverse(p=>{
@@ -54,7 +48,7 @@ export function finish(part){
   m.color.convertSRGBToLinear();
   m.flatShading=false;
   const metal=/^(Bracket_|Pin_|Lock_|Lugs_|CapFix_|Lid_(Clamps|Corners)|Solar_(P105Bolt|Stop|Anchor|BeamBolts|Feet)|.*RPSMA|Board_Screw|Board_J18Screw)/.test(n);
-  const plastic=/^(Front_Tree|Body_Shell|Lid_Cover|Lid_Clip|Solar_(AntennaBrace|Key|Keeper|Shoe|Support|Carrier|P105Rail|P105Adapter)|Pod_Sleeve|Hood_Cap)/.test(n);
+  const plastic=/^(Front_Tree|Body_Shell|Lid_Cover|Lid_Clip|Solar_(AntennaBrace|Cradle|Shoe|Support|Carrier|P105Rail|P105Adapter)|Pod_Sleeve|Hood_Cap)/.test(n);
   const cell=n==='Solar_P105Cells';
   if(cell){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;}
   if(metal){
@@ -96,6 +90,12 @@ export function solarSettings(parts,alternates){
     states.get('away25').set(part,part.geometry);
     states.get(key).set(part,mesh);
   }
+  // Only the clipped shell changes between low and tall outward pairs.
+  for(const angle of [15,25,45]){
+    const tall=states.get('tall'+angle);
+    for(const [part,value] of states.get('away'+angle))
+      if(part.userData.mount==='screwed')tall.set(part,value);
+  }
   return (direction,angle)=>{
     const key=direction+angle, selected=states.get(key);
     if(!selected||selected.size!==states.get('away25').size)throw new Error('Incomplete solar setting '+key);
@@ -115,7 +115,7 @@ const pod=/^(Pod_|PodPort_|Hood_|Gasket_Pod|Keys_|Lugs_|CapFix_|Sensor_|Wires_|A
 const panel=/^Solar_P105(Board|Cells|Skin|Junction|Rail)/;
 const solarDisconnect=/^(Lead_|Solar_Lead)/;
 
-export function pose(name,view,detail,direction='away',angle=25){
+export function pose(name,view,detail,direction='away',angle=25,mount='screwed'){
   const turn=direction==='left'?-1:direction==='right'?1:0;
   const pitch=T.MathUtils.degToRad(angle);
   const v=new T.Vector3();
@@ -127,9 +127,12 @@ export function pose(name,view,detail,direction='away',angle=25){
   if(view==='solar'&&detail){
     if(solarDisconnect.test(name))return null;
     if(/^Solar_P105Bolt/.test(name))v.set(0,side*38*turn*Math.sin(pitch),side*38*(turn?Math.cos(pitch):1));
+    if(mount==='screwless'&&name==='Solar_CradleStop')return null;
     if(panel.test(name)){
       if(turn)v.x=119;
       else v.set(119*Math.cos(pitch),-119*Math.sin(pitch),0);
+      // The clipped panel enters from the high end, towards the logo.
+      if(mount==='screwless')v.negate();
     }
   }
   if(view!=='exploded')return v;
@@ -140,13 +143,13 @@ export function pose(name,view,detail,direction='away',angle=25){
     else if(/^Solar_Shoe/.test(name))v.z=side*19;
     else if(/^Solar_(Stop|Anchor)/.test(name))v.z=side*64;
     else if(name==='Solar_Carrier')v.y=112;
-    else if(name.startsWith('Solar_Key'))v.set(0,148,name.at(-2)==='0'?-43:43);
-    else if(name.startsWith('Solar_Keeper')){
-      const sign=name.endsWith('0')?1:-1;
-      v.set(turn?-48*turn*sign:-48,311,turn?-16*turn:-16*sign);
-    }
+    else if(name.startsWith('Solar_CradlePin'))v.set(-117,286,0);
+    else if(name==='Solar_CradleStop')v.set(-70,386,0);
     else if(name==='Solar_Feet')v.y=259;
-    else if(/^Solar_Support/.test(name))v.y=189;
+    else if(/^Solar_Support/.test(name)){
+      if(mount==='screwless')v.set(0,84,name.endsWith('0')?-36:36);
+      else v.y=189;
+    }
     else if(name==='Solar_BeamBolts')v.y=344;
     else if(name==='Solar_P105Adapter')v.y=286;
     else{

@@ -11,7 +11,8 @@ html:not(.rak) #rakViews,html:not(.kit) #kitViews{display:none}
 #cases{display:flex;gap:3px;background:#edf3f1;padding:4px;border-radius:10px;flex-wrap:wrap}
 #cases button{background:none;border:none;font-size:13px;font-weight:570;padding:8px 12px}
 #cases [aria-pressed=true]{background:#116758;color:white}
-#inspection,#screwless{flex:1;min-height:0;overflow:auto}
+#treeMount{position:relative;overflow:hidden;flex:1;min-height:0}
+#inspection,#screwless,#treeMount{flex:1;min-height:0;overflow:auto}
 #inspection main{min-height:fit-content;grid-template-rows:auto minmax(190px,1fr) auto}
 #stage{overflow:hidden}
 #msg{position:absolute;inset:44% 0 auto;text-align:center}
@@ -82,6 +83,9 @@ summary:hover,select:hover{box-shadow:0 0 0 2px #6baba7}
 <div id="description" aria-live="polite"><span id="caption"></span><span id="note">Fit prototype · Bare PCBs, panel and lock simplified · Seal and lens performance unverified.</span></div>
 </footer></main>
 </section>
+<section id="treeMount" hidden></section>
+<template id="treeTemplate">__TREE_TEMPLATE__</template>
+<script>__TREE_DATA__</script>
 <section id="screwless" hidden></section>
 <template id="clipTemplate">__CLIP_TEMPLATE__</template>
 <script>const clipModels=__CLIP_MODELS__;</script>

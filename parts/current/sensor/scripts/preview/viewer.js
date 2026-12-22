@@ -1,3 +1,4 @@
+import {mountTree} from '../../tree-solar/view.js';
 import {mount as mountIntegral} from '../../integral/viewer.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
@@ -947,11 +948,24 @@ function compatible(k){
 }
 function chooseModel(model,detail='all'){
  const clips=model==='Screwless',host=el('#screwless');
- document.documentElement.classList.toggle('screwless',clips);
+ const tree=el('#treeMount'),current=model==='Tree';
+ document.documentElement.classList.toggle('screwless',clips||current);
+ tree.hidden=!current;
  host.hidden=!clips;
- if(clips){
+ if(clips||current){
    document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===model)));
-   el('#topbar span').textContent='73 mm · Clipped';
+   el('#topbar span').textContent=current?'73 mm · Clipped':'73 mm · Split rails';
+   if(current){
+     if(!tree.shadowRoot){
+       const root=tree.attachShadow({mode:'open'});
+       root.append(el('#treeTemplate').content.cloneNode(true));
+       root.querySelector('#board').addEventListener('click',e=>{
+         if(e.target.matches('button'))selectedBoard=e.target.textContent;
+       });
+       mountTree(root,treePoses,treeData,selectedBoard,detail==='all'?0:detail);
+     }else tree.shadowRoot.querySelector('#board').children[selectedBoard==='B14'?0:1].click();
+     return;
+   }
    const board=selectedBoard;
    if(!host.shadowRoot){
      const root=host.attachShadow({mode:'open'});
@@ -1040,7 +1054,7 @@ async function init(){
      el('#serviceType').append(button);
    }
    const cases=el('#cases');
-   for(const [model,title] of Object.entries({Screwless:'Clipped',Bolted:'Bolted',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
+   for(const [model,title] of Object.entries({Tree:'Clipped',Screwless:'Split rails',Bolted:'Bolted',RAK:'RAK holder',PrintBracket:'Printed bracket'})){
      const button=document.createElement('button');
      button.dataset.model=model;
      button.textContent=title;
@@ -1104,10 +1118,15 @@ async function init(){
  else if(compact&&start==='SolarExploded')select('Exploded',true);
  else if(compact&&start==='FrameLocks')select('P105',true);
  else select(radioEnd?'Ports':Object.hasOwn(presets,start)?start:view);
- const clipViews={'':'all',Screwless:'all',ScrewlessB14:'all',ScrewlessBattery:'holder',
-   ScrewlessShoes:'shoe',ScrewlessLid:'case',ScrewlessAccess:'access',ScrewlessEmpty:'empty',ScrewlessSolar:'solar',
-   ScrewlessPod:'pod',ScrewlessAntenna:'antenna',ScrewlessB14Antenna:'antenna',ScrewlessKey:'key',ScrewlessKeeper:'keeper',ScrewlessRail:'rail',ScrewlessExploded:'explode'};
- if(compact&&Object.hasOwn(clipViews,start)){
+ const treeViews={'':'all',joint:'all',Screwless:'all',ScrewlessB14:'all',ScrewlessAccess:4,
+    ScrewlessSolar:3,ScrewlessRail:5,ScrewlessExploded:1,ScrewlessShoes:2};
+ const clipViews={Split:'all',ScrewlessBattery:'holder',
+   ScrewlessLid:'case',ScrewlessEmpty:'empty',
+   ScrewlessPod:'pod',ScrewlessAntenna:'antenna',ScrewlessB14Antenna:'antenna',ScrewlessKey:'key',ScrewlessKeeper:'keeper'};
+ if(compact&&Object.hasOwn(treeViews,start)){
+   selectedBoard=start==='ScrewlessB14'?'B14':'B16';
+   chooseModel('Tree',treeViews[start]);
+ }else if(compact&&Object.hasOwn(clipViews,start)){
    selectedBoard=start.startsWith('ScrewlessB14')?'B14':'B16';
    chooseModel('Screwless',clipViews[start]);
  }

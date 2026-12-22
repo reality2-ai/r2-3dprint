@@ -31,6 +31,12 @@ payload=Path('keyed.json').read_text()
 page=page.replace('__CLIP_TEMPLATE__','<style>'+css+'</style>'+markup).replace('__CLIP_MODELS__',payload)
 lic=(Path(os.environ['NODE_PATH'])/'three/LICENSE').read_text()
 page=page.replace('__SCRIPT__','/*'+lic+'*/\n'+Path('out.js').read_text().replace('</script','<\\/script'))
+tree = (src.parents[1]/'tree-solar/Tree-solar.html').read_text()
+# Share the H2S geometry and controls without a second Three.js bundle.
+markup = tree[tree.index('<style>'):tree.index('<script>')]
+markup = markup.replace('body{',':host{').replace('100vh','100%').replace('position:fixed','position:absolute')
+payload = tree.split('<script>',1)[1].split('</script>',1)[0]
+page = page.replace('__TREE_TEMPLATE__',markup).replace('__TREE_DATA__',payload)
 out=src.parents[1]/'view'
 out.mkdir(exist_ok=True)
 name='MarikoNode-73'

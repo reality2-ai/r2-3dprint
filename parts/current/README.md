@@ -12,7 +12,7 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 
 | Device | Description | Status |
 |--------|-------------|--------|
-| [MarikoNode sensor](sensor/) | Clipped B14 or B16 with Voltaic P105 or DFRobot FIT0600 | [Open the H2S project](../../MarikoNode-H2S.3mf) · [Choose six plates](sensor/keyed/#one-h2s-project) · [Bolted and RAK alternatives](sensor/print/) |
+| [MarikoNode sensor](sensor/) | Clipped B14 or B16 with Voltaic P105 or DFRobot FIT0600 | [Open the H2S project](../../MarikoNode-H2S.3mf) · [Choose four plates](sensor/keyed/#one-h2s-project) · [Bolted and RAK alternatives](sensor/print/) |
 | [Xiao + LoRa](xiao/) | Phone-mount case for Seeed Xiao + LoRa board | ✅ Production |
 | [Heltec router](router-heltec/) | Pi 3 + Heltec V4R8, GPS holder and two antenna mounts; optional DFR1195 holder with a clip-in screen blank or lid without a screen opening | Digital prototype; physical fit pending |
 | [Home router](router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |

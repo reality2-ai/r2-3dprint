@@ -8,36 +8,34 @@ Before printing a shell, you can try the [single M10 track](../print/h2s/compact
 
 Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) **as a project** in Bambu Studio to retain plate names, placement and object settings. Select and slice one plate at a time. The project uses a 0.4 mm nozzle, 0.20 mm Standard and ASA with supports off.
 
-For a complete clipped enclosure and solar mount, print **six plates**. Choose **1 or 2**, print **3, 4 and 5**, choose **6, 7 or 8**, then choose **9 or 10**. For example, a B16 with the DFRobot panel at 45° uses **2, 3, 4, 5, 8 and 10**. A B14 with the Voltaic P105 at 25° uses **1, 3, 4, 5, 7 and 9**. Plates 11 and 12 are optional. Leave the outline lid face down.
+Print **four plates**. Choose a shell, the white lid and clips, one pair of uprights and one cradle. See the [plate guide by angle](../../../../), [3D model](../view/MarikoNode-73.html#Clipped) and [solar assembly and lid access](../tree-solar/). Keep the fine layer settings on the curved lips. The default B16, P105 and low 25° combination uses **2, 3, 12 and 14**.
 
 | Plate | Print | ASA | Estimate |
 |---:|---|---:|---:|
 | 1 | B14 shell, two-cell holder and two tube joiners | 238.1 g | 10 h 19 min |
-| 2 | B16 shell, three-cell holder and two tube joiners | 242.8 g | 10 h 37 min |
-| 3 | White outline lid, eight ribbed clips, four keys, two keepers, antenna clip and optional cable guide | 69.2 g | 3 h 40 min |
-| 4 | Two taller sides and carrier | Re-slice | — |
-| 5 | Upper frame | Re-slice | — |
-| 6 | Two 15° risers | 41.4 g | 2 h 09 min |
-| 7 | Two 25° risers | 45.9 g | 2 h 19 min |
-| 8 | Two 45° risers | 56.7 g | 2 h 46 min |
-| 9 | Voltaic P105 rails | 75.6 g | 3 h 28 min |
-| 10 | DFRobot FIT0600 rails, 280 × 150 mm | 93.2 g | 4 h 22 min |
-| 11 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
-| 12 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 242.8 g | 10 h 38 min |
+| 3 | White outline lid, eight clips, antenna brace and optional cable guide | 63.0 g | 3 h 20 min |
+| 4–16 | [Uprights, test pieces and cradles with their fasteners](../tree-solar/#print) | Varies | See table |
+| 17 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
+| 18 | Optional front tree, separately printable in a contrasting colour | 0.9 g | 24 min |
 
 **B16 sensor socket** — Plate 2 has a recessed warning above the 8P8C socket. It reads **SENSOR ONLY / NO ETHERNET / NO PoE**. Keep this connection separate from network and PoE equipment. The [lettering](../src/sensor_warning.scad) uses 0.64 mm strokes cut 0.60 mm into the 3 mm wall and prints in the shell colour. Check the warning is legible after printing. B14 has a solid wall here.
 
 Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
-**Use white ASA for plate 3.** This includes all the standard clips. Load the main case colour for plates 4 and 5. To omit the cable guide, disable the object ending in `cable-clip.stl` on plate 3 before slicing. See [individual reprints](upgrades/) for replacement sides or clips. The [antenna brace](upgrades/#clip-on-antenna-brace) and [cable guide](upgrades/#clip-on-cable-guide) snap onto opposite ends of the existing tall mount. Print only what you need. Check lead lengths before choosing the cable guide.
+Leave the lid face down on plate 3. To omit the cable guide, disable the object ending in `cable-clip.stl`. See [individual clip reprints](upgrades/) for the antenna brace and cable guide.
+
+## Split mount reference
+
+The following instructions and plate numbers apply to the [previous 12-plate H2S project](../../../archive/sensor/keyed/MarikoNode-split-rails-H2S.3mf). The A1 mini retains this assembly with [different plate numbers](../../../../). For the current H2S mount, follow the [curved-rail instructions](../tree-solar/).
 
 Already printed an earlier keyed mount? See [retrofits](upgrades/) for the two taller sides or three-way tilt conversion. Earlier trials and standalone projects are in the [archive](../../../archive/sensor/).
 
-[Assembled B16](../view/MarikoNode-73.html#Clipped) · [Assembled B14](../view/MarikoNode-73.html#ClippedB14) · [Exploded](../view/MarikoNode-73.html#ClippedExploded) · [Open the offline cutaway viewer](Keyed.html)
+[Split mount](../view/MarikoNode-73.html#Split) · [Open the offline cutaway viewer](Keyed.html)
 
 ## Remove the lid with the solar kit attached
 
-[Two taller sides only · H2S](upgrades/Keyed-tall-sides-H2S.3mf) · [Single side STL](stl/side.stl) · [Try the lid slider](../view/MarikoNode-73.html#ClippedAccess) · [Offline cutaway](Keyed.html#lid)
+[Two taller sides only · H2S](upgrades/Keyed-tall-sides-H2S.3mf) · [Single side STL](stl/side.stl) · [Offline cutaway](Keyed.html#lid)
 
 Already have the keyed mount? Print the two identical replacement sides once for either board. The H2S estimate is **36.5 g ASA and 1 h 58 min**. Swap both sides as a pair during initial refitting. Reuse the shell, lid, clips, keys, carrier, risers, keepers and panel kit. Plate 4 already includes the taller pair.
 
@@ -131,12 +129,15 @@ python3 service_check.py
 python3 antenna_clip.py
 python3 cable_clip.py
 python3 ../scripts/preview/pod_a3.py
-python3 all_plates.py
+python3 ../tree-solar/study.py
+python3 ../tree-solar/motion.py
+python3 ../tree-solar/preview.py
+python3 all_plates.py --slice-check
 python3 check_projects.py
 python3 preview.py
 sh ../scripts/preview/pack.sh
 ```
 
-The pack script runs `web.py` to export both keyed GLBs and all joint sections for the main viewer. Rebuild the [bridge viewer](../scripts/preview/showcase/) afterwards to include the same B16.
+The pack script embeds the current H2S viewer and runs `web.py` to export both split-mount GLBs and all joint sections for the main viewer. Rebuild the [bridge viewer](../scripts/preview/showcase/) afterwards to include the same B16.
 
 The stiffness comparison uses scikit-fem, SciPy and Matplotlib. See the [archived trials](../../../archive/sensor/keyed/) for comparison prints and standalone rebuild commands.

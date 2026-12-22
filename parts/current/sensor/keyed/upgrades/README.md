@@ -1,15 +1,15 @@
 # Retrofits for an existing clipped case
 
-The [combined printer projects](../../../../../) include the antenna clip and optional cable guide on **H2S plate 3** and **A1 mini plate 4**. The two tall sides are on H2S plate 4 or A1 mini plate 5.
+The [combined printer projects](../../../../../) include the antenna clip and optional cable guide on **H2S plate 3** and **A1 mini plate 4**. The split mount uses A1 mini plate 5 or [archived H2S](../../../../archive/sensor/keyed/MarikoNode-split-rails-H2S.3mf) plate 4.
 
-The [H2S project](../#one-h2s-project) covers both panels. It already includes the taller sides and three-way tilt. The [antenna brace](#clip-on-antenna-brace) and [cable guide](#clip-on-cable-guide) can also be reprinted individually. These replacements fit the keyed mount with four removable keys.
+The [H2S project](../#one-h2s-project) covers both panels. Use the new upright pair with its one-piece cradle. The carrier and keys below belong to the earlier split mount. The [antenna brace](#clip-on-antenna-brace) and [cable guide](#clip-on-cable-guide) can also be reprinted individually. These replacements fit the keyed mount with four removable keys.
 
 | What you already have | Open in Bambu Studio | What to replace |
 |---|---|---|
 | Short sides that obstruct the lid | [Keyed-tall-sides-H2S.3mf](Keyed-tall-sides-H2S.3mf) | Print the one plate and replace both sides. [Lid removal](../#remove-the-lid-with-the-solar-kit-attached) |
 | An outward-only carrier and frame | [Keyed-upgrade-H2S.3mf](Keyed-upgrade-H2S.3mf) | Print both plates for the carrier, upper frame and two longer keepers. [Tilt directions](../#one-pair-of-risers-for-three-directions) |
 
-Keep the existing four keys, panel rails and flat-printed risers. To change the tilt angle, select plate 6, 7 or 8 in the combined project.
+Keep the existing four keys, panel rails and flat-printed risers. To change the tilt angle, select plate 6, 7 or 8 in the archived split-mount H2S project.
 
 Run `python3 plates.py --mount` and `python3 direction_plates.py` from `sensor/keyed` to regenerate these projects. Those commands also regenerate the corresponding standalone archive plates.
 

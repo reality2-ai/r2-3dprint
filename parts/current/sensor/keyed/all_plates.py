@@ -4,6 +4,7 @@ import json
 import math
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -14,6 +15,9 @@ from check import HERE, QUICK, b, read, tm
 from inlay import check_lugs
 import h2s
 import h2s_plates as hp
+
+sys.path.insert(0, str(HERE.parent/'tree-solar'))
+import print_trial as solar
 
 H2S = (340,320)
 MINI = (180,180)
@@ -85,18 +89,17 @@ def h2s_groups(tmp, stl, integral):
         (QUICK/'stl/lid', *LID, 0),
         *[(QUICK/'clip-test/ribbed', x, 34, 0) for x in (95,145,195,245)],
         *[(QUICK/'clip-test/ribbed', x, 288, 0) for x in (56,96,244,284)],
-        *[(stl/'key', 54, y, 0) for y in (70,130,190,250)],
-        *[(stl/'keeper', 286, y, 0) for y in (80,240)],
         (stl/'antenna-clip',286,160,0),
         (stl/'cable-clip',170,288,0)]
-    groups['Common - carrier + tall sides'] = [
-        (stl/'deck', 99, 160, 90), (stl/'side', 260, 112, 0), (stl/'side', 260, 208, 0)]
-    groups['Common - upper frame'] = [(stl/'upper-frame', 170, 160, 0)]
-    for angle in (15, 25, 45):
-        groups[f'Tilt - {angle} degrees'] = [
-            (integral/b.BEAMS[angle], x, 160, 45 if angle == 45 else 90) for x in (86, 254)]
-    groups['Panel - Voltaic P105'] = [(stl/'panel-rail',170,y,-45) for y in (115,205)]
-    groups['Panel - DFRobot FIT0600'] = [(stl/'fit0600-rf',170,115,0),(stl/'fit0600-usb',170,205,0)]
+    # The common mounts take either one-piece cradle. Keep 4–13 aligned
+    # with the holder and channel numbers in the solar viewer.
+    for title, objects in solar.layouts():
+        groups[title] = []
+        for label, mesh, x, y in objects:
+            assert mesh.is_volume and mesh.body_count == 1, label
+            stem = tmp/label
+            mesh.export(stem.with_suffix('.stl'))
+            groups[title].append((stem,x,y,0))
     groups['B16 A3 slide-in - bench fit'] = a3_plate(tmp,170,160)
     groups['Optional - front tree'] = [(integral/'front-inlay',170,160,0)]
     return groups
@@ -111,8 +114,9 @@ def layout(tmp, mini=False):
     plates = {}
     for i,(key,items) in enumerate(groups.items(),1):
         hp.PLATES[key] = [(str(stem),x,y,r) for stem,x,y,r in items]
+        spacing = dict(clearance=16) if not mini and 4<=i<=16 else limits
         # Unique names also distinguish otherwise identical gasket joiners.
-        plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,**limits)]
+        plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,**spacing)]
     return plates
 
 
@@ -143,6 +147,8 @@ def build(tmp, output, mini=False, slice_check=False):
     for i,group in enumerate(plates.values()):
         for _,mesh in group:
             mesh.apply_translation(hp.origin(i,columns,bed))
+    if not mini:
+        solar.fine_lips(project,models)
     h2s.verify_models(project,profiles,PROFILE,models,presets=presets)
     with ZipFile(project) as archive:
         config = ET.fromstring(archive.read('Metadata/model_settings.config'))
@@ -227,6 +233,8 @@ def check(tmp,plates,mini):
             check_catch_webs(gcode,mini)
         if key=='Optional - front tree':
             check_lugs(gcode,(90,90) if mini else (170,160))
+    if not mini:
+        solar.check_solar(tmp)
 
 
 if __name__=='__main__':

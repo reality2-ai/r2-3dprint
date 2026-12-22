@@ -51,19 +51,24 @@ async function init(){
   model.traverse(p=>{if(p.isMesh){finish(p);parts.push(p)}});
   const setSolar=solarSettings(parts,await load(assets.tilt));
   const tilt=el('.tilt');
-  let direction='away',angle=25;
+  let direction='away',angle=25,height='low';
   const antennaSide=()=>new URLSearchParams(location.hash.split('?')[1]).get('side')==='antenna';
   function tiltSuffix(id){
-    if(id==='bridge'&&antennaSide())return '?side=antenna'+(direction==='away'&&angle===25?'':'&tilt='+direction+'-'+angle);
-    return direction==='away'&&angle===25?'':'?tilt='+direction+'-'+angle;
+    const params=new URLSearchParams();
+    if(id==='bridge'&&antennaSide())params.set('side','antenna');
+    if(direction!=='away'||angle!==25)params.set('tilt',direction+'-'+angle);
+    if(height==='tall')params.set('height','tall');
+    return params.size?'?'+params:'';
   }
-  function setTilt(nextDirection,nextAngle){
-    if(direction!==nextDirection||angle!==nextAngle){
-      setSolar(nextDirection,nextAngle);
-      direction=nextDirection;angle=nextAngle;
-    }
+  function setTilt(nextDirection,nextAngle,nextHeight){
+    direction=nextDirection;
+    angle=nextAngle;
+    const outward=mount==='screwless'&&direction==='away';
+    height=outward&&nextHeight==='tall'?'tall':'low';
+    el('#heightChoice').hidden=!outward;
+    setSolar(height==='tall'?'tall':direction,angle);
     for(const b of tilt.querySelectorAll('button')){
-      b.setAttribute('aria-pressed',b.dataset.direction===direction||Number(b.dataset.angle)===angle);
+      b.setAttribute('aria-pressed',b.dataset.direction===direction||Number(b.dataset.angle)===angle||b.dataset.height===height);
     }
   }
   model.scale.setScalar(1000);
@@ -92,6 +97,7 @@ async function init(){
     canvas.dataset.mount=mount;
     canvas.dataset.drawn=view;
     canvas.dataset.tilt=direction+angle;
+    canvas.dataset.height=height;
     canvas.dataset.detail=String(detail);
     canvas.dataset.ready=String(!moving&&!interacting);
     fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
@@ -103,7 +109,8 @@ async function init(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const portrait=narrow.matches, aspect=w/h;
     const focus=bridge&&antennaSide()?'antenna':detail?(view==='solar'?'removed':'sensors'):view;
-    const [target,dir,high,wide]=frames[focus];
+    const [target,dir,high,wide]=focus==='removed'&&mount==='screwless'
+      ?[[-41,117,20],[.56,.46,1.18],480,535]:frames[focus];
     const fillH=bridge?.98:portrait?(h<660?.41:.48):.83;
     const fillW=bridge?.9:portrait?.9:.61;
     const height=Math.max(high/fillH,wide/(aspect*fillW));
@@ -148,9 +155,9 @@ async function init(){
     action.before(tilt);
     const [eyebrow,title,original]=views[view];
     const desc=mount==='screwless'&&view==='assembly'
-      ?'Eight ribbed clips secure the lid. Four keys lock the solar carrier to the side pieces. Two keepers secure the tilted frame.'
+      ?'Eight clips hold the lid. Two uprights slide into the case from opposite directions. Two pins secure the one-piece solar cradle.'
       :mount==='screwless'&&view==='solar'
-      ?'Turn the same two risers for left, right or outward tilt. To slide out the panel, free the cable at J18 and the gland, then release both rail catches.'
+      ?'Take the case off the bridge. Free the lead at J18 and the gland, remove the short stop and slide the panel out towards the bridge end.'
       :original;
     el('#eyebrow').textContent=eyebrow;
     el('h1').textContent=title;
@@ -162,7 +169,7 @@ async function init(){
     cancelAnimationFrame(anim);moving=false;
     const movements=[];
     for(const part of parts){
-      const end=matches(part,mount)?pose(part.name,view,detail,direction,angle):null;
+      const end=matches(part,mount)?pose(part.name,view,detail,direction,angle,mount):null;
       part.visible=!!end;
       if(!end)continue;
       end.multiplyScalar(.001);
@@ -193,11 +200,11 @@ async function init(){
     const setting=option?.match(/^(left|away|right)-(15|25|35|45)$/);
     // Retain the chosen direction on old links to the steep option.
     const steep=setting?.[2]==='35';
-    setTilt(setting?.[1]||'away',steep?45:Number(setting?.[2]||25));
-    if(steep)history.replaceState(null,'','#'+sceneHash()+tiltSuffix(id==='installation'?'bridge':id));
     const next=/-(?:bolted|screwed)$/i.test(sceneHash())?'screwed':'screwless';
     const swapping=document.body.dataset.view===id&&mount!==next;
     mount=next;
+    setTilt(setting?.[1]||'away',steep?45:Number(setting?.[2]||25),new URLSearchParams(location.hash.split('?')[1]).get('height'));
+    if(steep)history.replaceState(null,'','#'+sceneHash()+tiltSuffix(id==='installation'?'bridge':id));
     view=id;bridge=id==='installation';field.value=bridge?1:0;
     if(!swapping)detail=false;
     showText();arrange(!swapping&&!reduced.matches&&id==='exploded',swapping);
@@ -205,7 +212,7 @@ async function init(){
     document.body.dataset.view=view;
   }
   for(const b of tilt.querySelectorAll('button'))b.onclick=()=>{
-    setTilt(b.dataset.direction||direction,Number(b.dataset.angle)||angle);
+    setTilt(b.dataset.direction||direction,Number(b.dataset.angle)||angle,b.dataset.height||height);
     const id=bridge?'bridge':view;
     history.replaceState(null,'','#'+id+(mount==='screwed'?'-bolted':'-clipped')+tiltSuffix(id));
     arrange(false,true);

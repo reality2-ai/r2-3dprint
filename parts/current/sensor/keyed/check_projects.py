@@ -12,6 +12,35 @@ def attr(item, key):
     return item.find(f"metadata[@key='{key}']").get('value')
 
 
+def check_arched_joints(archive, doc):
+    """Reject older flat-roof meshes even if the plate labels still match."""
+    model = ET.fromstring(archive.read('3D/3dmodel.model'))
+    components = {o.get('id'):o.find('.//{*}component') for o in model.iterfind('.//{*}object')}
+    expected = {'P105.stl':2, 'FIT0600.stl':2, 'lugs.stl':1}
+    for obj in doc.findall('object'):
+        part = attr(obj,'name').split('-',2)[2]
+        if part not in expected:
+            continue
+        component = components[obj.get('id')]
+        path = next(v for k,v in component.attrib.items() if k.endswith('}path'))
+        mesh = ET.fromstring(archive.read(path.lstrip('/')))
+        vertices = [tuple(float(v.get(axis)) for axis in 'xyz')
+                    for v in mesh.iterfind('.//{*}vertex')]
+        bed = min(z for x,y,z in vertices)
+        # Lugs down. Each crown is 3.7 mm wide and runs 18 mm across
+        # the pocket. The 45° slopes close 6.4 mm on either side.
+        crown = {(round(x,3),round(y,3)) for x,y,z in vertices if abs(z-bed-20.6)<.001}
+        assert crown, f'{part} has no arched joint'
+        left = min(x for x,y in crown)
+        right = max(x for x,y in crown)
+        assert abs(right-left-3.7)<.01, (part,left,right)
+        ends = sorted({y for x,y in crown})
+        assert len(ends)==2*expected.pop(part), (part,ends)
+        assert all(abs(b-a-18)<.01 for a,b in zip(ends[::2],ends[1::2])), (part,ends)
+        assert all((x,y) in crown for x in (left,right) for y in ends), part
+    assert not expected, expected
+
+
 def plates(name, printer, material):
     with ZipFile(ROOT / name) as archive:
         assert archive.testzip() is None
@@ -20,7 +49,21 @@ def plates(name, printer, material):
         assert cfg['filament_type'] == [material]
         assert cfg['nozzle_diameter'] == ['0.4'] and cfg['enable_support'] == '0'
         doc = ET.fromstring(archive.read('Metadata/model_settings.config'))
-    objects = {o.get('id'):attr(o,'name') for o in doc.findall('object')}
+        if printer == 'Bambu Lab H2S':
+            check_arched_joints(archive,doc)
+            ranges = ET.fromstring(archive.read('Metadata/layer_config_ranges.xml'))
+            sequence = [attr(obj,'name').split('-',2)[2] for obj in doc.findall('object')]
+            checked = set()
+            for obj in ranges.findall('object'):
+                part = sequence[int(obj.get('id'))-1]
+                start = 12 if 'rail-test' in part else 42
+                band, = obj.findall('range')
+                assert float(band.get('min_z')) == start
+                assert float(band.get('max_z')) == start+5.6
+                assert band.find("option[@opt_key='layer_height']").text == '0.08'
+                checked.add(part)
+            assert len(ranges)==4 and checked == {'P105.stl','FIT0600.stl','P105-rail-test.stl','FIT0600-rail-test.stl'}
+    objects = {o.get("id"):attr(o,"name") for o in doc.findall("object")}
     result = {}
     for p in doc.findall('plate'):
         number = int(attr(p,'plater_id'))
@@ -43,28 +86,29 @@ def kit(project, *numbers):
 def check():
     h = plates('MarikoNode-H2S.3mf', 'Bambu Lab H2S', 'ASA')
     m = plates('MarikoNode-A1-mini.3mf', 'Bambu Lab A1 mini', 'PETG')
-    assert (len(h),len(m)) == (12,15)
-    for case in (1,2):
-        for tilt in (6,7,8):
-            full = kit(h,case,3,4,5,tilt,9)
-            small = kit(m,case,3,4,5,6,7,case+11,tilt+2,tilt+2,11,11)
-            assert full == small, (case, tilt, full-small, small-full)
-            assert full.total() == 30 and full['ribbed.stl'] == 8
-            assert full['antenna-clip.stl'] == full['cable-clip.stl'] == 1
-            assert full[f'battery-{case+1}-protected-two-part-frame.stl'] == 1
-    assert h[11] == Counter(['a3-shell.stl','a3-floor.stl'])
+    assert (len(h),len(m)) == (18,15)
     assert not any('a2-' in part for project in (h,m) for plate in project.values() for part in plate)
-    assert h[10] == Counter(['fit0600-rf.stl','fit0600-usb.stl'])
-    for i in (11,12):
-        assert h[i] == m[i+3]
     lid = Counter(['lid.stl'])
-    clips = Counter({'ribbed.stl':8, 'key.stl':4, 'keeper.stl':2,
-                     'antenna-clip.stl':1, 'cable-clip.stl':1})
+    clips = Counter({'ribbed.stl':8, 'antenna-clip.stl':1, 'cable-clip.stl':1})
     assert h[3] == lid + clips
-    assert m[3] == lid and m[4] == clips
-    assert h[4] == kit(m,5,6) and h[5] == m[7]
+    assert m[3] == lid and m[4] == clips + Counter({'key.stl':4, 'keeper.stl':2})
     assert m[5] == Counter({'side.stl':2})
-    print('Six P105 kits, FIT0600 rails and optional plates verified.')
+    assert h[17] == m[14] == Counter(['a3-shell.stl','a3-floor.stl'])
+    assert h[18] == m[15] == Counter(['front-inlay.stl'])
+    assert h[13] == Counter(['P105-rail-test.stl','FIT0600-rail-test.stl'])
+    assert h[16] == Counter(['fork.stl','lugs.stl','pin.stl'])
+    for panel,name in [(14,'P105'),(15,'FIT0600')]:
+        assert h[panel] == Counter({name+'.stl':1,'pin.stl':2,'rear-stop.stl':1})
+    for case in (1,2):
+        assert h[case] == kit(m,case,case+11)
+        assert h[case][f'battery-{case+1}-protected-two-part-frame.stl'] == 1
+        for angle,tall,side,low in [(15,4,5,11),(25,6,7,12),(45,8,9,10)]:
+            for number,kind in [(tall,'Outward'),(side,'Side'),(low,'Rear-exit')]:
+                ends = ('short','tall') if number==side else ('USB','antenna')
+                assert h[number] == Counter(f'{kind}-{angle}-{end}.stl' for end in ends)
+                for panel in (14,15):
+                    assert kit(h,case,3,number,panel).total() == 22
+    print('Verified 36 H2S kits, five arched pockets, four fine-layer bands, fit samples and shared mini parts.')
 
 
 if __name__ == '__main__':

@@ -16,7 +16,7 @@ def encoded(path):
 
 
 def build(target):
-    from solar import alternatives
+    from solar import fitted_scenes
     esbuild = HERE.parent / 'node_modules/.bin/esbuild'
     bundle = subprocess.check_output([
         str(esbuild) if esbuild.exists() else shutil.which('esbuild') or 'esbuild',
@@ -27,8 +27,9 @@ def build(target):
     assets = {p.stem: 'data:image/jpeg;base64,' + encoded(p)
               for p in sorted((HERE / 'assets').glob('*.jpg'))}
     assets['model'] = encoded(SENSOR / 'view/MarikoNode-73.glb')
-    assets['screwless'] = encoded(SENSOR / 'keyed/Keyed-B16.glb')
-    assets['tilt'] = base64.b64encode(alternatives()).decode('ascii')
+    clipped, tilt = fitted_scenes()
+    assets['screwless'] = base64.b64encode(clipped).decode('ascii')
+    assets['tilt'] = base64.b64encode(tilt).decode('ascii')
     page = (HERE / 'index.html').read_text()
     page = page.replace('__TREE__', logo.attrib['d']).replace('__DATA__', json.dumps(assets))
     license = Path(subprocess.check_output(
