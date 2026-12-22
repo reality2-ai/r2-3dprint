@@ -2,12 +2,10 @@
 // from the mating thread. Hex widths include clearance across opposite flats.
 m8_bore = 8.4;
 m8_corners = 11;              // measured across opposite points
-flat_clearance = 0.2;         // per face, before print shrinkage
 m8_flat_clearance = 0.30; // extra 0.10 per flat after trial fit
 m8_hex = m8_corners*cos(30) + 2*m8_flat_clearance;
 radio_bore = 6.5;
 radio_corners = 13;           // measured across opposite points
-radio_hex = radio_corners*cos(30) + 2*flat_clearance;
 m8_x = -20;
 pg7_bore = 12.8;   // Jaycar HP0720 trial through-hole. Check the printed gauge first.
 pg7_land = 2;
@@ -19,48 +17,35 @@ spare_xy = [for (sx=[-1,1], sy=[-1,1]) if (sx<0 || sy<0)
 port_z = 49.5;  // shared centre height above the print bed
 port_shift = 1;
 port_land = 2.4;
-compact_lip = 1;
+m8_lip = 1; // Optional M8 reducer only.
 port_rim = 16;
 assert(port_z + port_rim/2 < height - skirt_depth, "Keep collars below the lid skirt");
 
 // Roof the coupling clearance with 45° side slopes tangent to Ø25.
-// Also ramp out from the lip to retain the material under the seal.
+// Carry the 45° roof down to the face so the flare cannot foul a washer.
 // In the port coordinates -Y is up and +Z points out of the wall.
 module coupling_relief() {
     r = 12.5;
-    translate([0,0,compact_lip]) intersection() {
-        linear_extrude(10) hull() {
+    intersection() {
+        linear_extrude(11) hull() {
             circle(r=r);
             translate([0,-r*sqrt(2)]) square(eps,center=true);
         }
-        yz_profile(-14,28,[[-r,0],[r+1,0],[r+1,10],[-r-10,10]]);
+        yz_profile(-14,28,[[1-r,0],[r+1,0],[r+1,11],[-r-10,11]]);
     }
 }
 
 // Clear the plug locally under the flare instead of standing the whole
 // connector out on a cone. Local cylinder axis points outwards.
-module compact_port(service,cut) {
-    bore = service ? m8_bore : radio_bore;
-    af = service ? m8_hex : radio_hex;
-    rotate([-90,0,0]) {
+module antenna_port(cut) {
+    // Smooth on both sides. The flange or the nut can face the antenna.
+    translate([0,port_shift,0]) rotate([-90,0,0]) {
         if (cut) {
             translate([0,0,-6]) cylinder(d1=19+2*(6-port_land),d2=19,h=6-port_land);
-            translate([0,0,-6]) cylinder(d=bore,h=8);
-            rotate([0,0,30]) cylinder(d=af/cos(30),h=compact_lip+eps,$fn=6);
-            // Keep a Ø24 coupling clear down to the shallow hex lip.
+            translate([0,0,-6]) cylinder(d=radio_bore,h=8);
             coupling_relief();
-        } else {
-            translate([0,0,-2]) cylinder(d1=24,d2=20,h=2);
-            // Slope the underside of the lip into the collar. Its front
-            // diameter, hex depth and flat seating face stay unchanged.
-            d = service ? 14 : port_rim;
-            translate([0,0,-eps]) cylinder(d1=d+2*(compact_lip+eps),d2=d,h=compact_lip+eps);
-        }
+        } else translate([0,0,-2]) cylinder(d1=24,d2=20,h=2);
     }
-}
-
-module end_port(service,cut) {
-    translate([0,port_shift,0]) compact_port(service,cut);
 }
 
 // Take either end wall directly from the case, with the outside facing -Y.
@@ -133,7 +118,7 @@ module wall_ports(radios, cut=false, spares=false, link=true) {
         for (xy=spare_xy) translate(xy) floor_entry(spares);
     }
     r16_ports(cut,link);
-    for (x=radios) translate([x,body.y/2,port_z]) end_port(false,cut);
+    for (x=radios) translate([x,body.y/2,port_z]) antenna_port(cut);
     // Where the Wi-Fi relief meets the lid driver bore, a thin wedge of
     // the flare starts in mid-air. Trim just that outer quadrant and
     // restore the round bore at 45° below the screw head bearing face.

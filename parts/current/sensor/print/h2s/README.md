@@ -92,7 +92,7 @@ flat, repeat the sample with local support under that area before printing a cas
   Compare Ø12.4 and Ø13.2 mm. Check the washer outside and full locknut
   engagement inside on the 2 mm seat. Confirm the cable is round and
   3–6.5 mm in diameter. Leak-test with the real cable before fitting electronics.
-- **Connectors and radar** — check the USB-C and RJ45 flats, seat the antenna hexes, fit the mating
+- **Connectors and radar** — check the round USB-C bore and RJ45 flat, try both antenna nut positions, fit the mating
   plugs fully home and try the intact SEN0676 with its gasket and locknut.
 - **Lower slide** — tap the receiver's blind Ø2.65 mm pilot M3. Check the
   key slides in, locks with an M3 × 16 and releases without force.

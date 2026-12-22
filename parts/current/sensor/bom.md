@@ -60,7 +60,7 @@ For the main case and solar mount, tap the Ø2.65 mm printed pilots M3 × 0.5, r
 | 1 | Intact DFRobot SEN0676 | Check the threaded neck and Ø49 mm seat |
 | 1 | Radar face gasket | Model assumes 49 mm ID, 52 mm OD, 1 mm compressed |
 | 1 | G1½ retaining nut | Model assumes 8 mm thickness. Check supplied hardware before ordering |
-| 1 | Capped USB-C panel fitting | Entaniya CA158 trial. D cutout Ø15.8, flat to edge 15. Check tail at J15 and cap fit |
+| 1 | Capped USB-C panel fitting | ePartners GA8005-1 · Ø11.4 mm round hole · verify PH lead adaptation for the board |
 | 1 | Amphenol LTW RCP-5SPFFP-SCU7B10 | Sensor socket with lead to J10. Use a sealed blank if omitted |
 | 1 | RCP-00BMMS-SLM7001 | Mating shell on B16 end of detachable A3 lead for sensor builds only |
 | 1 fitted | Phoenix Contact 1727010 | Y31 fixed screw terminal at J18. No loose plug to order |

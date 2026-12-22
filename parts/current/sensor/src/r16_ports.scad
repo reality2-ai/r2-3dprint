@@ -7,10 +7,9 @@ service_face = 78.5;
 service_land = 2.7;
 sensor_d = 20.8;
 sensor_flat = 9; // +X from centre to the flat
-// Entaniya CA158 cutout Ø15.8 +0.1/0, flat to edge 15 +0.1/0.
-// https://e-products.entaniya.co.jp/wordpress/wp-content/uploads/2025/10/800_hole_158.jpg
-usb_d = 15.85;
-usb_span = 15.05;
+// ePartners GA8005-1. Trial clearance around the measured 11 mm thread.
+usb_thread = 11;
+usb_d = usb_thread + 0.4;
 
 module r16_service(x) {
     translate([x,-service_face,service_z]) rotate([90,0,0]) children();
@@ -25,10 +24,8 @@ module r16_ports(cut,link=true) {
             if (x==sensor_x) cylinder(d=30.5,h=12);
             // Back relief leaves a flat sealing land in the drafted end.
             translate([0,0,-6]) cylinder(d=od+2,h=6-service_land);
-            if (x==usb_x) intersection() {
+            if (x==usb_x)
                 translate([0,0,-6]) cylinder(d=usb_d,h=8,$fn=144);
-                translate([usb_d/2-usb_span,-10,-7]) cube([18,20,10]);
-            }
             else intersection() {
                 translate([0,0,-6]) cylinder(d=sensor_d,h=8);
                 // Flat to opposite edge 19.4. Flat on the positive X side.
@@ -44,8 +41,10 @@ module r16_hardware(link=true) {
         cylinder(d=20,h=13);
     }
     color("DimGray") r16_service(usb_x) {
-        cylinder(d=22,h=4,$fn=6);
-        cylinder(d=15.7,h=13);
+        // 14 mm overall body length. Flange and nut are trial envelopes.
+        translate([0,0,-11]) cylinder(d=usb_thread,h=12);
+        translate([0,0,1]) cylinder(d=14,h=2);
+        translate([0,0,-service_land-3]) cylinder(d=17,h=3,$fn=6);
     }
     pg7_preview();
 }

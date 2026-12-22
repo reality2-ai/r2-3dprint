@@ -1,15 +1,20 @@
 // B14 conversion inserts for the R16 service end. Print the outside face
-// on the bed. The D flat faces the other hole once installed.
+// on the bed. Only the RJ45 blank needs alignment with a flat.
 // Select b14-wifi-blank, b14-rj45-blank, b14-usb-blank or b14-usb-m8 in sensor_box.scad.
 insert_gap = 0.25;  // normal clearance on the arc and on the D flat
 insert_flange = 1.6;
 insert_bevel = 0.4;
 
-module insert_land(usb, length) {
-    r = (usb ? usb_d : sensor_d)/2 - insert_gap;
-    flat = (usb ? usb_span-usb_d/2 : sensor_flat) - insert_gap;
+// Keep the old D outside available for retrofit reducers.
+legacy_usb_d = 15.85;
+legacy_usb_span = 15.05;
+module insert_land(usb, length, legacy=false) {
+    r = (usb ? (legacy ? legacy_usb_d : usb_d) : sensor_d)/2 - insert_gap;
+    flat = (usb ? legacy_usb_span-legacy_usb_d/2 : sensor_flat) - insert_gap;
     // Chamfer both the round edge and the flat on the entering end.
-    scale([usb ? -1 : 1,1,1]) intersection() {
+    if (usb && !legacy) rotate_extrude()
+        polygon([[0,-eps],[r,-eps],[r,length-insert_bevel],[r-insert_bevel,length],[0,length]]);
+    else scale([usb ? -1 : 1,1,1]) intersection() {
         rotate_extrude() polygon([[0,-eps],[r,-eps],[r,length-insert_bevel],
                                   [r-insert_bevel,length],[0,length]]);
         rotate([90,0,0]) linear_extrude(32,center=true)
@@ -26,14 +31,14 @@ module insert_m8_cut() {
             cylinder(d=m8_hex/cos(30),h=h+eps,$fn=6);
     }
     translate([0,0,-eps]) cylinder(d=m8_bore,h=8);
-    hex_cut(compact_lip);
+    hex_cut(m8_lip);
     for(i=[0,1]) intersection() {
-        hex_cut(compact_lip+0.2*(i+1));
+        hex_cut(m8_lip+0.2*(i+1));
         translate([0,0,1]) cube([i==0 ? 14 : m8_bore,m8_bore,4],center=true);
     }
 }
 
-module b14_insert(usb, m8=false) {
+module b14_insert(usb, m8=false, legacy=false) {
     assert(!m8 || usb);
     r = usb ? 11.2 : 14.4;
     // Leave the M8 nut bearing face 0.1 mm proud of the internal relief.
@@ -43,7 +48,7 @@ module b14_insert(usb, m8=false) {
         union() {
             rotate_extrude() polygon([[0,0],[r-insert_bevel,0],[r,insert_bevel],
                                       [r,insert_flange],[0,insert_flange]]);
-            translate([0,0,insert_flange]) insert_land(usb,land);
+            translate([0,0,insert_flange]) insert_land(usb,land,legacy);
         }
         // Closed sealant reservoir outside the entire port, with a
         // continuous contact band on both sides of the groove.
@@ -62,22 +67,18 @@ module b14_preview(m8) {
             rotate([-90,0,0]) b14_insert(usb,usb && m8);
 }
 
-// Compact +Y end. A hex shoulder reaches the flat antenna seat, so the
-// annular seal is on the shoulder, clear of the raised anti-rotation lip.
+// Smooth antenna seat. Seal on the underside of the round flange.
 module b14_wifi_blank() {
     $fn = 96;
     radius = port_rim/2 - 0.2;
-    af = radio_hex - 2*insert_gap;
     stem = radio_bore/2 - insert_gap;
-    shoulder = insert_flange + compact_lip + 0.2;
+    shoulder = insert_flange;
     tip = shoulder + port_land - 0.4;
-    assert(stem + 0.6 < 3.8 && af/2 > 5 + 0.5);
+    assert(stem + 0.6 < 3.8 && radius > 5 + 0.5);
     difference() {
         union() {
             rotate_extrude() polygon([[0,0],[radius-insert_bevel,0],[radius,insert_bevel],
                                       [radius,insert_flange],[0,insert_flange]]);
-            translate([0,0,insert_flange-eps]) rotate([0,0,30])
-                cylinder(d=af/cos(30),h=shoulder-insert_flange+eps,$fn=6);
             rotate_extrude() polygon([[0,shoulder-eps],[stem,shoulder-eps],
                 [stem,tip-insert_bevel],[stem-insert_bevel,tip],[0,tip]]);
         }

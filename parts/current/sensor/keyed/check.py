@@ -11,6 +11,7 @@ sys.path.insert(0,str(PARENT/'integral'))
 import verify as v
 from verify import b,c,p105,tm,np,move,rot
 import pod
+import r16_case
 QUICK=PARENT/'quick-release'
 
 # Service-height sides move everything above the two guides as a unit.
@@ -91,6 +92,10 @@ def verify(board):
     check_warning(p,board)
     v.check_corners(case)
     c.check_head_lips(case)
+    r16_case.check_usb(case)
+    c.check_antenna_seat(case,20)
+    if board == "B16":
+        c.check_antenna_seat(case,c.WIFI_X)
     # No blind vertical cuts in the roofs of the bridge bolt tracks.
     for y in (-43,43):
         b.filled(case,b.box([1,3,16],[-60,y,61.6]),'solid track roof and rim')

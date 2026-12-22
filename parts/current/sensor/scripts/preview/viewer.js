@@ -92,7 +92,7 @@ function setupPod(){
    [podTargets.Connectors,presets.Connectors]=socketViews[i];
  }
  focusSocket(0);
- presets.USBC=[[110,65,490],19,63,21,'Entaniya CA158 · Ø15.8 mm D cutout · 15 mm across flat to edge · Cap and nut illustrative'];
+ presets.USBC=[[110,65,490],19,63,21,'ePartners GA8005-1 · Ø11 mm thread · Ø11.4 mm round cutout · Cap and nut illustrative'];
  presets.PodOpen=[[540,68,35],9,143,26,''];
  presets.Sensors=[[510,0,0],31.6,40,21,'A3 · 19 mm slide-in PCB · U1 ADXL355 measures vibration · U2 LIS2DW12 detects motion'];
  presets.J10=[[190,-520,105],32,106,21,'J10 · Rear socket faces +X · Attach the sensor lead before seating the board'];
@@ -715,7 +715,7 @@ function apply(){
  el('#caption').textContent=joint&&raised?'4 mm hollow tube · 5.4 × 3.2 mm groove · 0.8 mm proud':(solar?angle+'° · '+(compact?(heading<0?'Towards service ports':heading>0?'Towards antennas':'Away from bridge')+' · ':''):'')+presets[view][4];
  if(glandDetail)el('#caption').textContent='HP0720 trial fit · Locknut inside · Gold washer outside · Cap grips the cable';
  if(insideEntries)el('#caption').textContent='Four Ø25 mm recesses · 4.55 mm minimum gap to the PCB post feet';
- if(view==='Ports'&&radioEnd)el('#caption').textContent=compact?'LoRa and Wi-Fi · Solar cable enters underneath':'LoRa & Wi-Fi · Ø6.5 mm trial bores · 13 mm fittings across corners';
+ if(view==='Ports'&&radioEnd)el('#caption').textContent=compact?'LoRa and Wi-Fi · Ø6.5 mm bores · Flat seats · Nut on either side':'LoRa & Wi-Fi · Ø6.5 mm trial bores · 13 mm fittings across corners';
  if(useB14&&!kitTabs[view]&&!rakTabs[view]){
    const caption={
      Assembled:'B14 · '+serviceNames[service]+' · LoRa antenna · Solid walls at RJ45 and Wi-Fi',

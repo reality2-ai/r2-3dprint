@@ -159,6 +159,18 @@ def split_pin_access():
             box([29,3.2,12],[-82,-74,LOCK_Z-9]))
 
 
+def check_antenna_seat(case, x):
+    """Clear both faces for the nut or the flange in either orientation."""
+    def axis(mesh):
+        return b.end_axis(mesh,x,PORT,1)
+    filled(case,axis(annulus(18.9,6.58,76.6,79)),"2.4 mm antenna land")
+    clear(case,axis(cylinder(6.46,75,86)),"round antenna bore")
+    # Circular gauges include every rotational position of a 13 mm hex.
+    clear(case,axis(cylinder(18,68,76.6)),"inside antenna nut and washer")
+    clear(case,axis(cylinder(18,79,88)),"outside antenna nut and washer")
+    clear(case,axis(cylinder(24,80.01,125)),"antenna coupling access")
+
+
 def check_head_lips(case):
     """Check the centre of each lip independently of the two side shoulders."""
     import clamp
@@ -397,22 +409,8 @@ def check(parts):
             face,land = 79,2.4
             rear = face-14
             exit_path = b.end_axis(cylinder(8,rear-12,rear),x,PORT,side)
-            seat = annulus(18.9,6.58,face-land,face)
-            filled(case,b.end_axis(seat,x,PORT,side),radio+" connector land")
-            nut_access = b.end_axis(cylinder(18,68,face-land),x,PORT,side)
-            clear(case,nut_access,"nut recess")
-            clear(case,b.end_axis(cylinder(6.46,75,86),x,PORT,side),"bore")
+            check_antenna_seat(case,x)
             plug_space = b.end_axis(cylinder(24,80.01,125),x,PORT,side)
-            # Gauge both limits of the pocket, then check a 30° turn is blocked.
-            corners,per_flat = 13,.20
-            pocket = corners + 2*per_flat/np.cos(np.deg2rad(30))
-            gauge = b.hex_prism(pocket-.03,79,80)
-            clear(case,b.end_axis(gauge,x,PORT,side),radio+" hex clearance")
-            hex_wall = tm.boolean.difference([cylinder(15.9,79.01,79.99),
-                                              b.hex_prism(pocket+.03,79,80)])
-            filled(case,b.end_axis(hex_wall,x,PORT,side),radio+" anti-rotation lip")
-            turned = b.hex_prism(corners,79,80,angle=0)
-            blocked(case,b.end_axis(turned,x,PORT,side),radio+" anti-rotation")
             fittings = b.antenna(radio,land)
             installed = [radio_port(o,radio) for o in fittings]
             # Fit bulkheads after the PCB. Their tails overhang the edges.

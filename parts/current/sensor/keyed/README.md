@@ -12,8 +12,8 @@ For a complete clipped enclosure and solar mount, print **six plates**. Choose *
 
 | Plate | Print | ASA | Estimate |
 |---:|---|---:|---:|
-| 1 | B14 shell, two-cell holder and two tube joiners | 238.7 g | 10 h 23 min |
-| 2 | B16 shell, three-cell holder and two tube joiners | 244.3 g | 10 h 44 min |
+| 1 | B14 shell, two-cell holder and two tube joiners | 238.7 g | 10 h 22 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 244.1 g | 10 h 44 min |
 | 3 | White outline lid, eight ribbed clips, four keys, two keepers, antenna clip and optional cable guide | Re-slice | — |
 | 4 | Two taller sides and carrier | Re-slice | — |
 | 5 | Upper frame | Re-slice | — |

@@ -54,3 +54,20 @@ For the guide alone, open [Cable-clip-H2S.3mf](Cable-clip-H2S.3mf) in Bambu Stud
 4. To remove the guide, unload the jaws, squeeze the inner hook tips together and pull the guide straight out.
 
 Run `python3 cable_clip.py` from `sensor/keyed` to rebuild the test print. The CAD checks cover nominal seating and imposed jaw spread, lid withdrawal and P105 routing in all three directions at 15°, 25° and 45°. Check the actual cable diameter, bend limit and length on the bench. Retention, fatigue and wind loads still need physical testing.
+
+## USB-C retrofit
+
+Open [GA8005-USB-fit-H2S.3mf](GA8005-USB-fit-H2S.3mf) for a small ASA trial.
+The upright wall sample has the new round 11.4 mm hole through 2.7 mm of
+plastic. Check that the plug and thread pass through and that the flange seats.
+
+For a **previously printed 15.85 mm D hole**, use the stepped reducer and
+round backing washer. Feed the lead through, seat the reducer outside with
+its flat towards the centre of the case, and put the washer under the nut
+inside. Check both faces seat fully and sufficient thread remains. The
+printed stack takes 5.5 mm before the tether and seals. Test dry first.
+Seal the groove under the outer flange and the socket joint separately.
+Leak-test the empty case. Omit both pieces on new shells.
+
+The [ePartners GA8005-1](https://epartners.co.nz/products/usb-socket-with-lead-type-c-waterproof) has a four-pin PH 2.0 lead.
+Check the harness separately. Physical fit and sealing need confirmation.

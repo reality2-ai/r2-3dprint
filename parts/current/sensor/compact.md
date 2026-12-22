@@ -231,31 +231,25 @@ holder off B14 test boards because it overlaps J6.
 ## Low-profile connector mounts
 
 Inspect the [R16 USB-C and A3 sockets](view/MarikoNode-73.html#Ports) or the
-[LoRa and Wi-Fi pockets](view/MarikoNode-73.html#RadioPorts). Use **Parts** to show the installed connectors.
+[LoRa and Wi-Fi seats](view/MarikoNode-73.html#RadioPorts). Use **Parts** to show the fitted connectors.
 
-![USB-C and vibration sockets under the rim](images/compact-service.png)
+The USB-C port has an 11.4 mm round opening for the 11 mm threaded
+barrel of the [ePartners GA8005-1](https://epartners.co.nz/products/usb-socket-with-lead-type-c-waterproof). For an earlier 15.85 mm D opening,
+use the [stepped reducer](keyed/upgrades/#usb-c-retrofit). The RJ45 flat stays in place.
 
-### Antenna pockets
+### Antenna seats
 
-![LoRa and Wi-Fi seats under the rim](images/compact-antennas.png)
-
-Each seating face stands 1 mm out from the nominal wall. The plastic between
-the clamping faces is 2.4 mm thick. A 1 mm lip captures the hex and a
-shallow cut under the rim lets a 24 mm coupling reach the lip. The recess
-closes on 45° slopes and the lip has a bevel underneath. The bore, hex and
-seating face retain their original sizes.
-
-| Fitting | Through hole | Hardware hex across corners | Pocket across flats | Lip diameter |
-| --- | --- | --- | --- | --- |
-| LoRa and Wi-Fi | 6.5 mm | 13 mm | 11.66 mm | 16 mm |
-
-The antenna pockets allow 0.20 mm per flat. The preview assumes 3 mm thick
-external hexes. Check the actual thread reach.
+The 6.5 mm LoRa and Wi-Fi holes have smooth clamping faces on both
+sides of a 2.4 mm wall. The outer seat is 1 mm proud of the nominal
+wall. Either side can take the nut. Hold the opposite fitting while
+tightening to avoid twisting the coax. Check the seal, available thread
+and that the antenna screws fully home. The model checks an 18 mm
+washer on either face and a 24 mm coupling from 1 mm beyond the face.
 
 ## Test prints and hardware
 
 - [USB-C and A3 socket test](print/h2s/r16/compact-port-test.3mf) · [STL](stl/case/port-test.stl) · about 65 minutes and 8 g of ASA.
-  Check the connector flats, seals, nuts, plug and tool access on both ports.
+  Check the RJ45 flat, USB bore, seals, nuts, plug and tool access on both ports.
 - [Antenna test](print/compact-antenna-test.3mf) · [STL](stl/fit-tests/antenna-test.stl) · about 50 minutes and 10 g of PETG.
   The same sample fits both antenna types. Try each pigtail and check
   that the antenna screws fully home and pivots clear of the rim.

@@ -40,12 +40,12 @@ positions as a wiring diagram.
 ### Blanks for an existing shell with USB-C
 
 Open **b14-usbc-blanks.3mf** on the H2S. Print one **b14-wifi-blank.stl**
-and one **b14-rj45-blank.stl**. The existing Ø15.85 mm D-shaped opening
-takes the USB-C fitting directly. Check its nut, cap and panel seal.
-No USB insert is needed.
+and one **b14-rj45-blank.stl**. The GA8005-1 mounts directly in the new round
+11.4 mm opening. For an older Ø15.85 mm D opening use the
+[USB retrofit](keyed/upgrades/#usb-c-retrofit) with the new socket.
 
 For a different service fitting, **b14-inserts.3mf** includes the same
-two blanks and both optional inserts. Use **b14-usb-m8.stl** for the
+two blanks and both optional inserts for the **new round opening**. Use **b14-usb-m8.stl** for the
 RAK fitting or **b14-usb-blank.stl** to close the port entirely.
 
 Print the broad
@@ -57,20 +57,17 @@ intentional. Check the bore and seat for first-layer spread.
 
 Face the antenna end from outside with the lid up. The **right-hand**
 seat, closer to the centre lid screw, takes the blank. Leave the left-hand
-seat for LoRa. The two hex pockets are identical, so check before bonding.
-For a fit trial use the RP-SMA sample on the fit plate.
+seat for LoRa. The two seats are smooth and round.
 
-Print with the broad face down. Dry-fit the 6 mm stem and hex shoulder
-from outside. The shoulder seats on the flat surface around the bore.
-The flange clears the raised rim by 0.2 mm by design. Apply a continuous
-bead of ASA-compatible adhesive sealant in the 1.2 mm wide, 0.4 mm deep
-ring on the shoulder. Align the hex, seat and retain until cured. Leak-test
-the empty case. A watertight STL describes a closed mesh only.
+Print with the broad face down. Dry-fit the 6 mm stem from outside.
+Apply a continuous bead of ASA-compatible adhesive sealant in the
+1.2 × 0.4 mm ring on the flange. Retain until cured. Leak-test the
+empty case. For earlier recessed antenna seats use the original blank
+from revision 2835686.
 
 ## Service end fit and seal
 
-1. Dry-fit on the service-end sample or empty case. The flats face each
-   other. Each insert allows 0.25 mm clearance per side. Both flanges
+1. Dry-fit on the service-end sample or empty case. The RJ45 flat faces the USB hole. The USB opening is round. Each insert allows 0.25 mm clearance per side. Both flanges
    should sit flush without force.
 2. For M8, trial-fit the complete connector, gasket, nut, cap and mating
    cable before bonding. The Ø8.4 mm bore and 1 mm deep hex recess suit
@@ -83,7 +80,7 @@ the empty case. A watertight STL describes a closed mesh only.
    manufacturer. Use a sealant that bonds to ASA and can retain the
    insert. Apply a continuous bead in the 1.6 × 0.4 mm groove under each
    flange **before** pressing it home. Hold in place through the full cure.
-   The D flat prevents rotation. The adhesive retains the insert axially.
+   Only the RJ45 blank has a D flat. Restrain round inserts while curing.
 4. Seal the M8 connector separately with its own panel seal. Keep threads
    and contacts clean. Support the fitting when tightening or unplugging.
    Check retention and leak-test the empty case before installing the PCB.
@@ -93,8 +90,8 @@ the empty case. A watertight STL describes a closed mesh only.
 ## B14 wiring
 
 The USB-C service socket needs a B14-specific USB 2.0 harness. The
-[Entaniya CA158 extension](https://e-products.entaniya.co.jp/en/list/cables-connectors/waterproof-cables-connectors/usb-type-c-cable-with-waterproof-connector-15-8/)
-ends in a USB-C plug inside the case. B14 has separate power and data
+[GA8005-1](https://epartners.co.nz/products/usb-socket-with-lead-type-c-waterproof) ends in a four-pin PH 2.0 plug.
+B14 has separate power and data
 connections. Verify the mating adapter supports USB data and implements
 the [USB-C sink configuration](https://www.ti.com/lit/an/sdaa284/sdaa284.pdf)
 before use. The viewer shows the external fitting only.

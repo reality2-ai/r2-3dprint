@@ -7,6 +7,8 @@ Open **one file** from this folder in Bambu Studio. Choose **Open as project** t
 | **H2S** | [MarikoNode-H2S.3mf](MarikoNode-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
 | **A1 mini** | [MarikoNode-A1-mini.3mf](MarikoNode-A1-mini.3mf) | PETG | Voltaic P105 |
 
+**Check the fittings before printing a case.** B14 and B16 use a round 11.4 mm USB-C opening for the measured 11 mm thread. The 6.5 mm antenna holes have flat seats on both sides. The [H2S fit plate](parts/current/sensor/keyed/upgrades/GA8005-USB-fit-H2S.3mf) includes an upright USB test wall and a [reducer and washer for an earlier D-shaped opening](parts/current/sensor/keyed/upgrades/#usb-c-retrofit).
+
 **For the white parts, load white ASA for H2S plate 3 or white PETG for A1 mini plates 3 and 4.** These plates give you the face-down outline lid, eight lid clips, four solar keys, two keepers, the antenna clip and an optional cable guide. Use your case colour for the rest of the standard build. Each plate uses one spool. No AMS is required.
 
 The **cable guide** is on H2S plate **3** and A1 mini plate **4**. If you want to skip it, disable just the object ending in `cable-clip.stl` before slicing. [Individual reprints](parts/current/sensor/keyed/upgrades/) are available separately.

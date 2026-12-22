@@ -22,17 +22,17 @@ def placed(part, x, distance=0):
 
 
 def wifi_placed(part, distance=0):
-    # The shoulder is 2.8 mm above the bed, seated at case Y=79.
-    return b.end_axis(part.copy(), compact.WIFI_X, compact.PORT, -1, 81.8 + distance)
+    # The flange is 1.6 mm above the bed, seated at case Y=79.
+    return b.end_axis(part.copy(), compact.WIFI_X, compact.PORT, -1, 80.6 + distance)
 
 
 def check_wifi(part):
     assert part.is_volume and part.body_count == 1 and part.is_watertight
-    np.testing.assert_allclose(part.bounds, [[-7.8,-7.8,0],[7.8,7.8,4.8]], atol=.002)
-    slot = tm.boolean.difference([b.cylinder(9.94, 2.41, 3), b.cylinder(7.66, 2, 4)])
+    np.testing.assert_allclose(part.bounds, [[-7.8,-7.8,0],[7.8,7.8,3.6]], atol=.002)
+    slot = tm.boolean.difference([b.cylinder(9.94, 1.21, 1.8), b.cylinder(7.66, 1, 4)])
     b.clear(part, slot, 'Wi-Fi sealant channel')
-    b.filled(part, b.cylinder(10.9, .5, 2.39), 'Wi-Fi channel floor')
-    b.filled(part, b.cylinder(5.1, .01, 4.79), 'Wi-Fi closed stem')
+    b.filled(part, b.cylinder(10.9, .5, 1.19), 'Wi-Fi channel floor')
+    b.filled(part, b.cylinder(5.1, .01, 3.59), 'Wi-Fi closed stem')
     b.clear(wifi_placed(part), b.cylinder(6.1, -1, 73, 0,81.5), 'lid driver')
     b.clear(wifi_placed(part), b.end_axis(b.cylinder(24, 64, 125),20,compact.PORT), 'LoRa')
     for base in (*compact.BASES, 'antenna-test'):
@@ -44,9 +44,9 @@ def check_wifi(part):
             b.clear(wall, wifi_placed(part,distance), base+' Wi-Fi approach')
         b.blocked(wall, wifi_placed(part,-.1), base+' Wi-Fi seat stop')
         turned = part.copy().apply_transform(tm.transformations.rotation_matrix(np.pi/6,[0,0,1]))
-        b.blocked(wall, wifi_placed(turned), base+' Wi-Fi hex key')
+        b.clear(wall, wifi_placed(turned), base+' Wi-Fi round seat')
         b.filled(wall, wifi_placed(slot, -.61), base+' Wi-Fi continuous sealing land')
-    print('Wi-Fi blank passed both bases, antenna sample, hex key, stop, seal, LoRa and driver access')
+    print('Wi-Fi blank passed both bases, antenna sample, round seat, stop, seal, LoRa and driver access')
 
 
 def check(folder):
@@ -70,7 +70,7 @@ def check(folder):
                  tm.boolean.difference([b.cylinder(2*r-.9, .5, 1.19), b.cylinder(12,0,2)]),
                  name+' flange floor')
         if not adapter:
-            b.filled(m, b.cylinder(12, .01, 3.99), name+' closed centre')
+            b.filled(m, b.cylinder(12 if x < 0 else 10, .01, 3.99), name+' closed centre')
         parts[name] = (m, x)
 
     m = parts['b14-usb-m8'][0]
@@ -90,7 +90,10 @@ def check(folder):
                 b.clear(wall, placed(part,x,distance), base+' insertion '+name)
             b.blocked(wall, placed(part,x,-.1), name+' flange stop')
             wrong = part.copy().apply_transform(tm.transformations.rotation_matrix(np.pi,[0,0,1]))
-            b.blocked(wall, placed(wrong,x), name+' D key')
+            if x < 0:
+                b.blocked(wall, placed(wrong,x), name+' D key')
+            else:
+                b.clear(wall, placed(wrong,x), name+' round USB seat')
             b.clear(placed(part,x), b.cylinder(6.1, -2, 73, 0,-81.5), 'lid driver')
         # Match the existing trial hardware, including the external coupling.
         for gauge in (b.cylinder(16,4.4,8.4), b.cylinder(8,-8,15),

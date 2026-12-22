@@ -91,17 +91,18 @@ def service(m):
 
 def ports():
     # Both fittings share the same axis height on the service end.
-    # CA158. D flat on -X. The retaining nut, protective cap and
-    # rear flange are estimated envelopes, not panel cutout dimensions.
-    yield 'USB_Bezel',service(cut([cyl(22,0,3.6,n=6),cyl(15.85,-1,4)])),'424b52'
-    barrel=cut([cyl(15.7,-2.7,13),box([4,17,18],[-9,0,5]),
-                slab(rect(9.75,4.15,2),4,14)])
+    # ePartners GA8005-1. Measured Ø11 thread, published 14 mm body.
+    # Flange, rear nut, tether and cap dimensions are illustrative.
+    yield 'USB_Bezel',service(cut([cyl(17,-5.7,-2.7,n=6),cyl(11.1,-6,-2)])),'a6b6bb'
+    opening=slab(rect(9.6,3.9,1.9),-6,4)
+    barrel=cut([cyl(11,-11,1),opening])
     yield 'USB_Body',service(barrel),'233440'
-    yield 'USB_Flange',service(cyl(20,-8.5,-2.7)),'374656'
-    yield 'USB_Liner',service(slab(rect(9.6,4,1.95)-rect(8.8,3.25,1.6),4,13.1)),'dbe2e3'
-    yield 'USB_Tongue',service(box([6.8,.67,7],[0,0,9])),'559bb9'
-    yield 'Cap_Cover',service(join([fluted(21,4,14,24,bore=16.2),cyl(21,14,17)])),'2f4150'
-    yield 'Cap_Tether',service(turn(cable([(9,0,15),(15,0,15),(16,0,12),(16,0,6),(10,0,5.3)],2.4),2,90)),'415564'
+    yield 'USB_Flange',service(cut([cyl(14,1,3),opening])),'30383d'
+    yield 'USB_Liner',service(slab(rect(9.5,3.8,1.85)-rect(8.8,3.25,1.6),-5.9,3.05)),'dbe2e3'
+    yield 'USB_Tongue',service(box([6.8,.67,6.5],[0,0,-2.5])),'559bb9'
+    yield 'Cap_Cover',service(join([fluted(16.5,.8,3.7,24,bore=14.25),cyl(16.5,3.7,5.5)])),'2f4150'
+    tether=cable([(6.7,0,.5),(12,0,.55),(13,0,2.5),(12,0,4.5),(8,0,4.5)],.9)
+    yield 'Cap_Tether',service(join([ring(14,11.1,0,1),tether])),'415564'
 
 
 def harness(points,diameter):
