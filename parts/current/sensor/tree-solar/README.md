@@ -6,7 +6,7 @@ The one-piece cradle carries the panel edges and joins both uprights. Use two id
 
 ## Print
 
-Open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle, Standard 0.20 mm, ASA, textured PEI and the supplied brim. Retain the flat orientations and the included height ranges. The curved lips require finer layers. Plates 11 and 12 use 0.08 mm layers from Z42 to Z47.6 mm on the cradles. Both samples on plate 10 use the same settings from Z12 to Z17.6 mm. Check these bands in the layer height preview if changing the project or slicer. Both long pins and the shorter panel clip are included on the chosen cradle plate. All fifteen plates sliced with supports off in Bambu Studio 2.9.2.
+Open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle, Standard 0.20 mm, ASA, textured PEI and the supplied brim. Retain the flat orientations and the included height ranges. The curved lips require finer layers. Plates 10 and 11 use 0.08 mm layers from Z42 to Z47.6 mm on the cradles. Check these bands in the layer height preview if changing the project or slicer. Both long pins and the shorter panel clip are included on the chosen cradle plate. All 13 plates sliced with supports off in Bambu Studio 2.9.2.
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
@@ -16,17 +16,16 @@ Open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle, Standa
 | 7 | Sideways 25° pair | 58.5 g | 3 h 06 min |
 | 8 | Outward 45°, rear exit | 71.8 g | 3 h 31 min |
 | 9 | Sideways 45° pair | 68.6 g | 3 h 38 min |
-| 10 | Optional P105 and FIT0600 channel tests | 17.2 g | 1 h 19 min |
-| 11 | Voltaic P105 cradle, two pins and stop | 128.2 g | 5 h 46 min |
-| 12 | DFRobot FIT0600 cradle, two pins and stop | 142.2 g | 6 h 24 min |
+| 10 | Voltaic P105 cradle, two pins and stop | 128.2 g | 5 h 46 min |
+| 11 | DFRobot FIT0600 cradle, two pins and stop | 142.2 g | 6 h 24 min |
 
-For a complete build, print the [shell and lid](../../../../) first. Add **11 or 12** and one plate from **4–9**. Each cradle plate includes the two mounting pins and the panel stop.
+For a complete build, print the [shell and lid](../../../../) first. Add **10 or 11** and one plate from **4–9**. Each cradle plate includes the two mounting pins and the panel stop.
 
 ## Check the upright joint
 
 The arched joint is standard on the P105 and FIT0600 cradles. Open [the roof section](Tree-solar.html#joint) to see how the middle finger sits under the cradle. Two 45° slopes reduce the flat span from 16.5 to 3.7 mm. The nominal gap between each slope and the curved shoulder is about 0.27 mm. The roof clears the top of the middle finger, so check for rocking as well as pin fit.
 
-Print the cradle on plate 11 or 12 with the lugs down and supports off. After cooling, check the roof for droop and loose strands. The middle finger should seat fully and the pin should slide through all five holes until both tips spring out. The smoother upright shoulders retain the original socket and pin dimensions.
+Print the cradle on plate 10 or 11 with the lugs down and supports off. After cooling, check the roof for droop and loose strands. The middle finger should seat fully and the pin should slide through all five holes until both tips spring out. The smoother upright shoulders retain the original socket and pin dimensions.
 
 The H2S slice check covers three pin bores on each of the 12 uprights. In the supplied orientations, the roofs bridge across the short dimension. These are the nominal flat widths in the CAD.
 
@@ -39,9 +38,9 @@ The four cradle bores have 5.10 mm flats on both panels. The two arched pockets 
 
 ## Check the curved channels
 
-Select [Rail fit](Tree-solar.html#rail) to inspect the current arc. Select **Previous** for the earlier shallow lip or **Overlay** to see the added material in orange. Plate 10 contains two 24 mm long samples. The P105 sample is on the left and the FIT0600 sample is on the right as arranged in Studio. Print the one you need in the supplied orientation. The low crosspiece ties the rails together at their working spacing. Use the same material and settings as the full cradle.
+Select [Rail fit](Tree-solar.html#rail) to inspect the current arc. Select **Previous** for the earlier shallow lip or **Overlay** to see the added material in orange.
 
-Slide the actual panel through both grooves together. Try the eyelets and cable outlet as applicable. Stop if an edge catches, scrapes or needs force. Check the underside of the lips for sagging. Discard a sample that is warped or binds. The sliced inner wall advances at most 0.26 mm per layer across the measured sections. Check the actual print for curl or sag at the tip. A short sample checks local fit only. Test the full-length holder for bowing, end retention and corner lift.
+Check the printed cradle for bowing, lifted corners or sagging lips. Slide the panel through both grooves together and check clearance around the eyelets and cable outlet. Stop if an edge catches, scrapes or needs force. Fit the stop and check that the panel stays captive.
 
 The underside follows a circular arc from 45° at the wall to 16° from horizontal at the tip. The tip is approximately 4.97 mm thick for the P105 and 4.07 mm for the FIT0600. The overlap stays at 5.3 and 5.2 mm respectively. In the centred rigid model the 3.6 mm P105 first contacts the lip after about 1.02 mm of lift. The assumed FIT0600 eyelet envelope contacts it after about 0.63 mm. These figures depend on actual panel dimensions. They do not establish wind capacity.
 

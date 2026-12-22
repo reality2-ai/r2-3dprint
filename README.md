@@ -26,16 +26,16 @@ Open [the 3D model](parts/current/sensor/tree-solar/Tree-solar.html) locally to 
 | Case and matching battery holder | **1** B14, two cells · **2** B16, three cells |
 | White parts | **3** lid and clips |
 | One pair of uprights | Choose from the table below |
-| Cradle including two pins and one panel stop | **11** Voltaic P105 · **12** DFRobot FIT0600 |
+| Cradle including two pins and one panel stop | **10** Voltaic P105 · **11** DFRobot FIT0600 |
 
 | Tilt and lid access | 15° | 25° | 45° |
 |---|---:|---:|---:|
 | Outward · lid exits at the back | 4 | 6 | 8 |
 | Left or right · swap the short and tall sides | 5 | 7 | 9 |
 
-The viewer opens on **B16, P105, 25° outward**. Print **2, 3, 6 and 11**. If a wall blocks the rear, lift the case off its bracket before removing the lid. To upgrade an existing clipped case with the same feet, print only the uprights and cradle.
+The viewer opens on **B16, P105, 25° outward**. Print **2, 3, 6 and 10**. If a wall blocks the rear, lift the case off its bracket before removing the lid. To upgrade an existing clipped case with the same feet, print only the uprights and cradle.
 
-**Keep the 0.08 mm layer bands on the curved lips.** Plate **10** tests both panel channels. Check fit with your panel before printing the full cradle. [Assembly, lid access and bench checks](parts/current/sensor/tree-solar/). This mount has no verified wind rating.
+**Keep the 0.08 mm layer bands on the curved lips.** Check that the panel slides freely along both channels before mounting the cradle. [Assembly, lid access and bench checks](parts/current/sensor/tree-solar/). This mount has no verified wind rating.
 
 ## A1 mini · split mount
 
@@ -54,8 +54,8 @@ For a B16 with the P105 at 45°, print **2, 3, 4, 5, 6, 7, 13** once each and **
 
 | Part | H2S | A1 mini |
 |---|---:|---:|
-| [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | 13 | 14 |
-| Front tree in a contrasting colour | 14 | 15 |
+| [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | 12 | 14 |
+| Front tree in a contrasting colour | 13 | 15 |
 
 The same solar parts fit B14 and B16 on each printer. Each clip snaps on separately. Keep the direct gland route if you don’t need the cable guide. [Fitting the clips](parts/current/sensor/keyed/upgrades/) · [Assembly and lid removal](parts/current/sensor/tree-solar/) · [Bridge bracket](parts/current/sensor/bracket-fit.md)
 

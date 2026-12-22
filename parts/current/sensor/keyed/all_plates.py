@@ -92,8 +92,8 @@ def h2s_groups(tmp, stl, integral):
         *[(QUICK/'clip-test/ribbed', x, 278, 0) for x in range(51,290,34)],
         (stl/'antenna-clip',286,160,0),
         (stl/'cable-clip',60,160,90)]
-    # The common mounts take either one-piece cradle. Keep 4–10 aligned
-    # with the holder and channel numbers in the solar viewer.
+    # The common mounts take either one-piece cradle. Keep 4–11 aligned
+    # with the holder and cradle numbers in the solar viewer.
     for title, objects in solar.layouts():
         groups[title] = []
         for label, mesh, x, y in objects:
@@ -115,7 +115,7 @@ def layout(tmp, mini=False):
     plates = {}
     for i,(key,items) in enumerate(groups.items(),1):
         hp.PLATES[key] = [(str(stem),x,y,r) for stem,x,y,r in items]
-        spacing = dict(clearance=16) if not mini and 4<=i<=12 else limits
+        spacing = dict(clearance=16) if not mini and 4<=i<=11 else limits
         # Unique names also distinguish otherwise identical gasket joiners.
         plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,**spacing)]
     return plates

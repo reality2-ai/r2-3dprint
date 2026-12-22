@@ -166,13 +166,14 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
             'To release, squeeze both tips together and pull the pin out by its wide head.'
         $('#board').hidden=rail
         $('#recipe').hidden=trial
-        $('#recipe').textContent=rail?'H2S · Plate 10 · Rail samples':
-            'H2S plates · '+(options.board+1)+' + 3 + '+plate+' + '+(df?12:11)
+        const cradlePlate=df?11:10
+        $('#recipe').textContent=rail?'H2S · Plate '+cradlePlate+' · Cradle section':
+            'H2S plates · '+(options.board+1)+' + 3 + '+plate+' + '+cradlePlate
         $('#info').hidden=trial
         $('#info').textContent=rail ?
             (overlay ? 'Orange shows material added to the shallow lip. The new tip is '+(df?'4.07':'4.97')+' mm thick.' :
              previous ? 'The earlier lip eased from 45° to 35° close to the wall.' :
-             'Plate 10 tests this channel. The arc runs from 45° at the wall to 16° at the tip.')+
+             'The arc runs from 45° at the wall to 16° at the tip.')+
             (df?' Gold shows the eyelet envelope.':' Blue shows the 3.6 mm panel.') :
             rear ?
             (service ? 'Unclip, lift 8 mm and slide back. Take the case off first if the wall blocks access.' :

@@ -31,9 +31,6 @@ def layouts():
         labels = ['short','tall'] if d else ['antenna','USB']
         yield f'{tag} {a} deg', [(f'{tag}-{a}-{label}',rot(h,-90*s,0),170-65*s,160)
                                 for label,h,s in zip(labels,pair,[1,-1])]
-    yield 'Test - panel channels', [
-        ('P105-rail-test',cradle.rail_sample(False),130,160),
-        ('FIT0600-rail-test',cradle.rail_sample(True),210,160)]
     for df in (False,True):
         panel = 'FIT0600' if df else 'P105'
         yield panel+' cradle and clips', [(panel,cradle.cradle(df),170,146),
@@ -59,17 +56,16 @@ def verify_pin(gcode, x0, y0):
 
 def fine_lips(project,models):
     # Bambu numbers layer ranges by one-based object order in the build.
-    # 30 mm is removed from the bottom of the test pieces.
     ranges = ET.Element('objects')
     for i,(name,_) in enumerate(models,1):
         part = name.stem.split('-',2)[2]
-        if part not in ('P105','FIT0600','P105-rail-test','FIT0600-rail-test'):
+        if part not in ('P105','FIT0600'):
             continue
-        start = 12 if part.endswith('-rail-test') else 42
+        start = 42
         obj=ET.SubElement(ranges,'object',id=str(i))
         band=ET.SubElement(obj,'range',min_z=str(start),max_z=str(start+5.6))
         ET.SubElement(band,'option',opt_key='layer_height').text='0.08'
-    assert len(ranges)==4
+    assert len(ranges)==2
     with ZipFile(project,'a',compression=ZIP_DEFLATED) as archive:
         archive.writestr('Metadata/layer_config_ranges.xml',ET.tostring(ranges,encoding='utf-8',xml_declaration=True))
 
@@ -77,9 +73,8 @@ def fine_lips(project,models):
 def verify_lip_paths(folder):
     # Check the inner edge on both rails, away from the end stops.
     # Each sliced row must overlap the one below with the 0.42 mm bead.
-    for plate,x0,y0,df in ((11,205,146,False),(12,205,146,True),
-                           (10,130,160,False),(10,210,160,True)):
-        start = 12 if plate==10 else 42
+    for plate,x0,y0,df in ((10,205,146,False),(11,205,146,True)):
+        start = 42
         inner = {-1:{},1:{}}
         for z,kind,x,y,u,w in h2s.extrusions(folder/f'plate_{plate}.gcode',start,start+5.6):
             if kind not in ('Outer wall','Overhang wall') or not min(x,u)<=x0<max(x,u):
@@ -145,7 +140,7 @@ def verify_fork_roofs(folder):
     """Both cradles must bridge across the narrow crown."""
     # Pocket centres in the supplied bed orientations. First full layer
     # over the pocket is 0.20 above its 17 + 3.6 mm roof.
-    for plate,cx,rows in [(11,154.75,(76,216)),(12,126,(76,216))]:
+    for plate,cx,rows in [(10,154.75,(76,216)),(11,126,(76,216))]:
         paths = {cy:[] for cy in rows}
         for _,kind,x,y,u,v in h2s.extrusions(folder/f'plate_{plate}.gcode',20.8,20.8):
             if kind!='Bridge' or not min(x,u)<cx<max(x,u):
@@ -161,7 +156,7 @@ def verify_fork_roofs(folder):
 def check_solar(folder):
     verify_upright_roofs(folder)
     verify_fork_roofs(folder)
-    for i in (11,12):
+    for i in (10,11):
         for x in (64,176):
             verify_pin(folder/f'plate_{i}.gcode',x,272)
     verify_lip_paths(folder)

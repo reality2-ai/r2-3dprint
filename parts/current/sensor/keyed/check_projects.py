@@ -61,13 +61,13 @@ def plates(name, printer, material):
             checked = set()
             for obj in ranges.findall('object'):
                 part = sequence[int(obj.get('id'))-1]
-                start = 12 if 'rail-test' in part else 42
+                start = 42
                 band, = obj.findall('range')
                 assert float(band.get('min_z')) == start
                 assert float(band.get('max_z')) == start+5.6
                 assert band.find("option[@opt_key='layer_height']").text == '0.08'
                 checked.add(part)
-            assert len(ranges)==4 and checked == {'P105.stl','FIT0600.stl','P105-rail-test.stl','FIT0600-rail-test.stl'}
+            assert len(ranges)==2 and checked == {'P105.stl','FIT0600.stl'}
     objects = {o.get("id"):attr(o,"name") for o in doc.findall("object")}
     result = {}
     for p in doc.findall('plate'):
@@ -91,18 +91,18 @@ def kit(project, *numbers):
 def check():
     h = plates('MarikoNode-H2S.3mf', 'Bambu Lab H2S', 'ASA')
     m = plates('MarikoNode-A1-mini.3mf', 'Bambu Lab A1 mini', 'PETG')
-    assert (len(h),len(m)) == (14,15)
+    assert (len(h),len(m)) == (13,15)
     assert not any('a2-' in part for project in (h,m) for plate in project.values() for part in plate)
     lid = Counter(['lid.stl'])
     clips = Counter({'ribbed.stl':8, 'antenna-clip.stl':1, 'cable-clip.stl':1})
     assert h[3] == lid + clips
     assert m[3] == lid and m[4] == clips + Counter({'key.stl':4, 'keeper.stl':2})
     assert m[5] == Counter({'side.stl':2})
-    assert h[13] == m[14] == Counter(['a3-shell.stl','a3-floor.stl'])
-    assert h[14] == m[15] == Counter(['front-inlay.stl'])
-    assert h[10] == Counter(['P105-rail-test.stl','FIT0600-rail-test.stl'])
+    assert h[12] == m[14] == Counter(['a3-shell.stl','a3-floor.stl'])
+    assert h[13] == m[15] == Counter(['front-inlay.stl'])
+    assert not any(part.endswith('-rail-test.stl') for plate in h.values() for part in plate)
     assert not any({'fork.stl','lugs.stl'} & plate.keys() for plate in h.values())
-    for panel,name in [(11,'P105'),(12,'FIT0600')]:
+    for panel,name in [(10,'P105'),(11,'FIT0600')]:
         assert h[panel] == Counter({name+'.stl':1,'pin.stl':2,'rear-stop.stl':1})
     for case in (1,2):
         assert h[case] == kit(m,case,case+11)
@@ -113,9 +113,9 @@ def check():
             for number,kind in [(outward,'Rear-exit'),(side,'Side')]:
                 ends = ('short','tall') if number==side else ('USB','antenna')
                 assert h[number] == Counter(f'{kind}-{angle}-{end}.stl' for end in ends)
-                for panel in (11,12):
+                for panel in (10,11):
                     assert kit(h,case,3,number,panel).total() == 22
-    print('Verified 24 H2S kits, four arched pockets, four fine-layer bands, fit samples and shared mini parts.')
+    print('Verified 24 H2S kits, four arched pockets, two fine-layer bands and shared mini parts.')
 
 
 if __name__ == '__main__':
