@@ -4,7 +4,7 @@
 // Original Mariko tree only, read from above without mirroring.
 use <mariko_logo_vector.scad>
 
-part = "assembly"; // [assembly, closed, flashing, service, ports, holders, base, lid, heltec-cradle, gps-holder, gps-keeper, screen-fit, usb-cover, hdmi-cover, sd-cover, layout]
+part = "assembly"; // [assembly, closed, flashing, service, ports, holders, base, lid, heltec-cradle, gps-holder, gps-keeper, usb-cover, hdmi-cover, sd-cover, layout]
 $fn = 48;
 wall = 2.4;
 floor_h = 2.4;
@@ -28,12 +28,15 @@ usb_c_plug_height = 6.5; // user measured moulded plug thickness, approximately
 usb_c_plug_width = 12;
 usb_c_plug_length = 20;
 usb_c_axis_above_pcb = 1.2;
-usb_c_clearance = 0.3;
-usb_pocket_roof = 1.05; // deeper pocket requested: keep 1.05 mm roof, screen 0.3 mm recessed
+usb_c_clearance = 0.95; // allow for a proud moulding and some bridge sag
+usb_pocket_roof = 1.2; // six 0.2 mm layers
+usb_roof_rise = 0.8; // local only, preserve the display and screw seating planes
+usb_pocket_l = usb_c_plug_length+4; // 1 mm at socket, 3 mm for strain relief
+usb_pocket_w = usb_c_plug_width+2;
 heltec_size = [51.689,25.4,1.6];
 heltec_origin = [97,117.4]; // USB end; board rotates 180 degrees in XY
 heltec_top = min(base_h+lid_h-screen_recess_target-(screen_stack-heltec_size[2]),
-    base_h+lid_h-usb_pocket_roof-usb_c_clearance-usb_c_axis_above_pcb-usb_c_plug_height/2);
+    base_h+lid_h+usb_roof_rise-usb_pocket_roof-usb_c_clearance-usb_c_axis_above_pcb-usb_c_plug_height/2);
 heltec_bottom = heltec_top-heltec_size[2];
 cradle_z = floor_h+3;
 cradle_plate = 1.8;
@@ -66,8 +69,9 @@ wifi_antenna_x = outer_w-antenna_x; // symmetric rear mounting, 28 mm from left
 wifi_antenna_hole = 6.5; // independent tuning for the actual Wi-Fi bulkhead
 display_window = true;
 lid_logo = true;
+logo_outline = false; // single-colour engraved alternative
 logo_width = 80; // double the original tree's width and branch sizes
-logo_depth = 0.8; // deeper seating recess; 1.6 mm of lid remains underneath
+logo_depth = 1.2; // flush with existing insert, 1.2 mm solid backing
 logo_xy = [main_w/2,47.5]; // balance clearance to the front edge and display
 logo_margin = 3; // minimum separation from lid edges, screen and screw holes
 // Cover position from the dimensional drawing; verify along-board offset.
@@ -356,13 +360,21 @@ module lid_logo_profile() { mariko_logo_vector(logo_width); }
 module lid(window=display_window) {
     // Flat underside on the bed, recessed tree on top. No text or other marks.
     difference() {
-        linear_extrude(lid_h) outline();
-        if(lid_logo) translate([logo_xy[0],logo_xy[1],lid_h-logo_depth])
+        union() {
+            linear_extrude(lid_h) outline();
+            usb_c_roof();
+        }
+        // Match the single-colour sensor lid. Both sides of the line stay flush.
+        if(logo_outline) translate([logo_xy[0],logo_xy[1],lid_h-0.4])
+            linear_extrude(0.4+eps) difference() {
+                offset(r=0.4) lid_logo_profile();
+                offset(r=-0.4) lid_logo_profile();
+            }
+        else if(lid_logo) translate([logo_xy[0],logo_xy[1],lid_h-logo_depth])
             linear_extrude(logo_depth+eps) lid_logo_profile();
         for(p=lid_screws) translate([p[0],p[1],-1]) cylinder(d=3.4,h=lid_h+3);
         if(window) screen_aperture();
-        // A shallow underside pocket clears the moulded USB-C plug. Its
-        // roof stays at least 1.05 mm thick; the board height adapts to the plug.
+        // Keep the same relief on the two display lids.
         translate([0,0,-base_h]) usb_c_lid_pocket();
     }
 }
@@ -474,17 +486,21 @@ module screen_aperture() {
     translate([screen_xy[0]-screen_size[0]/2,screen_xy[1]-screen_size[1]/2,-eps])
         linear_extrude(lid_h+2*eps) rounded_rect(screen_size[0],screen_size[1],0.15);
 }
+module usb_c_pocket_frame() {
+    heltec_frame() translate([-0.972-usb_c_plug_length-3,12.7-usb_pocket_w/2,0]) children();
+}
+module usb_c_roof() {
+    // The flat top extends beyond all four corners of the cut. Blend down
+    // onto the lid outside the bridge so the roof is full thickness everywhere.
+    usb_c_pocket_frame() hull() {
+        for (i=[0,1]) let(m=1.5+2*i)
+            translate([-m,-m,lid_h+(i ? -eps : usb_roof_rise-eps)])
+                linear_extrude(eps) rounded_rect(usb_pocket_l+2*m,usb_pocket_w+2*m,m+1);
+    }
+}
 module usb_c_lid_pocket() {
     ceiling=heltec_top+usb_c_axis_above_pcb+usb_c_plug_height/2+usb_c_clearance;
-    heltec_frame() prism(-0.972-usb_c_plug_length-1,12.7-usb_c_plug_width/2-0.6,
-        base_h-1,usb_c_plug_length+2,usb_c_plug_width+1.2,ceiling-base_h+1);
-}
-module screen_fit_coupon() {
-    difference() {
-        linear_extrude(lid_h) rounded_rect(screen_size[0]+8,screen_size[1]+8,2);
-        translate([4,4,-eps]) linear_extrude(lid_h+2*eps)
-            rounded_rect(screen_size[0],screen_size[1],0.15);
-    }
+    usb_c_pocket_frame() prism(0,0,base_h-1,usb_pocket_l,usb_pocket_w,ceiling-base_h+1);
 }
 module heltec_hardware() {
     heltec_frame(heltec_bottom) color("#333f40") difference() {
@@ -663,7 +679,7 @@ assert(base_h>pcb_z+pcb_t+18,"Lid must clear Pi USB stack");
 assert(heltec_bottom-cradle_z>12,"Cradle must clear downward header pins");
 assert(screen_stack>heltec_size[2] && usb_c_plug_height>=3.5,"Check measured stack and USB plug");
 assert(heltec_top+screen_stack-heltec_size[2]>base_h,"Screen should enter the lid opening");
-assert(usb_pocket_roof>=1.05,"USB relief must leave a printable roof");
+assert(usb_pocket_roof>=1.2,"USB relief must leave a printable roof");
 assert(!lid_logo || (logo_depth>0 && lid_h-logo_depth>=1.2),
        "Recessed logo must leave at least 1.2 mm of lid thickness");
 assert(usb_opening_y[1]+usb_corner_flange<ethernet_step_y,
@@ -683,7 +699,6 @@ else if(part=="hardware") hardware();
 else if(part=="heltec-cradle") heltec_cradle();
 else if(part=="gps-holder") gps_holder();
 else if(part=="gps-keeper") gps_keeper();
-else if(part=="screen-fit") screen_fit_coupon();
 else if(part=="holders") holders_scene();
 else if(part=="hdmi-cover") service_cover(hdmi_size);
 else if(part=="sd-cover") sd_cover();
@@ -700,7 +715,6 @@ else if(part=="layout") {
     translate([15,outer_d+45,0]) heltec_cradle();
     translate([90,outer_d+45,0]) gps_holder();
     translate([120,outer_d+45,0]) gps_keeper();
-    translate([160,outer_d+45,0]) screen_fit_coupon();
 }
 else if(part=="cover-interference") union() {
     intersection() { installed_covers(); union() { hardware(); cable_envelopes(); wifi_envelope(); translate([0,0,base_h]) lid(); } }
@@ -805,6 +819,7 @@ else if(part=="logo-layout-interference") intersection() {
             translate([0,0,-2]) linear_extrude(lid_h+4) outline();
         }
         screen_aperture();
+        translate([0,0,-base_h]) usb_c_lid_pocket();
         for(p=lid_screws) translate([p[0],p[1],-1]) cylinder(d=3.4,h=lid_h+2);
     }
 }

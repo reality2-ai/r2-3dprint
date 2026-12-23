@@ -3,7 +3,7 @@
 **Print two clamp-plate.stl parts**, one per vertical pair of bolts.
 These are the pressure strips that clamp the case against the bolt heads.
 Each is 30 × 60 × 3 mm with two Ø11 holes on 30 mm centres.
-Both complete print kits include them. The corresponding steel cutting file
+All three complete print kits include them. The corresponding steel cutting file
 is pressure-strip.dxf.
 
 The same bracket fits the MarikoNode 73 case and the RAK cage.
@@ -37,6 +37,8 @@ take about 10.2 g and 1 h 30 min. If the trial fits, **bracket-16.3mf**
 prints all 16 pieces, including the full 210 mm plate in one piece. The current slice estimates 92.4 g and 7 h 10 min.
 Both ASA projects use a 0.4 mm nozzle,
 0.15 mm layers and no supports. Print the ASA pod separately. With the one-piece plate skip assembly step 1.
+
+On the full-size A1 start with [thread trial](print/bracket-fit/a1/thread-trial.3mf), then [one-piece kit](print/bracket-fit/a1/bracket-16.3mf). Use PETG, 0.15 mm layers and the supplied orientation. Skip assembly step 1. Follow the thread check below for both A1 printers.
 
 On the A1 mini open **trial.3mf** first. Screw the narrow end of the bolt into the
 printed sample from above until the shoulder seats. It advances 1.25 mm
@@ -106,4 +108,4 @@ add friction. Their holding force under vibration has not been measured.
 
 ## Rebuild the bench projects
 
-From this folder, use the [sensor CAD and Bambu Studio environment](keyed/#verification-and-rebuild). Run `python scripts/bracket_fit.py` after rebuilding the case and RAK STLs. Run `python scripts/bracket_projects.py` to export and slice the full kits, RAK cages and track samples for both printers. Run `python scripts/bracket_fit.py --check-only` to compare the packaged meshes with the STLs and check assembly travel.
+From this folder, use the [sensor CAD and Bambu Studio environment](keyed/#verification-and-rebuild). Run `python scripts/bracket_fit.py` after rebuilding the case and RAK STLs. Run `python scripts/bracket_projects.py` to export and slice the full kits, RAK cages and track samples for all three printers. Add `--printer a1` for the full-size A1 only. Run `python scripts/bracket_fit.py --check-only` to compare the packaged meshes with the STLs and check assembly travel.

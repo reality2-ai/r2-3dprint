@@ -4,7 +4,7 @@
 
 [3D fit study with the top lifted](images/USB-holder.html#top-off) · [H2S project](../sensor/keyed/upgrades/B12-B14-USB-holder-H2S.3mf) · [Replacement base STL](stl/battery-2-protected-two-part-usb-base.stl)
 
-The [B14 case plate on H2S and B14 holder plate on A1 mini](../../../) include this base and the standard top. For a [complete H2S holder reprint](../sensor/print/h2s/plates/B14-two-cell-holder.3mf), allow about 1 h 27 min and 18.8 g of ASA including the two gasket joiners.
+The [B14 case plate on H2S or A1 and B14 holder plate on A1 mini](../../../) include this base and the standard top. For a [complete H2S holder reprint](../sensor/print/h2s/plates/B14-two-cell-holder.3mf), allow about 1 h 27 min and 18.8 g of ASA including the two gasket joiners.
 
 Pair this base with the [standard two-cell contact frame](stl/battery-2-protected-two-part-frame.stl). The USB plug and wires stay on the base when the frame lifts off for battery changes. The earlier trial with a pocket on the top is incompatible with this base. The three-cell build is unchanged.
 

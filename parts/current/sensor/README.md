@@ -2,9 +2,9 @@
 
 ## Start here for the clipped B14 or B16
 
-Open [MarikoNode-H2S.3mf](../../../MarikoNode-H2S.3mf) as a project. Print **five plates** for the curved-rail solar mount. Choose a shell, the white lid, the reinforced clips, one upright pair and one cradle. Keep the fine layers on the curved lips. Optional extras are the [A3 pod](a3.md) and the contrasting logo.
+Open [MarikoNode-H2S.3mf](../../../sensor/MarikoNode-H2S.3mf) or [MarikoNode-A1.3mf](../../../sensor/MarikoNode-A1.3mf) as a project. For other slicers use the [STL pack](../../../sensor/MarikoNode-STLs.zip) and [settings](print/other-printers.md). Print **five plates** for the curved-rail solar mount. Choose a shell, the white lid, the reinforced clips, one upright pair and one cradle. Keep the fine layers on the curved lips. Optional extras are the [A3 pod](a3.md) and the contrasting logo.
 
-[Choose your plates by angle and direction](../../../) · [3D viewer](view/MarikoNode-73.html#Clipped) · [Assembly and lid access](tree-solar/) · [A1 mini split mount](../../../MarikoNode-A1-mini.3mf) · [Retrofits](keyed/upgrades/) · [Archive](../../archive/sensor/)
+[Choose your plates by angle and direction](../../../) · [3D viewer](view/MarikoNode-73.html#Clipped) · [Assembly and lid access](tree-solar/) · [A1 mini · current parts that fit](../../../sensor/MarikoNode-A1-mini.3mf) · [Retrofits](keyed/upgrades/) · [Archive](../../archive/sensor/)
 
 In **Main**, choose **B14** or **B16** and select **Mount** for the steel plate. **Printed Bracket** keeps your board selection. B16 includes the A3 bench trial pod. **RAK Holder** uses the shared steel plate.
 
@@ -36,4 +36,4 @@ Use two **30 × 60 × 3 mm clamp plates**, each with two Ø11 holes at X15 and Y
 
 ## Rebuild
 
-See the [H2S solar mount](tree-solar/#rebuild) and [clipped case](keyed/#verification-and-rebuild) instructions.
+See the [H2S and A1 solar mount](tree-solar/#rebuild) and [clipped case](keyed/#verification-and-rebuild) instructions.

@@ -1,12 +1,14 @@
 # Clipped MarikoNode · B14 and B16
 
-[Choose your printer](../../../../) · [A1 mini project](../../../../MarikoNode-A1-mini.3mf)
+[Choose your printer](../../../../) · [A1 PETG project](../../../../sensor/MarikoNode-A1.3mf) · [A1 mini project](../../../../sensor/MarikoNode-A1-mini.3mf)
 
 Before printing a shell, you can try the [single M10 track](../print/h2s/compact-track-test.3mf) on the upper bolt. Check the 2.4 mm retaining lip. Hold one hex flat upwards and check that the head seats fully without the shank touching the lip.
 
 ## One H2S project
 
-Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) **as a project** in Bambu Studio to retain plate names, placement and object settings. Select and slice one plate at a time. The project uses a 0.4 mm nozzle, 0.20 mm Standard and ASA with supports off.
+On the full-size A1, open the A1 PETG project and follow the same plate numbers through 11 for the P105. A3 is plate 12 and the optional tree is 13. The mass and time estimates below are for H2S only.
+
+Open [MarikoNode-H2S.3mf](../../../../sensor/MarikoNode-H2S.3mf) **as a project** in Bambu Studio to retain plate names, placement and object settings. Select and slice one plate at a time. The project uses a 0.4 mm nozzle, 0.20 mm Standard and ASA with supports off.
 
 Print **five plates**. Choose a shell, the white lid, the reinforced clips, one pair of uprights and one cradle. See the [plate guide by angle](../../../../), [3D model](../view/MarikoNode-73.html#Clipped) and [solar assembly and lid access](../tree-solar/). Keep the fine layer settings on the curved lips.
 
@@ -16,11 +18,11 @@ Print **five plates**. Choose a shell, the white lid, the reinforced clips, one 
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 239.5 g | 10 h 24 min |
-| 2 | B16 shell, three-cell holder and two tube joiners | 243.8 g | 10 h 41 min |
+| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 239.5 g | 10 h 26 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 243.8 g | 10 h 42 min |
 | 3 | White outline lid | 50.7 g | 2 h 30 min |
-| 4 | Eight lid clips, antenna brace, cable guide, two long pins and short stop | 28.6 g | 1 h 54 min |
-| 13 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
+| 4 | Eight lid clips, antenna brace, cable guide, two long pins and short stop | 29.0 g | 1 h 56 min |
+| 13 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 27.8 g | 1 h 41 min |
 | 14 | Optional flush front tree, print separately and glue in | 0.9 g | 24 min |
 
 <!-- End plate guide -->
@@ -45,7 +47,7 @@ Earlier shells have a 0.8 mm pocket. Reprinting the tree alone leaves the same r
 
 ## Split mount reference
 
-The following instructions and plate numbers apply to the [previous 12-plate H2S project](../../../archive/sensor/keyed/MarikoNode-split-rails-H2S.3mf). The A1 mini retains this assembly with [different plate numbers](../../../../). For the current H2S mount, follow the [curved-rail instructions](../tree-solar/).
+The following instructions and plate numbers apply to the [previous 12-plate H2S project](../../../archive/sensor/keyed/MarikoNode-split-rails-H2S.3mf). For older hardware use the [archived A1 mini split project](../../../archive/sensor/keyed/MarikoNode-split-rails-A1-mini.3mf). For the current H2S mount, follow the [curved-rail instructions](../tree-solar/).
 
 Already printed an earlier keyed mount? See [retrofits](upgrades/) for the two taller sides or three-way tilt conversion. Earlier trials and standalone projects are in the [archive](../../../archive/sensor/).
 
@@ -154,6 +156,7 @@ python3 ../tree-solar/preview.py
 python3 ../../battery-holder/scripts/usb_ph4.py
 python3 ../../battery-holder/scripts/usb_view.py
 python3 all_plates.py --slice-check
+python3 stl_pack.py
 python3 check_projects.py
 python3 preview.py
 sh ../scripts/preview/pack.sh

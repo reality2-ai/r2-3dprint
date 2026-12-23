@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from share import NAME, SENSOR, bracket_parts
 
 
-SHEETS = ('welded-bracket', 'keeper-pin', 'keeper-fit')
+SHEETS = ('overview', 'welded-bracket', 'keeper-pin', 'keeper-fit')
 CUT_FILES = ('welded-plate.dxf', 'pressure-strip.dxf')
 
 

@@ -302,9 +302,10 @@ def antenna(radio, land=4):
     x, height = ANTENNAS[radio]
     fitting = tm.boolean.union([coax(6.2,64,88,x), coax(13,75-land,78-land,x), end_axis(hex_prism(13,78,81), x, PORT_Z)])
     tip = tm.creation.revolve([(0,0),(7,0),(7,24),(4.5,height),(0,height)],sections=64)
-    tip.apply_translation([x,118,PORT_Z])
-    elbow = tm.creation.icosphere(radius=7).apply_translation([x,118,PORT_Z])
-    whip = tm.boolean.union([coax(14,81,95,x), coax(10,94,118,x), elbow, tip])
+    pivot = 115 if land == 2.4 else 118  # Flush-seat pair has 37 mm reach.
+    tip.apply_translation([x,pivot,PORT_Z])
+    elbow = tm.creation.icosphere(radius=7).apply_translation([x,pivot,PORT_Z])
+    whip = tm.boolean.union([coax(14,81,95,x), coax(10,94,pivot,x), elbow, tip])
     return fitting, tm.boolean.difference([whip, coax(6.3,80,88.1,x)])
 
 

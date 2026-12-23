@@ -1,6 +1,6 @@
 # Parts library
 
-For a **new clipped B14 or B16**, go straight to the [two printer projects and plate numbers](../). Both projects contain the matching holders, mount and optional clips.
+For a **new clipped B14 or B16**, go straight to the [printer projects, STLs and plate numbers](../). See [sensor](../sensor/) and [Heltec router](../router-heltec/) for the current printer projects and individual parts.
 
 | Folder | What belongs here |
 |---|---|
@@ -12,6 +12,6 @@ For a **new clipped B14 or B16**, go straight to the [two printer projects and p
 
 Run build instructions for individual devices relative to `parts/current/` unless they specify a device directory. Keep related designs together here because the sensor shares the holder, logo and RAK sources.
 
-The [plate plan](current/sensor/keyed/plate_plan.py) sets the order and names in both printer projects. See [build options](current/sensor/tree-solar/#rebuild) to update the tables, rebuild a single printer or slice both projects locally. These commands do not send a print job.
+The [plate plan](current/sensor/keyed/plate_plan.py) sets the order and names in all three printer projects. See [build options](current/sensor/tree-solar/#rebuild) to update the tables, rebuild a single printer or slice all projects locally. These commands do not send a print job.
 
 From the repository root, run `python3 parts/current/sensor/keyed/check_projects.py` to compare the saved 3MFs, guide tables and both viewers without a slicer. It checks all 24 H2S kits and the A1 mini parts using Python 3.10 or later.

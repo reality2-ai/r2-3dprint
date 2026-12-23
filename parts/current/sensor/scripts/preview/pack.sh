@@ -9,6 +9,8 @@ export NODE_PATH="${NODE_PATH:-$src/node_modules}"
 cd "$work"
 "$NODE_PATH/.bin/esbuild" "$src/viewer.js" --bundle --minify --legal-comments=inline --outfile=out.js
 if [ "${1:-}" != --viewer-only ]; then
+    # The fitted scene reads the keyed brace and both battery assemblies.
+    "${PYTHON:-python3}" "$src/../../keyed/web.py" keyed.json
     "${PYTHON:-python3}" "$src/model.py" "$@"
     "${PYTHON:-python3}" - "$src" <<'PYTHON'
 from pathlib import Path

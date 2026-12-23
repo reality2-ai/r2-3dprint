@@ -2,7 +2,7 @@
 
 ## New B14 print
 
-Use the **B14 case** plate of the [H2S project](../../../MarikoNode-H2S.3mf) for the B14 shell and two-cell holder. See the [plate guide](../../../) for the rest of the build.
+Use the **B14 case** plate of the [H2S project](../../../sensor/MarikoNode-H2S.3mf) for the B14 shell and two-cell holder. See the [plate guide](../../../) for the rest of the build.
 Keep USB-C, LoRa and the underside solar gland. The other three floor
 pads stay closed. B14 uses its onboard Wi-Fi antenna and accelerometers,
 so the wall is continuous at both the Wi-Fi and RJ45 positions.

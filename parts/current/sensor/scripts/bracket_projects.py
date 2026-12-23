@@ -1,4 +1,5 @@
-"""Rebuild the two printed bracket kits, RAK cages and track gauges."""
+"""Rebuild the printed bracket kits, RAK cages and track gauges."""
+import argparse
 import shutil
 import subprocess
 import tempfile
@@ -34,9 +35,10 @@ def layout(mini):
                 yield 'stud' if y == -1 else 'nut', x, y
 
 
-def kit(mini):
+def kit(mini, trial=False):
     pieces = []
-    for name, x, y in layout(mini):
+    coupon = [('check',-35,0), ('stud',5,0), ('nut',40,18), ('nut',40,-18)]
+    for name, x, y in coupon if trial else layout(mini):
         part = tm.load_mesh(fit.OUTPUT / (name + '.stl'))
         cx, cy, _ = part.bounds.mean(0)
         part.apply_translation([x-cx, y-cy, 0])
@@ -46,16 +48,17 @@ def kit(mini):
     return tm.util.concatenate(pieces)
 
 
-def presets(profiles, mini, name, threaded):
-    if not mini:
+def presets(profiles, printer, name, threaded):
+    if printer == 'h2s':
         machine, filament, process = h2s.settings(profiles, name)
         if threaded:
             process.update(name='Mariko Bracket 0.15 @BBL H2S', layer_height='0.15', brim_width='5')
     else:
-        machine = h2s.preset(profiles / 'machine', 'Bambu Lab A1 mini 0.4 nozzle')
+        model, profile = ('A1 mini','A1M') if printer == 'mini' else ('A1','A1')
+        machine = h2s.preset(profiles / 'machine', f'Bambu Lab {model} 0.4 nozzle')
         machine['curr_bed_type'] = h2s.PLATE
-        filament = h2s.preset(profiles / 'filament', 'Generic PETG @BBL A1M')
-        process = h2s.preset(profiles / 'process', '0.20mm Standard @BBL A1M')
+        filament = h2s.preset(profiles / 'filament', f'Generic PETG @BBL {profile}')
+        process = h2s.preset(profiles / 'process', f'0.20mm Standard @BBL {profile}')
         process.update(curr_bed_type=h2s.PLATE, wall_loops='4', enable_support='0',
                        top_shell_layers='60', brim_type='outer_only', brim_width='3',
                        bridge_no_support='1', detect_narrow_internal_solid_infill='0',
@@ -68,32 +71,43 @@ def presets(profiles, mini, name, threaded):
     return machine, filament, process
 
 
-def rebuild(printers=(True, False)):
+CENTRES = {'mini': (90,90), 'a1': (128,128), 'h2s': (170,160)}
+
+
+def rebuild(printers=CENTRES):
     loc = subprocess.check_output(['flatpak', 'info', '--show-location', h2s.APP], text=True)
     profiles = Path(loc.strip()) / 'files/share/BambuStudio/profiles/BBL'
-    for mini in printers:
-        folder = Path() if mini else Path('h2s')
-        bed = (90, 90) if mini else (170, 160)
-        for name, source in [('rak-cage', 'rak-cage.stl'),
+    for printer in printers:
+        mini = printer == 'mini'
+        folder = Path() if mini else Path(printer)
+        bed = CENTRES[printer]
+        jobs = [('rak-cage', 'rak-cage.stl'),
                              ('compact-track-test', 'fit-tests/track-test.stl'),
-                             ('kit' if mini else 'bracket-16', None)]:
+                             ('kit' if mini else 'bracket-16', None)]
+        if printer == 'a1':
+            jobs.append(('thread-trial', None))
+        for name, source in jobs:
             dest = b.ROOT / 'print'
             if source is None:
                 dest /= 'bracket-fit'
-            mesh = kit(mini) if source is None else tm.load_mesh(b.STL / source)
+            mesh = kit(mini, name == 'thread-trial') if source is None else tm.load_mesh(b.STL / source)
             mesh.apply_translation([*bed, mesh.extents[2]/2] - mesh.bounds.mean(0))
             assert (mesh.bounds[0, :2] > 1).all()
             models = [(Path(name + '.stl'), mesh)]
-            settings = presets(profiles, mini, name, source is None)
+            settings = presets(profiles, printer, name, source is None)
             with tempfile.TemporaryDirectory(dir=Path.home() / ".cache") as tmp:
                 work = Path(tmp)
                 h2s.export_project(work, profiles, name, name, models, presets=settings)
                 project = work / (name + '.3mf')
                 h2s.slice_project(work, name)
-                print(h2s.inspect_slice(work, name, mini=mini), flush=True)
+                print(h2s.inspect_slice(work, name, centre=bed), flush=True)
+                (dest / folder).mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(project, dest / folder / project.name)
 
 
 if __name__ == '__main__':
-    rebuild()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--printer', choices=CENTRES)
+    args = parser.parse_args()
+    rebuild([args.printer] if args.printer else CENTRES)
     fit.check_projects({k: tm.load_mesh(fit.OUTPUT / (k + '.stl')) for k in fit.PARTS})

@@ -14,17 +14,25 @@ import plate_plan as plan
 from plates import support, check_forks
 from check import HERE, QUICK, b, read, tm
 from inlay import check_lugs
+from antenna_clip import check_slice as check_antenna_paths
 import h2s
 import h2s_plates as hp
 
 sys.path.insert(0, str(HERE.parent/'tree-solar'))
 import print_trial as solar
 
-H2S = (340,320)
-MINI = (180,180)
-PROFILE = 'keyed-standard'
-BASE = (105, 160)
-LID = (170, 160)
+from printer_profiles import BEDS, PROFILE, REINFORCED_CLIP, petg_settings
+
+# Compatibility with the independent A1 mini retention study.
+MINI = BEDS['mini']
+
+
+def mini_settings(profiles):
+    return petg_settings(profiles, 'mini')
+
+
+NAMES = {'h2s': 'MarikoNode-H2S', 'a1': 'MarikoNode-A1', 'mini': 'MarikoNode-A1-mini'}
+BASES = {'h2s': (105,160), 'a1': (86,128), 'mini': (90,90)}
 
 
 def a3_plate(tmp, x, y):
@@ -44,21 +52,15 @@ def a3_plate(tmp, x, y):
 
 
 def mini_groups(tmp, stl, integral):
-    # Keep all meshes at full scale. Long rails print diagonally, one per run.
     groups = {board: [(tmp/board,90,90,0)] for board in ('B14','B16')}
     groups['white'] = [(QUICK/'stl/lid',90,90,0)]
+    # Keep the two long clips clear of the edges. Nearby outer brims
+    # may join on this bed, but none should reach another part.
     groups['clips'] = [
-        *[(QUICK/'clip-test/ribbed',x,y,0) for y in (14,39) for x in (30,70,110,150)],
-        *[(stl/'key',x,66,0) for x in (30,70,110,150)],
-        *[(stl/'keeper',x,154,0) for x in (30,150)],
-        (stl/'antenna-clip',90,154,0),
-        (stl/'cable-clip',90,105,0)]
-    groups['sides'] = [(stl/'side',90,y,0) for y in (47,133)]
-    groups['carrier'] = [(stl/'deck',90,90,0)]
-    groups['frame'] = [(stl/'upper-frame',90,90,0)]
-    for angle in plan.ANGLES:
-        groups[f'tilt{angle}'] = [(integral/b.BEAMS[angle],90,90,0)]
-    groups['rail'] = [(stl/'panel-rail',90,90,0)]
+        *[(QUICK/'clip-test/ribbed',x,y,0) for y in (128,162) for x in (24,68,112,156)],
+        (stl/'antenna-clip',141.5,89,0),
+        (stl/'cable-clip',54,89,0)]
+    add_solar(groups, tmp, 'mini')
     for board,count in [('B14',2),('B16',3)]:
         base,frame,*joiners = hp.battery_parts(count,90,90)
         groups['holder'+board[1:]] = [
@@ -68,75 +70,78 @@ def mini_groups(tmp, stl, integral):
     return groups
 
 
-def mini_settings(profiles):
-    machine = h2s.preset(profiles/'machine','Bambu Lab A1 mini 0.4 nozzle')
-    machine['curr_bed_type'] = h2s.PLATE
-    filament = h2s.preset(profiles/'filament','Generic PETG @BBL A1M')
-    process = h2s.preset(profiles/'process','0.20mm Standard @BBL A1M')
-    process.update(name='Mariko PETG 0.20 @BBL A1M', inherits=process['name'],
-                   curr_bed_type=h2s.PLATE, brim_type='no_brim', enable_support='0',
-                   wall_loops='4', top_shell_layers='5', bottom_shell_layers='5',
-                   sparse_infill_pattern='gyroid', sparse_infill_density='25%')
-    process['from'] = 'user'
-    return machine,filament,process
-
-
-def h2s_groups(tmp, stl, integral):
+def cradle_groups(tmp, stl, integral, printer):
+    a1 = printer == 'a1'
+    centre = tuple(v/2 for v in BEDS[printer])
     groups = {}
     for board, count in [('B14', 2), ('B16', 3)]:
-        groups[board] = [
-            (tmp/board, *BASE, 0), *hp.battery_parts(count, 255, 156)]
-    groups['white'] = [(QUICK/'stl/lid', *LID, 0)]
+        holder = (214,128) if a1 else (255,156)
+        groups[board] = [(tmp/board, *BASES[printer], 0), *hp.battery_parts(count, *holder)]
+    groups['white'] = [(QUICK/'stl/lid', *centre, 0)]
+    # Keep the small lid clips at the rear, leaving 10 mm around each brim.
+    if a1:
+        clips = [(x,y) for y in (190,230) for x in (32,82,132,182)]
+        antenna, cable = (151,65), (56,65)
+    else:
+        clips = [(x,278) for x in range(37,304,38)]
+        antenna, cable = (210,129), (107,129)
     groups['clips'] = [
-        # Keep all eight small footprints at the rear, away from the door
-        # at Y=0. Leave room for separate 10 mm brims around every clip.
-        *[(QUICK/'clip-test/ribbed', x, 278, 0) for x in range(37,304,38)],
-        (stl/'antenna-clip',210,129,0),
-        (stl/'cable-clip',107,129,0)]
-    for key, objects in solar.layouts():
+        *[(QUICK/'clip-test/ribbed',x,y,0) for x,y in clips],
+        (stl/'antenna-clip',*antenna,0), (stl/'cable-clip',*cable,0)]
+    add_solar(groups, tmp, printer)
+    groups['pod'] = a3_plate(tmp,*centre)
+    groups['tree'] = [(integral/'front-inlay',*centre,0)]
+    return groups
+
+
+def add_solar(groups, tmp, printer):
+    for key, objects in solar.layouts(printer):
         groups.setdefault(key, [])
         for label, mesh, x, y in objects:
             assert mesh.is_volume and mesh.body_count == 1, label
             stem = tmp/label
             mesh.export(stem.with_suffix('.stl'))
-            groups[key].append((stem,x,y,0))
-    groups['pod'] = a3_plate(tmp,170,160)
-    groups['tree'] = [(integral/'front-inlay',170,160,0)]
-    return groups
+            turn = solar.MINI_TURNS.get(label, 0) if printer == 'mini' else 0
+            groups[key].append((stem,x,y,turn))
 
 
-def layout(tmp, mini=False):
+def layout(tmp, printer='h2s'):
     for board in ('B14','B16'):
         support(read(board), [-1, 1]).export(tmp/(board+'.stl'))
-    arrange = mini_groups if mini else h2s_groups
-    groups = arrange(tmp, HERE/'stl', HERE.parent/'integral/stl')
-    limits = dict(bed=MINI,margin=1,clearance=5) if mini else {}
+    args = (tmp, HERE/'stl', HERE.parent/'integral/stl')
+    mini = printer == 'mini'
+    groups = mini_groups(*args) if mini else cradle_groups(*args, printer)
     plates = {}
-    labels = plan.MINI if mini else plan.H2S
+    labels = plan.PROJECTS[printer]
     assert groups.keys() == labels.keys(), groups.keys() ^ labels.keys()
     assert len(set(labels.values())) == len(labels)
     for i,(role,key) in enumerate(labels.items(),1):
         items = groups[role]
         hp.PLATES[key] = [(str(stem),x,y,r) for stem,x,y,r in items]
-        spacing = dict(clearance=16) if role in plan.UPRIGHTS or role in plan.PANELS else limits
-        if not mini and role == 'clips':
-            spacing = dict(clearance=22, margin=12)
+        spacing = dict(margin=1,clearance=5) if mini else {}
+        if role in plan.UPRIGHTS or role in plan.PANELS or role in plan.MINI_UPRIGHTS:
+            # The A1 has 8.75 mm per end beyond the 238.5 mm P105 cradle.
+            spacing = dict(clearance=16, margin=8.5)
+        if role == 'clips':
+            spacing = dict(clearance=11, margin=10) if mini else dict(clearance=22, margin=12)
         # Unique names also distinguish otherwise identical gasket joiners.
-        plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,**spacing)]
+        plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,bed=BEDS[printer],**spacing)]
     return plates
 
 
-def overrides(file, mini=False):
-    bridge_speed = '30' if mini else '30,30,30'
-    if not mini:
-        role = file.stem.split('-',2)[2]
-        if role in plan.PANELS:
-            return dict(brim_type='outer_only', brim_width='8')
-        if int(file.stem.split('-',1)[0]) == plan.numbers(plan.H2S)['clips']:
-            # Sixty 0.2 mm layers cover even the tallest clip. Let Studio
-            # lay solid fill without an incompatible sparse pattern override.
-            return dict(wall_loops='5', top_shell_layers='60',
-                        brim_type='outer_only', brim_width='10', brim_object_gap='0.05')
+def overrides(file, printer='h2s'):
+    bridge_speed = '30,30,30' if printer == 'h2s' else '30'
+    role = file.stem.split('-',2)[2]
+    # Two walls let the short transverse bridges span the fork crowns.
+    walls = {'wall_loops':'2'} if printer != 'h2s' else {}
+    if role in plan.PANELS:
+        return dict(brim_type='outer_only', brim_width='8', **walls)
+    if role.startswith(('Side-', 'Rear-exit-')):
+        if printer == 'mini':
+            walls.update(brim_type='outer_only', brim_width='5', brim_object_gap='0.15')
+        return walls
+    if int(file.stem.split('-',1)[0]) == plan.numbers(plan.PROJECTS[printer])['clips']:
+        return REINFORCED_CLIP.copy()
     if file.stem.endswith(('-B14','-B16')):
         return dict(top_shell_layers='90', bridge_angle='0', bridge_speed=bridge_speed)
     if file.stem.endswith('-lid'):
@@ -147,23 +152,22 @@ def overrides(file, mini=False):
     return {}
 
 
-def build(tmp, output, mini=False, slice_check=False):
+def build(tmp, output, printer='h2s', slice_check=False):
     loc = subprocess.check_output(['flatpak','info','--show-location',h2s.APP],text=True)
     profiles = Path(loc.strip())/'files/share/BambuStudio/profiles/BBL'
-    bed = MINI if mini else H2S
-    name = 'MarikoNode-A1-mini' if mini else 'MarikoNode-H2S'
-    presets = mini_settings(profiles) if mini else h2s.settings(profiles, PROFILE)
+    bed, name = BEDS[printer], NAMES[printer]
+    presets = h2s.settings(profiles, PROFILE) if printer == 'h2s' else petg_settings(profiles, printer)
     project = tmp/(name+'.3mf')
-    plates = layout(tmp, mini)
+    plates = layout(tmp, printer)
     columns = math.ceil(math.sqrt(len(plates)))
     models = [pair for group in plates.values() for pair in group]
     h2s.export_project(tmp,profiles,name,PROFILE,models,presets=presets)
-    hp.prepare(project,plates,columns=columns,bed=bed,settings_for=lambda f: overrides(f,mini))
+    hp.prepare(project,plates,columns=columns,bed=bed,settings_for=lambda f: overrides(f,printer))
     for i,group in enumerate(plates.values()):
         for _,mesh in group:
             mesh.apply_translation(hp.origin(i,columns,bed))
-    if not mini:
-        solar.fine_lips(project,models)
+    if printer != 'mini':
+        solar.fine_lips(project,models,printer)
     h2s.verify_models(project,profiles,PROFILE,models,presets=presets)
     with ZipFile(project) as archive:
         config = ET.fromstring(archive.read('Metadata/model_settings.config'))
@@ -174,20 +178,19 @@ def build(tmp, output, mini=False, slice_check=False):
                 oid = inst.find("metadata[@key='object_id']").get('value')
                 attrs = {m.get('key'):m.get('value') for m in by_id.pop(oid).findall('metadata')}
                 assert attrs['name']==file.name
-                assert overrides(file,mini).items() <= attrs.items()
+                assert overrides(file,printer).items() <= attrs.items()
         assert not by_id
-    if not mini:
-        solar.reinforce_feet(project,models)
+    solar.reinforce_feet(project,models,printer)
     if slice_check:
         h2s.slice_project(tmp,name)
-        check(tmp,plates,mini)
+        check(tmp,plates,printer)
     shutil.copyfile(project,output/project.name)
     print(name,len(plates),'plates',len(models),'objects')
 
 
-def check_pulse(gcode, mini):
+def check_pulse(gcode, centre):
     """The 0.6 mm pulse recess should trace both tips on three 0.2 mm layers."""
-    cx,cy = (57,90) if mini else (137,160)
+    cx,cy = centre[0]-33, centre[1]
     row = cy-18.25+42
     paths = {}
     for z,feature,_,_,x,y in h2s.extrusions(gcode,13.4,14.4):
@@ -199,9 +202,9 @@ def check_pulse(gcode, mini):
         assert min(xs)<-9 and max(xs)>9 and min(ys)<-3 and max(ys)>4
 
 
-def check_catch_webs(gcode, mini):
+def check_catch_webs(gcode, centre):
     """Check both external print aids on every layer of the 1.2 mm slot."""
-    cx,cy = (57,90) if mini else (137,160)
+    cx,cy = centre[0]-33, centre[1]
     # The bed centres the sleeve bounds. The CAD origin is 18.25 mm below that.
     row = cy-18.25-17.1
     found = set()
@@ -241,11 +244,12 @@ def check_warning_paths(gcode, base):
         assert len(layers)>=(9 if rows[i][j]=='o' else 14), (rows[i],j,layers)
 
 
-def check(tmp,plates,mini):
-    base = (90,90) if mini else BASE
+def check(tmp,plates,printer):
+    base = BASES[printer]
+    centre = tuple(v/2 for v in BEDS[printer])
     result = json.loads((tmp/'result.json').read_text())
     assert result['return_code']==0, result['error_string']
-    labels = plan.MINI if mini else plan.H2S
+    labels = plan.PROJECTS[printer]
     for i,((role,key),plate) in enumerate(zip(labels.items(),result['sliced_plates'],strict=True),1):
         group = plates[key]
         assert plate['id']==i and plate['filament_change_times']==0
@@ -260,25 +264,27 @@ def check(tmp,plates,mini):
         if role=='B16':
             check_warning_paths(gcode, base)
         if role=='white':
-            h2s.check_logo_paths(gcode,(90,90) if mini else LID,outline=True)
+            h2s.check_logo_paths(gcode,centre,outline=True)
         if any(Path(f).name == 'key' for f,*_ in hp.PLATES[key]):
             check_forks(gcode,[(Path(f),x,y,r) for f,x,y,r in hp.PLATES[key]])
+        if role=='clips':
+            (x,y), = [(x,y) for stem,x,y,_ in hp.PLATES[key] if Path(stem).name=='antenna-clip']
+            check_antenna_paths(gcode,y,x)
         if role=='pod':
-            check_catch_webs(gcode,mini)
-            check_pulse(gcode,mini)
+            check_catch_webs(gcode,centre)
+            check_pulse(gcode,centre)
         if role=='tree':
-            check_lugs(gcode,(90,90) if mini else (170,160))
-    if not mini:
-        solar.check_solar(tmp)
+            check_lugs(gcode,centre)
+    solar.check_solar(tmp,printer)
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--slice-check',action='store_true',help='Also run local toolpath checks')
-    parser.add_argument('--printer', choices=('h2s', 'mini'), help='Build only H2S or A1 mini')
+    parser.add_argument('--printer', choices=plan.PROJECTS, help='Build only this printer')
     args = parser.parse_args()
-    for printer, mini in [('h2s', False), ('mini', True)]:
+    for printer in plan.PROJECTS:
         if args.printer and args.printer != printer:
             continue
         with tempfile.TemporaryDirectory(dir=Path.home()/'.cache') as tmp:
-            build(Path(tmp), HERE.parents[3], mini, args.slice_check)
+            build(Path(tmp), HERE.parents[3]/'sensor', printer, args.slice_check)

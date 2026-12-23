@@ -1,4 +1,4 @@
-"""Curved-rail parts, layer ranges and toolpath checks for the H2S project."""
+"""Curved-rail parts, layer ranges and toolpath checks for the H2S and A1 projects."""
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -6,7 +6,13 @@ from study import b, tm, np, rot, joint, cradle, crop, model, parts, place, pane
 import h2s
 import plate_plan as plan
 
-PLATE = plan.numbers(plan.H2S)
+# Rotating within the bed keeps the 45 degree outward pair below
+# 160 mm in both directions without changing the printing face.
+MINI_TURNS = {'Rear-exit-45-antenna': 33, 'Rear-exit-45-USB': -34}
+PINS = {'mini': ((57,18), (57,48), (143,25)),
+        'h2s': ((64,202), (176,202), (282,202)),
+        'a1': ((69,137), (184,137), (224,65))}
+CRADLE = {'h2s': (170,146), 'a1': (128,128)}
 
 
 def sample(holder):
@@ -25,19 +31,30 @@ def sample(holder):
     return rot(fork,90,0),lug
 
 
-def layouts():
+def layouts(printer='h2s'):
     p = parts('B16')
     pairs = {(a,d):pair for a,d,pair in model(p) if d>=0}
-    yield 'clips', [('pin',joint.pin(),x,202) for x in (64,176)] + [
-        ('rear-stop',cradle.key(),282,202)]
+    *pins, stop = PINS[printer]
+    yield 'clips', [('pin',joint.pin(),*xy) for xy in pins] + [('rear-stop',cradle.key(),*stop)]
+    cx, cy = (128,128) if printer == 'a1' else (170,160)
+    offset = 63 if printer == 'a1' else 65
     for (a,d), pair in pairs.items():
         tag = 'Side' if d else 'Rear-exit'
         labels = ['short','tall'] if d else ['antenna','USB']
-        yield plan.upright(a,d), [(f'{tag}-{a}-{label}',rot(h,-90*s,0),170-65*s,160)
-                                for label,h,s in zip(labels,pair,[1,-1])]
+        role = plan.upright(a,d)
+        pieces = [(f'{tag}-{a}-{label}',rot(h,-90*s,0),cx-offset*s,cy)
+                  for label,h,s in zip(labels,pair,[1,-1])]
+        if printer == 'mini':
+            for end,(label,mesh,_,_) in zip(labels,pieces):
+                key = role + '-' + end
+                if key in plan.MINI_UPRIGHTS:
+                    yield key, [(label, mesh, 90, 90)]
+        else:
+            yield role, pieces
     for df in (False,True):
         panel = 'FIT0600' if df else 'P105'
-        yield panel, [(panel,cradle.cradle(df),170,146)]
+        if panel in plan.PROJECTS[printer]:
+            yield panel, [(panel,cradle.cradle(df),*CRADLE[printer])]
 
 
 def verify_pin(gcode, x0, y0):
@@ -57,7 +74,7 @@ def verify_pin(gcode, x0, y0):
     assert tips[0]<-4.7 and tips[-1]>4.7, 'missing pin tips'
 
 
-def fine_lips(project,models):
+def fine_lips(project,models,printer='h2s'):
     # Bambu numbers layer ranges by one-based object order in the build.
     ranges = ET.Element('objects')
     for i,(name,_) in enumerate(models,1):
@@ -68,24 +85,27 @@ def fine_lips(project,models):
         obj=ET.SubElement(ranges,'object',id=str(i))
         band=ET.SubElement(obj,'range',min_z=str(start),max_z=str(start+5.6))
         ET.SubElement(band,'option',opt_key='layer_height').text='0.08'
-    assert len(ranges)==2
+    assert len(ranges)==len(set(plan.PANELS) & plan.PROJECTS[printer].keys())
     with ZipFile(project,'a',compression=ZIP_DEFLATED) as archive:
         archive.writestr('Metadata/layer_config_ranges.xml',ET.tostring(ranges,encoding='utf-8',xml_declaration=True))
 
 
-def verify_lip_paths(tmp):
+def verify_lip_paths(tmp, plates, centre):
+    cx, cy = centre
     for panel in plan.PANELS:
-        i = PLATE[panel]
+        if panel not in plates:
+            continue
+        i = plates[panel]
         df = panel == "FIT0600"
         start = 42 - cradle.DROP[df]
-        mid=126 if df else 154.75
+        mid=cx-(44 if df else 15.25)
         stations=[mid+x for lo,hi in cradle.saddles(df) for x in (lo+4,(lo+hi)/2,hi-4)]
         paths={(x,s):{} for x in stations for s in (-1,1)}
         for z,kind,x,y,u,w in h2s.extrusions(tmp/f'plate_{i}.gcode',start,start+5.6):
             if kind not in ('Outer wall','Overhang wall'): continue
             for station in stations:
                 if min(x,u)<=station<max(x,u):
-                    pos=y+(w-y)*(station-x)/(u-x)-146
+                    pos=y+(w-y)*(station-x)/(u-x)-cy
                     if 67<abs(pos)<77:
                         e=paths[station,1 if pos>0 else -1]
                         e[z]=min(e.get(z,99),abs(pos))
@@ -97,13 +117,14 @@ def verify_lip_paths(tmp):
         print(i,len(paths),'stations passed on curved lips')
 
 
-def verify_upright_roofs(folder):
+def verify_upright_roofs(folder, plates):
     """Check all three bore roofs in each printed fork, including side slopes."""
-    for role in plan.UPRIGHTS:
-        plate = PLATE[role]
+    for role,plate in plates.items():
+        if role not in plan.UPRIGHTS and role not in plan.MINI_UPRIGHTS:
+            continue
         # Facets are from the final bed-oriented exports, in plate coordinates.
         files = sorted(folder.glob(f'{plate:02d}-??-*.stl'))
-        assert len(files)==2
+        assert len(files)==(1 if role in plan.MINI_UPRIGHTS else 2)
         roofs = []
         for path in files:
             mesh = tm.load_mesh(path)
@@ -144,13 +165,16 @@ def verify_upright_roofs(folder):
             assert len(crossings)>20 and np.ptp(crossings)>length-3, (plate,top,centre)
 
 
-def verify_fork_roofs(folder):
+def verify_fork_roofs(folder, plates, centre):
     """Both cradles must bridge across the narrow crown."""
     # Pocket centres in the supplied bed orientations. First full layer
     # over the pocket is 0.20 above its 17 + 3.6 mm roof.
-    rows = (76,216)
-    for panel,cx in [('P105',154.75),('FIT0600',126)]:
-        plate = PLATE[panel]
+    rows = (centre[1]-70, centre[1]+70)
+    for panel in plan.PANELS:
+        if panel not in plates:
+            continue
+        cx = centre[0]-(44 if panel == 'FIT0600' else 15.25)
+        plate = plates[panel]
         paths = {cy:[] for cy in rows}
         for _,kind,x,y,u,v in h2s.extrusions(folder/f'plate_{plate}.gcode',20.8,20.8):
             if kind!='Bridge' or not min(x,u)<cx<max(x,u):
@@ -163,7 +187,7 @@ def verify_fork_roofs(folder):
             assert len(lines)>=35 and np.ptp(lines)>15, (plate,cy,lines)
 
 
-def verify_clip_brims(folder, gcode):
+def verify_clip_brims(folder, gcode, plates, pins):
     # The layout reserves 10 mm per part. Compare the first-layer
     # wall and brim extents within each separate footprint.
     first = list(h2s.extrusions(gcode,.2,.2))
@@ -171,7 +195,7 @@ def verify_clip_brims(folder, gcode):
         return np.array([(x,y,u,v) for _,kind,x,y,u,v in first
                          if kind == feature]).reshape(-1,2)
     wall, brim = points('Outer wall'), points('Brim')
-    objects = list(folder.glob(f"{PLATE['clips']:02d}-??-*.stl"))
+    objects = list(folder.glob(f"{plates['clips']:02d}-??-*.stl"))
     assert len(objects) == 13
     for obj in objects:
         lo,hi = tm.load_mesh(obj).bounds[:,:2]
@@ -185,13 +209,13 @@ def verify_clip_brims(folder, gcode):
 
     # Cross the wide head and both fork tips outside the 85 mm pin.
     # Count only brim, ignoring the removable strip inside the slot.
-    for cx in (64,176):
+    for cx,cy in pins:
         ends = {(dy,side):[] for dy in (-2.2,2.2) for side in (-1,1)}
         for _,kind,x,y,u,v in h2s.extrusions(gcode,.2,.2):
             if kind != 'Brim':
                 continue
             for (dy,side),hits in ends.items():
-                row = 202 + dy
+                row = cy + dy
                 if min(y,v) <= row < max(y,v):
                     distance = side*(x+(row-y)*(u-x)/(v-y)-cx)
                     if 42.5 < distance < 55:
@@ -199,32 +223,38 @@ def verify_clip_brims(folder, gcode):
         assert all(len(hits)==20 and np.ptp(hits)>8.5 for hits in ends.values()), ends
 
 
-def check_solar(folder):
-    verify_upright_roofs(folder)
-    verify_fork_roofs(folder)
-    clips = folder/f"plate_{PLATE['clips']}.gcode"
-    verify_clip_brims(folder,clips)
-    for x in (64,176):
-        verify_pin(clips,x,202)
+def check_solar(folder,printer='h2s'):
+    plates = plan.numbers(plan.PROJECTS[printer])
+    *pins, stop = PINS[printer]
+    cx,cy = CRADLE.get(printer,(90,90))
+    verify_upright_roofs(folder, plates)
+    verify_fork_roofs(folder, plates, (cx,cy))
+    clips = folder/f"plate_{plates['clips']}.gcode"
+    verify_clip_brims(folder,clips,plates,pins)
+    for x,y in pins:
+        verify_pin(clips,x,y)
     centre = cradle.key().bounds[:,0].mean()
-    verify_pin(clips,282-centre-20+.5,202)
+    verify_pin(clips,stop[0]-centre-20+.5,stop[1])
     assert not any(kind == 'Sparse infill' for _,kind,*_ in h2s.extrusions(clips,.2,12))
     for panel in plan.PANELS:
+        if panel not in plates:
+            continue
         # Cross both far ends of the long rails on layer one. The 8 mm
         # outer brim gives 16 passes with the standard 0.5 mm first bead.
-        gcode = folder/f'plate_{PLATE[panel]}.gcode'
-        rows = {88.5:[],203.5:[]}
+        gcode = folder/f'plate_{plates[panel]}.gcode'
+        rows = {cy-57.5:[],cy+57.5:[]}
         for _,kind,x,y,u,v in h2s.extrusions(gcode,.2,.2):
-            if kind != 'Brim' or x < 285:
+            if kind != 'Brim' or x < cx+115:
                 continue
             for row, hits in rows.items():
                 if min(y,v) <= row < max(y,v):
                     hits.append(x+(row-y)*(u-x)/(v-y))
         assert all(len(hits)>=16 and np.ptp(hits)>6.7 for hits in rows.values()), rows
-    verify_lip_paths(folder)
+    if printer != 'mini':
+        verify_lip_paths(folder,plates,(cx,cy))
 
 
-def reinforce_feet(project, models):
+def reinforce_feet(project, models, printer='h2s'):
     """Local infill modifiers for the two latch springs on each printed upright."""
     from uuid import uuid4
     core = '{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}'
@@ -254,10 +284,17 @@ def reinforce_feet(project, models):
             pivot = np.fromstring(source.get('transform'),sep=' ')[-3:]
             # The second upright prints mirrored in XY. Datum in the original
             # upright is X0, Z29.24 at the foot and Y99 against the bed.
-            width, height, depth = mesh.extents
+            # Undo a diagonal bed turn to locate the latch pads, then turn
+            # the modifier boxes and their centres about the same bed origin.
+            turn = MINI_TURNS.get(role,0) if printer == 'mini' else 0
+            rotation = tm.transformations.rotation_matrix(np.deg2rad(turn),[0,0,1])
+            local = (mesh.vertices-mesh.bounds.mean(axis=0)) @ rotation[:3,:3]
+            width, height, depth = np.ptp(local,axis=0)
+            offset = (local.min(axis=0)+local.max(axis=0))/2
             for x in (-47.65,28.35):
-                centre = pivot + [(x+51.85-width/2)*sign, (62-29.24-height/2)*sign, 7.5-depth/2]
-                cube = tm.creation.box(extents=[9.6,32,16])
+                pad = offset + [(x+51.85-width/2)*sign, (62-29.24-height/2)*sign, 7.5-depth/2]
+                centre = pivot + rotation[:3,:3] @ pad
+                cube = tm.creation.box(extents=[9.6,32,16], transform=rotation)
                 vol = ET.SubElement(resources,core+'object',id=str(uid),type='model')
                 vol.set(prod+'UUID',str(uuid4()))
                 geo = ET.SubElement(vol,core+'mesh')
@@ -278,7 +315,7 @@ def reinforce_feet(project, models):
                     ET.SubElement(part,'metadata',key=key,value=value)
                 uid+=1
             edits[entry]=data
-        assert len(edits)==2*len(plan.UPRIGHTS)
+        assert len(edits)==(len(plan.MINI_UPRIGHTS) if printer=='mini' else 2*len(plan.UPRIGHTS))
         edits.update({'3D/3dmodel.model':doc,'Metadata/model_settings.config':config})
         for key in src.namelist():
             dst.writestr(key,ET.tostring(edits[key],encoding='utf-8',xml_declaration=True)

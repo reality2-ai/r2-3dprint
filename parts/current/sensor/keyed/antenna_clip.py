@@ -1,6 +1,8 @@
 """Flat-print retrofit for the raised clipped solar mount. Dimensions in mm."""
 import argparse
 import os
+import math
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -20,12 +22,13 @@ def relaxed():
     return move(rot(read(STEM), 180, 1), 0, 0, 85.8)
 
 
-def pinch(clip, travel):
+def pinch(clip, travel, linked=True):
     # Imposed cantilever motion for interference checks, not a force model.
     result = clip.copy()
     x,y,_ = result.vertices.T
-    tongue = (abs(x)<18.4) & (y<105)
-    t = np.clip((105-y)/16,0,1)
+    root = 99.25 if linked else 105
+    tongue = ((abs(x)<18.4) | (y<89)) & (y<root)
+    t = np.clip((root-y)/(root-89),0,1)
     x[tongue] -= np.sign(x[tongue])*travel*(t*t*(1.5-.5*t))[tongue]
     assert result.is_volume
     return result
@@ -33,7 +36,7 @@ def pinch(clip, travel):
 
 def fitted():
     # Preload the two return ramps against the inside corners of the posts.
-    return pinch(relaxed(), .48)
+    return pinch(relaxed(), .42)
 
 
 def section(board, shoe):
@@ -57,15 +60,15 @@ def mount_check(clip, shoe, *, snug=False):
         # Only the two rear ramps should spring against the 34 mm gap.
         for side in (-1,1):
             post = b.box([26,10,5],[30*side,94,83.5])
-            assert b.overlap(free,post) > .2
+            assert b.overlap(free,post) > .15
             b.clear(clip,post,'seated hook')
             # Moving in either direction must immediately load the joint.
             for axis in np.eye(3)[:2]:
                 assert b.overlap(move(clip,*(axis*.1*side)),shoe) > .01
             assert b.overlap(move(clip,0,0,side*.3),shoe) > .01
-        pinched = pinch(free,1.4)
+        pinched = pinch(free,2.27)
     else:
-        pinched = pinch(clip,1.2)
+        pinched = pinch(clip,1.2,linked=False)
     for travel in range(17):
         b.clear(move(pinched,0,travel,0), shoe, 'pinched insertion')
     for down in ((-.2,0,.2) if snug else (0,.6)):
@@ -74,8 +77,8 @@ def mount_check(clip, shoe, *, snug=False):
 
 def check():
     clip = fitted()
-    assert abs(clip.extents[2]-4.6)<.001
-    jaw = clip.vertices[clip.vertices[:,1] > 105, 2]
+    assert abs(clip.extents[2]-5.6)<.001
+    jaw = clip.vertices[clip.vertices[:,1] > 117.5, 2]
     assert np.isclose(np.ptp(jaw), 4)  # Both cradles stay at 20 layers.
     mount_check(clip,parts('B16')['Shoe0'],snug=True)
     # A hard 14 mm cylinder must seat, but cannot pass the relaxed mouth.
@@ -87,9 +90,9 @@ def check():
     # Impose jaw spread for a clearance check only. This is not a force model.
     spread=clip.copy()
     x,y,_=spread.vertices.T
-    t=np.clip((y-(c.WHIP_Y-9))/13,0,1)
+    t=np.clip((y-(c.WHIP_Y-5))/9,0,1)
     for cx in (20,c.WIFI_X):
-        x[:] += (abs(x-cx)<11)*np.sign(x-cx)*1.3*t*t*(3-2*t)
+        x[:] += (abs(x-cx)<11)*np.sign(x-cx)*1.6*t*t*(3-2*t)
     assert spread.is_volume
     for cx in (20,c.WIFI_X):
         for angle in range(31):
@@ -129,34 +132,116 @@ def check():
     print('Both panels, three tilts and three directions passed',flush=True)
 
 
-def check_slice(gcode, clip_y):
+def outer_walls(gcode):
+    # Studio emits G2/G3 arcs on these jaws. A chord can miss a whole arm.
+    x = y = z = 0
+    outer = False
+    with gcode.open() as lines:
+        for line in lines:
+            if line.startswith('; Z_HEIGHT:'):
+                z = round(float(line.split()[2]), 2)
+            if line.startswith('; FEATURE:'):
+                outer = line.strip() == '; FEATURE: Outer wall'
+            if not line.startswith(('G1 ', 'G2 ', 'G3 ')):
+                continue
+            p = {k:float(v) for k,v in re.findall(r'([XYIJE])([-0-9.]+)', line.split(';')[0])}
+            u, v = x, y
+            x, y = p.get('X',x), p.get('Y',y)
+            if not outer or not .2<=z<=5.6 or p.get('E',0)<=0:
+                continue
+            if line.startswith(('G2 ', 'G3 ')):
+                cx, cy = u+p.get('I',0), v+p.get('J',0)
+                r = math.hypot(u-cx, v-cy)
+                a = math.atan2(v-cy, u-cx)
+                sign = -1 if line.startswith('G2 ') else 1
+                sweep = (math.atan2(y-cy,x-cx)-a) % (sign*math.tau)
+                count = math.ceil(abs(sweep)*r/.1)
+                for j in range(1, count):
+                    angle = a+sweep*j/count
+                    xx, yy = cx+r*math.cos(angle), cy+r*math.sin(angle)
+                    yield z,u,v,xx,yy
+                    u, v = xx, yy
+            yield z,u,v,x,y
+
+
+def check_slice(gcode, clip_y, clip_x=170):
     # Turn the slicer's X coordinates back into installed coordinates.
     centre=read(STEM).bounds.mean(axis=0)
     paths={}
-    for z,kind,x,y,u,v in h2s.extrusions(gcode,.2,4.6):
-        if kind!='Outer wall':
-            continue
-        for station in (87.9,94,c.WHIP_Y,c.WHIP_Y+4.1):
+    for z,x,y,u,v in outer_walls(gcode):
+        for station in (88.1,94,100.5,102,c.WHIP_Y-4,c.WHIP_Y,c.WHIP_Y+4.7):
             cut=clip_y+station-centre[1]
             if min(y,v)<=cut<max(y,v):
                 along=x+(cut-y)*(u-x)/(v-y)
-                paths.setdefault((station,z),[]).append(170-along-centre[0])
+                if abs(along-clip_x) < 34:
+                    paths.setdefault((station,z),[]).append(clip_x-along-centre[0])
+    for i in range(1,29):
+        for x in (20,c.WIFI_X):
+            a,l,r,d = sorted(v for v in paths[c.WHIP_Y-4,i/5] if abs(v-x)<11)
+            assert min(l-a,d-r)>3.1
     for i in range(1,24):
         z=round(.2*i,2)
         # Noses run 16 layers, mount 23, jaws 20.
         if i<=16:
-            a,_,_,d=sorted(paths[87.9,z])
+            a,_,_,d=sorted(paths[88.1,z])
             assert a < -17.7 and d > 17.7
         a,l,r,d=sorted(paths[94,z])
         assert min(l-a,d-r)>2.3
+        for sign in (-1,1):
+            for station in (100.5,102):
+                a,d = sorted(sign*x for x in paths[station,z] if sign*x>0)
+                assert a < 14 and d > 25
         if i>20:
             continue
-        for station in (c.WHIP_Y,c.WHIP_Y+4.1):
+        for station in (c.WHIP_Y,c.WHIP_Y+4.7):
             cuts=sorted(paths[station,z])
             assert len(cuts)==8
             for offset in (0,4):
                 gap=cuts[offset+2]-cuts[offset+1]
-                assert (14.5<gap<15.3 if station==c.WHIP_Y else 12.3<gap<13.1)
+                assert (14.5<gap<15.3 if station==c.WHIP_Y else 11.8<gap<12.6)
+
+
+def mini_reprint(work,profiles):
+    """Single brace in the same material and orientation as the A1 mini project."""
+    import json
+    from printer_profiles import BEDS, PROFILE, REINFORCED_CLIP, petg_settings
+    name='Antenna-clip-A1-mini'
+    presets=petg_settings(profiles,'mini')
+    presets[2].update(REINFORCED_CLIP, name='Mariko reinforced clip 0.20 @BBL A1M',
+                      initial_layer_speed=['20'],initial_layer_infill_speed=['30'])
+    hp.PLATES[name]=[(str(HERE/'stl'/STEM),90,90,0)]
+    models=hp.layout(name,bed=BEDS['mini'])
+    project=work/(name+'.3mf')
+    h2s.export_project(work,profiles,name,PROFILE,models,presets=presets)
+    hp.prepare(project,{'Reinforced 37 mm - 10 mm brim':models},columns=1,bed=BEDS['mini'])
+    h2s.verify_models(project,profiles,PROFILE,models,presets=presets)
+    h2s.slice_project(work,name)
+    result=json.loads((work/'result.json').read_text())
+    assert result['return_code']==0
+    plate,=result['sliced_plates']
+    print(h2s.plate_estimate(plate,name,[file.name for file,_ in models]))
+    gcode=work/'plate_1.gcode'
+    check_slice(gcode,90,90)
+    brim=[]
+    passes=[]
+    for _,kind,x,y,u,v in h2s.extrusions(gcode,.2,5.6):
+        assert kind!='Sparse infill'
+        if kind=='Brim':
+            brim.extend([(x,y),(u,v)])
+            # Cross the exterior brim next to the left jaw.
+            if min(y,v)<=98<max(y,v):
+                at=x+(u-x)*(98-y)/(v-y)
+                if at<models[0][1].bounds[0,0]:
+                    passes.append(at)
+    # Check all four sides of the centred part, allowing for bead width.
+    edges=np.array([np.min(brim,axis=0),np.max(brim,axis=0)])
+    growth=(edges-models[0][1].bounds[:,:2])*[[-1],[1]]
+    # Studio overlaps adjacent 0.5 mm beads. Use the same centreline
+    # reach check as the full reinforced plate, plus a count of all 20 passes.
+    assert np.all(growth>8.5) and np.all(growth<10.5), growth
+    assert len(passes)==20 and max(np.diff(sorted(passes)))<.55, passes
+    print('Outer brim reach in mm',growth.round(2))
+    shutil.copyfile(project,HERE/'upgrades'/project.name)
 
 
 def build(work, with_sides=False):
@@ -176,6 +261,8 @@ def build(work, with_sides=False):
     check_slice(work/name/'plate_1.gcode',clip_y)
     project=name+'.3mf'
     shutil.copyfile(work/name/project,HERE/'upgrades'/project)
+    if not with_sides:
+        mini_reprint(work,profiles)
 
 
 if __name__=='__main__':

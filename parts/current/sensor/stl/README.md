@@ -1,6 +1,6 @@
 # MarikoNode bridge hardware · STL checklist
 
-**Printing the clipped B14 or B16?** Use the [combined H2S project](../../../../MarikoNode-H2S.3mf) and [plate guide](../keyed/#one-h2s-project).
+**Printing the clipped B14 or B16?** Use the [combined H2S project](../../../../sensor/MarikoNode-H2S.3mf) and [plate guide](../keyed/#one-h2s-project).
 
 ## Bridge bracket for bench testing
 

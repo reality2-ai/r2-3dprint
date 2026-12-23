@@ -76,7 +76,7 @@ The electronics, cells, contacts, tape and internal wiring depend on the board b
 
 [Three-sheet A4 drawing](fabrication/MarikoNode-73-bracket.pdf) · [Drawing and DXF downloads](view/MarikoNode-73.html#Drawing) · [Split pin](view/MarikoNode-73.html#SplitPin) · [Padlock](view/MarikoNode-73.html#Padlock)
 
-The two 1:1 mm DXFs cover the welded steel plate and pressure strip. Make two strips. Turn the locking bar to sheet 2. Leave the central anchor pair unused with the A3 pod.
+The two 1:1 mm DXFs cover the welded steel plate and pressure strip. Make two strips. See sheet 3 for the locking bar. Leave the central anchor pair unused with the A3 pod.
 
 | Qty | Item | Fabrication reference or dimensions |
 | ---: | --- | --- |

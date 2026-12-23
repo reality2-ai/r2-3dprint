@@ -12,10 +12,10 @@ This repository contains parametric case designs for various Mariko Earthgrids d
 
 | Device | Description | Status |
 |--------|-------------|--------|
-| [MarikoNode sensor](sensor/) | Clipped B14 or B16 with Voltaic P105 or DFRobot FIT0600 | [Open the H2S project](../../MarikoNode-H2S.3mf) · [Choose four plates](sensor/keyed/#one-h2s-project) · [RAK and bracket kits](sensor/print/) |
+| [MarikoNode sensor](sensor/) | Clipped B14 or B16 with Voltaic P105 or DFRobot FIT0600 | [Open the H2S project](../../sensor/MarikoNode-H2S.3mf) · [Choose plates](../../sensor/) · [RAK and bracket kits](sensor/print/) |
 | [Xiao + LoRa](xiao/) | Phone-mount case for Seeed Xiao + LoRa board | ✅ Production |
-| [Heltec router](router-heltec/) | Pi 3 + Heltec V4R8, GPS holder and two antenna mounts; optional DFR1195 holder with a clip-in screen blank or lid without a screen opening | Digital prototype; physical fit pending |
-| [Home router](router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |
+| [Heltec router](router-heltec/) | Pi 3 + Heltec V4R8, GPS and two antenna mounts · [Choose your printer](../../router-heltec/) | Digital prototype; physical fit pending |
+| [Archived home router](../archive/router/) | Pi + DFR1195 enclosure with external USB access and removable covers | USB access revision; print fit pending |
 | [Compact battery holders](battery-holder/) | Reinforced curved holders; single protected-cell versions with copper tape or recessed wired contacts; two-cell clip, open-ended, with copper-tape end bars on side arms, or as a keyed clip base plus separate taped contact frame for protected cells (two-cell in 41.5 mm, three-cell in 61.5 mm) | Short-cell version and 61.5 mm fit reference user-tested. The 69 mm protected-cell STLs include the CAD-checked keyed pair for fit trials. Wired contacts experimental. Open-ended version untested. |
 
 ## Tools

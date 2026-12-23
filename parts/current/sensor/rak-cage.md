@@ -17,7 +17,7 @@ slot as the cage. Check the [2.4 mm lip](view/MarikoNode-73.html#Tracks) and sea
 16 mm AF M10 head flat upwards. Check the shank clears the lip before
 printing the full holder.
 
-Print one [A1 mini project](print/rak-cage.3mf) or [STL](stl/rak-cage.stl).
+For PETG choose the [full-size A1 project](print/a1/rak-cage.3mf), [A1 mini project](print/rak-cage.3mf) or [STL](stl/rak-cage.stl).
 The CAD ZIP puts both files together in the **RAK holder** folder.
 The [assembly GLB](view/MarikoNode-73-rak.glb) shows how the purchased
 hardware fits. The enclosure, fittings and radar are simplified.

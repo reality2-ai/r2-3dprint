@@ -1,25 +1,60 @@
-# MarikoNode · choose your printer
+# Mariko Earthgrids · print projects
 
-Open **one file** from this folder in Bambu Studio. Choose **Open as project** to keep plate names, print settings and orientation. Both projects use a 0.4 mm nozzle, 0.20 mm standard layers, textured PEI and supports off. Review and slice only the plates you need.
+Choose a device. Each folder contains full Bambu Studio projects for H2S, A1 and A1 mini, plus matching STL and standard 3MF downloads.
+
+- [MarikoNode sensor](sensor/) · B14 or B16, solar mount and accessories
+- [Heltec router](router-heltec/) · Raspberry Pi 3, Heltec V4R8 and GPS
+
+## MarikoNode sensor · choose your printer
+
+Choose **one file** for your printer. For Bambu Studio, open the matching 3MF. Choose **Open as project** to keep plate names, print settings and orientation. All three projects use a 0.4 mm nozzle, 0.20 mm standard layers, textured PEI and supports off. Review and slice only the plates you need.
 
 | Printer | Open this file | Material | Panel choices |
 |---|---|---|---|
-| **H2S** | [MarikoNode-H2S.3mf](MarikoNode-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
-| **A1 mini** | [MarikoNode-A1-mini.3mf](MarikoNode-A1-mini.3mf) | PETG | Voltaic P105 |
+| **H2S** | [MarikoNode-H2S.3mf](sensor/MarikoNode-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
+| **A1 (full size)** | [MarikoNode-A1.3mf](sensor/MarikoNode-A1.3mf) | PETG | Voltaic P105, one-piece cradle |
+| **A1 mini** | [MarikoNode-A1-mini.3mf](sensor/MarikoNode-A1-mini.3mf) | PETG | Current parts that fit, cradle on a larger printer |
+| **Other printers** | [STL](sensor/MarikoNode-STLs.zip) or [3MF](sensor/MarikoNode-3MFs.zip) | [Slicer settings and parts guide](parts/current/sensor/print/other-printers.md) | Both panel sizes |
+
+**Other slicers** · Extract the ZIP and start with its README. The numbered folders follow the H2S plate names. For a B16 with a P105 tilted 25° outwards, choose **02, 03, 04, 07, 11**. Print the quantity at the start of each filename. Keep the supplied orientations and enter the settings manually.
+
+**Just the antenna clip** · [H2S ASA](parts/current/sensor/keyed/upgrades/Antenna-clip-H2S.3mf) · [A1 mini PETG](parts/current/sensor/keyed/upgrades/Antenna-clip-A1-mini.3mf) · [Individual STL](parts/current/sensor/keyed/stl/antenna-clip.stl). All three case projects include the updated 37 mm brace on plate 4.
+
+## Preview in 3D
+
+- [Full 3D inspection](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/) — Explore the B14 and B16 cases, RAK holder and printed bracket. Open the [fabrication drawings](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Drawing) for the steel bracket and locking bar.
+- [Solar mount and H2S plate selector](https://dev.mariko.org.nz/sensor/model/vOere7ld853j3WZUlCp3bg/) — Choose a panel, tilt and direction to see which plates to print.
+- [B16 on the bridge](https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/) — See the installed sensor or switch to Studio for a closer look.
+
+## Separate RAK and bracket projects
+
+The RAK holder replaces the printed case. Use the gauge to check one bolt head. For a **bench bracket**, try the threads first, then print the complete kit. Each kit includes both clamp plates. Use the [steel drawing](parts/current/sensor/fabrication/MarikoNode-73-bracket.pdf) for fabrication.
+
+| Printer | RAK holder | Single track | Check threads | Complete bench bracket |
+|---|---|---|---|---|
+| H2S | [Cage](parts/current/sensor/print/h2s/rak-cage.3mf) | [Gauge](parts/current/sensor/print/h2s/compact-track-test.3mf) | [Trial](parts/current/sensor/print/bracket-fit/h2s/thread-trial.3mf) | [One piece, 16 parts](parts/current/sensor/print/bracket-fit/h2s/bracket-16.3mf) |
+| A1 | [Cage](parts/current/sensor/print/a1/rak-cage.3mf) | [Gauge](parts/current/sensor/print/a1/compact-track-test.3mf) | [Trial](parts/current/sensor/print/bracket-fit/a1/thread-trial.3mf) | [One piece, 16 parts](parts/current/sensor/print/bracket-fit/a1/bracket-16.3mf) |
+| A1 mini | [Cage](parts/current/sensor/print/rak-cage.3mf) | [Gauge](parts/current/sensor/print/compact-track-test.3mf) | [Trial](parts/current/sensor/print/bracket-fit/trial.3mf) | [Split, 18 parts](parts/current/sensor/print/bracket-fit/kit.3mf) |
+
+## Before printing
+
+**B16 vibration port** · SENSOR ONLY / NO ETHERNET / NO PoE. The A3 pod is a bench trial.
 
 **Revision E bridge mount** · Pair the updated B14, B16 or RAK holder with the [matching bracket](parts/current/sensor/bracket-fit.md), both 30 × 60 mm clamp plates and the revised A3 sleeve for B16. The [drawing](parts/current/sensor/fabrication/MarikoNode-73-bracket.pdf) uses 75 × 30 mm stud centres. Older tracks and plates have a different pitch.
 
 **Check the fittings before printing a case.** B14 and B16 use a round 11.4 mm USB-C opening for the measured 11 mm thread. USB-C, the B16 RJ45 and the 6.5 mm antenna holes now have flush seats. Pair the new case with the [matching antenna clip](parts/current/sensor/keyed/upgrades/#clip-on-antenna-brace) from the same project. The [H2S fit plate](parts/current/sensor/keyed/upgrades/GA8005-USB-fit-H2S.3mf) includes an upright USB test wall and a [reducer and washer for an earlier D-shaped opening](parts/current/sensor/keyed/upgrades/#usb-c-retrofit).
 
-**For the white parts, load white ASA for the H2S or white PETG for the A1 mini. Select the plates labelled `White`.** These plates give you the face-down outline lid, eight lid clips, the antenna clip and an optional cable guide. The mini also includes four keys and two keepers for its split mount. Use your case colour for the rest of the standard build. Each plate uses one spool. No AMS is required.
+**For the white parts, load white ASA for the H2S or white PETG for the A1 or A1 mini. Select the plates labelled `White`.** These plates give you the face-down outline lid, eight lid clips, the antenna clip and an optional cable guide. Use your case colour for the rest of the standard build. Each plate uses one spool. No AMS is required.
 
-Keep the saved layout on the **white H2S clips plate**. The two long solar pins and short panel stop are on this plate too. The eight lid clips sit in a row at the back, away from the door.
+Keep the saved layout on the **white clips plates**. The two long solar pins and short panel stop are on this plate too. The eight lid clips sit at the back, away from the door.
 
 The **cable guide** is on the white clips plate for each printer. If you want to skip it, disable just the object ending in `cable-clip.stl` before slicing. [Individual reprints](parts/current/sensor/keyed/upgrades/) are available separately.
 
-The **B12/B14 two-cell holder** includes the USB plug pocket on the fixed base. Choose the B14 case plate on H2S or the B14 holder plate on A1 mini. The top lifts off without moving the wires. [Fit sample and base-only reprint](parts/current/battery-holder/#b12-and-b14--two-cell-base-with-usb-plug-pocket) · [Complete holder reprint for H2S](parts/current/sensor/print/h2s/plates/B14-two-cell-holder.3mf)
+The **B12/B14 two-cell holder** includes the USB plug pocket on the fixed base. Choose the B14 case plate on H2S or A1 or the B14 holder plate on A1 mini. The top lifts off without moving the wires. [Fit sample and base-only reprint](parts/current/battery-holder/#b12-and-b14--two-cell-base-with-usb-plug-pocket) · [Complete holder reprint for H2S](parts/current/sensor/print/h2s/plates/B14-two-cell-holder.3mf)
 
-## H2S · five plates for a clipped case
+## H2S and full-size A1 · five plates for a clipped case
+
+The P105 uses the same five plate numbers on both printers. The A1 has only 8.75 mm clearance at each end of the centred cradle before its 8 mm brim. Keep the supplied placement. The FIT0600 cradle requires the larger H2S bed.
 
 Open [the 3D model](parts/current/sensor/tree-solar/Tree-solar.html) locally to see the plate numbers change with your choices. The two uprights clip straight into the case. The panel slides into a **one-piece cradle with curved retaining lips**. Both panel sizes use the [arched joint](parts/current/sensor/tree-solar/Tree-solar.html#joint) as standard. Its 45° slopes leave a 3.7 mm span above the middle finger. Existing uprights and pins fit both cradles.
 
@@ -29,13 +64,13 @@ If a wall blocks the rear, lift the case off its bracket before removing the lid
 
 <!-- Generated by plate_guide.py -->
 
-| Choose one per row | H2S plate numbers |
+| Choose one per row | H2S and full-size A1 plate numbers |
 |---|---|
 | Case and matching battery holder | **1** B14, two cells · **2** B16, three cells |
 | White lid | **3** |
 | Reinforced clips, two pins and one panel stop | **4** |
 | One pair of uprights | Choose from the table below |
-| Low cradle | **11** Voltaic P105 · **12** DFRobot FIT0600 |
+| Low cradle | **11** Voltaic P105 · **12** DFRobot FIT0600 (H2S only) |
 
 | Tilt and lid access | 15° | 25° | 45° |
 |---|---:|---:|---:|
@@ -44,25 +79,33 @@ If a wall blocks the rear, lift the case off its bracket before removing the lid
 
 The viewer opens on **B16, P105, 25° outward**. Print **2, 3, 4, 7 and 11**.
 
-## A1 mini · split mount
+## A1 mini · current parts
 
-The one-piece cradles exceed the 180 mm bed. This project retains the split P105 rails.
+**Both cradles need a larger bed.** Use the same panel, lid and mount as the larger projects. The mini prints each upright separately at full size.
 
 | Choose | A1 mini plate numbers |
 |---|---|
-| One case and matching holder | **1 + 12** B14 · **2 + 13** B16 |
-| All five common plates | **3** white lid · **4** white clips, keys, keepers and cable guide · **5** tall sides · **6** carrier · **7** upper frame |
-| One riser plate, **print twice** | **8** 15° · **9** 25° · **10** 45° |
-| P105 rail, **print twice** | **11** |
+| Case and battery holder | **1 + 5** B14, two cells · **2 + 6** B16, three cells |
+| Lid and reinforced clips, pins and panel stop | **3 + 4** |
+| Uprights | Choose one pair below |
+| Cradle on a larger printer | P105 on A1 or H2S plate **11** · FIT0600 on H2S plate **12** |
 
-For a B16 with the P105 at 45°, print **2, 3, 4, 5, 6, 7, 13** once each and **10, 11** twice each. Keep the supplied orientations and leave brims off. The 177 mm shell has just 1.5 mm at each end. The 290 mm FIT0600 rails exceed the mini's bed diagonal.
+| Tilt | Outward · antenna + USB | Side · short + tall |
+|---|---|---|
+| 15° | 7 + 8 | 9 + 10 |
+| 25° | 11 + 12 | 13 + 14 |
+| 45° | 15 + 16 | 17 + larger printer (plate 10, tall only) |
+
+For **B16 at 25° outward**, print **2, 3, 4, 6, 11, 12** on the mini and add the cradle. At 45° sideways only the short upright fits. On the larger printer disable the short part if you have already printed it.
+
+Keep the saved layout. The shell has only 1.5 mm at each end, so leave its brim off. The uprights have 5 mm brims. Both 45° outward parts print diagonally. Plate **4** has five walls, solid interiors and 10 mm brims. Neighbouring brims may join. Trim them from the jaws and pins after cooling.
 
 ## Optional plates
 
-| Part | H2S | A1 mini |
-|---|---:|---:|
-| [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | 13 | 14 |
-| Glue-in front tree in a contrasting colour | 14 | 15 |
+| Part | H2S | A1 | A1 mini |
+|---|---:|---:|---:|
+| [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | 13 | 12 | 18 |
+| Glue-in front tree in a contrasting colour | 14 | 13 | 19 |
 
 <!-- End plate guide -->
 
@@ -74,4 +117,4 @@ The same solar parts fit B14 and B16 on each printer. Each clip snaps on separat
 
 [Parts library](parts/) · [RAK mounts and bracket kits](parts/current/sensor/print/) · [Routers, battery holders and tools](parts/current/) · [Archived designs](parts/archive/) · [Work in progress](parts/working/)
 
-The two projects above cover the current clipped B14 and B16. Specialised profiles and earlier builds remain separate. Run `./start-ai.sh` from this directory for a development session. See [project notes](AGENTS.md) before editing designs.
+The three sensor projects and both parts packs cover the current clipped B14 and B16. Specialised profiles and earlier builds remain separate. Run `./start-ai.sh` from this directory for a development session. See [project notes](AGENTS.md) before editing designs.

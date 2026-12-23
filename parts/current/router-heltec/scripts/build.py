@@ -195,7 +195,7 @@ def connected_contact_volumes(faces):
 def main():
     (ROOT / "stl").mkdir(exist_ok=True)
     report = {"status": "digital prototype; physical fit not verified", "parts": {}}
-    for part in ["base", "lid", "hdmi-cover", "sd-cover", "usb-cover", "heltec-cradle", "gps-holder", "gps-keeper", "screen-fit"]:
+    for part in ["base", "lid", "hdmi-cover", "sd-cover", "usb-cover", "heltec-cradle", "gps-holder", "gps-keeper"]:
         output = ROOT / f"stl/router-heltec-{part}.stl"
         render(output, part)
         report["parts"][part] = inspect(output)
@@ -300,7 +300,7 @@ def main():
     print("Both antenna bores are circular with fine facets: passed", flush=True)
     # Preserve the SD cover, mounts and individual finger profile. The USB
     # opening and three-sided cover intentionally differ from the original.
-    original = ROOT.parent / "router"
+    original = ROOT.parents[1] / "archive/router"
     def canonical(path):
         return sorted(tuple(sorted(tuple(round(n, 4) for n in p) for p in f))
                       for f in triangles(path))
@@ -326,7 +326,7 @@ def main():
                         "User confirmed screen cover 33 x 18.6 mm and PCB underside-to-top height 7.1 mm",
                         "User measured GPS PCB 18 x 16 mm, total stack 7 mm and 38 mm extension from Heltec end",
                         "Screen position on PCB, support-pad clearance, cable bend and SMA thread fit require physical checks",
-                        "User measured USB-C thickness about 6.5 mm; plug length/width and centring remain provisional; deeper lid pocket leaves 1.05 mm roof and 0.3 mm plug clearance",
+                        "User measured USB-C thickness about 6.5 mm; plug length/width and centring remain provisional; 2.0 mm pocket leaves 1.2 mm roof and 0.95 mm nominal clearance",
                         "GPS antenna points upward; internal component stack is a simplified maximum envelope",
                         "Holder seating and retention are geometric checks, not a prediction of spring force",
                         "PETG cradle has 0.2 mm nominal PCB-edge preload per side, 2.0 mm arms and 45-degree hook undersides; physical grip requires a new trial",
@@ -345,14 +345,10 @@ def main():
     print("Hardware envelope check passed; see test/validation.json")
     from build_inlay import main as build_inlay
     build_inlay()
-    from build_plain_lid import main as build_plain_lid
-    build_plain_lid()
-    from build_dfr1195_adapter import main as build_dfr1195_adapter
-    build_dfr1195_adapter()
-    from build_screen_blank import main as build_screen_blank
-    build_screen_blank()
-    from build_antenna_blank import main as build_antenna_blank
-    build_antenna_blank()
+    from build_outline_lid import main as build_outline_lid
+    build_outline_lid()
+    from check_lids import main as check_lids
+    check_lids()
 
 
 if __name__ == "__main__":

@@ -3,15 +3,15 @@ MarikoNode 73  |  Clipped B14 and B16
 Open the project for your printer in Bambu Studio. Keep the plate layout
 and layer ranges. Review and slice only your chosen plates.
 
-See Plate guide.md for the plate numbers. For the H2S, print one case
+See Plate guide.md for the plate numbers. For H2S or full-size A1, print one case
 (B14 or B16), the white lid and clips, one pair of uprights and one
-cradle (P105 or FIT0600). The A3 trial and contrasting tree are optional.
+cradle (P105 on either, FIT0600 on H2S only). The A3 trial and contrasting tree are optional.
 See Solar/README.md for assembly.
 
-For the A1 mini, use the split mount instructions in Plate guide.md.
-The split mount and the one-piece H2S cradle have different parts.
+For the A1 mini use the current mini plates in Plate guide.md. Both cradles
+and the tall 45 degree side upright need a larger printer.
 
-The two-cell USB pocket prints on the H2S B14 case plate or the A1 mini
+The two-cell USB pocket prints on the H2S or A1 B14 case plate or the A1 mini
 B14 holder plate. Leave the leads clear of the side catch. For a replacement base,
 use plate 2 of B12-B14-USB-holder-H2S.3mf. Plate 1 tests the plug fit.
 The loose USB base STL ends in -usb-base.stl. Use the regular frame.
@@ -20,7 +20,7 @@ The optional 1.2 mm front tree seats on six stops. Dry-fit it flush
 and use small dots of glue between the stops. Flush-tree-fit-H2S.3mf
 prints the upright wall section and tree together for a fit check.
 
-The case sockets in the loose STL files omit the temporary print
-webs included in the projects. The projects include the solar parts.
+For other slicers open MarikoNode-STLs.zip or MarikoNode-3MFs.zip. The numbered folders include
+the print webs and solar parts. Follow the enclosed settings guide.
 The printed bracket and A3 pod are for bench fitting. Field strength,
 mounting and weather sealing have not been physically verified.

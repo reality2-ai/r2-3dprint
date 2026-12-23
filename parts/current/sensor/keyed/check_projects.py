@@ -3,13 +3,14 @@ from collections import Counter
 import json
 import math
 from pathlib import Path
+from struct import unpack_from
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 import plate_guide
 import plate_plan as plan
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[4]/'sensor'
 
 
 def attr(item, key):
@@ -28,11 +29,32 @@ def check_front_wall(vertices):
     assert depths.count(3.85)>=4, 'missing local wall backing'
 
 
-def check_geometry(archive, doc, h2s):
+def check_brace(vertices):
+    # All three saved projects must use the current printable brace.
+    # Compare all STL vertices, independent of triangle ordering or plate position.
+    stl = (Path(__file__).parent/'stl/antenna-clip.stl').read_bytes()
+    count, = unpack_from('<I',stl,80)
+    source = [unpack_from('<3f',stl,96+50*i+12*j) for i in range(count) for j in range(3)]
+    lo = [min(row) for row in zip(*source)]
+    hi = [max(row) for row in zip(*source)]
+    assert abs(hi[2]-lo[2]-5.6)<.001 and abs(lo[1]-84.6)<.001 and hi[1]<123
+    def normal(points):
+        start = [min(row) for row in zip(*points)]
+        return sorted(set(tuple(round(x-y,2) for x,y in zip(point,start)) for point in points))
+    # Bambu rounds mesh coordinates. Allow a neighbouring bin at a rounding boundary.
+    stock = set(normal(source))
+    actual = set(normal(vertices))
+    for a,b in ((stock,actual),(actual,stock)):
+        for x,y,z in a-b:
+            assert any((round(x+i/100,2),round(y+j/100,2),round(z+k/100,2)) in b
+                       for i in (-1,0,1) for j in (-1,0,1) for k in (-1,0,1)), (x,y,z)
+
+
+def check_geometry(archive, doc, labels):
     model = ET.fromstring(archive.read('3D/3dmodel.model'))
     components = {o.get('id'):o.find('.//{*}component') for o in model.iterfind('.//{*}object')}
-    expected = {'P105.stl':2, 'FIT0600.stl':2} if h2s else {}
-    cases = {'B14.stl','B16.stl'}
+    expected = {panel+'.stl':2 for panel in plan.PANELS if panel in labels}
+    cases = {'B14.stl','B16.stl','antenna-clip.stl'}
     for obj in doc.findall('object'):
         part = attr(obj,'name').split('-',2)[2]
         if part not in expected and part not in cases:
@@ -43,7 +65,10 @@ def check_geometry(archive, doc, h2s):
         vertices = [tuple(float(v.get(axis)) for axis in 'xyz')
                     for v in mesh.iterfind('.//{*}vertex')]
         if part in cases:
-            check_front_wall(vertices)
+            if part == 'antenna-clip.stl':
+                check_brace(vertices)
+            else:
+                check_front_wall(vertices)
             cases.remove(part)
             continue
         bed = min(z for x,y,z in vertices)
@@ -71,23 +96,23 @@ def plates(name, printer, material, labels):
         assert cfg['filament_type'] == [material]
         assert cfg['nozzle_diameter'] == ['0.4'] and cfg['enable_support'] == '0'
         doc = ET.fromstring(archive.read('Metadata/model_settings.config'))
-        check_geometry(archive, doc, printer == 'Bambu Lab H2S')
-        if printer == 'Bambu Lab H2S':
-            for obj in doc.findall('object'):
-                number = int(attr(obj,'name').split('-',1)[0])
-                role = list(labels)[number-1]
-                if role == 'clips':
-                    assert attr(obj,'wall_loops') == '5'
-                    assert attr(obj,'top_shell_layers') == '60'
-                    assert attr(obj,'brim_type') == 'outer_only'
-                    assert attr(obj,'brim_width') == '10'
-                    assert float(attr(obj,'brim_object_gap')) == .05
-                if role in plan.PANELS:
-                    assert attr(obj,'brim_type') == 'outer_only' and attr(obj,'brim_width') == '8'
-                mods = obj.findall("part[@subtype='modifier_part']")
-                assert len(mods) == (2 if role in plan.UPRIGHTS else 0)
-                assert all(attr(m,'top_shell_layers') == '90' for m in mods)
-                assert not obj.findall(".//metadata[@key='sparse_infill_pattern']")
+        check_geometry(archive, doc, labels)
+        for obj in doc.findall('object'):
+            number = int(attr(obj,'name').split('-',1)[0])
+            role = list(labels)[number-1]
+            if role == 'clips':
+                assert attr(obj,'wall_loops') == '5'
+                assert attr(obj,'top_shell_layers') == '60'
+                assert attr(obj,'brim_type') == 'outer_only'
+                assert attr(obj,'brim_width') == '10'
+                assert float(attr(obj,'brim_object_gap')) == .05
+            if role in plan.PANELS:
+                assert attr(obj,'brim_type') == 'outer_only' and attr(obj,'brim_width') == '8'
+            mods = obj.findall("part[@subtype='modifier_part']")
+            assert len(mods) == (2 if role in plan.UPRIGHTS or role in plan.MINI_UPRIGHTS else 0)
+            assert all(attr(m,'top_shell_layers') == '90' for m in mods)
+            assert not obj.findall(".//metadata[@key='sparse_infill_pattern']")
+        if 'P105' in labels:
             ranges = ET.fromstring(archive.read('Metadata/layer_config_ranges.xml'))
             # Bambu can serialise metadata in arbitrary order. Layer range
             # indices refer to the build list, not the metadata list.
@@ -103,7 +128,7 @@ def plates(name, printer, material, labels):
                 assert float(band.get('max_z')) == start+5.6
                 assert band.find("option[@opt_key='layer_height']").text == '0.08'
                 checked.add(part)
-            assert len(ranges)==2 and checked == {'P105.stl','FIT0600.stl'}
+            assert len(ranges)==len(checked) and checked == {p+'.stl' for p in plan.PANELS if p in labels}
     objects = {o.get("id"):attr(o,"name") for o in doc.findall("object")}
     result = {}
     for (role, label), p in zip(labels.items(), doc.findall('plate'), strict=True):
@@ -138,18 +163,23 @@ def check_viewers():
 
 def check():
     h = plates('MarikoNode-H2S.3mf', 'Bambu Lab H2S', 'ASA', plan.H2S)
+    a = plates('MarikoNode-A1.3mf', 'Bambu Lab A1', 'PETG', plan.A1)
+    assert a == {k:v for k,v in h.items() if k != 'FIT0600'}
+    assert all(plan.numbers(plan.A1)[k]==plan.numbers(plan.H2S)[k] for k in a if k not in plan.OPTIONAL)
     m = plates('MarikoNode-A1-mini.3mf', 'Bambu Lab A1 mini', 'PETG', plan.MINI)
-    assert (len(h),len(m)) == (14,15)
+    assert (len(h),len(m)) == (14,19)
     assert not any('a2-' in part for project in (h,m) for plate in project.values() for part in plate)
     lid = Counter(['lid.stl'])
     clips = Counter({'ribbed.stl':8, 'antenna-clip.stl':1, 'cable-clip.stl':1})
     assert h['white'] == lid
     assert h['clips'] == clips + Counter({'pin.stl':2, 'rear-stop.stl':1})
-    assert m['white'] == lid and m['clips'] == clips + Counter({'key.stl':4, 'keeper.stl':2})
-    assert m['sides'] == Counter({'side.stl':2})
-    for role, part in [('carrier','deck'), ('frame','upper-frame'), ('rail','panel-rail'),
-                       ('tilt15','beam-15'), ('tilt25','beam'), ('tilt45','beam-45')]:
-        assert m[role] == Counter([part+'.stl'])
+    assert m['white'] == lid and m['clips'] == h['clips']
+    for role in plan.UPRIGHTS:
+        singles = [key for key in plan.MINI_UPRIGHTS if key.startswith(role+'-')]
+        expected = h[role].copy()
+        if role=='side45':
+            del expected['Side-45-tall.stl']
+        assert kit(m,*singles) == expected and all(m[key].total()==1 for key in singles)
     assert h['pod'] == m['pod'] == Counter(['a3-shell.stl','a3-floor.stl'])
     assert h['tree'] == m['tree'] == Counter(['front-inlay.stl'])
     assert not any(part.endswith('-rail-test.stl') for plate in h.values() for part in plate)
@@ -169,9 +199,17 @@ def check():
                 assert h[pair] == Counter(f'{kind}-{angle}-{end}.stl' for end in ends)
                 for panel in ('P105','FIT0600'):
                     assert kit(h,case,'white','clips',pair,panel).total() == 22
+    with ZipFile(ROOT/'MarikoNode-STLs.zip') as archive:
+        assert archive.testzip() is None
+        sensor = Path(__file__).resolve().parents[1]
+        assert archive.read('MarikoNode-STLs/README.md') == (sensor/'print/other-printers.md').read_bytes()
+        for label,n in plan.numbers(plan.H2S).items():
+            folder = f'MarikoNode-STLs/{n:02} - {plan.H2S[label]}/'
+            copies = sum(int(Path(p).name.split('x ',1)[0]) for p in archive.namelist() if p.startswith(folder))
+            assert copies == h[label].total(), (label, copies)
     plate_guide.update()
     check_viewers()
-    print('Verified 24 H2S kits, four arched pockets, two fine-layer bands, mini parts, guides and viewers.')
+    print('Verified 24 H2S and 12 A1 kits, six arched pockets, three fine-layer bands, mini parts, guides and viewers.')
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-"""Plate order and Bambu labels for the two root projects. No CAD dependencies."""
+"""Plate order and Bambu labels for the three root projects. No CAD dependencies."""
 
 ANGLES = (15, 25, 45)
 PANELS = ('P105', 'FIT0600')
@@ -24,20 +24,29 @@ H2S = {
     **{panel: panel + ' low cradle' for panel in PANELS},
     **OPTIONAL,
 }
+# The full-size A1 shares the P105 plate numbers used in the viewer.
+A1 = {role: label for role, label in H2S.items() if role != 'FIT0600'}
+# Each upright needs its own mini plate. The long side-45 upright has
+# a 182.3 mm minimum square footprint, even before adding its brim.
+MINI_UPRIGHTS = {
+    role + '-' + end: f'{label} - {end}'
+    for role, label in UPRIGHTS.items()
+    for end in (('short', 'tall') if role.startswith('side') else ('antenna', 'USB'))
+    if (role, end) != ('side45', 'tall')
+}
 MINI = {
     'B14': 'B14 case',
     'B16': 'B16 case',
-    'white': 'White - outline lid',
-    'clips': 'White - clips + keys',
-    'sides': 'Common - tall sides',
-    'carrier': 'Common - carrier',
-    'frame': 'Common - upper frame',
-    **{f'tilt{a}': f'Tilt {a} deg - print twice' for a in ANGLES},
-    'rail': 'P105 rail - print twice',
+    'white': H2S['white'],
+    'clips': H2S['clips'],
     'holder14': 'B14 holder + seal pins',
     'holder16': 'B16 holder + seal pins',
+    **MINI_UPRIGHTS,
     **OPTIONAL,
 }
+
+
+PROJECTS = {'h2s': H2S, 'a1': A1, 'mini': MINI}
 
 
 def numbers(plan):

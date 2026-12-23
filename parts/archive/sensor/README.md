@@ -1,6 +1,6 @@
 # Previous MarikoNode prototypes and print layouts
 
-**For a new clipped case, use [MarikoNode-H2S.3mf](../../../MarikoNode-H2S.3mf)** and the [current plate guide](../../current/sensor/keyed/#one-h2s-project). For an existing keyed case, see [retrofit plates](../../current/sensor/keyed/upgrades/).
+**For a new clipped case, use [MarikoNode-H2S.3mf](../../../sensor/MarikoNode-H2S.3mf)** and the [current plate guide](../../current/sensor/keyed/#one-h2s-project). For an existing keyed case, see [retrofit plates](../../current/sensor/keyed/upgrades/).
 
 | Archive | Contents |
 |---|---|

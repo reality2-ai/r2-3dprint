@@ -1,6 +1,6 @@
 # Bolted MarikoNode and RAK · Bambu Lab H2S · ASA
 
-**Printing the clipped B14 or B16?** Use the [combined H2S project](../../../../../../MarikoNode-H2S.3mf) and [plate guide](../../../../../current/sensor/keyed/#one-h2s-project).
+**Printing the clipped B14 or B16?** Use the [combined H2S project](../../../../../../sensor/MarikoNode-H2S.3mf) and [plate guide](../../../../../current/sensor/keyed/#one-h2s-project).
 
 **Grouped projects** · [B14](plates/MarikoNode-B14-H2S.3mf) or [B16](plates/MarikoNode-B16-H2S.3mf) prints a complete case and P105 mount in three plates. Plate 03 includes a two-cell holder for B14 or a three-cell holder for B16. Both print two flat seal joiners. See [plate contents and alternatives](../../../../../current/sensor/print/h2s/plates/) for 15°, 25° and 45° tilts and reprints.
 

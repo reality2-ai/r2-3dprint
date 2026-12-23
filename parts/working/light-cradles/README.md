@@ -4,7 +4,7 @@
 
 Choose **Side** and switch between **Current** and **−12 mm** to see the latest change. The viewer includes stills for computers without WebGL. Use `Cradles.html?side#images` to go straight to those side views.
 
-For printing open [MarikoNode-H2S.3mf](../../../MarikoNode-H2S.3mf) as a project. **Use plate 4 for clips and pins, then plate 11 for P105 or 12 for FIT0600.** Both use the same new short rear stop. Existing uprights and long pins fit. The [earlier projects](earlier/) are comparison inputs and superseded print layouts.
+For printing open [MarikoNode-H2S.3mf](../../../sensor/MarikoNode-H2S.3mf) as a project. **Use plate 4 for clips and pins, then plate 11 for P105 or 12 for FIT0600.** Both use the same new short rear stop. Existing uprights and long pins fit. The [earlier projects](earlier/) are comparison inputs and superseded print layouts.
 
 | H2S plate | Parts | Estimated time | ASA |
 |---|---|---|---|

@@ -97,9 +97,9 @@ def check_projects(pieces):
     np.testing.assert_allclose(stud.volume, pieces['stud'].volume, atol=.00001, rtol=0)
     trial = dict(stud=1, nut=2, check=1)
     kit = {'stud':4, 'nut':8, 'clamp-plate':2, 'pin':1}
-    for name, counts in [('trial', trial), ('h2s/thread-trial', trial),
+    for name, counts in [('trial', trial), ('h2s/thread-trial', trial), ('a1/thread-trial', trial),
                          ('kit', dict(kit, centre=1, end=2)),
-                         ('h2s/bracket-16', dict(kit, plate=1))]:
+                         ('a1/bracket-16', dict(kit, plate=1)), ('h2s/bracket-16', dict(kit, plate=1))]:
         with ZipFile(b.ROOT / 'print/bracket-fit' / (name + '.3mf')) as project:
             model = ElementTree.fromstring(project.read('3D/Objects/object_1.model'))
         vertices = [[v.attrib[k] for k in 'xyz'] for v in model.iterfind('.//{*}vertex')]

@@ -11,20 +11,26 @@ END = '<!-- End plate guide -->'
 
 
 def guide():
+    a = plan.numbers(plan.A1)
     h, m = plan.numbers(plan.H2S), plan.numbers(plan.MINI)
     rear, side = [' | '.join(str(h[plan.upright(a, d)]) for a in plan.ANGLES)
                   for d in (0, 90)]
     angles = ' | '.join(f'{a}°' for a in plan.ANGLES)
-    risers = ' · '.join(f"**{m[f'tilt{a}']}** {a}°" for a in plan.ANGLES)
-    common = ('white', 'clips', 'sides', 'carrier', 'frame')
-    once = ', '.join(str(m[k]) for k in ('B16', *common, 'holder16'))
-    return f"""| Choose one per row | H2S plate numbers |
+    def mini_pair(role, end1, end2):
+        def plate(end):
+            index = m.get(role+'-'+end)
+            return str(index) if index else f'larger printer (plate {h[role]}, {end} only)'
+        return plate(end1)+' + '+plate(end2)
+    mini_angles = '\n'.join(
+        f"| {a}° | {mini_pair('rear'+str(a),'antenna','USB')} | {mini_pair('side'+str(a),'short','tall')} |"
+        for a in plan.ANGLES)
+    return f"""| Choose one per row | H2S and full-size A1 plate numbers |
 |---|---|
 | Case and matching battery holder | **{h['B14']}** B14, two cells · **{h['B16']}** B16, three cells |
 | White lid | **{h['white']}** |
 | Reinforced clips, two pins and one panel stop | **{h['clips']}** |
 | One pair of uprights | Choose from the table below |
-| Low cradle | **{h['P105']}** Voltaic P105 · **{h['FIT0600']}** DFRobot FIT0600 |
+| Low cradle | **{h['P105']}** Voltaic P105 · **{h['FIT0600']}** DFRobot FIT0600 (H2S only) |
 
 | Tilt and lid access | {angles} |
 |---|{'---:|' * len(plan.ANGLES)}
@@ -33,33 +39,39 @@ def guide():
 
 The viewer opens on **B16, P105, 25° outward**. Print **{h['B16']}, {h['white']}, {h['clips']}, {h['rear25']} and {h['P105']}**.
 
-## A1 mini · split mount
+## A1 mini · current parts
 
-The one-piece cradles exceed the 180 mm bed. This project retains the split P105 rails.
+**Both cradles need a larger bed.** Use the same panel, lid and mount as the larger projects. The mini prints each upright separately at full size.
 
 | Choose | A1 mini plate numbers |
 |---|---|
-| One case and matching holder | **{m['B14']} + {m['holder14']}** B14 · **{m['B16']} + {m['holder16']}** B16 |
-| All five common plates | **{m['white']}** white lid · **{m['clips']}** white clips, keys, keepers and cable guide · **{m['sides']}** tall sides · **{m['carrier']}** carrier · **{m['frame']}** upper frame |
-| One riser plate, **print twice** | {risers} |
-| P105 rail, **print twice** | **{m['rail']}** |
+| Case and battery holder | **{m['B14']} + {m['holder14']}** B14, two cells · **{m['B16']} + {m['holder16']}** B16, three cells |
+| Lid and reinforced clips, pins and panel stop | **{m['white']} + {m['clips']}** |
+| Uprights | Choose one pair below |
+| Cradle on a larger printer | P105 on A1 or H2S plate **{h['P105']}** · FIT0600 on H2S plate **{h['FIT0600']}** |
 
-For a B16 with the P105 at 45°, print **{once}** once each and **{m['tilt45']}, {m['rail']}** twice each. Keep the supplied orientations and leave brims off. The 177 mm shell has just 1.5 mm at each end. The 290 mm FIT0600 rails exceed the mini's bed diagonal.
+| Tilt | Outward · antenna + USB | Side · short + tall |
+|---|---|---|
+{mini_angles}
+
+For **B16 at 25° outward**, print **{m['B16']}, {m['white']}, {m['clips']}, {m['holder16']}, {m['rear25-antenna']}, {m['rear25-USB']}** on the mini and add the cradle. At 45° sideways only the short upright fits. On the larger printer disable the short part if you have already printed it.
+
+Keep the saved layout. The shell has only 1.5 mm at each end, so leave its brim off. The uprights have 5 mm brims. Both 45° outward parts print diagonally. Plate **{m['clips']}** has five walls, solid interiors and 10 mm brims. Neighbouring brims may join. Trim them from the jaws and pins after cooling.
 
 ## Optional plates
 
-| Part | H2S | A1 mini |
-|---|---:|---:|
-| [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | {h['pod']} | {m['pod']} |
-| Glue-in front tree in a contrasting colour | {h['tree']} | {m['tree']} |"""
+| Part | H2S | A1 | A1 mini |
+|---|---:|---:|---:|
+| [B16 A3 slide-in RJ45 pod](parts/current/sensor/a3.md) · bench fit only, snip one web per catch | {h['pod']} | {a['pod']} | {m['pod']} |
+| Glue-in front tree in a contrasting colour | {h['tree']} | {a['tree']} | {m['tree']} |"""
 
 
 # Recorded slice estimates follow the parts, even if plates are reordered.
 ESTIMATES = {
-    'B14': ('B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners', '239.5 g', '10 h 24 min'),
-    'B16': ('B16 shell, three-cell holder and two tube joiners', '243.8 g', '10 h 41 min'),
+    'B14': ('B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners', '239.5 g', '10 h 26 min'),
+    'B16': ('B16 shell, three-cell holder and two tube joiners', '243.8 g', '10 h 42 min'),
     'white': ('White outline lid', '50.7 g', '2 h 30 min'),
-    'clips': ('Eight lid clips, antenna brace, cable guide, two long pins and short stop', '28.6 g', '1 h 54 min'),
+    'clips': ('Eight lid clips, antenna brace, cable guide, two long pins and short stop', '29.0 g', '1 h 56 min'),
     'rear15': ('Outward 15°, rear exit', '47.7 g', '2 h 35 min'),
     'side15': ('Sideways 15° pair', '51.2 g', '2 h 49 min'),
     'rear25': ('Outward 25°, rear exit', '55.5 g', '2 h 53 min'),
@@ -68,7 +80,7 @@ ESTIMATES = {
     'side45': ('Sideways 45° pair with wider roots', '71.5 g', '3 h 45 min'),
     'P105': ('Voltaic P105 reinforced low cradle', '76.6 g', '3 h 45 min'),
     'FIT0600': ('DFRobot FIT0600 reinforced low cradle', '91.0 g', '4 h 26 min'),
-    'pod': ('[B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs', '28.4 g', '1 h 41 min'),
+    'pod': ('[B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs', '27.8 g', '1 h 41 min'),
     'tree': ('Optional flush front tree, print separately and glue in', '0.9 g', '24 min'),
 }
 

@@ -1,6 +1,6 @@
 # Bolted MarikoNode · H2S print sets
 
-**Printing the clipped B14 or B16?** Use the [combined H2S project](../../../../../../../MarikoNode-H2S.3mf) and [plate guide](../../../../../../current/sensor/keyed/#one-h2s-project).
+**Printing the clipped B14 or B16?** Use the [combined H2S project](../../../../../../../sensor/MarikoNode-H2S.3mf) and [plate guide](../../../../../../current/sensor/keyed/#one-h2s-project).
 
 For the **single-colour outline logo**, open [B14 outline](MarikoNode-B14-H2S-outline.3mf) or [B16 outline](MarikoNode-B16-H2S-outline.3mf) as a project in Bambu Studio. The tree is traced by a shallow groove on the underside of the print. No insert or filament change is needed.
 

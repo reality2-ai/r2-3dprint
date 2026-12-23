@@ -14,6 +14,7 @@ def bracket_parts():
     yield SENSOR / 'bracket-fit.md', 'Read me.md'
     for name in ('thread-trial.3mf', 'bracket-16.3mf'):
         yield SENSOR / 'print/bracket-fit/h2s' / name, 'H2S ASA/' + name
+        yield SENSOR / 'print/bracket-fit/a1' / name, 'A1 PETG/' + name
     for folder, ext, target in [('stl', 'stl', 'STL'), ('print', '3mf', 'Bambu Studio')]:
         for file in sorted((SENSOR / folder / 'bracket-fit').glob('*.' + ext)):
             yield file, target + '/' + file.name
@@ -29,8 +30,8 @@ def bracket_bundle(destination):
 
 def parts():
     yield from shared_parts()
-    for name in ('MarikoNode-H2S.3mf','MarikoNode-A1-mini.3mf'):
-        yield ROOT.parents[1] / name, name
+    for name in ('MarikoNode-H2S.3mf','MarikoNode-A1.3mf','MarikoNode-A1-mini.3mf','MarikoNode-STLs.zip','MarikoNode-3MFs.zip'):
+        yield ROOT.parents[1] / 'sensor' / name, name
     yield ROOT.parents[1] / 'README.md', 'Plate guide.md'
     yield SENSOR / 'keyed/upgrades/B12-B14-USB-holder-H2S.3mf', 'B12-B14-USB-holder-H2S.3mf'
     yield SENSOR / 'keyed/upgrades/Flush-tree-fit-H2S.3mf', 'Flush-tree-fit-H2S.3mf'
@@ -64,6 +65,8 @@ def shared_parts():
     for picture in ('compact-rak','compact-rak-below'):
         yield SENSOR / 'images' / (picture+'.png'), 'RAK holder/images/'+picture+'.png'
     yield SENSOR / 'stl/rak-cage.stl', 'RAK holder/rak-cage.stl'
+    for name in ('rak-cage.3mf','compact-track-test.3mf'):
+        yield SENSOR / 'print/a1' / name, 'A1 PETG/' + name
     yield SENSOR / 'print/rak-cage.3mf', 'RAK holder/rak-cage.3mf'
     for part in ('rak','bracket-fit','bracket-seat','a3-bracket','bracket-full','a3-pod','a3-open'):
         file = NAME + '-' + part + '.glb'
@@ -79,7 +82,7 @@ def shared_parts():
                     'battery-holder/src/two_part_cradle.scad']:
         for file in sorted(ROOT.glob(pattern)):
             yield file, file.relative_to(ROOT).as_posix()
-    for name in ['welded-plate.dxf', 'bridge-plate.dxf', 'keeper-pin.svg', 'welded-bracket.svg', 'keeper-fit.svg', 'pressure-strip.dxf']:
+    for name in ['welded-plate.dxf', 'bridge-plate.dxf', 'overview.svg', 'keeper-pin.svg', 'welded-bracket.svg', 'keeper-fit.svg', 'pressure-strip.dxf']:
         yield SENSOR / 'fabrication' / name, 'Fabrication/' + name
     for name in ['plate.stl', 'welded-plate.stl', 'gasket.stl', 'gasket-closed.stl']:
         yield SENSOR / 'stl/shared' / name, 'Reference/' + name
@@ -87,7 +90,7 @@ def shared_parts():
 
 def holder_guide(bundle,prefix,offline=False):
     text = (SENSOR/'rak-cage.md').read_text().split('From the repository root')[0]
-    text = text.replace('(print/h2s/', '(../H2S%20ASA/')
+    text = text.replace('(print/h2s/', '(../H2S%20ASA/').replace('(print/a1/','(../A1%20PETG/')
     if not offline:
         text = '\n'.join(line for line in text.splitlines() if not line.startswith('[Inspect the holder]'))
     for old,new in [('(view/','(../'),('(src/','(../sensor/src/'),('(print/','('),('(stl/','(')]:

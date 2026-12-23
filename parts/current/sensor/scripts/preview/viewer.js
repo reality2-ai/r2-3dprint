@@ -127,7 +127,7 @@ function drawingControls(){
     }
     el('#drawing').onclick=()=>dialog.showModal()
     el('#closeDrawing').onclick=()=>dialog.close()
-    sheet(/^drawingfit$/i.test(start) ? 2 : 0)
+    sheet(/^drawingfit$/i.test(start) ? buttons.length-1 : 0)
     if(/^drawing(fit)?$/i.test(start))dialog.showModal()
 }
 

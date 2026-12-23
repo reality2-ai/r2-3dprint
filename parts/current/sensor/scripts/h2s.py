@@ -428,7 +428,7 @@ def verify_models(project, profiles, profile, models, *, presets=None):
                 assert delta.max() < 0.001, (model, delta.max())
 
 
-def inspect_slice(work, name, *, mini=False):
+def inspect_slice(work, name, *, mini=False, centre=None):
     result = json.loads((work / 'result.json').read_text())
     assert result['return_code'] == 0, result['error_string']
     (plate,) = result['sliced_plates']
@@ -438,7 +438,7 @@ def inspect_slice(work, name, *, mini=False):
     row = plate_estimate(plate, name, expected)
     if name == 'base-b14' or name in [compact.FILES[key] for key in compact.BASES]:
         check_stop_paths(work / 'plate_1.gcode')
-    cx, cy = (90, 90) if mini else (170, 160)
+    cx, cy = centre or ((90, 90) if mini else (170, 160))
     if name == 'rak-cage':
         check_track_bridges(work / 'plate_1.gcode', [(cx-42.5, cy+dy) for dy in (-37.5, 37.5)])
     if name == 'compact-track-test':

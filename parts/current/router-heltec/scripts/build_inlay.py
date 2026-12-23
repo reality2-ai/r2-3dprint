@@ -30,13 +30,14 @@ def main():
             re.search(r'INLAY_PARAMETERS = (.+)',log)[1])
     width, depth, xy, _, _ = spec
     radius *= width/40
-    for part, name in [('inlay','logo-inlay'), ('root-fit','logo-root-fit')]:
-        path = ROOT/f'stl/router-heltec-{name}.stl'
-        render(path, part)
-        report['parts'][name] = inspect(path)
-        height = report['parts'][name]['bounds_mm'][2][1]
-        assert abs(height-(depth+proud))<0.001, 'Inlay must match seating depth plus raised height'
-        print(f'{name}: watertight, single connected solid, {height} mm thick', flush=True)
+    name = 'logo-inlay'
+    path = ROOT/f'stl/router-heltec-{name}.stl'
+    render(path, "inlay")
+    report['parts'][name] = inspect(path)
+    height = report['parts'][name]['bounds_mm'][2][1]
+    assert abs(height-(depth+proud))<0.001, 'Inlay must match seating depth plus raised height'
+    print(f'{name}: watertight, single connected solid, {height} mm thick', flush=True)
+
     def check_contact(part):
         result={}
         with tempfile.TemporaryDirectory() as temp:
@@ -76,12 +77,11 @@ def main():
     report['limits'] = [
         'Shared original SVG tree profile and dimensions come directly from the matching lid source',
         'Contact volumes show geometric interference, not measured friction or retention force',
-        'Print at 0.2 mm layer height including the first layer: four seated layers and two raised layers',
-        'The root trial uses the actual recess and three root grip spots; the full tree adds three more contacts',
+        'Print at 0.2 mm layer height including the first layer: six seated layers, flush at the top',
         'Fit depends on printer/material and first-layer expansion; tune edge_grip before forcing thin branches',
         'A tiny spot of glue can retain the inlay if needed; fit of the enlarged design requires a print trial',
-        'Requires the matching 80 mm logo lid with 0.8 mm recess; incompatible with the old 40 mm recess',
-        'No undercut or snap catch is added; the grip patches end at the lid surface',
+        'Requires the matching 80 mm logo lid with 1.2 mm recess; incompatible with the old 40 mm recess',
+        'No undercut or snap catch is added; the grip patches end 0.4 mm below the lid surface',
     ]
     (ROOT/'test/inlay-validation.json').write_text(json.dumps(report,indent=2)+'\n')
 

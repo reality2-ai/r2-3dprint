@@ -1,6 +1,6 @@
 # MarikoNode print files
 
-**Current clipped B14 and B16** — Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) as a project in Bambu Studio. [Choose five plates](../keyed/#one-h2s-project) for the case, holder, lid and solar mount. Both panel sizes are included.
+**Current clipped B14 and B16** — Use the [printer and plate guide](../../../../) for H2S, A1 and A1 mini projects and direct links to each printer’s RAK holder, track gauge and bracket. For other slicers download [MarikoNode-STLs.zip](../../../../sensor/MarikoNode-STLs.zip) and follow the [settings and quantities](other-printers.md).
 
 | Other builds and replacements | What to open |
 |---|---|

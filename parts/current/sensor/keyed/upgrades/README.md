@@ -2,7 +2,7 @@
 
 [Flush tree fit sample for H2S](Flush-tree-fit-H2S.3mf) · [How to fit the tree on a new case](../#flush-front-tree). This plate checks the new pocket before a full print. It does not change an already printed shell.
 
-The [combined printer projects](../../../../../) include the antenna clip and optional cable guide on the white clips plate. The split mount uses the A1 mini tall sides plate or [archived H2S](../../../../archive/sensor/keyed/MarikoNode-split-rails-H2S.3mf) plate 4.
+The [combined printer projects](../../../../../) include the antenna clip and optional cable guide on the white clips plate. The earlier split mount uses the [archived mini project](../../../../archive/sensor/keyed/MarikoNode-split-rails-A1-mini.3mf) tall sides plate or [archived H2S](../../../../archive/sensor/keyed/MarikoNode-split-rails-H2S.3mf) plate 4.
 
 The [H2S project](../#one-h2s-project) covers both panels. Use the new upright pair with its one-piece cradle. The carrier and keys below belong to the earlier split mount. The [antenna brace](#clip-on-antenna-brace) and [cable guide](#clip-on-cable-guide) can also be reprinted individually. These replacements fit the keyed mount with four removable keys.
 
@@ -17,21 +17,17 @@ Run `python3 plates.py --mount` and `python3 direction_plates.py` from `sensor/k
 
 ## Clip-on antenna brace
 
-**Match the clip to the shell.** The flush antenna seats move the whip centres 1.45 mm closer to the case. Use the current clip with the current shell. Keep the previous clip for a shell with raised collars. If you need to reprint that clip, the earlier H2S plate is in commit `378dc72`. Both use the same tall sides.
+**Use the twin 37 mm clip for the flush shell.** On both sides the shaft centre is 37 mm from the end wall. The previous stock clip held both at 40 mm. The earlier three-dot trial moved only LoRa. Check both free-standing antennas before clipping them in. Use the earlier clip for a raised-collar shell (commit `378dc72`).
 
 [See B16 fitted](../../view/MarikoNode-73.html#ClippedAntenna) · [See B14 fitted](../../view/MarikoNode-73.html#ClippedB14Antenna) · [Offline cutaway](../Keyed.html#antenna)
 
 Select **Show cutaway** to see the two hooks behind the uprights. Switch between B14 and B16 to check the antenna positions.
 
-For both sides and the clip together, use [the three-piece upgrade](Antenna-clip-and-tall-sides-H2S.3mf). For the clip alone, open [Antenna-clip-H2S.3mf](Antenna-clip-H2S.3mf) as a Bambu Studio project. Print one per case. Print flat in ASA on the H2S with a 0.4 mm nozzle, 0.20 mm Standard and supports off. For a new build the combined H2S project includes the brace on white plate 4. The A1 mini project includes it on plate 4.
+For a replacement print one [H2S ASA brace](Antenna-clip-H2S.3mf), [A1 mini PETG brace](Antenna-clip-A1-mini.3mf) or [flat STL](../stl/antenna-clip.stl). For the split mount there is also an [H2S brace with both tall sides](Antenna-clip-and-tall-sides-H2S.3mf). Plate 4 of every main project includes the brace.
 
-**If the earlier brace rattles, reprint just the clip.** Keep both tall sides. The revised mount is 4.6 mm thick through the 5 mm opening. The two arms are about 3.1 mm wide. Their sloping shoulders press the outer pads against the posts, with about 0.48 mm of inward spring deflection per side in the nominal model. The antenna jaws remain 4 mm thick. Check for two seated hooks and no rocking before adding the antennas. If it takes excessive force, check the brim and post openings first.
+The standalone **A1 mini test** uses PETG on textured PEI with five walls and solid fill. Keep the 10 mm outer brim and 0.05 mm gap. First-layer walls run at 20 mm/s and fill at 30 mm/s. Slice and check the brim in Preview. Let the plate cool, then remove the brim from both jaws and hooks before fitting.
 
-| Fitted to B16 | Cut through the uprights |
-|---|---|
-| ![Gold brace fitted just under the solar carrier](antenna-fitted.png) | ![Two hooks behind the uprights and open cradles around both shafts](antenna-section.png) |
-
-The CAD assumes approximately **14 mm diameter** where each shaft passes through the jaws, about 34 mm above the centre of the hinge. The nominal seats are 14.3 mm with a 12.1 mm opening. Measure the real shafts there. Smaller shafts may move around or escape, and forcing larger ones risks damaging the antenna or the clip. To adapt the fit, change `lora_d` and `wifi_d` in [OpenSCAD](../antenna_clip.scad) and export a new [STL](../stl/antenna-clip.stl). Scaling the entire part also moves the hooks.
+Both bearing blocks join the forks up to 0.25 mm from the post face. The hooks are 4.6 mm thick in the 5 mm opening. The jaw roots are up to 5.6 mm thick and the tips taper to 4 mm. The nominal 14 mm shaft sits in a 14.3 mm seat behind an 11.6 mm throat, 0.5 mm narrower than before. Check the shafts about 34 mm above the hinges. Verify insertion, spring return and retention on a print before fitting in the field.
 
 1. Trim the brim around the hooks and jaws. Fold the antennas out of the way. If the panel tilts towards the antennas, finish sliding on the frame first.
 2. Turn the print over so the flat bed face points up. Point the jaws away from the case. The cradle nearer the tree logo takes LoRa. The bridge-side cradle stays empty on B14.
@@ -39,7 +35,7 @@ The CAD assumes approximately **14 mm diameter** where each shaft passes through
 4. Support each hinge and guide the shaft sideways through the open jaws. Stop if it takes excessive force, shifts the socket or leaves the arms spread. Check lid access before field use.
 5. To remove, release the antennas first, squeeze the two hook tips towards the centre and slide the brace outwards.
 
-Run `python3 antenna_clip.py` from `sensor/keyed` to regenerate the nominal STL and slice the test project. The [checks](../antenna_clip.py) use simplified antenna envelopes and imposed spring motion. Physical retention, hand access, print tolerances, fatigue and wind loads still need testing.
+Run `python3 antenna_clip.py` from `sensor/keyed` to regenerate the STL and slice both standalone reprints. Add `--with-sides` for the H2S upgrade with tall sides. The [checks](../antenna_clip.py) use simplified antenna envelopes and imposed spring motion. Physical retention, hand access, print tolerances, fatigue and wind loads still need testing.
 
 ## Clip-on cable guide
 
@@ -61,7 +57,7 @@ Run `python3 cable_clip.py` from `sensor/keyed` to rebuild the test print. The C
 
 ## B12 and B14 plug pocket
 
-The main H2S and A1 mini projects include the pocket on the fixed base. For a fit sample or a base-only reprint, open [B12-B14-USB-holder-H2S.3mf](B12-B14-USB-holder-H2S.3mf). Plate 1 checks the internal plug fit. Plate 2 replaces only the two-cell base. Keep the standard top. See [orientation and installation](../../../battery-holder/#b12-and-b14--two-cell-base-with-usb-plug-pocket) and the [interactive preview](../../../battery-holder/images/USB-holder.html).
+The H2S, A1 and A1 mini projects include the pocket on the fixed base. For a fit sample or a base-only reprint, open [B12-B14-USB-holder-H2S.3mf](B12-B14-USB-holder-H2S.3mf). Plate 1 checks the internal plug fit. Plate 2 replaces only the two-cell base. Keep the standard top. See [orientation and installation](../../../battery-holder/#b12-and-b14--two-cell-base-with-usb-plug-pocket) and the [interactive preview](../../../battery-holder/images/USB-holder.html).
 
 ## USB-C retrofit
 
