@@ -11,22 +11,6 @@ import joint
 import cradle
 
 
-def previous_channel(df):
-    """Previous shallow lip. Viewer reference only, never sent to the slicer."""
-    wall,lip,upper,roof = (75.55,69.8,25.95,33.4) if df else (74.95,68.7,25.85,34.4)
-    lower = 19.55 if df else 22
-    run = np.linspace(wall-lip,0,33)
-    rise = .70*run + .30*.75*(-np.expm1(-run/.75))
-    outline = [(54,13),(74,13),(81,20),(81,roof),(lip,roof)]
-    outline.extend(zip(wall-run,upper+rise))
-    outline.append((wall,22.5 if df else lower))
-    if df:
-        outline.extend([(74.3,22.5),(74.3,lower)])
-    rail = cradle.plate(outline+[(54,lower)],-24,0)
-    rail.apply_transform(np.array([[0,0,1,0],[1,0,0,0],[0,1,0,0],[0,0,0,1]]))
-    return tm.boolean.union([rail,cradle.block(-17,-7,52,57,13,15.4)])
-
-
 def build():
     scene = tm.Scene()
     p = parts('B16')
@@ -75,13 +59,14 @@ def build():
         def section(mesh):
             return tm.boolean.intersection([mesh,window])
         channel = section(move(cradle.reference_sample(df),-24,0,0))
-        previous = previous_channel(df)
+        old = cradle.reference_sample(df, [(61,-8.4),(81,11.6)])
+        previous = section(move(old,-24,0,0))
         add(tag+'Channel',channel,'377773')
         add(tag+'Previous',previous,'377773')
-        # Highlight just the material added in the undercut, on its cut face.
+        # Highlight just the material under the groove, on its cut face.
         # The tiny offset separates coincident surfaces in the renderer.
         gap = tm.boolean.difference([channel,previous])
-        patch = tm.boolean.intersection([gap,cradle.block(-.05,1,65,78,25,33)])
+        patch = tm.boolean.intersection([gap,cradle.block(-.05,1,60,82,12,30)])
         add(tag+'Added',move(patch,.015,0,0),'ff692c')
         if df:
             parts_df = cradle.reference_panel(True)

@@ -14,6 +14,11 @@ HALF = 24.75
 SPINE_INNER = 49
 SPINE_TOP = 4.5
 
+# From the unchanged pin-head clearance tangent, flare out to full
+# width just below both grooves. 1.6 mm out per mm up needs 0.16 mm
+# layers here (0.256 mm sideways step). Heights are in the pin frame.
+SHOULDER = [(61,-8.4), (65,-4.4), (81,5.6)]
+
 
 def lowered(m, df=False):
     return move(m, 0, 0, -DROP[df])
@@ -75,31 +80,28 @@ def rail_profile(df):
     rise = radius*(np.cos(angles)-np.cos(angles[0]))
     assert np.max(.08*np.diff(run)/np.diff(rise)) < .28
     assert roof-upper-rise[-1] >= 4
-    points = [(54,-17),(61,-17),(61,0),(81,20),(81,roof),(lip,roof)]
+    points = [(81,roof),(lip,roof)]
     points.extend(zip(wall-run[::-1],upper+rise[::-1]))
     if df:
         # The raised seat carries the sheet outside both rows of eyelets.
         points.extend([(wall,22.5),(74.3,22.5),(74.3,lower)])
     else:
         points.append((wall,lower))
-    return points+[(54,lower)]
-
-
-def rails(df,x0,x1):
-    for side in (-1,1):
-        yz = plate(rail_profile(df),x0,x1)
-        yield yz.apply_transform(np.array([[0,0,1,0],[side,0,0,0],[0,1,0,0],[0,0,0,1]]))
+    return points
 
 
 def rail_sample(df):
     return lowered(reference_sample(df), df)
 
 
-def reference_sample(df):
+def reference_sample(df, shoulder=SHOULDER):
     # A short, paired section kept at working width by a thin bottom tie.
     # Remove a whole number of layers below the grooves for a faster print.
-    ends = [tm.boolean.intersection([rail,block(-1,25,-85,85,13,40)])
-            for rail in rails(df,0,24)]
+    # Use the actual outer slope and wall rather than the centre fork.
+    points = [(54,0),(61,0)] + [(y,z+DROP[df]) for y,z in shoulder]
+    points += rail_profile(df) + [(54,19.55 if df else 22)]
+    ends = [tm.boolean.intersection([transverse(points,0,24,side),block(-1,25,-85,85,13,40)])
+            for side in (-1,1)]
     return tm.boolean.union([*ends,block(7,17,-57,57,13,15.4)])
 
 
@@ -159,7 +161,7 @@ def cradle(df):
                block(-104,-92,-9,9,-17,POST)]
     cuts = [move(rot(joint.prism(-40,40,joint.octagon(4.15,3.85,1.6)),-90,1),-98.05,0,0)]
     # Reuse the channel including the arc, the guide wall and the eyelet step.
-    lip = [(y,z-DROP[df]) for y,z in rail_profile(df)[4:-1]]
+    lip = [(y,z-DROP[df]) for y,z in rail_profile(df)]
     for side in (-1,1):
         def span(a,b):
             return sorted([a*side,b*side])
@@ -175,10 +177,10 @@ def cradle(df):
             members.append(block(x-8.25,x+8.25,*span(60,79.5),-17,floor))
         members.append(block(-10,10,*span(60,79),-3,floor))
         cuts.extend([fork_relief(side),joint.bore(side)])
-        # Start the outer 45 degree ramp earlier, leaving space for the
-        # wide pin head during insertion. Flare inward under the panel.
+        # Keep the lower 45 degree ramp clear of the pin head. Spread
+        # the load into the rail above it with a wider shoulder.
         edge = 61 if df else 63
-        outer = [(54,-17),(61,-17),(61,-8.4),(81,11.6),*lip,
+        outer = [(54,-17),(61,-17),*SHOULDER,*lip,
                  (edge,floor),(edge,5),(62,4),(54,-4)]
         # Keep both fork paths and the pin release clear. Only the outlying
         # saddles flare out below the top of the fingers.

@@ -28,7 +28,7 @@ Both formats carry geometry only. These are starting points from the Bambu proje
 - **Lid** — Outline down. Use 30 mm/s bridges. The reference bridge angle is 17° in Bambu Studio. Check that lines cross the grooves in your slicer.
 - **Reinforced clips and pins** — Five walls, solid through the part (60 top layers at 0.20 mm), 10 mm outer brim, 0.05 mm separation. Leave at least 22 mm between parts. Trim around arms, pin slots and tips.
 - **Uprights and cradle** — Two walls. Check that bridges cross the short dimension of each arched pocket. The projects reinforce both upright feet with solid fill. Use two 9.6 × 32 × 16 mm solid modifier boxes per upright. For the antenna or short piece, measure centres from the lower-left of its XY bounds at (4.2, 32.76) and (80.2, 32.76) mm. For USB or tall, measure left and down from the upper-right. Centre both at Z7.5. Check the preview covers the two spring roots. Modifiers are slicer settings, never separate printed parts.
-- **Cradle** — Lugs down, 8 mm outer brim. Set 0.08 mm layers on the curved retaining lips from Z27 to 32.6 mm for P105 or Z28.6 to 34.2 mm for FIT0600. Keep the rest at 0.20 mm. The P105 with brim needs about 254.5 mm of clear bed width.
+- **Cradle** — Lugs down, 8 mm outer brim. Use 0.16 mm layers from Z12.6 to 23 mm for the flared supports on both models. Set 0.08 mm layers on the curved retaining lips from Z27 to 32.6 mm for P105 or Z28.6 to 34.2 mm for FIT0600. Keep the rest at 0.20 mm. The P105 with brim needs about 254.5 mm of clear bed width.
 - **Front tree** — Variable line width (Arachne), five walls, six top and bottom layers, no brim.
 
 ## Separate builds

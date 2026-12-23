@@ -83,8 +83,9 @@ def fine_lips(project,models,printer='h2s'):
             continue
         start = 42 - cradle.DROP[part == "FIT0600"]
         obj=ET.SubElement(ranges,'object',id=str(i))
-        band=ET.SubElement(obj,'range',min_z=str(start),max_z=str(start+5.6))
-        ET.SubElement(band,'option',opt_key='layer_height').text='0.08'
+        for lo,hi,layer in [(12.6,23.0,'0.16'),(start,start+5.6,'0.08')]:
+            band=ET.SubElement(obj,'range',min_z=str(lo),max_z=str(hi))
+            ET.SubElement(band,'option',opt_key='layer_height').text=layer
     assert len(ranges)==len(set(plan.PANELS) & plan.PROJECTS[printer].keys())
     with ZipFile(project,'a',compression=ZIP_DEFLATED) as archive:
         archive.writestr('Metadata/layer_config_ranges.xml',ET.tostring(ranges,encoding='utf-8',xml_declaration=True))
@@ -99,6 +100,21 @@ def verify_lip_paths(tmp, plates, centre):
         df = panel == "FIT0600"
         start = 42 - cradle.DROP[df]
         mid=cx-(44 if df else 15.25)
+        # Trace the outside wall at the middle of each flared support.
+        # The centre fork already has a vertical wall here.
+        outer=[mid+(lo+hi)/2 for lo,hi in cradle.saddles(df) if lo>0 or hi<0]
+        ramps={(x,s):{} for x in outer for s in (-1,1)}
+        for z,kind,x,y,u,w in h2s.extrusions(tmp/f'plate_{i}.gcode',12.6,23):
+            if kind not in ('Outer wall','Overhang wall'): continue
+            for station in outer:
+                if min(x,u)<=station<max(x,u):
+                    pos=y+(w-y)*(station-x)/(u-x)-cy
+                    e=ramps[station,1 if pos>0 else -1]
+                    e[z]=max(e.get(z,0),abs(pos))
+        for k,e in ramps.items():
+            values=[e[round(12.6+j*.16,2)] for j in range(66)]
+            assert abs(values[0]-64.69)<.06 and abs(values[-1]-80.79)<.06, (i,k)
+            assert max(abs(np.diff(values))) < .28, (i,k)
         stations=[mid+x for lo,hi in cradle.saddles(df) for x in (lo+4,(lo+hi)/2,hi-4)]
         paths={(x,s):{} for x in stations for s in (-1,1)}
         for z,kind,x,y,u,w in h2s.extrusions(tmp/f'plate_{i}.gcode',start,start+5.6):
@@ -168,7 +184,7 @@ def verify_upright_roofs(folder, plates):
 def verify_fork_roofs(folder, plates, centre):
     """Both cradles must bridge across the narrow crown."""
     # Pocket centres in the supplied bed orientations. First full layer
-    # over the pocket is 0.20 above its 17 + 3.6 mm roof.
+    # over the pocket is 0.16 above its 17 + 3.6 mm roof.
     rows = (centre[1]-70, centre[1]+70)
     for panel in plan.PANELS:
         if panel not in plates:
@@ -176,7 +192,7 @@ def verify_fork_roofs(folder, plates, centre):
         cx = centre[0]-(44 if panel == 'FIT0600' else 15.25)
         plate = plates[panel]
         paths = {cy:[] for cy in rows}
-        for _,kind,x,y,u,v in h2s.extrusions(folder/f'plate_{plate}.gcode',20.8,20.8):
+        for _,kind,x,y,u,v in h2s.extrusions(folder/f'plate_{plate}.gcode',20.76,20.76):
             if kind!='Bridge' or not min(x,u)<cx<max(x,u):
                 continue
             for cy in rows:

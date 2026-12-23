@@ -110,7 +110,7 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
         const load=options.view===3,explode=options.view===1,holders=options.view===2,df=options.panel===1
         const rail=!trial && options.view===5
         const previous=options.lip===0, overlay=options.lip===2
-        const stop=previous ? (df ? .61 : 1.07) : (df ? .63 : 1.01)
+        const stop=df ? .63 : 1.01
         const liftPanel=Number($('#lift').value)*stop/100
         $('#channel').hidden=!rail
         $('#slope').hidden=rail
@@ -180,9 +180,9 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
             'H2S plates · '+[casePlate,poses.plates.white,poses.plates.clips,plate,cradlePlate].join(' + ')
         $('#info').hidden=trial
         $('#info').textContent=rail ?
-            (overlay ? 'Orange shows material added to the shallow lip. The new tip is '+(df?'4.07':'4.97')+' mm thick.' :
-             previous ? 'The earlier lip eased from 45° to 35° close to the wall.' :
-             'The arc runs from 45° at the wall to 16° at the tip.')+
+            (overlay ? 'Orange shows the extra material supporting the hook. The groove is unchanged.' :
+             previous ? 'The old outside slope left a thin joint below the groove.' :
+             'Outside wall at the panel seat: '+(df?'5.45':'6.05')+' mm. The reinforcement continues below the groove.')+
             (df?' Gold shows the eyelet envelope.':' Blue shows the 3.6 mm panel.') :
             rear ?
             (service ? 'Unclip, lift 8 mm and slide back. Take the case off first if the wall blocks access.' :

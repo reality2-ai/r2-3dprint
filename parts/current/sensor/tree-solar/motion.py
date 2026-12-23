@@ -66,6 +66,11 @@ def check():
     p = parts('B16')
     fixed = {k:m for k,m in fixtures('B16',p).items()
              if not k.startswith(('release','front','back','brace'))}
+    # Slide the uprights on with both external whips unscrewed. The
+    # 37 mm antenna elbows foul the holders during the sideways approach.
+    # Leave both panel fittings in place. Check axial installation of each
+    # whip next, then keep both in all pin and cradle approach checks.
+    whips = ('port1','port3')  # LoRa and Wi-Fi in B16 fittings order
     shells = [p['Case'],parts('B14')['Case']]
     base = dict(base_items(p))
     slide_checks(base)
@@ -88,7 +93,16 @@ def check():
             for dx,dy in [(8.25,y) for y in range(11,0,-1)]+[(x,0) for x in np.linspace(8.25,0,12)]:
                 loose = move(body,s*dx,s*dy,0)
                 for name,part in fixed.items():
-                    b.clear(loose,part,'side entry vs '+name)
+                    if name not in whips:
+                        b.clear(loose,part,'side entry vs '+name)
+            if i == 0:
+                for name in whips:
+                    # Only the coaxial base can pass through the holder.
+                    # The elbow and shaft remain entirely outboard.
+                    limit = h.bounds[1,1]+1
+                    inner = tm.boolean.intersection([fixed[name],cradle.block(-40,40,75,limit,0,230)])
+                    assert inner.is_volume and inner.bounds[0,1]+25 > limit
+                    b.clear(strut(inner,move(inner,0,25,0)),h,'whip attachment '+name)
             bearing = h.copy().apply_transform(inv)
             # Last 25 mm of engagement are perpendicular to the cradle.
             for dz in (0,.5,1,4,8,12,15,17,22,25):

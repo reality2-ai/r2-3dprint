@@ -72,6 +72,18 @@ def check_geometry(archive, doc, labels):
             cases.remove(part)
             continue
         bed = min(z for x,y,z in vertices)
+        # Verify both outside shoulders reach the wall before the groove.
+        # Each outer saddle has two transitions per side; the centre section
+        # is already full width above the fork so has no lower transition.
+        starts = {(round(x,2),round(y,2)) for x,y,z in vertices
+                  if abs(z-bed-12.6)<.001 and abs(abs(y)-65)<.001}
+        ends = {(round(x,2),round(y,2)) for x,y,z in vertices
+                if abs(z-bed-22.6)<.001 and abs(abs(y)-81)<.001}
+        assert len(starts) == (8 if part=='P105.stl' else 12), part
+        for x,y in starts:
+            # The FIT0600 end chamfer trims the bottom of its last ramp.
+            top_x = 148 if part == 'FIT0600.stl' and x == 139.6 else x
+            assert (top_x,81 if y>0 else -81) in ends, (part,x,y)
         # Lugs down. Each crown is 3.7 mm wide and runs 18 mm across
         # the pocket. The 45° slopes close 6.4 mm on either side.
         crown = {(round(x,3),round(y,3)) for x,y,z in vertices if abs(z-bed-20.6)<.001}
@@ -123,10 +135,10 @@ def plates(name, printer, material, labels):
             for obj in ranges.findall('object'):
                 part = sequence[int(obj.get('id'))-1]
                 start = {'P105.stl':27, 'FIT0600.stl':28.6}[part]
-                band, = obj.findall('range')
-                assert float(band.get('min_z')) == start
-                assert float(band.get('max_z')) == start+5.6
-                assert band.find("option[@opt_key='layer_height']").text == '0.08'
+                bands = [(float(band.get('min_z')),float(band.get('max_z')),
+                          band.find("option[@opt_key='layer_height']").text)
+                         for band in obj.findall('range')]
+                assert bands == [(12.6,23.0,'0.16'),(start,start+5.6,'0.08')], (part,bands)
                 checked.add(part)
             assert len(ranges)==len(checked) and checked == {p+'.stl' for p in plan.PANELS if p in labels}
     objects = {o.get("id"):attr(o,"name") for o in doc.findall("object")}
@@ -209,7 +221,7 @@ def check():
             assert copies == h[label].total(), (label, copies)
     plate_guide.update()
     check_viewers()
-    print('Verified 24 H2S and 12 A1 kits, six arched pockets, three fine-layer bands, mini parts, guides and viewers.')
+    print('Verified 24 H2S and 12 A1 kits, six arched pockets, six fine-layer bands, mini parts, guides and viewers.')
 
 
 if __name__ == '__main__':
