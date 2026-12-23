@@ -2,7 +2,7 @@
 
 **Print two clamp-plate.stl parts**, one per vertical pair of bolts.
 These are the pressure strips that clamp the case against the bolt heads.
-Each is 28 × 54 × 3 mm with two Ø11 holes on 29 mm centres.
+Each is 30 × 60 × 3 mm with two Ø11 holes on 30 mm centres.
 Both complete print kits include them. The corresponding steel cutting file
 is pressure-strip.dxf.
 
@@ -13,9 +13,7 @@ outer **clamp nut** pushes the pressure strip towards the case. There
 is no recess or extra hardware behind the plate. The matched nuts move
 1.5 mm per turn and have 0.25 mm radial clearance.
 
-Already printed the screw-in kit? Print four more **nut.stl** copies.
-Remove the case and unscrew each bolt to fit its second nut. The plate,
-bolts, strips and pin are unchanged.
+**Revision E** changes the plate, both ends, clamp plates, case tracks and A3 sleeve. Use these together. Keep the threaded studs, nuts and keeper from the previous screw-in kit.
 
 Use this model on a bench with an empty, independently supported case.
 It lets you try the slide, clamp sequence and keeper pin before ordering
@@ -34,10 +32,10 @@ distinguish the jobs of the identical nuts in the viewer.
 
 ## Print
 
-On the H2S open **H2S ASA/thread-trial.3mf** first. Its four parts
+On the H2S open **thread-trial.3mf** first. Its four parts
 take about 10.2 g and 1 h 30 min. If the trial fits, **bracket-16.3mf**
-prints all 16 pieces, including the full 208 mm plate in one piece.
-Allow about 92.1 g and 7 h 9 min. Both ASA projects use a 0.4 mm nozzle,
+prints all 16 pieces, including the full 210 mm plate in one piece. The current slice estimates 92.4 g and 7 h 10 min.
+Both ASA projects use a 0.4 mm nozzle,
 0.15 mm layers and no supports. Print the ASA pod separately. With the one-piece plate skip assembly step 1.
 
 On the A1 mini open **trial.3mf** first. Screw the narrow end of the bolt into the
@@ -50,15 +48,14 @@ together. Try seating the inner nut against the sample before printing the full 
 
 **kit.3mf** has all 18 pieces on one A1 mini plate. Both A1 mini projects use
 a 0.4 mm nozzle, generic PETG, 0.15 mm layers after the first, four walls
-and no supports. Re-slice for your printer. Estimates are 11.3 g and 1 h 15 min
-for the trial, 105.8 g and 5 h 56 min for the kit.
+and no supports. Re-slice for your printer. The current kit slice estimates 106.2 g and 5 h 56 min.
 
 For individual STLs, use millimetres, 100% scale and the supplied orientation.
 
 | Part | Quantity | Purpose |
 | --- | ---: | --- |
-| centre.stl | 1 | All four sockets on one 164 × 72 mm plate |
-| end.stl | 2 | Extend the plate to 208 mm for the outer anchor holes |
+| centre.stl | 1 | All four sockets on one 164 × 70 mm plate |
+| end.stl | 2 | Extend the plate to 210 mm for the outer anchor holes |
 | clamp-plate.stl | 2 | One pressure strip per column |
 | stud.stl | 4 | Print upright on the hex head |
 | nut.stl | 8 | Four plate lock nuts and four clamp nuts |
@@ -106,3 +103,7 @@ Keep an independent support under the case. Check the marks, the
 Stop if a mark moves, a thread slips, the plate bows or a lug cracks.
 Printed threads can relax under sustained load and heat. The lock nuts
 add friction. Their holding force under vibration has not been measured.
+
+## Rebuild the bench projects
+
+From this folder, use the [sensor CAD and Bambu Studio environment](keyed/#verification-and-rebuild). Run `python scripts/bracket_fit.py` after rebuilding the case and RAK STLs. Run `python scripts/bracket_projects.py` to export and slice the full kits, RAK cages and track samples for both printers. Run `python scripts/bracket_fit.py --check-only` to compare the packaged meshes with the STLs and check assembly travel.

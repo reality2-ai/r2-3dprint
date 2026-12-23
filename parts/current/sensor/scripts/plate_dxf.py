@@ -2,32 +2,32 @@
 from itertools import product
 from pathlib import Path
 
-from build import ROOT, PLATES, BRIDGE_HOLES, POD_TAPS, bracket_mesh, clear, cylinder, load
+from build import ROOT, PLATES, COLUMNS, ROWS, BRIDGE_HOLES, POD_TAPS, bracket_mesh, clear, cylinder, load
 import numpy as np
 import trimesh as tm
 
 
 def write_plate(directory: Path, parts, name):
-    # The plate's lower left in the mounted frame is Y=-104, Z=-6.
+    # The plate's lower left in the mounted frame is Y=-105, Z=-5.
     plate = bracket_mesh(parts, name)
     rear = PLATES[name]
-    np.testing.assert_allclose(plate.bounds, [[rear, -104, -6], [rear+8, 104, 66]])
+    np.testing.assert_allclose(plate.bounds, [[rear, -105, -5], [rear+8, 105, 65]])
     holes = [(x,y,4.3,"BRIDGE") for x,y in BRIDGE_HOLES]
-    holes += [(x,y,1.25,"POD_M3_TAP_DRILL" if name != "plate" else "A2_M3_TAP_DRILL") for x,y in POD_TAPS]
+    holes += [(x,y,1.25,"POD_M3_TAP_DRILL") for x,y in POD_TAPS]
     if name == "plate":
-        holes += [(x,y,2.5,"M6_PILOT") for x,y in product((67,141),(26,54))]
+        holes += [(x+105,y+5,2.5,"M6_PILOT") for x,y in product(COLUMNS,ROWS)]
     for x,y,r,_ in holes:
         gauge = cylinder(2*r-.05, rear-1, rear+9)
         gauge.apply_transform(tm.transformations.rotation_matrix(np.pi/2, [0,1,0]))
-        clear(plate, gauge.apply_translation([0,x-104,y-6]), "drawing hole")
+        clear(plate, gauge.apply_translation([0,x-105,y-5]), "drawing hole")
     filename = "bridge-plate.dxf" if name == "plate" else "welded-plate.dxf"
-    write_blank(directory, filename, 208, 72, holes)
+    write_blank(directory, filename, 210, 70, holes)
 
 
 def write_strip(directory: Path):
     # Two per welded clamp trial. The captive strips are 3 mm metal.
-    holes = [(14,z,5.5,"M10_CLEARANCE") for z in (12.5,41.5)]
-    write_blank(directory, "pressure-strip.dxf", 28, 54, holes)
+    holes = [(15,z,5.5,"M10_CLEARANCE") for z in (15,45)]
+    write_blank(directory, "pressure-strip.dxf", 30, 60, holes)
 
 
 def write_blank(directory, filename, w, h, holes):

@@ -47,7 +47,7 @@ def check(cage, vendor=None):
         b.clear(cage,obstacle,'keeper and retainer clearance')
     b.blocked(c.shift(cage,1),pin,'keeper retained')
     for side in (-1,1):
-        b.filled(cage,b.box([17,14,24],[-60.5,61*side,12]),'keeper root')
+        b.filled(cage,b.box([17,14,24],[-60.5,61.5*side,12]),'keeper root')
     # Check the entire vertical path, not just the lens in its final position.
     b.clear(cage,b.cylinder(79.96,-100,150),'centred radar pass-through')
     b.clear(cage,rounded(100.4,150.4,10.2,BOX_Z,100),'box and vertical installation')

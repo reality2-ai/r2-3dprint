@@ -8,25 +8,25 @@ panel = [180,200,6];
 panel_z = height + lid_t + 33 + panel.x/2*sin(tilt) + (tilt==45 ? 8 : 0);
 assert(tilt>=15 && tilt<=45 && panel.x*cos(tilt)>=108 && panel.y>=154);
 assert(panel.x/2*cos(tilt)<=98,"Keep at least 10 mm between bridge and panel");
-rail_pitch = 74;
+rail_pitch = 75;
 
 module block(x1,x2,y1,y2,z1,z2) {
     translate([x1,y1,z1]) cube([x2-x1,y2-y1,z2-z1]);
 }
 
-// The upper M10 flats (or the tapped plate's upper washers) sit at Z=57.
+// The upper M10 flats (or the tapped plate's upper washers) sit at Z=58.
 // The 10 mm roof spans both side walls and joins the shell over the full width.
-// The compact shell sits higher on the unchanged plate. Leave room
+// The compact shell sits higher than the plate centre. Leave room
 // under the lid skirt while retaining the 10 mm load-bearing roof.
-plate_drop = 4.4;
-track_seat = 57 - plate_drop;
-lock_z = 7;
+plate_drop = 5.4;
+track_seat = 58 - plate_drop;
+lock_z = 6;
 track_roof = 10;
 track_width = 34;
 head_slot = 20;
 shaft_slot = 13;
 // A 16 AF head has a 9.24 mm top flat. Leave room at both corners
-// for a sliding fit and for the tapped plate's Ø18 round stop washer.
+// for a sliding fit and for the tapped plate's Ø16 round capture washer.
 stop_flat = 11.6;
 haunch = (head_slot-stop_flat)/2*tan(60);
 // Retain the top edge of the head across the whole 5.2 mm outer wall.
@@ -46,7 +46,7 @@ module bolt_track() {
     // corners while keeping straight shoulders on both sides of the shank.
     front = -63.8;
     back = -55.5;
-    module pocket_slice(z,w,r=.8) {
+    module pocket_slice(z,w,r=.6) {
         translate([(front+back)/2,0,z]) rounded([back-front,w],r,eps);
     }
     difference() {
@@ -80,9 +80,9 @@ module side_tracks() {
 }
 
 // Flat plate with four M10 x 40 hex bolts, ends welded to the face.
-// Show the nominal envelope only. Fixture the upper flats at Z=57.
+// Show the nominal envelope only. Fixture the upper flats at Z=58.
 module welded_bolts() {
-    for(y=[-rail_pitch/2,rail_pitch/2],z=[20,49])
+    for(y=[-rail_pitch/2,rail_pitch/2],z=[20,50])
         translate([-103,y,z]) rotate([0,90,0]) {
             cylinder(d=10,h=40);
             translate([0,0,40]) rotate([0,0,30])
@@ -93,34 +93,34 @@ module welded_bolts() {
 // Alternative tapped backplate with four M6 stacks.
 // Model tapped holes at pilot diameter. Bolt threads and socket detail omitted.
 module at_studs() {
-    for (y=[-rail_pitch/2,rail_pitch/2],z=[20,48])
+    for (y=[-rail_pitch/2,rail_pitch/2],z=[20,50])
         translate([0,y,z]) rotate([0,90,0]) children();
 }
 
 module plate(welded=false) {
     rear = welded ? -111 : -108;
     difference() {
-        block(rear,rear+8,-104,104,-6,66);
+        block(rear,rear+8,-105,105,-5,65);
         // Keep the original corners. Add a 120 mm pattern, centre pair
         // and mid-height end holes. The four stud lands remain solid.
         for (z=[5,30,55], y=(z==30 ? [-90,90] : [-90,-60,0,60,90]))
             translate([rear-2,y,z]) rotate([0,90,0]) cylinder(d=8.6,h=12);
-        // A2 pod. Drill for a cutting tap, then tap through M3 x 0.5.
-        for(u=[88,119],v=[16,67])
-            translate([rear-2,u-104,v-6]) rotate([0,90,0]) cylinder(d=2.5,h=12);
+        // A3 pod. Drill for a cutting tap, then tap through M3 x 0.5.
+        for(u=[90,120],v=[15,65])
+            translate([rear-2,u-105,v-5]) rotate([0,90,0]) cylinder(d=2.5,h=12);
         if (!welded) at_studs() translate([0,0,-109]) cylinder(d=5,h=10);
     }
 }
 
 // Z in the local coordinates of each stud is global X.
-// One 28 mm spacer, stop washer, 8 mm spacer, capture washer, button head.
+// One 28 mm spacer, Ø18 stop washer, 8 mm spacer, Ø16 capture washer, button head.
 module studs() {
     at_studs() {
         translate([0,0,-105]) cylinder(d=6,h=45);
         translate([0,0,-100]) cylinder(d=10,h=28);
         translate([0,0,-72]) cylinder(d=18,h=2);
         translate([0,0,-70]) cylinder(d=10,h=8);
-        translate([0,0,-62]) cylinder(d=18,h=2);
+        translate([0,0,-62]) cylinder(d=16,h=2);
         translate([0,0,-60]) cylinder(d=10.5,h=3.3);
     }
 }
@@ -188,14 +188,14 @@ module pin_lock() {
 // are fixed to the plate. The same holes serve both ends of a strip.
 module pressure_strip() {
     difference() {
-        block(-14,14,-27,27,0,3);
-        for(y=[-14.5,14.5]) translate([0,y,-1]) cylinder(d=11,h=5);
+        block(-15,15,-30,30,0,3);
+        for(y=[-15,15]) translate([0,y,-1]) cylinder(d=11,h=5);
     }
 }
 module track_clamps(backoff=0) {
-    for(y=[-37,37]) translate([-68.2-backoff,y,30.1]) {
+    for(y=[-rail_pitch/2,rail_pitch/2]) translate([-68.2-backoff,y,35-plate_drop]) {
         color("CadetBlue") rotate([90,0,-90]) pressure_strip();
-        for(h=[-14.5,14.5]) translate([-8,0,h]) rotate([0,90,0])
+        for(h=[-15,15]) translate([-8,0,h]) rotate([0,90,0])
             color("Goldenrod") difference() {
                 cylinder(d=16/cos(30),h=5,$fn=6);
                 translate([0,0,-1]) cylinder(d=10,h=7);

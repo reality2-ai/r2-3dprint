@@ -80,9 +80,9 @@ The two 1:1 mm DXFs cover the welded steel plate and pressure strip. Make two st
 
 | Qty | Item | Fabrication reference or dimensions |
 | ---: | --- | --- |
-| 1 | Steel backplate | 208 × 72 × 8 mm, welded-plate.dxf. Leave the four weld centres solid. Drill the four Ø2.5 A3 holes and tap M3 × 0.5 |
+| 1 | Steel backplate | 210 × 70 × 8 mm, welded-plate.dxf. Leave the four weld centres solid. Drill the four Ø2.5 A3 holes and tap M3 × 0.5 |
 | 4 | Fully threaded M10 × 1.5 × 40 hex bolts | 16 mm across flats, 6.4 mm head. Weld the threaded ends to the plate |
-| 2 | Steel pressure strips | 28 × 54 × 3 mm, two Ø11 holes each, pressure-strip.dxf |
+| 2 | Steel pressure strips | 30 × 60 × 3 mm, two Ø11 holes each, pressure-strip.dxf |
 | 4 | M10 × 1.5 thin nuts | 16 mm across flats, 5 mm thick. No washers in this trial |
 | 1 | 316 stainless keeper pin | Ø6 × 150 mm under Ø12 × 4 head. Ø3.5 cross-hole 7 mm from tip, keeper-pin.svg |
 | 1 | Padlock or split pin | Choose a Ø3 mm shackle (ABUS 165/20 envelope) or a 3.2 × 16 mm 316 stainless split pin |

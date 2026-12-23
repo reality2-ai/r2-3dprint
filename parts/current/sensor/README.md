@@ -17,18 +17,22 @@ Use two [clamp plates](stl/bracket-fit/clamp-plate.stl) on the [printed bench br
 ## Flat plate with four welded bolts
 
 Use the [1:1 DXF](fabrication/welded-plate.dxf) with the
-[plate blank](stl/shared/welded-plate.stl) and [assembly](view/MarikoNode-73.html#PrintBracket).
+[plate blank](stl/shared/welded-plate.stl) and [assembly](view/MarikoNode-73.html#Mount).
 The DXF contains the outline, anchor holes and pod drills. The four bolt ends sit
 on solid plate. The coordinates below are in mm from the bottom left,
 viewed from the case.
 
 | Feature | Dimensions | Horizontal centres | Heights |
 |---|---|---|---|
-| Flat blank | 208 × 72 × 8 | | |
-| Top and bottom rows | Ø8.6 clearance for nominal M8 | 14, 44, 104, 164, 194 | 11, 61 |
-| A3 pod | Ø2.5 drill, tap M3 × 0.5 through | 88, 119 | 16, 67 |
-| End midpoints | Ø8.6 clearance for nominal M8 | 14, 194 | 36 |
-| Four bolt ends | M10 × 40 with heads outwards | 67, 141 | 26, 55 |
+| Flat blank | 210 × 70 × 8 | | |
+| Top and bottom rows | Ø8.6 clearance for nominal M8 | 15, 45, 105, 165, 195 | 10, 60 |
+| A3 pod | Ø2.5 drill, tap M3 × 0.5 through | 90, 120 | 15, 65 |
+| End midpoints | Ø8.6 clearance for nominal M8 | 15, 195 | 35 |
+| Four bolt ends | M10 × 40 with heads outwards | 67.5, 142.5 | 25, 55 |
+
+Use two **30 × 60 × 3 mm clamp plates**, each with two Ø11 holes at X15 and Y15/45. The welded studs sit on 75 × 30 mm centres. The [keeper axis](view/MarikoNode-73.html#DrawingFit) is 13 mm towards the bridge from the printed track face that touches the clamp plate, and 6 mm above the case bottom. The Ø6 bar runs through the Ø7 printed eyes with 0.6 mm nominal clearance under the lower studs.
+
+**Revision E** changes the tracks on the B14, B16 and RAK cage. Use the matching backplate, clamp plates and A3 sleeve. Keep the previous M10 bolts, nuts and keeper. The bridge anchor spacings are unchanged.
 
 ## Rebuild
 

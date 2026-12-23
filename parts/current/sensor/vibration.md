@@ -1,27 +1,29 @@
 # Removable vibration mount for MarikoNode 73
 
-**Bench prototype for the welded M10 plate.** The case hangs from the
-existing studs. Two blue metal strips press the track lips against the
-undersides of all four heads. The strips and nuts stay with the plate
-when the case comes off. The retained keeper pin limits lift-off.
-No new enclosure holes, supports or printed parts are needed.
+**Revision E bench prototype for the welded M10 plate.** Two metal strips
+press the track lips against all four bolt heads. The strips and nuts stay
+on the plate when the case lifts off. The keeper pin limits lift-off.
 
-In the viewer choose **Clamp**. The overview hides the backing plate.
-**Released** and **Clamped** show the same cut through one lip. Zoom in
-and switch between them. The stand-alone clamp GLB includes the plate.
-All compact assemblies use the clamped mount. **Bracket** opens with the
-four nuts 15 mm back for inspection. Select **Fitted** or **Side view**
-for the installed positions. The bracket GLB shows those positions.
-Use part="unclamped" in OpenSCAD to compare with the earlier baseline.
+Use the matching Revision E tracks, plate, strips and A3 sleeve together.
+Measure the [keeper centre](view/MarikoNode-73.html#DrawingFit) from the printed case. It sits 13 mm towards the bridge from the track clamping face and 6 mm above the bottom, leaving 2.5 mm below the Ø7 hole. Check this area for splitting and permanent deformation
+during the bench trial. The fixed head has 0.5 mm nominal side clearance.
+
+Choose [Main → Mount](view/MarikoNode-73.html#Mount) in the viewer.
+Select B16 to include the A3 trial sleeve. The [fabricator drawing](view/MarikoNode-73.html#Drawing)
+gives the plate, weld and strip dimensions. Use the [locking bar view](view/MarikoNode-73.html#SplitPin)
+to compare the split pin and padlock. The [bracket GLB](view/MarikoNode-73-bracket.glb)
+shows the fitted metalwork alone.
 
 ## Parts and fit
 
 - Use the welded-plate pattern with four fully threaded M10 × 1.5 × 40
   studs, 16 mm across the flats and 6.4 mm heads. The prototype assumes
-  an upper flat on each head, 74 mm between columns and 29 mm between
-  rows. The alternative tapped M6 plate has different spacing.
-- Make two 28 × 54 × 3 mm flat metal strips from pressure-strip.dxf.
-  Each has two Ø11 clearance holes centred across its width, 12.5 mm
+  an upper flat on each head, 75 mm between columns and 30 mm between
+  rows. The alternative tapped M6 plate shares the pitch. Its model uses
+  a Ø16 × 2 capture washer inside each track and a Ø18 × 2 stop washer
+  outside. Check the bearing overlap before trialling that alternative.
+- Make two 30 × 60 × 3 mm flat metal strips from pressure-strip.dxf.
+  Each has two Ø11 clearance holes centred across its width, 15 mm
   from each end. Deburr both faces and keep them flat.
 - Fit four M10 thin nuts, 16 mm across flats and 5 mm thick. The
   prototype requires free thread travel from 8.2 to 14.7 mm behind the

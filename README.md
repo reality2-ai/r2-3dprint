@@ -7,6 +7,8 @@ Open **one file** from this folder in Bambu Studio. Choose **Open as project** t
 | **H2S** | [MarikoNode-H2S.3mf](MarikoNode-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
 | **A1 mini** | [MarikoNode-A1-mini.3mf](MarikoNode-A1-mini.3mf) | PETG | Voltaic P105 |
 
+**Revision E bridge mount** · Pair the updated B14, B16 or RAK holder with the [matching bracket](parts/current/sensor/bracket-fit.md), both 30 × 60 mm clamp plates and the revised A3 sleeve for B16. The [drawing](parts/current/sensor/fabrication/MarikoNode-73-bracket.pdf) uses 75 × 30 mm stud centres. Older tracks and plates have a different pitch.
+
 **Check the fittings before printing a case.** B14 and B16 use a round 11.4 mm USB-C opening for the measured 11 mm thread. USB-C, the B16 RJ45 and the 6.5 mm antenna holes now have flush seats. Pair the new case with the [matching antenna clip](parts/current/sensor/keyed/upgrades/#clip-on-antenna-brace) from the same project. The [H2S fit plate](parts/current/sensor/keyed/upgrades/GA8005-USB-fit-H2S.3mf) includes an upright USB test wall and a [reducer and washer for an earlier D-shaped opening](parts/current/sensor/keyed/upgrades/#usb-c-retrofit).
 
 **For the white parts, load white ASA for the H2S or white PETG for the A1 mini. Select the plates labelled `White`.** These plates give you the face-down outline lid, eight lid clips, the antenna clip and an optional cable guide. The mini also includes four keys and two keepers for its split mount. Use your case colour for the rest of the standard build. Each plate uses one spool. No AMS is required.

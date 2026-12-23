@@ -45,8 +45,8 @@ WIFI_X = -12.25
 RECEIVER_X = 38
 SHOE_TRAVEL = 8.25
 CONNECTORS = (("LoRa",20,1), ("WiFi",WIFI_X,1))
-DROP = 4.4
-LOCK_Z = 7
+DROP = 5.4
+LOCK_Z = 6
 SOLAR = (15,57)
 ENTRIES = (SOLAR, (-15,57), (15,-57), (-15,-57))
 # Offsets from the common hardware models, relative to the same floor plane.
@@ -178,7 +178,7 @@ def check_antenna_seat(case, x):
 def check_head_lips(case):
     """Check the centre of each lip independently of the two side shoulders."""
     import clamp
-    for y in (-37,37):
+    for y in b.COLUMNS:
         # Full 2.4 mm return over the head's upper flat, 5.2 mm wall.
         filled(case,box([5.18,9.2,2.38],[-66.4,y,51.4]),"continuous upper M10 lip")
         # An 11 mm gauge reserves at least 0.5 mm around the 10 mm shank.
@@ -207,7 +207,7 @@ def check_mount(parts):
     keeper = keeper_pin()
     lock, body = keeper_lock()
     assert keeper.is_volume and keeper.body_count==1 and lock.is_volume
-    np.testing.assert_allclose(keeper.bounds,[[-88,-81,1],[-76,73,13]])
+    np.testing.assert_allclose(keeper.bounds,[[-88,-81,0],[-76,73,12]],atol=1e-6)
     np.testing.assert_allclose(lock.bounds,[[-83.5,-87.5,-4],[-80.5,-72.5,20]],atol=.005)
     clear(keeper,lock,'shackle through pin')
     clear(keeper,body,'lock body below pin')
@@ -226,18 +226,18 @@ def check_mount(parts):
     for key in (*BASES, 'base-b14'):
         for sign in (-1,1):
             base = parts[key]
-            profile = track.copy().apply_translation([-60.5,37*sign,0])
-            region = box([17,34,62.6],[-60.5,37*sign,31.3])
+            profile = track.copy().apply_translation([-60.5,37.5*sign,0])
+            region = box([17,34,62.6],[-60.5,37.5*sign,31.3])
             diff = b.overlap(base,region)+profile.volume-2*b.overlap(base,profile)
             np.testing.assert_allclose(diff,0,atol=.04,rtol=0)
-            filled(base,box([17,14,24],[-60.5,61*sign,12]),"joined lug")
-            clear(base,shift(b.pin(6.98,61*sign-8,61*sign+8),LOCK_Z-10),"lug bore")
+            filled(base,box([17,14,24],[-60.5,61.5*sign,12]),"joined lug")
+            clear(base,shift(b.pin(6.98,61.5*sign-8,61.5*sign+8),LOCK_Z-10),"lug bore")
         for item in access:
             clear(base,item,'keeper and retainer access')
         blocked(base,shift(keeper,0,-2),'head stops travel towards service ports')
         blocked(base,shift(lock,0,5.5),'shackle stops travel towards antennas')
         for side in (-1,1):
-            eye = box([19,14,24],[-82,61*side,12])
+            eye = box([19,14,24],[-82,61.5*side,12])
             contact = tm.boolean.intersection([base,eye])
             blocked(shift(contact,1),keeper,'pin catches each rising eye')
     for plate in b.PLATES:
@@ -253,7 +253,7 @@ def check_mount(parts):
             for ob in (studs,heads,wall):
                 clear(ob,m,"keeper travel and retainer clearance")
         for side in (-1,1):
-            lower = tm.boolean.intersection([studs,box([14,18,16],[-82,37*side,15.6])])
+            lower = tm.boolean.intersection([studs,box([14,18,16],[-82,37.5*side,14.6])])
             clear(lower,shift(keeper,.59),'running gap under lower stud')
             blocked(lower,shift(keeper,1.5),'retention beneath each lower stud')
     print("Passed full pin insertion, both axial stops, shackle and both lower studs on both plates.")

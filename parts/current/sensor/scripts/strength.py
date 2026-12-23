@@ -78,12 +78,12 @@ def element(step, young, nu=.35):
 
 def conditions(nodes,cells,h):
     x,y,z = nodes.T
-    dy = np.abs(np.abs(y)-37)
+    dy = np.abs(np.abs(y)-37.5)
     # Roller reactions at the two top flats and opposing bearing faces
     # of top and bottom heads. No rigid clamp on the outside wall.
     top = (np.abs(z-52.6)<.01)&(x>=-63.05)&(x<=-56.55)&(dy<=4.62)
     front = (np.abs(x+63.8)<=h*.51)&(dy>=6.5)&(dy<=9.2)&(np.abs(z-44.6)<=3.5)
-    rear = (np.abs(x+55.5)<=h*.51)&(dy<=6)&(np.abs(z-15.6)<=5)
+    rear = (np.abs(x+55.5)<=h*.51)&(dy<=6)&(np.abs(z-14.6)<=5)
     for mask in [top,front,rear]:
         assert mask.sum()>=4, "insufficient support nodes"
     fixed = np.stack([front|rear,top,top],axis=1)
@@ -112,10 +112,10 @@ def conditions(nodes,cells,h):
 def uplift(nodes,h):
     """Separate uplift restraints. Stud roofs open, both lower ears engage."""
     x,y,z=nodes.T
-    dy=np.abs(np.abs(y)-37)
-    eye=(np.abs(x+82)<2.2)&(np.abs(z-3.5)<h*.58)&(np.abs(np.abs(y)-61)<=6)
+    dy=np.abs(np.abs(y)-37.5)
+    eye=(np.abs(x+82)<2.2)&(np.abs(z-2.5)<h*.58)&(np.abs(np.abs(y)-61.5)<=6)
     upper=(np.abs(x+55.5)<=h*.51)&(dy<=6)&(np.abs(z-44.6)<=5)
-    lower=(np.abs(x+63.8)<=h*.51)&(dy>=6.5)&(dy<=9.2)&(np.abs(z-15.6)<=3.5)
+    lower=(np.abs(x+63.8)<=h*.51)&(dy>=6.5)&(dy<=9.2)&(np.abs(z-14.6)<=3.5)
     slot=(np.abs(x+66)<2.2)&(np.abs(dy-6.5)<h*.58)&(np.abs(z-44.6)<=4)
     assert all(a.sum()>=4 for a in [eye,upper,lower,slot])
     fixed=np.stack([upper|lower,slot,eye],axis=1)
@@ -246,7 +246,7 @@ def solve(file,h,young,output,part,angle):
     pre = ml.aspreconditioner(cycle='V')
     centres = nodes[cells].mean(axis=1)
     x,y,z = centres.T
-    track = (x < -51)&(np.abs(np.abs(y)-37)<18)
+    track = (x < -51)&(np.abs(np.abs(y)-37.5)<18)
     for name,load in loads.items():
         # The fraction of body weight on fixed nodes goes straight into the reaction.
         f = np.where(fixed,0,load).ravel()

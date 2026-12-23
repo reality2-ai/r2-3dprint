@@ -4,6 +4,8 @@
 
 ## Bridge bracket for bench testing
 
+Revision E uses a 210 × 70 mm backplate, 75 × 30 mm stud centres and two 30 × 60 × 3 mm clamp plates. Use the matching case tracks and A3 sleeve.
+
 **Print two [clamp plates](bracket-fit/clamp-plate.stl)**. Each spans a vertical pair of bolt heads and presses the case against them. The same plates fit the R16 case and the RAK cage. Both complete [bracket kits](../bracket-fit.md) include the pair.
 
 | Part | Quantity |

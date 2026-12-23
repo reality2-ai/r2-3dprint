@@ -55,7 +55,7 @@ def model(name, builder=build, destination=None, *, service_lead=None):
         steel=b.bracket_mesh({'welded-plate':tm.load_mesh(b.STL/'shared/welded-plate.stl')})
         add('A3Plate',move(steel,-clamp.TAKEUP,0,-c.DROP),'576975')
         add('A3Studs',move(b.welded_bolts(),-clamp.TAKEUP,0,-c.DROP),'bec9ce')
-        for i,y in enumerate((-37,37)):
+        for i,y in enumerate(b.COLUMNS):
             add(f'A3Strip{i}',move(clamp.strip(y),-clamp.TAKEUP,0,0),'569386')
             for j,z in enumerate(clamp.CENTRES):
                 add(f'A3Nut{i}{j}',move(clamp.nut(y,z),-clamp.TAKEUP,0,0),'c49537')

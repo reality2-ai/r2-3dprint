@@ -11,7 +11,7 @@ const start = hash==='PrintSnap'?'PrintSeat':hash
 let splitPin = /SplitPin$/i.test(start)
 const board = /B14/i.test(start)?'B14':'B16'
 const defaultView = {access:4,solar:3,rail:5,exploded:1,shoes:2,inside:6,battery:7,
-    board:8,mount:9,bracket:9,pod:10,slidepod:10,podopen:10,sensors:11,antenna:12,empty:13,lid:14,keeper:15,lugs:15,splitpin:15,padlock:15,drawing:9}
+    board:8,mount:9,bracket:9,pod:10,slidepod:10,podopen:10,sensors:11,antenna:12,empty:13,lid:14,keeper:15,lugs:15,splitpin:15,padlock:15,drawing:9,drawingfit:9}
 const initial = defaultView[start.replace(/^(Clipped)?(B14|B16)?/i,'').toLowerCase()] ?? 0
 const rakTabs={RAK:'Assembled',RAKSolar:'Solar lid',RAKBelow:'Underneath',RAKCage:'Holder only',RAKParts:'Exploded',RAKLift:'Lift off',RAKKeeper:'Locking bar'};
 let fullPlate=true;
@@ -33,7 +33,7 @@ function placePrintPart(p,id){
      // Wind the nut down the larger thread, with the bolt held seated.
      const remaining=4-Number(el('#turns').value);
      p.rotateZ(remaining*2*Math.PI);
-     const axis=new T.Vector3(-.037,.019,0);
+     const axis=new T.Vector3(-.0375,.020,0);
      p.position.copy(axis).sub(axis.clone().applyQuaternion(p.quaternion));
      p.position.z=remaining*.0015;
    }
@@ -43,7 +43,7 @@ function placePrintPart(p,id){
      p.visible=p.visible&&p.name==='Studs_0';
      const turns=Number(el('#turns').value);
      p.rotateZ(-turns*2*Math.PI);
-     const axis=new T.Vector3(-.037,.019,0);
+     const axis=new T.Vector3(-.0375,.020,0);
      p.position.copy(axis).sub(axis.clone().applyQuaternion(p.quaternion));
      p.position.z=(6.25-turns)*.00125;
    }
@@ -56,7 +56,7 @@ function placePrintPart(p,id){
    const turns=Number(el('#turns').value);
    p.rotateY(apart && nut ? -.69 : -Math.PI/2);
    if(nut&&!apart)p.rotateZ(-turns*2*Math.PI);
-   p.position.set(.037,-.019,apart && nut ? -.0373 : -.0273).applyQuaternion(p.quaternion);
+   p.position.set(.0375,-.020,apart && nut ? -.0373 : -.0273).applyQuaternion(p.quaternion);
    if(apart)p.position.x+=nut ? .035 : -.012;
    else if(nut)p.position.x+=.0015*turns;
  }
@@ -127,8 +127,8 @@ function drawingControls(){
     }
     el('#drawing').onclick=()=>dialog.showModal()
     el('#closeDrawing').onclick=()=>dialog.close()
-    sheet(0)
-    if(/^drawing$/i.test(start))dialog.showModal()
+    sheet(/^drawingfit$/i.test(start) ? 2 : 0)
+    if(/^drawing(fit)?$/i.test(start))dialog.showModal()
 }
 
 function controls(){

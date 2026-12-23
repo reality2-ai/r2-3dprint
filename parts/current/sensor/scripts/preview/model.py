@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import battery_stem, STL, track_sections, router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, ROOT, box, cylinder, installed_lid, bracket_mesh, beam_mesh
+from build import COLUMNS, battery_stem, STL, track_sections, router_inlay, ANTENNAS, fasteners, installed_gasket, seal_section, antenna, welded_bolts, ROOT, box, cylinder, installed_lid, bracket_mesh, beam_mesh
 import numpy as np, trimesh as tm
 from math import radians, sin,cos
 from trimesh.visual.material import PBRMaterial
@@ -87,7 +87,7 @@ def bracket_parts(released=False):
     travel = origin - (clamp.RELEASE if released else 0)
     yield 'Bracket_Plate',short.advance(bracket_mesh(parts),origin,z=-short.DROP),'35475c'
     yield 'Bracket_M10x40',short.advance(welded_bolts(),origin,z=-short.DROP),'b4c4c8'
-    for i,y in enumerate((-37,37)):
+    for i,y in enumerate(COLUMNS):
         yield f'Bracket_Strip{i}',short.advance(clamp.strip(y),travel),'5aa7d1'
         for j,z in enumerate(clamp.CENTRES):
             yield f'Bracket_Nut{i}{j}',short.advance(clamp.nut(y,z),travel),'f5b13d'
@@ -209,7 +209,7 @@ back=tm.Scene()
 fitted=[]
 for n,m,t in pod_a3.units():
     label='TestBolts' if n.startswith('Lugs_') else 'TestBack'
-    fitted.append((label+'_'+n,short.advance(m,0,6,8),t))
+    fitted.append((label+'_'+n,short.advance(m,0,7,8),t))
     add(label+'_'+n,bracket_fit.spin(m,.25,(1,0,0)),t,target=back)
 back.export('a3-bracket.glb',include_normals=False)
 for whole in (False,True):

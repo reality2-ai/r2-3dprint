@@ -209,8 +209,8 @@ export function setting(scene,renderer,plate) {
     vehicle=ute();
     vehicle.position.set(centre+1830,0,-5730);
     site.add(vehicle);
-    // Outermost pairs of Ø8.6 anchor holes on the 208 × 72 plate.
-    for(const z of [-90,90])for(const y of [bounds.min.y+11,bounds.max.y-11]){
+    // Outermost pairs of Ø8.6 anchor holes on the 210 × 70 plate.
+    for(const z of [-90,90])for(const y of [bounds.min.y+10,bounds.max.y-10]){
       for(const [r,depth,offset,sides] of [[8,1.6,.8,40],[7.4,5,4.1,6],[4,3,8,32]]){
         object(new T.CylinderGeometry(r,r,depth,sides),zinc,front+offset,y,z).rotation.z=-Math.PI/2;
       }

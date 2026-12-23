@@ -1,4 +1,4 @@
-"""A3 dry fit, in mm. U offset from 104, absolute V, D from the plate."""
+"""A3 dry fit, in mm. Plate U offset from 105, absolute V, D from the plate."""
 from pathlib import Path
 from functools import lru_cache
 import json, os, subprocess, sys, tempfile
@@ -15,12 +15,14 @@ import clamp
 
 move = c.advance
 PRINT = ROOT/'stl/a3-pod'
-# Component face and PCB outline are provisional. Keep the original four taps.
+# Component face and PCB outline are provisional. Use the shared plate taps.
 def case_mesh():
     return tm.load_mesh(ROOT/'keyed/stl/B16.stl')
 
 union,cut = tm.boolean.union,tm.boolean.difference
-LUGS = [(u-104,v) for u,v in b.POD_TAPS]
+# The immutable PCB study has its own datum at U104. Its centreline
+# now sits at U105 on the steel plate. Only the lug pattern changes.
+LUGS = [(u-105,v) for u,v in b.POD_TAPS]
 SEAT = -14
 FACE = -16.5
 # Snapshot of r2-pcbs / Bridge Vibration / concept / A3-slide.json.
@@ -29,7 +31,7 @@ D = FIT['jack_centre_ud'][1]
 assert FIT['seat_v']==SEAT and np.isclose(D,8.2-1.3+9)
 PAD, SCREW = 11, 16  # Bearing plane and under-head length.
 BODY, WIDTH = 14.25, 44
-SHOULDER = 10.35  # Below the keeper and both lower driver sweeps.
+SHOULDER = 9.8  # Below the keeper and both lower driver sweeps.
 RIM = FACE-17
 
 
@@ -107,7 +109,7 @@ def sleeve():
     # A single rounded rectangle from the closed roof to the drip edge.
     # Only the jack needs extra depth. End that step below the keeper,
     # with a sloping top edge to shed water. Print with the back down.
-    blank = rounded(WIDTH,RIM,72,0,32.4,3)
+    blank = rounded(WIDTH,RIM,70,0,32.4,3)
     profile = p.CS([np.array([[RIM-1,-1],[73,-1],[73,BODY],
                               [SHOULDER,BODY],[SHOULDER,29.4],
                               [SHOULDER-4,33.4],[RIM-1,33.4]])])
@@ -237,12 +239,12 @@ def screen(items):
             b.clear(ref,m,label+' vs '+n)
     gauge(b.end_axis(p.cyl(6.5,-81,219),-82,c.LOCK_Z),'keeper sweep')
     for u,v in b.BRIDGE_HOLES:
-        if u!=104:gauge(clamp.along_x(p.cyl(18,p.PLATE,p.PLATE+8),u-104,v-10.4),'anchor')
+        if u!=105:gauge(clamp.along_x(p.cyl(18,p.PLATE,p.PLATE+8),u-105,v-10.4),'anchor')
     for s in [-1,1]:
         for dx in (0,-clamp.RELEASE):
-            gauge(move(clamp.strip(s*37),dx,0,0),'strip')
+            gauge(move(clamp.strip(s*37.5),dx,0,0),'strip')
             for y in clamp.CENTRES:
-                gauge(move(clamp.nut(s*37,y),dx,0,0),'nut')
+                gauge(move(clamp.nut(s*37.5,y),dx,0,0),'nut')
     print('Fit, keeper, anchors, clamps and drivers clear',flush=True)
 
 
@@ -250,7 +252,7 @@ def screen(items):
 def lower_tool(s,stop):
     # Same solid Ø32 head, 4 × 14 × 120 handle as clamp.tool.
     # Rotate from vertically down to the outside, around each driven stud.
-    y,z=s*37,clamp.CENTRES[0]
+    y,z=s*37.5,clamp.CENTRES[0]
     x=clamp.FRONT-5.5
     head=clamp.along_x(p.cyl(32,x-2,x+2),y,z)
     handle=b.box([4,14,120],[x,y,z-60])
@@ -279,12 +281,12 @@ def tool_and_access(items):
                 for i,ob in enumerate((heads,case,move(case,-clamp.TAKEUP,0,0))):
                     b.clear(tool,ob,'tool vs adjacent hardware '+str(i))
                 # The tool head is a solid sweep that encloses the driven stud.
-                exclusion=b.box([70,20,20],[-75,s*37,clamp.CENTRES[int(high)]])
+                exclusion=b.box([70,20,20],[-75,s*37.5,clamp.CENTRES[int(high)]])
                 b.clear(tool,cut([studs,exclusion]),'adjacent stud')
                 for other in (-1,1):
                     for z in clamp.CENTRES:
                         if other==s and z==clamp.CENTRES[int(high)]:continue
-                        b.clear(tool,move(clamp.nut(other*37,z),dx,0,0),'adjacent nut')
+                        b.clear(tool,move(clamp.nut(other*37.5,z),dx,0,0),'adjacent nut')
                 for name,m in items.items():
                     b.clear(tool,world(m),'spanner vs '+name)
     thumb=wall(14,RIM-5,-23.4,0,D-3)
@@ -297,7 +299,7 @@ def lift():
     # Sweeping the fixed envelope down is equivalent to lifting the case.
     case=case_mesh()
     for dx in [-clamp.TAKEUP,0]:
-        for probe in (wall(45,-130,72,0,17),wall(55,-180,SHOULDER,0,32.4)):
+        for probe in (wall(45,-130,70,0,17),wall(55,-180,SHOULDER,0,32.4)):
             b.clear(move(case,dx,0,0),world(probe),'lift sweep')
     print('Clipped B16 vertical lift clear')
 

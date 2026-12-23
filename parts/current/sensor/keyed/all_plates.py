@@ -188,7 +188,7 @@ def build(tmp, output, mini=False, slice_check=False):
 def check_pulse(gcode, mini):
     """The 0.6 mm pulse recess should trace both tips on three 0.2 mm layers."""
     cx,cy = (57,90) if mini else (137,160)
-    row = cy-19.25+42
+    row = cy-18.25+42
     paths = {}
     for z,feature,_,_,x,y in h2s.extrusions(gcode,13.4,14.4):
         if feature=='Outer wall' and abs(x-cx)<12 and abs(y-row)<6:
@@ -202,8 +202,8 @@ def check_pulse(gcode, mini):
 def check_catch_webs(gcode, mini):
     """Check both external print aids on every layer of the 1.2 mm slot."""
     cx,cy = (57,90) if mini else (137,160)
-    # The bed centres the sleeve bounds. The CAD origin is 19.25 mm below that.
-    row = cy-19.25-17.1
+    # The bed centres the sleeve bounds. The CAD origin is 18.25 mm below that.
+    row = cy-18.25-17.1
     found = set()
     for z,_,x,y,u,v in h2s.extrusions(gcode,9.6,10.6):
         if max(abs(y-row),abs(v-row)) > .24:

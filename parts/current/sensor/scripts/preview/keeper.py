@@ -39,4 +39,4 @@ def split_pin():
     if mesh.volume < 0:
         mesh.invert()
     assert mesh.is_volume
-    return mesh
+    return mesh.apply_translation([0,0,-1])

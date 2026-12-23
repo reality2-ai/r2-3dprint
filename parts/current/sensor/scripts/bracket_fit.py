@@ -50,11 +50,11 @@ def preview_parts():
     """The 18 split kit meshes in plate coordinates, with the nuts seated."""
     parts = {k: tm.load_mesh(OUTPUT / (k + '.stl')) for k in PARTS}
     yield 'Plate_Centre', parts['centre'], '236d68'
-    for side, x in enumerate((-37, 37)):
+    for side, x in enumerate(b.COLUMNS):
         end = spin(parts['end'], .5 if not side else 0)
-        yield f'Ends_{side}', c.advance(end, 89.5 if side else -89.5), '4f9e91'
-        yield f'Strips_{side}', c.advance(parts['clamp-plate'], x, 4.5, 39.8), '497ca9'
-        for i, y in enumerate((19, -10)):
+        yield f'Ends_{side}', c.advance(end, 90 if side else -90), '4f9e91'
+        yield f'Strips_{side}', c.advance(parts['clamp-plate'], x, 5, 39.8), '497ca9'
+        for i, y in enumerate((20, -10)):
             index = 2 * side + i
             stud = spin(parts['stud'], .5, (1, 0, 0))
             nut = spin(fitted_nut(parts['nut'], 14.6), .5, (1, 0, 0))
@@ -83,6 +83,18 @@ def socket_section():
 
 def check_projects(pieces):
     """Check the actual Bambu plate meshes, including the internal threads."""
+    # Translating the thread runout to bed coordinates before binary STL
+    # export merges some sub-micron vertex pairs in float32. Derive the
+    # second valid topology from the STL, discarding only collapsed faces.
+    stud = pieces['stud'].copy()
+    remap = np.arange(len(stud.vertices))
+    for i, j in cKDTree(stud.vertices).query_pairs(1e-6):
+        remap[j] = i
+    faces = remap[stud.faces]
+    stud.faces = faces[(np.diff(np.sort(faces, axis=1), axis=1) > 0).all(axis=1)]
+    stud.remove_unreferenced_vertices()
+    assert stud.is_volume
+    np.testing.assert_allclose(stud.volume, pieces['stud'].volume, atol=.00001, rtol=0)
     trial = dict(stud=1, nut=2, check=1)
     kit = {'stud':4, 'nut':8, 'clamp-plate':2, 'pin':1}
     for name, counts in [('trial', trial), ('h2s/thread-trial', trial),
@@ -99,6 +111,8 @@ def check_projects(pieces):
             np.testing.assert_allclose(body.bounds[0, 2], mesh.bounds[0, 2], atol=.001)
             for key in counts:
                 source = pieces[key]
+                if key == 'stud' and body.faces.shape == stud.faces.shape:
+                    source = stud
                 if body.faces.shape != source.faces.shape or not body.is_volume:
                     continue
                 # Each copy was translated onto the plate in its STL orientation.
@@ -117,6 +131,30 @@ def check_projects(pieces):
         print(f'{name}.3mf matches all {sum(found.values())} STL parts.')
 
 
+def check_pattern(pieces):
+    """Match the printed plate pilots and strips to the steel drawing datums."""
+    for key in ('plate', 'centre'):
+        plate = pieces[key]
+        half_width = 105 if key == 'plate' else 82
+        np.testing.assert_allclose(plate.extents, [2*half_width, 70, 8], atol=.001)
+        for holes, diameter in [(b.POD_TAPS, 2.65), (b.BRIDGE_HOLES, 8.6)]:
+            for u, v in holes:
+                x, y = u-105, v-35
+                if abs(x) < half_width:
+                    check_bore(plate, diameter, x, y)
+    for y in (-25, 0, 25):
+        check_bore(pieces['end'], 8.6, 0, y)
+    strip = pieces['clamp-plate']
+    np.testing.assert_allclose(strip.extents, [30, 60, 3], atol=.001)
+    for z in b.ROWS:
+        check_bore(strip, 11, 0, z-np.mean(b.ROWS))
+
+
+def check_bore(mesh, diameter, x, y):
+    for delta, test in [(-.05, b.clear), (.05, b.blocked)]:
+        test(mesh, b.cylinder(diameter+delta, -1, 9, x, y), 'printed bore')
+
+
 def check(directory):
     pieces = {k: tm.load_mesh(directory / (k + '.stl')) for k in PARTS}
     for name, part in pieces.items():
@@ -124,6 +162,7 @@ def check(directory):
             raise ValueError(name + ' must be one watertight solid')
         np.testing.assert_allclose(part.bounds[0, 2], 0, atol=.001)
 
+    check_pattern(pieces)
     if directory == OUTPUT:
         check_projects(pieces)
 
@@ -150,18 +189,19 @@ def check(directory):
     def mounted(m, x=0, y=0, z=0):
         return m.copy().apply_transform(np.array([
             [0, 0, 1, z - 111 - clamp.TAKEUP], [1, 0, 0, x],
-            [0, 1, 0, y + 25.6], [0, 0, 0, 1]]))
+            [0, 1, 0, y + 24.6], [0, 0, 0, 1]]))
 
     centre = mounted(pieces['centre'])
     ends = [mounted(spin(pieces['end'], turn), x)
-            for turn, x in ((0, 89.5), (.5, -89.5))]
+            for turn, x in ((0, 90), (.5, -90))]
     for end in ends:
         b.clear(centre, end, 'end tabs')
     plate = tm.util.concatenate([centre, *ends])
     np.testing.assert_allclose(plate.bounds, mounted(pieces['plate']).bounds, atol=.001)
     flat = spin(pieces['pin'], .5, (0, 1, 0))
     pin = mounted(spin(flat, .25, (1, 0, 0)), -4, -20.8, 29.8)
-    for path in (b.STL / 'case/base.stl', b.STL / 'case/base-four.stl', b.STL / 'rak-cage.stl'):
+    for path in (b.STL / 'case/base.stl', b.STL / 'case/base-four.stl', b.STL / 'rak-cage.stl',
+                 b.ROOT / 'keyed/stl/B14.stl', b.ROOT / 'keyed/stl/B16.stl'):
         case = tm.load_mesh(path)
         check_holder(case, pieces, mounted, plate, pin)
         print(f'{path.stem}: both plates, screw-in studs, strips, nuts, pin and travel passed.')
@@ -170,14 +210,14 @@ def check(directory):
 def check_holder(case, pieces, mounted, plate, pin):
     stud = pieces['stud']
     b.clear(case, pin, 'pin seated')
-    for column in (-37, 37):
-        strip = mounted(pieces['clamp-plate'], column, 4.5, 39.8)
+    for column in b.COLUMNS:
+        strip = mounted(pieces['clamp-plate'], column, 5, 39.8)
         np.testing.assert_allclose(strip.bounds, c.advance(
             clamp.strip(column), -clamp.TAKEUP).bounds, atol=.001)
         b.clear(case, strip, 'clamped strip')
         b.clear(strip, pin, 'pin past strip')
         b.blocked(case, c.advance(strip, .2), 'pressure contact')
-        for row in (-10, 19):
+        for row in (-10, 20):
             bolt = mounted(spin(stud, .5, (1, 0, 0)), column, row, 54.4)
             jam = mounted(plate_nut(pieces['nut']), column, row)
             for obstacle in (bolt, strip, case, pin):

@@ -20,12 +20,14 @@ RIM = 87.9
 LID_TOP = RIM + 3.2
 GROOVE = RIM - 3.2
 SIZES = {"gasket": [104, 152, 4], "gasket-closed": [104.457, 152.457, 3.2],
-         "welded-plate": [72,208,8], "plate": [72,208,8]}
+         "welded-plate": [70,210,8], "plate": [70,210,8]}
 BEAMS = {15: "beam-15", 25: "beam", 45: "beam-45"}
 PLATES = {"welded-plate": -111, "plate": -108}
 # Case-side view, measured from the bottom left of the flat plate.
-POD_TAPS = tuple(product((88,119),(16,67)))
-BRIDGE_HOLES = tuple(product((14,44,104,164,194),(11,61))) + ((14,36),(194,36))
+COLUMNS = (-37.5,37.5)
+ROWS = (20,50)  # Before the case drop. Lower plate edge at -5.
+POD_TAPS = tuple(product((90,120),(15,65)))
+BRIDGE_HOLES = tuple(product((15,45,105,165,195),(10,60))) + ((15,35),(195,35))
 CENTRES = {name: (-30, 0) for name in PLATES}
 
 
@@ -318,17 +320,17 @@ def welded_bolts():
     bolt = tm.boolean.union([cylinder(10,-103,-63),head.apply_translation([0,0,-59.8])])
     bolt.apply_transform(tm.transformations.rotation_matrix(radians(90), [0,1,0]))
     return tm.util.concatenate([bolt.copy().apply_translation([0,y,z])
-                                for y,z in product((-37,37), (20,49))])
+                                for y,z in product(COLUMNS, ROWS)])
 
 
 def stud_mesh():
     # Envelopes in X, turned from the same dimensions as mount.scad.
     section = [(0,-100),(5,-100),(5,-72),(9,-72),(9,-70),(5,-70),
-               (5,-62),(9,-62),(9,-60),(5.25,-60),(5.25,-56.7),(0,-56.7)]
+               (5,-62),(8,-62),(8,-60),(5.25,-60),(5.25,-56.7),(0,-56.7)]
     stack = tm.creation.revolve(section, sections=96)
     stack.apply_transform(tm.transformations.rotation_matrix(radians(90), [0, 1, 0]))
     return tm.util.concatenate([stack.copy().apply_translation([0,y,z])
-                                for y,z in product((-37,37), (20,48))])
+                                for y,z in product(COLUMNS, ROWS)])
 
 
 def pin(d=6, start=22, end=72):
@@ -342,19 +344,19 @@ def track_sections(parts, hardware=None):
     # Work in the test piece's coordinates. Face all three cuts towards -Y.
     if hardware is None:
         hardware = [welded_bolts()]
-    local = [piece.copy().apply_translation([60.5,-37,0]) for piece in hardware]
-    front = box([2,36,36],[.7,0,49])
-    axial = box([30,1,36],[-6,0,49])
-    plan = box([30,36,1],[-6,0,49])
+    local = [piece.copy().apply_translation([60.5,-COLUMNS[1],0]) for piece in hardware]
+    front = box([2,36,36],[.7,0,50])
+    axial = box([30,1,36],[-6,0,50])
+    plan = box([30,36,1],[-6,0,50])
     for part in (parts["track-test"], *local):
         stop = tm.boolean.intersection([part,front])
         stop.apply_transform(tm.transformations.rotation_matrix(radians(-90), [0,0,1]))
-        stop.apply_translation([-40,.7,-49])
+        stop.apply_translation([-40,.7,-50])
         # Centreline through the shank shows the return above the V.
         side = tm.boolean.intersection([part,axial])
-        side.apply_translation([6,0,-49])
+        side.apply_translation([6,0,-50])
         slot = tm.boolean.intersection([part,plan])
-        slot.apply_transform([[0,1,0,40],[0,0,1,-49],[1,0,0,6],[0,0,0,1]])
+        slot.apply_transform([[0,1,0,40],[0,0,1,-50],[1,0,0,6],[0,0,0,1]])
         yield tm.util.concatenate([m for m in (stop,side,slot) if not m.is_empty])
 
 
@@ -366,7 +368,7 @@ def check_bridge_holes(plate,name,studs):
     for u,v in BRIDGE_HOLES:
         def place(m):
             m.apply_transform(tm.transformations.rotation_matrix(radians(90),[0,1,0]))
-            return m.apply_translation([0,u-104,v-6])
+            return m.apply_translation([0,u-105,v-5])
         clear(plate,place(cylinder(8.55,face-9,face+1)),"M8 through bore")
         land = tm.boolean.difference([cylinder(18,face-7.99,face-.01),
                                       cylinder(8.65,face-9,face+1)])
@@ -379,7 +381,7 @@ def bridge_heads(name):
     face = PLATES[name]+8
     head = cylinder(18,face,face+8).apply_transform(
         tm.transformations.rotation_matrix(radians(90),[0,1,0]))
-    return tm.util.concatenate([head.copy().apply_translation([0,u-104,v-6])
+    return tm.util.concatenate([head.copy().apply_translation([0,u-105,v-5])
                                 for u,v in BRIDGE_HOLES])
 
 

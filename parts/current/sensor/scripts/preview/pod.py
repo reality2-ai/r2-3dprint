@@ -45,7 +45,7 @@ def cable(points,d):
     return b.lead(np.array(points)*4/d).apply_scale(d/4)
 
 
-# Local u,v are measured from the sensor head centre at plate (104,42).
+# Local u,v are measured from the sensor head centre at plate (105,42).
 # Positive depth points out of the plate, towards the removable shell.
 def pod(m):
     return m.copy().apply_transform([[0,0,1,PLATE],[1,0,0,0],[0,1,0,CENTRE],[0,0,0,1]])

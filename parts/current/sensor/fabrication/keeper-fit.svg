@@ -1,5 +1,5 @@
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1188 840" role="img" aria-labelledby="name">
-<title id="name">Steel bracket assembly and locking bar retention options</title>
+<title id="name">Locking bar fit. Printed eye centres 13 mm from the track clamping face and 6 mm above the case bottom.</title>
 <defs>
 <style>
 text{font:18px sans-serif;fill:#17364a}
@@ -11,10 +11,13 @@ text{font:18px sans-serif;fill:#17364a}
 .bar{fill:#ffda86;stroke:#90520b;stroke-width:1.5}
 .axis{fill:none;stroke:#516e7a;stroke-width:1;stroke-dasharray:10 3 2 3}
 </style>
+<marker id="dimArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+  <path d="M0 0L8 3L0 6Z" fill="#096b61"/>
+</marker>
 <g id="pair">
- <rect class="metal" x="-42" y="-124.5" width="84" height="162"/>
- <path class="metal" d="M-27.71 0l13.86 -24h27.7L27.71 0l-13.86 24h-27.7Z M-27.71 -87l13.86 -24h27.7L27.71 -87l-13.86 24h-27.7Z"/>
- <path class="axis" d="M-37 0H37M-37 -87H37M0 34V-120"/>
+ <rect class="metal" x="-45" y="-135" width="90" height="180"/>
+ <path class="metal" d="M-27.71 0l13.86 -24h27.7L27.71 0l-13.86 24h-27.7Z M-27.71 -90l13.86 -24h27.7L27.71 -90l-13.86 24h-27.7Z"/>
+ <path class="axis" d="M-37 0H37M-37 -90H37M0 40V-130"/>
 </g>
 </defs>
 <rect width="1188" height="840" fill="white"/>
@@ -24,35 +27,42 @@ text{font:18px sans-serif;fill:#17364a}
 <text x="1124" y="103" text-anchor="end">Nominal dimensions in mm   /   Do not scale</text>
 <path d="M64 130H1124M64 550H1124M64 756H1124" stroke="#a1b9bb" stroke-width="2"/>
 <text x="64" y="165" class="cap">CASE SIDE   /   EYES SHOWN IN TEAL</text>
-<!-- Plate lower left (72,430). Horizontal bar behind both clamp strips. -->
-<rect x="72" y="214" width="624" height="216" fill="#f3f6f6" stroke="#516e7a"/>
-<path class="bar" d="M141 368.8H591V359.8H603V395.8H591V386.8H141Z"/>
+<!-- Plate lower left (69,430). Horizontal bar behind both clamp strips. -->
+<rect x="69" y="220" width="630" height="210" fill="#f3f6f6" stroke="#516e7a"/>
+<path class="bar" d="M141 371.8H591V362.8H603V398.8H591V389.8H141Z"/>
 <path class="axis" d="M162 354V402"/>
-<path d="M162 357V398" stroke="#096b61" stroke-width="7"/>
-<path d="M180 357h42v42h-42ZM546 357h42v42h-42Z" stroke="#096b61" fill="#096b61" fill-opacity=".35"/>
-<use xlink:href="#pair" x="273" y="352"/><use xlink:href="#pair" x="495" y="352"/>
-<path class="line" d="M162 399V441H100M591 399V441H661"/>
+<path d="M162 360V401" stroke="#096b61" stroke-width="7"/>
+<path d="M178.5 360h42v42h-42ZM547.5 360h42v42h-42Z" stroke="#096b61" fill="#096b61" fill-opacity=".35"/>
+<use xlink:href="#pair" x="271.5" y="355"/><use xlink:href="#pair" x="496.5" y="355"/>
+<path class="line" d="M162 402V441H100M591 402V441H661"/>
 <text x="74" y="464" class="dim">Service end</text>
 <text x="691" y="464" text-anchor="end" class="dim">Fixed head</text>
 <path d="M490 451H277" class="line"/><path d="M266 451l14 -6v12Z" fill="#096b61"/>
 <text x="64" y="501">Pass the bar through both Ø7 case eyes under both lower shanks.</text>
-<text x="64" y="528">Allow 154 clear plus hand space at the fixed head for insertion.</text>
+<text x="64" y="528">Allow 160 mm plus hand space to slide in the 154 mm bar.</text>
 <text x="750" y="165" class="cap">LOWER STUD   /   SIDE SECTION</text>
-<!-- 6 units/mm. Plate front x822, lower edge y430. -->
+<!-- 6 units/mm. Case X=-69 at strip contact, Z=0 at bottom.
+     The Ø6 keeper at X=-82, Z=6 passes under the stud at Z=14.6. -->
 <rect class="metal" x="774" y="198" width="48" height="232"/>
-<rect class="metal" x="822" y="244" width="240" height="60"/>
-<rect class="metal" x="1062" y="226" width="38.4" height="96"/>
-<rect class="metal" x="982.8" y="218.6" width="30" height="110.8"/>
-<rect class="metal" x="1012.8" y="192" width="18" height="157"/>
-<path d="M1030.8 218H1062V331H1030.8Z" fill="#badfd8" stroke="#096b61"/>
-<circle class="bar" cx="952.8" cy="325.6" r="18"/>
-<path class="axis" d="M756 274H1115M952.8 294V361M902 325.6H980"/>
-<path class="line" d="M822 389H952.8V346M952.8 349H914V430M904 430H960M894 325.6H932"/>
-<text x="886" y="380" class="dim" text-anchor="middle">21.8</text>
-<text x="923" y="414" class="dim">17.4</text>
-<text x="750" y="464">Axis from plate face and bottom.</text>
-<text x="750" y="501">0.6 nominal gap below shank.</text>
-<text x="750" y="528">No bar hole in the steel plate.</text>
+<rect class="metal" x="822" y="250" width="240" height="60"/>
+<rect class="metal" x="1062" y="232" width="38.4" height="96"/>
+<rect class="metal" x="982.8" y="224.6" width="30" height="110.8"/>
+<rect class="metal" x="1012.8" y="192" width="18" height="178"/>
+<path d="M1030.8 224H1062V367.6H1030.8Z" fill="#badfd8" stroke="#096b61"/>
+<circle class="bar" cx="952.8" cy="331.6" r="18"/>
+<path class="axis" d="M756 280H1115M952.8 294V361M909 331.6H980"/>
+<!-- Witness lines from the two printed faces and the bar centre. -->
+<path class="line" d="M1030.8 338V417M952.8 355V417M875 331.6H910M875 367.6H1007"/>
+<g class="line" marker-end="url(#dimArrow)">
+  <path d="M991.8 406H952.8"/><path d="M991.8 406H1030.8"/>
+  <path d="M884 349.6V331.6"/><path d="M884 349.6V367.6"/>
+</g>
+<text x="991.8" y="397" class="dim" text-anchor="middle">13</text>
+<text x="872" y="356" class="dim" text-anchor="end">6</text>
+<text x="750" y="464">13 from the track face at the strip.</text>
+<text x="750" y="489">6 above the printed case bottom.</text>
+<text x="750" y="514">0.6 nominal gap below the stud.</text>
+<text x="750" y="539">No bar hole in the steel plate.</text>
 <text x="64" y="588" class="cap">A   /   SPLIT PIN</text>
 <text x="607" y="588" class="cap">B   /   PADLOCK</text>
 <circle cx="136" cy="662" r="27" class="bar"/>
@@ -69,5 +79,5 @@ text{font:18px sans-serif;fill:#17364a}
 <text x="767" y="692">Ø3.5 hole. Close beyond the tip.</text>
 <text x="767" y="723">Check opening travel on the case.</text>
 <text x="64" y="799">Confirm fit after finishing. Agree weld detail, anchor layout and loads before use.</text>
-<text x="1124" y="799" text-anchor="end" class="cap">73   /   REV C   /   3 OF 3</text>
+<text x="1124" y="799" text-anchor="end" class="cap">73   /   REV E   /   3 OF 3</text>
 </svg>

@@ -25,7 +25,7 @@ hardware fits. The enclosure, fittings and radar are simplified.
 - Print flat, open side upwards, with the two stud tracks standing upright.
   The part is 146 × 160 × 62.6 mm. The A1 mini slice with generic PETG,
   0.4 mm nozzle, 0.20 mm layers and supports off estimates 248 g and
-  9 h 9 min. Check the short bridges over the screw heads and stud channels.
+  9 h 12 min. Check the short bridges over the screw heads and stud channels.
 - Lower the 150 × 100 × 45 mm RAK box into the cage. Feed the protruding
   radar through the middle. The holder clears a centred Ø80 mm cylinder
   all the way down. This dimension applies only to the holder.

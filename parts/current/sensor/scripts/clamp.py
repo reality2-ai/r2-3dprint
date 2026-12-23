@@ -5,7 +5,7 @@ import trimesh as tm
 import build as b
 import compact as c
 
-CENTRES = (15.6,44.6)
+CENTRES = tuple(z-c.DROP for z in b.ROWS)
 TAKEUP = .8  # Case moves away from the wall to meet the underside of the heads.
 RELEASE = 1.5  # One M10 x 1.5 turn, provisional.
 FRONT = -69+TAKEUP
@@ -17,7 +17,7 @@ def along_x(m,y,z):
 
 
 def strip(y):
-    blank = b.box([3,28,54],[FRONT-1.5,y,30.1])
+    blank = b.box([3,30,60],[FRONT-1.5,y,sum(CENTRES)/2])
     holes = [along_x(b.cylinder(11,FRONT-4,FRONT+1),y,z) for z in CENTRES]
     return tm.boolean.difference([blank,*holes])
 
@@ -33,7 +33,7 @@ def nut(y,z):
 def tool(side,upper):
     # Clearance envelope excluding the driven stud. A 32 mm round head and
     # 14 mm wide handle swept +/- 18 degrees from the side or from below.
-    y,z = side*37,CENTRES[int(upper)]
+    y,z = side*37.5,CENTRES[int(upper)]
     x = FRONT-5.5
     head = along_x(b.cylinder(32,x-2,x+2),y,z)
     corners = []
@@ -53,8 +53,8 @@ def check(parts, bases=c.BASES):
     studs = c.shift(b.welded_bolts(),-c.DROP)
     plate = c.shift(b.bracket_mesh(parts,'welded-plate'),-c.DROP)
     heads = c.shift(b.bridge_heads('welded-plate'),-c.DROP)
-    strips = [strip(s) for s in (-37,37)]
-    nuts = [nut(s,z) for s in (-37,37) for z in CENTRES]
+    strips = [strip(s) for s in b.COLUMNS]
+    nuts = [nut(s,z) for s in b.COLUMNS for z in CENTRES]
     for strip_mesh in strips:
         for fastener in nuts:
             b.clear(strip_mesh,fastener,'nut on strip')
@@ -76,16 +76,21 @@ def check(parts, bases=c.BASES):
             tool_head = tool(s,i)
             for dx in [0,-RELEASE]:
                 tool_at = c.advance(tool_head,dx)
-                for item in [heads,plate,*[m for m in nuts if abs(m.centroid[1]-s*37)>1 or abs(m.centroid[2]-z)>1]]:
+                for item in [heads,plate,*[m for m in nuts if abs(m.centroid[1]-s*37.5)>1 or abs(m.centroid[2]-z)>1]]:
                     b.clear(item,tool_at,'spanner near adjacent fasteners')
                 for travel in [0,TAKEUP]:
                     b.clear(c.advance(parts['base'],travel),tool_at,'spanner swing')
+    # At exact face contact the exported STL can vary by ~0.00002 mm.
+    # Approach the heads to within 0.0001 mm, then prove bearing on
+    # each lip separately below. Keep all other clearance tests exact.
+    contact_limit = TAKEUP - .0001
     for key in bases:
         case = parts[key]
         seated = c.advance(case,TAKEUP)
-        for item in [studs,plate,heads,*strips,*nuts,pin,*latch]:
+        b.clear(c.advance(case,contact_limit),studs,key+' head fit')
+        for item in [plate,heads,*strips,*nuts,pin,*latch]:
             b.clear(seated,item,key+' clamped fit')
-        for side in (-37,37):
+        for side in b.COLUMNS:
             for z in CENTRES:
                 # Prove there is material at both faces of both retaining
                 # lips. 0.2 mm interference on either side indicates contact.
@@ -99,7 +104,7 @@ def check(parts, bases=c.BASES):
         moving = c.shift(parts['base'],dz)
         for item in [studs,plate,heads,*[c.advance(m,-RELEASE) for m in strips+nuts]]:
             b.clear(moving,item,'case slides with clamps released')
-    for dx in np.linspace(0,TAKEUP,5):
+    for dx in np.linspace(0,contact_limit,5):
         b.clear(c.advance(parts['base'],dx),studs,'draw up to heads')
     print('Passed release, slide, take-up, tool envelope, pin travel and lock fit.')
 

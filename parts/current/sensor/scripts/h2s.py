@@ -350,10 +350,10 @@ def check_stop_paths(gcode, centre=(170, 160)):
     roof_layers = set()
     # The shell centre is 15 mm outboard of its bounding-box centre.
     cx, cy = centre[0] + 15, centre[1]
-    check_track_bridges(gcode, [(cx-60.5, cy+dy) for dy in (-37, 37)])
+    check_track_bridges(gcode, [(cx-60.5, cy+dy) for dy in (-37.5, 37.5)])
     for z, feature, u, v, x, y in extrusions(gcode, 52.8, 69.8):
         u, v, x, y = u - cx, v - cy, x - cx, y - cy
-        if z <= 62.6 and -69 < x < -53 and 20 < abs(y) < 54:
+        if z <= 62.6 and -69 < x < -53 and 20.5 < abs(y) < 54.5:
             if feature == 'Sparse infill':
                 raise ValueError(f'{gcode}: sparse material in stop at {x, y, z}')
             roof_layers.add((y > 0, z))
@@ -428,7 +428,7 @@ def verify_models(project, profiles, profile, models, *, presets=None):
                 assert delta.max() < 0.001, (model, delta.max())
 
 
-def inspect_slice(work, name):
+def inspect_slice(work, name, *, mini=False):
     result = json.loads((work / 'result.json').read_text())
     assert result['return_code'] == 0, result['error_string']
     (plate,) = result['sliced_plates']
@@ -438,10 +438,11 @@ def inspect_slice(work, name):
     row = plate_estimate(plate, name, expected)
     if name == 'base-b14' or name in [compact.FILES[key] for key in compact.BASES]:
         check_stop_paths(work / 'plate_1.gcode')
+    cx, cy = (90, 90) if mini else (170, 160)
     if name == 'rak-cage':
-        check_track_bridges(work / 'plate_1.gcode', [(127.5, 123), (127.5, 197)])
+        check_track_bridges(work / 'plate_1.gcode', [(cx-42.5, cy+dy) for dy in (-37.5, 37.5)])
     if name == 'compact-track-test':
-        check_track_bridges(work / 'plate_1.gcode', [(170, 160)])
+        check_track_bridges(work / 'plate_1.gcode', [(cx, cy)])
     if name in ('compact-lid', 'compact-lid-outline'):
         check_logo_paths(work / 'plate_1.gcode', outline=name == 'compact-lid-outline')
     return row

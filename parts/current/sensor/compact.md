@@ -59,7 +59,7 @@ have 14 mm wide, 24 mm high roots. Their Ø7 bores run at Z = 7 mm,
 
 ### Printable bracket for bench testing
 
-![Printed test bracket with the earlier ASA pod](images/compact-printed.png)
+![Printed test bracket with the A3 bench sleeve](images/compact-printed.png)
 
 [Printed bracket](view/MarikoNode-73.html#PrintBracket) · [Exploded](view/MarikoNode-73.html#PrintExploded) · [Bolt and nut](view/MarikoNode-73.html#PrintBolt) · [Thread travel](view/MarikoNode-73.html#PrintThread) · [Screw into plate](view/MarikoNode-73.html#PrintPlate) · [Lock nut](view/MarikoNode-73.html#PrintJam) · [Thread section](view/MarikoNode-73.html#PrintSeat) · [Fitted GLB](view/MarikoNode-73-bracket-fit.glb)
 
@@ -92,7 +92,7 @@ The Ø3.5 mm cross-hole is centred 7 mm from the tip. It stays outside the
 two bearing points. Use a padlock for security or a split pin for retention alone.
 
 1. Seat the case on all four studs and tighten the four clamp nuts evenly.
-   Allow at least 154 mm clear beyond
+   Allow 160 mm clear beyond
    the antenna-side eye, plus space for your hand. Slide the pin from
    that end beneath **both** lower shanks and through both eyes.
 2. Rotate the hole upright at the service end. For the padlock shown, pass one
@@ -116,7 +116,7 @@ on a bench. Pin bending, shackle security and load capacity are untested.
 
 ### Vibration clamp
 
-[Inspect the clamp](view/MarikoNode-73.html#Clamp) · [Fitting and measurement plan](vibration.md) · [Strip DXF](fabrication/pressure-strip.dxf) · [Mount GLB](view/MarikoNode-73-clamp.glb)
+[Inspect the clamp](view/MarikoNode-73.html#Mount) · [Fitting and measurement plan](vibration.md) · [Strip DXF](fabrication/pressure-strip.dxf) · [Mount GLB](view/MarikoNode-73-clamp.glb)
 
 ![Blue pressure strips and four adjustable nuts with the backing plate hidden](images/compact-clamp.png)
 
@@ -129,20 +129,19 @@ The test plan covers mounting play, board response and repeatable refitting.
 
 [Inspect the bracket](view/MarikoNode-73.html#Bracket) · [Bracket GLB](view/MarikoNode-73-bracket.glb) · [Welded M10 plate DXF](fabrication/welded-plate.dxf) · [Tapped M6 plate DXF](fabrication/bridge-plate.dxf)
 
-The **Bracket** view opens with the four nuts backed off 15 mm for clarity.
-Choose **Fitted** or **Side view** for the working positions. The bracket
-GLB includes only the fitted metalwork. **Lift** shows the case raised
-after releasing the nuts by one turn. The strips stay with the plate.
+Choose **Main → Mount** to inspect the plate. Select **B16** to see the
+A3 pod. The bracket GLB includes only the fitted metalwork. Release the
+nuts by one turn before lifting the case. The strips stay with the plate.
 
 Both flat plates have 12 Ø8.6 mm mounting holes, including the original
 180 × 50 mm rectangle, a 120 × 50 mm rectangle, a vertical centre pair and
-mid-height end holes. The case studs stay at 74 mm centres.
-The [A3 pod](a3.md) uses four additional M3 taps at X88 and 119,
-Y16 and 67 from the lower left. Leave both X104 anchor holes unused with the pod. See the
+mid-height end holes. The welded studs have 75 mm horizontal and 30 mm vertical centres.
+The [A3 pod](a3.md) uses four additional M3 taps at X90 and 120,
+Y15 and 65 from the lower left. Leave both X105 anchor holes unused with the pod. See the
 [hole coordinates and tool clearances](README.md#flat-plate-with-four-welded-bolts).
 The shell simulation excludes the plate and its anchors.
 
-![Two pressure strips and four gold nuts on the welded bracket](images/compact-bracket.png)
+![Two clamp plates and four hex heads on the welded bracket](images/compact-bracket.png)
 
 ## Underside cable entries
 
@@ -272,7 +271,7 @@ washer on either face and a 24 mm coupling from 1 mm beyond the face.
   Check that the head bears on the roof and the shank stays clear.
   Check for sag and full bearing with the [H2S ASA trial](../../archive/sensor/bolted/print/h2s/plates/Track-and-ports.3mf).
   The case
-  sits 4.4 mm higher on the same welded or tapped plate to retain 10 mm
+  sits 5.4 mm higher on the welded or tapped plate to retain 10 mm
   of material above the heads. Check the keeper and padlock on the full base.
 
 The [DFRobot drawing](https://dfimg.dfrobot.com/wiki/19280/SEN0676_80ghz-high-precision-liquid-level-detection-sensor_dimension_V1.1.pdf#page=2)

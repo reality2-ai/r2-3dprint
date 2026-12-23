@@ -22,24 +22,24 @@ module tab() {
 module back(whole=false) {
     difference() {
         linear_extrude(8) difference() {
-            square([whole?208:164,72],center=true);
+            square([whole?210:164,70],center=true);
             for(x=[-90,-60,0,60,90],y=[-25,25]) translate([x,y]) circle(d=8.6);
-            // M3 pilots for the four-lug A2 sleeve. Local origin is plate centre.
-            for(u=[-16,15],v=[-20,31]) translate([u,v]) circle(d=2.65);
+            // M3 pilots for the four-lug A3 sleeve. Local origin is plate centre.
+            for(u=[-15,15],v=[-20,30]) translate([u,v]) circle(d=2.65);
             for(s=[-1,1]) {
                 translate([90*s,0]) circle(d=8.6);
                 if (!whole) for(y=[-13,13]) scale([s,1])
                     translate([82,y]) offset(delta=.23) tab();
             }
         }
-        for(x=[-37,37],y=[-10,19]) translate([x,y,0]) socket_cut();
+        for(x=[-37.5,37.5],y=[-10,20]) translate([x,y,0]) socket_cut();
     }
 }
 module wing() {
     // Rotate a second copy 180 degrees in the plane for the opposite end.
     linear_extrude(8) difference() {
         union() {
-            translate([82,-36]) square([22,72]);
+            translate([82,-35]) square([23,70]);
             for(y=[-13,13]) translate([82,y]) tab();
         }
         for(y=[-25,0,25]) translate([90,y]) circle(d=8.6);
@@ -47,8 +47,8 @@ module wing() {
 }
 module strap() {
     linear_extrude(3) difference() {
-        square([28,54],center=true);
-        for(y=[-14.5,14.5]) translate([0,y]) circle(d=11);
+        square([30,60],center=true);
+        for(y=[-15,15]) translate([0,y]) circle(d=11);
     }
 }
 
@@ -107,7 +107,7 @@ module sample() {
 }
 if (part=="centre") back();
 else if (part=="plate") back(true);
-else if (part=="end") translate([-89.5,0,0]) wing();
+else if (part=="end") translate([-90,0,0]) wing();
 else if (part=="clamp-plate" || part=="strip") strap();
 else if (part=="stud") stud();
 else if (part=="nut") nut();
@@ -118,8 +118,8 @@ else if (part=="assembly") {
     for(s=[-1,1]) {
         color("SlateGray") scale([s,s,1]) wing();
         // 40 mm from the plate to the underside of each bolt head.
-        color("SteelBlue") translate([37*s,4.5,39.8]) strap();
-        for(y=[-10,19]) translate([37*s,y,54.4]) rotate([180,0,0]) {
+        color("SteelBlue") translate([37.5*s,5,39.8]) strap();
+        for(y=[-10,20]) translate([37.5*s,y,54.4]) rotate([180,0,0]) {
             color("Silver") stud();
             // The same nut at 41.4 seats against the plate at Z8.
             color("Coral") translate([0,0,41.4])
