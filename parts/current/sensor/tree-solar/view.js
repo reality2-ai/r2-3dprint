@@ -1,3 +1,4 @@
+import {bowPanel} from './flex.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
@@ -149,17 +150,18 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
                 if(k.endsWith('Lead')) obj.visible &&= !holders && !load && !explode && !df && (!service || back)
                 else if(k.endsWith('Parked')) obj.visible &&= service && !df && !back
                 else if(explode) obj.position.y=k.endsWith('0')?55:-55
-            }else if(/^(Frame|DF|Stop|Pin|PV)/.test(k)){
+            }else if(/^(Frame|DF|Pin|PV)/.test(k)){
                 const sheet=k.startsWith('PV') || (k.startsWith('DF')&&k!=='DFFrame')
-                obj.visible=!holders && (k==='Stop'||k.startsWith('Pin')||df===k.startsWith('DF'))
+                obj.visible=!holders && (k.startsWith('Pin')||df===k.startsWith('DF'))
                 if(explode){
                     if(sheet) obj.position.z=68
-                    if(k==='Stop') obj.position.z=76
                     if(k.startsWith('Pin')) obj.position.x=-90
                 }
-                if(load){
-                    if(sheet) obj.position.x=-(df?300:245)*(1-Number($('#travel').value)/100)
-                    if(k==='Stop') obj.position.z=Number($("#travel").value)===100 ? 0 : 78
+                if(sheet){
+                    // Bow before crossing the two stops. Settle only after full travel.
+                    const travel=load ? Number($('#travel').value) : 100
+                    bowPanel(obj.geometry,Math.min(1,travel/8,(100-travel)/8))
+                    if(load) obj.position.x=-(df?300:245)*Math.max(0,Math.min(1,(92-travel)/84))
                 }
                 obj.applyMatrix4(frame)
                 if(explode) obj.position.z+=60
@@ -184,12 +186,13 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
              previous ? 'The old outside slope left a thin joint below the groove.' :
              'Outside wall at the panel seat: '+(df?'5.45':'6.05')+' mm. The reinforcement continues below the groove.')+
             (df?' Gold shows the eyelet envelope.':' Blue shows the 3.6 mm panel.') :
+            load ? 'Bow the centre gently upwards across the width. Slide past both raised stops, then let the panel settle flat. Reverse to remove.' :
             rear ?
             (service ? 'Unclip, lift 8 mm and slide back. Take the case off first if the wall blocks access.' :
              'The lid slides out the back. Remove the case from the bracket first if the bridge blocks access.') :
             service ?
             'Slide left for back or right for front. The lid lifts 8 mm first. Move the cable aside for front access.' :
-            'Swap the two side holders to reverse the slope. '+(df?'The DFRobot sheet is a size reference.':'Two pins secure the cradle. The short clip closes the entry.')
+            'Swap the two side holders to reverse the slope. '+(df?'The DFRobot sheet is a size reference.':'Two long pins secure the cradle. The panel drops behind the two fixed stops.')
         for(const [key,v] of Object.entries(options))
             root.querySelectorAll('#'+key+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v))
         inspection?.update(trial)

@@ -46,7 +46,7 @@ The RAK holder replaces the printed case. Use the gauge to check one bolt head. 
 
 **For the white parts, load white ASA for the H2S or white PETG for the A1 or A1 mini. Select the plates labelled `White`.** These plates give you the face-down outline lid, eight lid clips, the antenna clip and an optional cable guide. Use your case colour for the rest of the standard build. Each plate uses one spool. No AMS is required.
 
-Keep the saved layout on the **white clips plates**. The two long solar pins and short panel stop are on this plate too. The eight lid clips sit at the back, away from the door.
+Keep the saved layout on the **white clips plates**. Plate 4 includes the two long pins that attach the cradle to the uprights. The eight lid clips sit at the back, away from the door.
 
 The **cable guide** is on the white clips plate for each printer. If you want to skip it, disable just the object ending in `cable-clip.stl` before slicing. [Individual reprints](parts/current/sensor/keyed/upgrades/) are available separately.
 
@@ -58,7 +58,9 @@ The P105 uses the same five plate numbers on both printers. The A1 has only 8.75
 
 Open [the 3D model](parts/current/sensor/tree-solar/Tree-solar.html) locally to see the plate numbers change with your choices. The two uprights clip straight into the case. The panel slides into a **one-piece cradle with curved retaining lips**. Both panel sizes use the [arched joint](parts/current/sensor/tree-solar/Tree-solar.html#joint) as standard. Its 45° slopes leave a 3.7 mm span above the middle finger. Existing uprights and pins fit both cradles.
 
-If a wall blocks the rear, lift the case off its bracket before removing the lid. For the thicker panel supports, reprint only the low cradle on plate **11** or **12**. Reuse the uprights, long pins and short rear stop. If upgrading from a tall cradle, print the short stop from the clips plate too.
+If a wall blocks the rear, lift the case off its bracket before removing the lid.
+
+**Reprinting reinforced parts** · Choose the upright pair for your angle on plates **5–10**. The optional [cable guide](parts/current/sensor/keyed/upgrades/Cable-clip-H2S.3mf) is also on plate **4**. The thicker panel hooks are part of the cradle on **11** or **12**. Each of these upgrades fits independently. Reuse the case and both long pins. The new cradles have two fixed stops at the bridge end. Bow the panel gently across its width, slide it in and let it settle flat behind both stops. [Assembly and removal](parts/current/sensor/tree-solar/)
 
 **Keep the 8 mm outer brim on each cradle and both fine layer settings (0.16 mm on the flared supports and 0.08 mm on the curved lips).** Check that the panel slides freely along both channels before mounting the cradle. [Assembly, lid access and bench checks](parts/current/sensor/tree-solar/). This mount has no verified wind rating.
 
@@ -68,9 +70,9 @@ If a wall blocks the rear, lift the case off its bracket before removing the lid
 |---|---|
 | Case and matching battery holder | **1** B14, two cells · **2** B16, three cells |
 | White lid | **3** |
-| Reinforced clips, two pins and one panel stop | **4** |
+| Reinforced clips and two long pins | **4** |
 | One pair of uprights | Choose from the table below |
-| Low cradle | **11** Voltaic P105 · **12** DFRobot FIT0600 (H2S only) |
+| Drop-in cradle | **11** Voltaic P105 · **12** DFRobot FIT0600 (H2S only) |
 
 | Tilt and lid access | 15° | 25° | 45° |
 |---|---:|---:|---:|
@@ -86,7 +88,7 @@ The viewer opens on **B16, P105, 25° outward**. Print **2, 3, 4, 7 and 11**.
 | Choose | A1 mini plate numbers |
 |---|---|
 | Case and battery holder | **1 + 5** B14, two cells · **2 + 6** B16, three cells |
-| Lid and reinforced clips, pins and panel stop | **3 + 4** |
+| Lid and reinforced clips and two long pins | **3 + 4** |
 | Uprights | Choose one pair below |
 | Cradle on a larger printer | P105 on A1 or H2S plate **11** · FIT0600 on H2S plate **12** |
 

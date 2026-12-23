@@ -9,6 +9,7 @@ from print_trial import sample
 from plate_plan import viewer_plates
 import joint
 import cradle
+import flex
 
 
 def build():
@@ -19,6 +20,8 @@ def build():
 
     def add(name, mesh, colour):
         m = mesh.copy()
+        if name.startswith(('DF','PV')) and name!='DFFrame':
+            m = flex.panel(m,name[2:],name.startswith('DF'))
         m.visual = tm.visual.TextureVisuals(material=tm.visual.material.PBRMaterial(
             name=colour,baseColorFactor=list(bytes.fromhex(colour))+[255],
             roughnessFactor=.68,metallicFactor=0.))
@@ -42,7 +45,7 @@ def build():
         if k != 'P105':
             if k in ('Frame','DFFrame'):
                 add(k,m,'377773')
-            elif k in ('Stop','Pin0','Pin1'):
+            elif k in ('Pin0','Pin1'):
                 add(k,m,'c33c32')
             elif k=='Outlet':
                 add('DFBox',cradle.lowered(b.box([30,30,9.5],[154,0,29.25]),True),'242930')

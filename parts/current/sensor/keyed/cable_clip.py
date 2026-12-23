@@ -1,5 +1,6 @@
 """Optional service-end cable guide. Model the P105 and detachable A3 cable in mm."""
 from pathlib import Path
+import json
 import os
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ import pod_a3
 import antenna_clip
 import h2s
 import h2s_plates as hp
+from printer_profiles import PROFILE, REINFORCED_CLIP
 
 NAME = 'Cable-clip-H2S'
 STEM = 'cable-clip'
@@ -81,18 +83,32 @@ def length(mesh):
     return np.linalg.norm(np.diff(centres,axis=0),axis=1).sum()
 
 
-def check_slice(gcode):
+def check_slice(gcode, clip_x=170, clip_y=160):
     # Verify both spring arms on each jaw and the two hooks after slicing.
+    # Read the selected profile. The mini, A1 and H2S compensate the
+    # first perimeter by different amounts on each side of a gap.
+    with gcode.open() as lines:
+        settings = {}
+        for line in lines:
+            if line.startswith('; CONFIG_BLOCK_END'):
+                break
+            key, sep, value = line.partition(' = ')
+            if sep and key in ('; elefant_foot_compensation','; initial_layer_line_width','; outer_wall_line_width'):
+                settings[key[2:]] = float(value)
+    extra = (settings['initial_layer_line_width'] - settings['outer_wall_line_width']
+             + 2*settings['elefant_foot_compensation'])
     centre=read(STEM).bounds.mean(axis=0)
     paths={}
     for z,kind,x,y,u,v in h2s.extrusions(gcode,.2,4):
         if kind!='Outer wall':
             continue
-        for station in (87.9,94,116.5,120.33,121.63):
-            cut=160+station-centre[1]
+        for station in (87.9,94,102,116.5,120.33,121.63):
+            cut=clip_y+station-centre[1]
             if min(y,v)<=cut<max(y,v):
                 along=x+(cut-y)*(u-x)/(v-y)
-                paths.setdefault((station,z),[]).append(along-170+centre[0])
+                local=along-clip_x+centre[0]
+                if abs(local)<46:  # Exclude neighbours on the combined plate.
+                    paths.setdefault((station,z),[]).append(local)
     for i in range(1,21):
         z=round(.2*i,2)
         if i<=15:
@@ -100,11 +116,14 @@ def check_slice(gcode):
             assert a < -17.4 and d > 17.4
         a,l,r,d=sorted(paths[94,z])
         assert min(l-a,d-r)>1.7
+        # A linked pad has a single unbroken interval on either side.
+        a,l,r,d=sorted(paths[102,z])
+        assert min(l-a,d-r)>10, (z,a,l,r,d)
         for cx,mouth,gap in ((SOLAR,120.33,2.5),(SENSOR,121.63,4.9)):
             for station in (116.5,mouth):
                 a,l,r,d=sorted(x for x in paths[station,z] if abs(x-cx)<9)
                 # Elephant foot compensation pulls in the first perimeter.
-                allowance = .38 if i==1 else 0
+                allowance = extra if i==1 else 0
                 assert min(l-a,d-r)+allowance>1.45
                 if station==mouth:
                     assert gap+.30 < r-l-allowance < gap+.58
@@ -118,14 +137,27 @@ def build(work):
     loc=subprocess.check_output(['flatpak','info','--show-location',h2s.APP],text=True)
     profiles=Path(loc.strip())/'files/share/BambuStudio/profiles/BBL'
     hp.PLATES[NAME]=[(str(path),170,160,0)]
-    hp.build(work,NAME,profiles,False,profile_override='keyed-standard')
-    check_slice(work/NAME/'plate_1.gcode')
-    project=NAME+'.3mf'
-    shutil.copyfile(work/NAME/project,UPGRADES/project)
+    models=hp.layout(NAME)
+    project=work/(NAME+'.3mf')
+    presets=h2s.settings(profiles,PROFILE)
+    presets[2].update(REINFORCED_CLIP, name='Mariko reinforced clip 0.20 @BBL H2S')
+    h2s.export_project(work,profiles,NAME,PROFILE,models,presets=presets)
+    h2s.verify_models(project,profiles,PROFILE,models,presets=presets)
+    h2s.slice_project(work,NAME)
+    result=json.loads((work/'result.json').read_text())
+    assert result['return_code']==0, result['error_string']
+    plate,=result['sliced_plates']
+    print(h2s.plate_estimate(plate,NAME,[file.name for file,_ in models]))
+    gcode=work/'plate_1.gcode'
+    check_slice(gcode)
+    assert not any(k=='Sparse infill' for _,k,*_ in h2s.extrusions(gcode,.2,4))
+    shutil.copyfile(project,UPGRADES/project.name)
 
 
 def check():
     guide=fitted()
+    for sign in (-1,1):
+        b.filled(guide,b.box([2.4,5.5,3.8],[17.7*sign,-102.7,83.6]),'hook to pad link')
     assert np.isclose(guide.extents[2],4)
     sides=parts('B16')
     # Same side, turned round. Neither accessory requires new holes.

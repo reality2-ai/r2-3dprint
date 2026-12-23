@@ -1,3 +1,4 @@
+import {bowPanel} from '../../../tree-solar/flex.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -11,7 +12,7 @@ const el=q=>document.querySelector(q);
 const canvas=el('canvas'),state=el('#state');
 const views={
   assembly:['MarikoNode 73','River & bridge sensing','Eight clips hold the lid. Two uprights slide into the case from opposite directions. Two pins secure the one-piece solar cradle.'],
-  solar:['Voltaic P105','Slide-out solar panel','Take the case off the bridge. Free the lead at J18 and the gland, remove the short stop and slide the panel out towards the bridge end.'],
+  solar:['Voltaic P105 · 56 mm opening','Drop-in solar panel','Take the case off the bridge. Free the lead at J18 and the gland. Bow the centre gently upwards to clear both fixed stops. Slide towards the bridge end.'],
   radar:['80 GHz radar','River level','The downward-facing lens measures the gap to the water from 0.15 to 40 m. When the river rises, that gap shrinks.'],
   vibration:['A3 direct RJ45','Bridge vibration','Both accelerometers slide in from below. The one-piece housing stays on the bridge. Sensor only. No Ethernet or PoE. Seal and fit under review.'],
   exploded:['Assembly detail','Inside the sensor','The enclosure and electronics are on the left. The solar mount is on the right. Wiring is hidden for clarity.'],
@@ -167,7 +168,7 @@ async function init(){
     el('h1').textContent=title;
     el('p').textContent=view==='vibration'&&detail?'The ADXL355 and LIS2DW12 share a rigid board. The enclosure is hidden here to show both components.':desc;
     action.hidden=!['solar','vibration'].includes(view);
-    action.textContent=view==='solar'?(detail?'Slide back in':'Slide panel out'):(detail?'Show pod':'See accelerometers');
+    action.textContent=view==='solar'?(detail?'Slide in and seat':'Flex and slide out'):(detail?'Show pod':'See accelerometers');
   }
   function arrange(animate,keepCamera=false){
     cancelAnimationFrame(anim);moving=false;
@@ -175,6 +176,8 @@ async function init(){
     for(const part of parts){
       const end=pose(part.name,view,detail,direction,angle);
       part.visible=!!end;
+      const opening=view==='solar'&&detail;
+      bowPanel(part.geometry,opening?1:0);
       if(!end)continue;
       end.multiplyScalar(.001);
       if(animate&&!software&&!part.position.equals(end))movements.push([part,part.position.clone(),end]);
@@ -187,7 +190,12 @@ async function init(){
       const start=performance.now();
       function step(now){
         const t=T.MathUtils.clamp((now-start)/850,0,1);
-        for(const [p,from,to] of movements)p.position.lerpVectors(from,to,t*t*(3-2*t));
+        for(const [p,from,to] of movements){
+          const panel=view==='solar'&&p.geometry.attributes._bow;
+          const u=panel?T.MathUtils.clamp((t-(detail ? .2 : 0))/.8,0,1):t;
+          if(panel)bowPanel(p.geometry,Math.min(1,(detail?t:1-t)*5));
+          p.position.lerpVectors(from,to,u*u*(3-2*u));
+        }
         moving=t<1;renderer.shadowMap.needsUpdate=true;schedule();
         if(t<1)anim=requestAnimationFrame(step);
       }

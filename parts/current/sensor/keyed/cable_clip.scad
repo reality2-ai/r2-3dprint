@@ -27,6 +27,9 @@ module guide(d,wall,neck) {
     translate([-half,108]) square([2*half,10-r]);
 }
 clip_mount() {
+    // Tie each hook root into its pad. Stop 0.35 mm behind the bearing
+    // face so the post still seats and the hook can flex for removal.
+    for (s=[-1,1]) scale([s,1]) translate([16,99.55]) square([5,7]);
     // The shared 34 mm mounting opening faces the opposite direction here.
     for (s=[-1,1]) scale([s,1]) hull() {
         translate([-23,105.8]) square([3,3.7]);

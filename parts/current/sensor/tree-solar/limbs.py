@@ -49,9 +49,12 @@ def roots(foot):
     frond+=CS.circle(2.45,32).translate((20,66))
     frond=frond.offset(.8).offset(-.8)
     haunch=curve([(-33,43),(-33,70),(-21,64),(-19,77)])
-    inside=CS([[(-36,43),*haunch,(-36,77)]])
+    # Span the old lid-spring relief (X -40, Z 62.5..74.5) at full
+    # post depth. The outboard catch and its free slot are beyond X -43.
+    # Keep the decorative curls shallow so neither reaches into the lid.
+    inside=CS([[(-41,43),*haunch,(-41,77)]])
     return tm.boolean.union([foot,face(shoulder,10),face(anchor,3.4),
-                             face(inside+frond+frond.mirror((1,0)),7)])
+                             face(inside,10),face(frond+frond.mirror((1,0)),7)])
 
 
 def web(side, angle, direction, pose, prof):

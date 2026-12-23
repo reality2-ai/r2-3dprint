@@ -22,11 +22,10 @@ def relaxed():
     return move(rot(read(STEM), 180, 1), 0, 0, 85.8)
 
 
-def pinch(clip, travel, linked=True):
+def pinch(clip, travel, root=99.25):
     # Imposed cantilever motion for interference checks, not a force model.
     result = clip.copy()
     x,y,_ = result.vertices.T
-    root = 99.25 if linked else 105
     tongue = ((abs(x)<18.4) | (y<89)) & (y<root)
     t = np.clip((root-y)/(root-89),0,1)
     x[tongue] -= np.sign(x[tongue])*travel*(t*t*(1.5-.5*t))[tongue]
@@ -68,7 +67,7 @@ def mount_check(clip, shoe, *, snug=False):
             assert b.overlap(move(clip,0,0,side*.3),shoe) > .01
         pinched = pinch(free,2.27)
     else:
-        pinched = pinch(clip,1.2,linked=False)
+        pinched = pinch(clip,1.2,root=99.55)
     for travel in range(17):
         b.clear(move(pinched,0,travel,0), shoe, 'pinched insertion')
     for down in ((-.2,0,.2) if snug else (0,.6)):

@@ -17,24 +17,87 @@ def squeeze(amount):
     return tm.util.concatenate(sections)
 
 
+def check_drop(df,frame,stops):
+    width,thick,seat = (75,2,9.1) if df else (74,3.6,7)
+    parts = cradle.panel(df)
+    sheet = parts['Sheet' if df else 'PV']
+    for name,part in parts.items():
+        b.clear(part,frame,'seated '+name)
+    for stop in stops:
+        b.blocked(move(sheet,-2,0,0),stop,'straight reverse pull')
+    b.blocked(move(sheet,2,0,0),frame,'original far end')
+
+    # With the panel flat, the rails should prevent simply lifting it
+    # over both stops. Test the supplied nominal panel envelopes only.
+    assert any(b.overlap(move(m,0,0,cradle.STOP_HEIGHT),frame)>1 for m in parts.values())
+    for side in (-1,1):
+        # The stop and channel now share a level shelf with no undercut
+        # through the side rail at either crossbar.
+        floor = cradle.channel_floor(df)
+        def section(x0,x1,y0,y1,z0,z1):
+            return cradle.block(x0,x1,*sorted((side*y0,side*y1)),z0,z1)
+        b.filled(frame,section(-103.99,-92.01,cradle.STOP_INNER+.01,55,-16.99,floor-.01),'full stop shelf')
+        b.clear(frame,section(-103.99,-92.01,cradle.STOP_OUTER+3.01,55,floor+.01,floor+4),'flat channel entry')
+        for x in (-98,81):
+            b.filled(frame,section(max(-103.99,x-6.9),x+6.9,49.01,54.1,-16.99,4.49),'intact side rail')
+    for bow in (.5,1,1.5,2,2.5,cradle.BOW):
+        check_path(sheet,parts,frame,stops,width,thick,seat,bow)
+
+
+def check_path(sheet,parts,frame,stops,width,thick,seat,bow):
+    # A prescribed circular bow across the width. The edges remain in
+    # the channels. The same swept volume covers entry and withdrawal.
+    radius,section = cradle.bow_section(width,thick,seat,bow)
+    profile = [section(y,t) for t in (0,thick)
+               for y in np.linspace(-width,width,151)[::1 if t==0 else -1]]
+    bent = cradle.transverse(profile,sheet.bounds[0,0],sheet.bounds[1,0],1)
+    # The rear edge must be able to settle behind both stops.
+    b.clear(bent,frame,'spring down')
+    sweep = cradle.transverse(profile,-420,sheet.bounds[1,0],1)
+    if bow < cradle.BOW:
+        for stop in stops:
+            assert b.overlap(sweep,stop)>.01, ('unexpected passage',bow)
+    sweeps = {'sheet':sweep}
+    for name,m in parts.items():
+        if name.startswith('Eye'):
+            y = m.bounds[:,1].mean()
+            moved = rot(move(m,0,-y,-seat),np.degrees(-y/radius),0)
+            m = move(moved,0,*section(y,0))
+        elif name in ('Junction','Outlet'):
+            m = move(m,0,0,bow)
+        else:
+            continue
+        b.clear(m,frame,'spring down '+name)
+        if bow == cradle.BOW:
+            sweeps[name] = strut(m,move(m,-320,0,0))
+    if bow < cradle.BOW:
+        return
+    for offset in (-.5,0,.5):
+        for name,m in sweeps.items():
+            b.clear(move(m,0,offset,0),frame,'bowed travel '+name)
+    # The curved sheet must clear the whole sloping crest at worst lateral play.
+    y = np.linspace(cradle.STOP_INNER,cradle.STOP_OUTER,121)
+    crest = np.linspace(cradle.STOP_HEIGHT,cradle.STOP_HEIGHT-cradle.STOP_TAPER,len(y))
+    clearance = np.min(section(y+.6,0)[1]-seat-crest)
+    assert clearance>.2
+    print('Bow radius, conservative clearance over stops',round(radius,1),round(clearance,2))
+
+
 def slide_checks(base):
     for df in (False, True):
         frame = base['DFFrame' if df else 'Frame']
         sample = cradle.rail_sample(df)
-        for part in (frame,sample,base['Stop']):
+        for part in (frame,sample):
             assert part.body_count==1 and part.is_volume
+        check_drop(df,frame,cradle.entrance_stops(df))
+        b.filled(frame,cradle.block(-103.9,-92.1,-9.9,9.9,-16.9,-9.1),"solid crossbar")
         travel = 310 if df else 245
         for label,part in cradle.panel(df).items():
-            # Envelope along the complete high-end insertion path. The cable
-            # is fed through the open underside before fitting the cradle.
-            sweep = strut(part,move(part,-travel,0,0))
             # The test coupon is open at both ends. Pass the entire
             # panel through, including the junction box and all eyelets.
             through = strut(move(part,-travel,0,0),move(part,travel,0,0))
             for dy in (0,-.5,.5):
                 b.clear(move(through,0,dy,0),sample,'test channel '+label)
-                b.clear(move(sweep,0,dy,0),frame,'insertion '+label)
-            b.clear(part,base['Stop'],'stop '+label)
         # First uplift contact on the centred rigid model. FIT0600 is
         # stopped by the eyelets before the thin sheet reaches the lip.
         part = cradle.panel(df)['Eye-85.5_67.5' if df else 'PV']
@@ -42,24 +105,11 @@ def slide_checks(base):
         b.clear(move(part,0,0,lower),frame,'free vertical travel')
         assert b.overlap(move(part,0,0,upper),frame) > .0005, 'upper lip'
         sheet = base['Sheet' if df else 'P105']
-        b.blocked(move(sheet,2,0,0),frame,'downhill stops')
-        b.blocked(move(sheet,-2,0,0),base['Stop'],'uphill key')
         for delta in [(0,2,0),(0,-2,0),(0,0,3),(0,0,-1)]:
             b.blocked(move(sheet,*delta),frame,'sheet capture')
-        b.blocked(move(base['Stop'],0,0,1),frame,'key tips')
-        b.blocked(move(base['Stop'],0,0,-1),frame,'key head')
         for side in (-1,1):
             head = move(joint.prism(-132,-37.3,joint.octagon(7,3.6,1.6)),0,side*joint.PITCH,joint.Z_PIN)
             b.clear(frame,move(head,0,-.4*side,.2),'pin head and flared seat')
-        # Test the printed short stop with imposed squeeze at the barbs.
-        squeezed = base['Stop'].copy()
-        _,y,z = squeezed.vertices.T
-        t = np.clip((cradle.ROOT-z)/(17+cradle.ROOT),0,1)
-        y[:] -= np.sign(y)*1.15*t*t*(1.5-.5*t)
-        assert squeezed.is_volume
-        for height in range(46):
-            b.clear(move(squeezed,0,0,height),frame,'short stop insertion')
-    assert cradle.panel(False)['Junction'].bounds[0,2] - cradle.POST >= 1
 
 
 def check():
@@ -123,7 +173,7 @@ def check():
         # An extended diagonal approach can hit the tall LoRa antenna.
         # Lower vertically first, then engage the fingers along their axis.
         for frame in (*frames,base['P105'],base['Sheet'],base['Outlet'],
-                      base['Stop'],cradle.lowered(cradle.p105.junction())):
+                      cradle.lowered(cradle.p105.junction())):
             entry = place(move(frame,0,0,25),a,d)
             for rise in (1,4,10,18,30,45,60,80,100,130,160):
                 dropping = move(entry,0,0,rise)

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { bowPanel } from '../../../tree-solar/flex.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { accents, applyFinish, isAccent } from './finishes.js';
 import { finish,pose,solarSettings } from './parts.js';
@@ -15,12 +16,12 @@ const fitted=model.children.map(p=>p.name);
 assert.equal(new Set(fitted).size,fitted.length);
 assert(!fitted.includes('Solar_CableTies'));
 for(const name of ['Body_Shell','Front_Tree','Lid_Cover','Gasket_Closed','Bracket_Plate',
-  'Board_R16','Pod_Sleeve','Solar_LeadAway','Solar_P105Board','Solar_P105Adapter','Solar_CradleStop',
+  'Board_R16','Pod_Sleeve','Solar_LeadAway','Solar_P105Board','Solar_P105Adapter',
   'Solar_CradlePin0','Solar_CradlePin1','Solar_Support0','Solar_Support1']){
   assert(fitted.includes(name),name);
 }
 assert.equal(fitted.filter(n=>n.startsWith('Board_Screw')).length,4);
-for(const name of fitted)assert.doesNotMatch(name,/^(Lid_(Clamps|Corners)|Inlay_|Solar_(Stop|Anchor|Feet|P105Bolt|BeamBolts|Carrier|Key|Keeper|Shoe|P105Rail))/);
+for(const name of fitted)assert.doesNotMatch(name,/^(Lid_(Clamps|Corners)|Inlay_|Solar_(CradleStop|Stop|Anchor|Feet|P105Bolt|BeamBolts|Carrier|Key|Keeper|Shoe|P105Rail))/);
 for(const [prefix,count] of [['Solar_AntennaBrace',1],['Lid_Clip',8],['Solar_CradlePin',2]]){
   const names=fitted.filter(name=>name.startsWith(prefix));
   assert.equal(names.length,count,prefix);
@@ -55,7 +56,7 @@ const material=name=>model.getObjectByName(name).material;
 for(const [reference,others] of [
   ['Entry_Washer',['MainPort_Seal','Gasket_Pod','Gasket_Closed','Radar_FaceSeal']],
   ['Body_Shell',['Pod_Sleeve','Hood_Cap','Lid_Cover','Solar_Support0','Solar_P105Adapter']],
-  ['Front_Tree',['Lid_Clip00','Solar_AntennaBrace','Solar_CradleStop','Solar_CradlePin0']],
+  ['Front_Tree',['Lid_Clip00','Solar_AntennaBrace','Solar_CradlePin0']],
   ['Solar_LeadAway',['Jumper_Cable','Lead_Jacket','LoRa_Tail','WiFi_Tail','RadarWire_J6_1']]
 ]){
   for(const name of others)assert(material(reference).color.equals(material(name).color),name);
@@ -63,10 +64,10 @@ for(const [reference,others] of [
 // No electrical parts, case plastic or steel hardware should follow the swatches.
 assert.deepEqual(Object.keys(accents),['Blue','Grey','Black','Brown','Green']);
 assert.deepEqual(fitted.filter(isAccent).sort(),[
-  'Front_Tree','Solar_AntennaBrace','Solar_CradleStop','Solar_CradlePin0','Solar_CradlePin1',
+  'Front_Tree','Solar_AntennaBrace','Solar_CradlePin0','Solar_CradlePin1',
   ...[0,1].flatMap(side=>[0,1,2,3].map(i=>'Lid_Clip'+side+i)),
 ].sort());
-for(const name of ['Tree','Clip0','Brace','Stop','Pin0','Pin1','TestPin'])assert(isAccent(name),name);
+for(const name of ['Tree','Clip0','Brace','Pin0','Pin1','TestPin'])assert(isAccent(name),name);
 for(const name of ['Lid','Frame','B16Case','Pin_Retainer','Mount_Lock_SplitPin'])assert(!isAccent(name),name);
 const seal=material('Entry_Washer');
 assert.equal(seal.color.getHex(),0x282b2d);
@@ -130,13 +131,14 @@ console.log(count,'parts,',triangles,'triangles. All fitted vertices and positio
   const extra=(await new GLTFLoader().parseAsync(alt.buffer,'')).scene;
   const apply=solarSettings(model.children,extra);
   const originals=model.children.map(p=>p.geometry);
+  const panelReference=new Map();
   for(const direction of ['left','away','right'])for(const angle of [15,25,45]){
     apply(direction,angle);
     const slide=pose('Solar_P105Board','solar',true,direction,angle);
     assert(Math.abs(slide.length()-119)<1e-6);
     assert.equal(slide.y===0,['left','right'].includes(direction));
     assert(slide.x<0);
-    assert.equal(pose('Solar_CradleStop','solar',true,direction,angle),null);
+
     const turn=direction==='left'?-1:direction==='right'?1:0;
     const pitch=angle*Math.PI/180;
     {
@@ -149,12 +151,36 @@ console.log(count,'parts,',triangles,'triangles. All fitted vertices and positio
         const z=(envelope.getY(i)*1000-datum)*Math.cos(pitch)+across*1000*Math.sin(pitch);
         assert(z>6.99&&z<10.61,'Panel seat '+direction+angle);
       }
+      // The bowed pose follows the local normal, even at the two side tilts.
+      for(const name of ['Board','Skin','Cells','Junction']){
+        const g=active.find(p=>p.name==='Solar_P105'+name).geometry;
+        const xyz=g.attributes.position, flat=xyz.array.slice();
+        if(name==='Cells'||name==='Skin'){
+          // The field mark must stay in the same place on the panel for every tilt.
+          const uv=g.attributes.panelMM;
+          assert.equal(uv.count,xyz.count);
+          if(!panelReference.has(name))panelReference.set(name,uv.array.slice());
+          const ref=panelReference.get(name);
+          assert.equal(uv.array.length,ref.length);
+          assert(uv.array.every((v,i)=>Math.abs(v-ref[i])<.001),name+' panel coordinates');
+        }
+        assert.equal(g.attributes._bow.count,xyz.count);
+        bowPanel(g,1);
+        let rise=0;
+        for(let i=0;i<xyz.count;i++){
+          const across=turn ? -turn*(xyz.getZ(i)-flat[3*i+2]) : xyz.getX(i)-flat[3*i];
+          rise=Math.max(rise,1000*((xyz.getY(i)-flat[3*i+1])*Math.cos(pitch)+across*Math.sin(pitch)));
+        }
+        assert(Math.abs(rise-3.2)<.01, name+' rise '+rise);
+        bowPanel(g,0);
+        assert.deepEqual(xyz.array,flat);
+      }
       const rails=active.filter(p=>p.name.startsWith('Solar_P105Rail'));
       assert.equal(rails.length,0);
       for(const rail of rails)assert.deepEqual(pose(rail.name,'solar',true,direction,angle),slide);
       const changed=active.filter(p=>p.geometry!==originals[model.children.indexOf(p)]);
       const originalPose=direction==='away'&&angle===25;
-      const expected=originalPose?0:11;
+      const expected=originalPose?0:10;
       assert.equal(changed.length,expected);
     }
   }

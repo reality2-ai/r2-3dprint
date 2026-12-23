@@ -6,6 +6,8 @@ SENSOR = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(SENSOR/'tree-solar'))
 from study import cradle, c, parts, rot, tm, model, base_items, panel_cable, place
 from check import p105
+from study import panel_transform, np
+import flex
 
 
 def fitted_scenes(base=SENSOR/"view/MarikoNode-73.glb"):
@@ -25,8 +27,9 @@ def fitted_scenes(base=SENSOR/"view/MarikoNode-73.glb"):
         fitted.add_geometry(fixed.geometry[key],geom_name=name,node_name=name)
 
     assembly = parts('B16')
-    top = {k:m for k,m in base_items(assembly) if k in ('Frame','Pin0','Pin1','Stop')}
-    panel = list(p105.display_parts())
+    top = {k:m for k,m in base_items(assembly) if k in ('Frame','Pin0','Pin1')}
+    panel = {k:flex.panel(cradle.lowered(m),k) for k,m,_ in p105.display_parts()
+             if k in ('Board','Skin','Cells','Junction')}
     for angle,turn,pair in model(assembly):
         direction = {-90:'left',0:'away',90:'right'}[turn]
         tag = f'{direction}{angle}'
@@ -45,9 +48,12 @@ def fitted_scenes(base=SENSOR/"view/MarikoNode-73.glb"):
         for key,m in top.items():
             name = 'P105Adapter' if key=='Frame' else 'Cradle'+key
             add(name,place(m,angle,turn))
-        for label,mesh,_ in panel:
-            if label in ('Board','Skin','Cells','Junction'):
-                add('P105'+label,place(cradle.lowered(mesh),angle,turn))
+        for label,mesh in panel.items():
+            placed = place(mesh,angle,turn)
+            # GLB axes are (X,Z,-Y) in metres. Displacements have no translation.
+            delta = mesh.vertex_attributes['_BOW'] @ panel_transform(angle,turn)[:3,:3].T
+            placed.vertex_attributes['_BOW'] = (delta[:,[0,2,1]]*[.001,.001,-.001]).astype(np.float32)
+            add('P105'+label,placed)
         add('LeadAway',panel_cable(angle,turn,c.SOLAR))
 
     return [s.export(file_type='glb',include_normals=False) for s in (fitted,alternatives)]

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { splash } from './gull.js';
 
 // A repeatable noise atlas: low-frequency deposits, fine grit, and rain tracks.
 // The field layer is a material effect. The same CAD surfaces render in both scenes.
@@ -35,9 +36,10 @@ export function weather(m,kind){
   m.onBeforeCompile=shader=>{
     shader.uniforms.uField=field;
     shader.uniforms.uGrime=grime;
-    const vars='varying vec3 vCAD; varying vec3 vSide;\n';
-    shader.vertexShader=vars+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nvCAD=position*1000.;vSide=normal;');
+    const panel=kind==='pv'||kind==='skin';
+    const vars='varying vec3 vCAD; varying vec3 vSide;\n'+(panel?'varying vec2 vPanelMM;\n':'');
+    shader.vertexShader=vars+(panel?'attribute vec2 panelMM;\n':'')+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvCAD=position*1000.;vSide=normal;'+(panel?'vPanelMM=panelMM;':''));
     shader.fragmentShader=vars+'uniform float uField; uniform sampler2D uGrime;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
       vec3 w=normalize(vSide);
@@ -78,9 +80,14 @@ export function weather(m,kind){
       `:''}
       diffuseColor.rgb*=1.+.08*grain+uField*(.28*(coarse-.5)+.23*grain-.31*tracks);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.37,.31,.205),patina);
+      ${panel?splash:''}
+    `)
+    .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+      ${panel?'metalnessFactor*=1.-deposit;':''}
     `)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       roughnessFactor=clamp(roughnessFactor+.07*grain+uField*(.19*dirt.r+.17*tracks),.09,1.);
+      ${panel?'roughnessFactor=mix(roughnessFactor,.82,deposit);':''}
     `);
   };
 }

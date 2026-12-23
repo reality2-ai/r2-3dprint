@@ -1,13 +1,17 @@
 """Single slide-in solar cradle. +X is outboard. Print with the fork lugs down."""
 from check import b, tm, np, move, rot, p105
+from scipy.optimize import brentq
 import joint
 
 # All heights in the pin frame. Keep the feet and pin line fixed.
 # Keep at least 2.5 mm of solid roof between the fork crown and the
 # panel channel. FIT0600 eyelets run 2.5 mm below the sheet on entry.
 DROP = (15, 13.4)
-POST = 1.0
-ROOT = POST - 2
+STOP_HEIGHT = 2.5
+STOP_INNER, STOP_OUTER = 28, 40
+STOP_TAPER = .5
+STOP_FACE = -94.45
+BOW = 3.2
 HALF = 24.75
 # Thicken the continuous rails towards the open centre. Preserve the outside
 # fork cheeks, the bed plane and the height of the panel seats.
@@ -22,21 +26,6 @@ SHOULDER = [(61,-8.4), (65,-4.4), (81,5.6)]
 
 def lowered(m, df=False):
     return move(m, 0, 0, -DROP[df])
-
-
-def key():
-    # Bring the grip down to the lowered post, keeping the barbs underneath.
-    # Shift only the rounded slot root to leave a solid land below the grip.
-    shaft = move(joint.pin(),-20,0,0)
-    x = shaft.vertices[:,0]
-    x[x<0] += 5 - ROOT
-    shaft = tm.boolean.intersection([shaft,block(-5,24,-10,10,-7,7)])
-    head = joint.prism(-POST-14.6,-POST-.3,joint.octagon(7.4,3.6,1.6))
-    return tm.boolean.union([shaft,head])
-
-
-def latch():
-    return move(rot(key(),90,1),-98.05,0,0)
 
 
 def plate(points,z0,z1):
@@ -152,14 +141,56 @@ def opening(start, stop, roof):
     return rib(points+[(start+stop-x,z) for x,z in points[::-1]], -85, 85)
 
 
+def bow_section(width,thick,seat,bow):
+    radius = brentq(lambda r:(r-thick/2)*(1-np.cos(width/r))-bow,100,10000)
+    def section(y,t):
+        return ((radius+t-thick/2)*np.sin(y/radius),
+                seat+bow+t-(radius+t-thick/2)*(1-np.cos(y/radius)))
+    return radius,section
+
+
+def channel_floor(df):
+    return (19.55 if df else 22)-DROP[df]
+
+
+def entrance_stops(df):
+    seat = 9.1 if df else 7
+    top = seat+STOP_HEIGHT
+    # Each stop runs to the rear edge of the tie. Keep both edge breaks
+    # symmetric so the panel must be bowed in either direction.
+    profile = [(-104,-17),(STOP_FACE,-17),(STOP_FACE,top-.2),
+               (STOP_FACE-.2,top),(-103.8,top),(-104,top-.2)]
+    # Blend straight onto the channel floor, below the eyelet sweep.
+    floor = channel_floor(df)
+    inner,outer = STOP_INNER, STOP_OUTER
+    radius = 3 if df else 1.5
+    curve = [(outer+radius*(1-np.sin(t)),floor+radius*(1-np.cos(t)))
+             for t in np.linspace(0,np.pi/2,13)]
+    stops = []
+    for sign in (-1,1):
+        stop = rib(profile,*sorted((inner*sign,outer*sign)))
+        # Follow the bowed sheet from 2.5 down to 2 mm over 12 mm.
+        slope = STOP_TAPER/(outer-inner)
+        cut = [(y,top-(y-inner)*slope) for y in (inner-1,outer+1)]
+        cutter = transverse([*cut,(outer+1,top+2),(inner-1,top+2)],-105,-93,sign)
+        stop = tm.boolean.difference([stop,cutter])
+        # The full 12 mm depth of the tie carries the shelf into the rail.
+        # Only the retaining face and its fillet project above the shelf.
+        web = block(-104,-92,*sorted((inner*sign,55*sign)),-17,floor)
+        shoulder = transverse([(outer-1,floor-1),(outer+4,floor-1),(outer+4,floor),
+                               *curve,(outer-1,floor+radius)],-104,STOP_FACE,sign)
+        stops.append(tm.boolean.union([stop,web,shoulder]))
+    return stops
+
+
 def cradle(df):
     end = 188 if df else 130.5
     roof = (33.4 if df else 34.4)-DROP[df]
-    floor = (19.55 if df else 22)-DROP[df]
+    floor = channel_floor(df)
     assert floor - RISE >= 2.5
-    members = [block(-104,-92,-60,60,-17,-9), block(75,87,-60,60,-17,-9),
-               block(-104,-92,-9,9,-17,POST)]
-    cuts = [move(rot(joint.prism(-40,40,joint.octagon(4.15,3.85,1.6)),-90,1),-98.05,0,0)]
+    # The rear crossbar is continuous under the paired entrance stops.
+    members = [block(-104,-92,-60,60,-17,-9), block(75,87,-60,60,-17,-9)]
+    cuts = []
     # Reuse the channel including the arc, the guide wall and the eyelet step.
     lip = [(y,z-DROP[df]) for y,z in rail_profile(df)]
     for side in (-1,1):
@@ -198,6 +229,10 @@ def cradle(df):
     for x in [-98,81]:
         for s in [-1,1]:
             centre = [(10,-9), (16,-11.6)] if x<0 else [(0,-11.6)]
-            poly = centre+[(46,-11.6), (54,-9), (54,0), (centre[0][0],0)]
+            # Stop at the *inside* of the spine. Extending to the channel
+            # edge cuts a slot through the rail directly under each seat.
+            poly = centre+[(SPINE_INNER-8,-11.6), (SPINE_INNER,-9),
+                           (SPINE_INNER,0), (centre[0][0],0)]
             cuts.append(transverse(poly, x-7, x+7, s))
-    return tm.boolean.difference([tm.boolean.union(members), *cuts])
+    frame = tm.boolean.difference([tm.boolean.union(members), *cuts])
+    return tm.boolean.union([frame, *entrance_stops(df)])

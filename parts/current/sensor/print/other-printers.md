@@ -11,7 +11,7 @@ These numbers and names follow the H2S plates. For **B16, P105, 25° outward**, 
 | One shell and its battery holder | 01 B14, two cells with USB pocket · 02 B16, three cells. Each includes two seal joiners, one spare. |
 | Lid and clips | 03 outline lid and 04 reinforced clips and pins. The cable guide is optional. |
 | One upright pair | Outward with rear lid exit 05 / 07 / 09 for 15° / 25° / 45°. Side tilt 06 / 08 / 10 for the same angles. Swap short and tall to reverse the slope. |
-| One cradle | 11 Voltaic P105 or 12 DFRobot FIT0600. Allow 238.5 × 162 or 296 × 162 mm respectively, plus the brim on all sides. |
+| One cradle | 11 Voltaic P105 or 12 DFRobot FIT0600. Allow 238.5 × 162 or 296 × 162 mm respectively, plus the brim on all sides. Both stops are integral to the cradle. Use the two long pins from 04 for the uprights. |
 
 **13** is the optional B16 A3 slide-in vibration pod for **bench fit only**. Snip the web at each catch. The B16 port is **SENSOR ONLY / NO ETHERNET / NO PoE**. **14** is the optional contrasting tree. Dry-fit and glue it into the front recess.
 

@@ -7,6 +7,7 @@ KEYED = HERE.parent / 'keyed'
 sys.path.insert(0, str(KEYED))
 from check import b, c, v, parts, rot, move, tm, np, fittings, panel_transform as original_pose, p105
 from antenna_clip import fitted, mount_check
+from cable_clip import fitted as cable_guide
 import joint
 from limbs import roots, reinforced_root
 from service_check import LIFT
@@ -77,7 +78,6 @@ def fixtures(board, p):
 def base_items(p):
     yield 'Frame', cradle.cradle(False)
     yield 'DFFrame', cradle.cradle(True)
-    yield 'Stop', cradle.latch()
     for i,s in enumerate([1,-1]):
         yield 'Pin'+str(i), move(joint.pin(),0,s*joint.PITCH,joint.Z_PIN)
     yield 'P105', cradle.lowered(b.box([223,148,3.6], [18,0,23.8]))
@@ -111,6 +111,7 @@ def check():
                 plate=tm.load_mesh(b.STL/'shared'/(name+'.stl'))
                 b.clear(sweep,b.bracket_mesh({name:plate},name),name)
     base = dict(base_items(p))
+    guide = cable_guide()
     for a, d, pair in model(p):
         rear = d == 0
         fixed = {name:{k:m for k,m in items.items() if not (rear and k=='front')}
@@ -124,6 +125,13 @@ def check():
         # With the lid going back the lead can stay at the front.
         b.clear(top['lead'],fixed['B16']['back'],'rear withdrawal vs lead')
         mount_check(fitted(),pair[0],snug=True)
+        mount_check(rot(guide,180),rot(pair[1],180))
+        for i,holder in enumerate(pair):
+            # The full 10 mm post must continue through the former lid
+            # spring pocket. Keep the neighbouring catch slot open.
+            foot = rot(holder,180*i)
+            b.filled(foot,cradle.block(-39.99,-33.1,89.01,98.99,62.51,74.49),'solid upright root')
+            b.clear(foot,cradle.block(-43.42,-43.05,95.65,98.95,58.1,75.8),'free outer catch')
         b.clear(*pair, 'holders')
         # Clearance beyond the actual raised lid, for both cradles and
         # the conservative outlet envelope on the longer panel.
@@ -163,7 +171,6 @@ def check():
                 for k,n in items.items():
                     b.clear(m,n,label+' vs '+k)
         for k in ['Frame','DFFrame']:
-            b.clear(top[k],top['Stop'],k+' retainer')
             if k=='Frame':
                 for route in ('lead','parked'):
                     b.clear(top[k], top[route], route)

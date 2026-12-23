@@ -18,7 +18,7 @@ from print_packs import write_packs
 ROOT = HERE.parents[3]/'sensor'
 GUIDE = HERE.parent/'print'/'other-printers.md'
 TITLES = {
-    'ribbed': 'lid clip', 'pin': 'long solar pin', 'rear-stop': 'panel stop',
+    'ribbed': 'lid clip', 'pin': 'long solar pin',
     'antenna-clip': 'antenna clip', 'cable-clip': 'optional cable guide',
     'gasket-joiner': 'gasket joiner', 'lid': 'outline lid', 'deck': 'carrier',
     'B14': 'B14 shell', 'B16': 'B16 shell', 'P105': 'P105 cradle', 'FIT0600': 'FIT0600 cradle',

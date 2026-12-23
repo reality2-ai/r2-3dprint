@@ -21,7 +21,7 @@ Print **five plates**. Choose a shell, the white lid, the reinforced clips, one 
 | 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 239.5 g | 10 h 26 min |
 | 2 | B16 shell, three-cell holder and two tube joiners | 243.8 g | 10 h 42 min |
 | 3 | White outline lid | 50.7 g | 2 h 30 min |
-| 4 | Eight lid clips, antenna brace, cable guide, two long pins and short stop | 29.0 g | 1 h 56 min |
+| 4 | Eight lid clips, antenna brace, cable guide and two long pins | 26.7 g | 1 h 49 min |
 | 13 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 27.8 g | 1 h 41 min |
 | 14 | Optional flush front tree, print separately and glue in | 0.9 g | 24 min |
 
@@ -31,9 +31,9 @@ Print **five plates**. Choose a shell, the white lid, the reinforced clips, one 
 
 Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
-Keep the two white plates in their saved layouts. The lid prints face down on plate 3. All eight lid clips have separate brims at the rear of plate 4, away from the door. Plate 4 also carries the antenna brace, optional cable guide, two long pins and matching short stop. All 13 parts have five walls where space allows and solid interiors.
+Keep the two white plates in their saved layouts. The lid prints face down on plate 3. All eight lid clips have separate brims at the rear of plate 4, away from the door. Plate 4 also carries the antenna brace, optional cable guide and two long pins. All 12 parts have five walls where space allows and solid interiors.
 
-All 13 parts on plate 4 have separate 10 mm outer brims with a 0.05 mm gap. Slice the clips plate and check the first layer in **Preview** to see the brim. Once cool, peel off each brim, clear the clip jaws and remove the thin strip between the pin tips. Check that both tips move and spring back freely. To replace just two clips, keep the middle two objects ending in `ribbed.stl` enabled and disable the remaining objects. To omit the cable guide, disable the object ending in `cable-clip.stl`. See [individual clip reprints](upgrades/) for the antenna brace and cable guide.
+All 12 parts on plate 4 have separate 10 mm outer brims with a 0.05 mm gap. Slice the clips plate and check the first layer in **Preview** to see the brim. Once cool, peel off each brim, clear the clip jaws and remove the thin strip between the pin tips. Check that both tips move and spring back freely. To replace just two clips, keep the middle two objects ending in `ribbed.stl` enabled and disable the remaining objects. To omit the cable guide, disable the object ending in `cable-clip.stl`. See [individual clip reprints](upgrades/) for the antenna brace and cable guide.
 
 ## Flush front tree
 

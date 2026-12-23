@@ -1,6 +1,6 @@
 # Load paths and limits
 
-**Unrated bench prototype.** An interlocking CAD model and successful slicing do not establish a load capacity. There are four cradle lugs on two common transverse pins, plus four case feet. A single pin can release one complete side. The printed feet, the shell lips, the panel lips and the rail stop all need checking.
+**Unrated bench prototype.** An interlocking CAD model and successful slicing do not establish a load capacity. There are four cradle lugs on two common transverse pins, plus four case feet. A single pin can release one complete side. The printed feet, the shell lips, the panel lips and the two fixed entrance stops all need checking. The earlier FEM comparison predates the drop-in stops. Test panel lift, twisting and release separately.
 
 [Static FEM comparison](../../../working/solar-fem/) · [Interactive stress and displacement maps](../../../working/solar-fem/solar-fem.html)
 

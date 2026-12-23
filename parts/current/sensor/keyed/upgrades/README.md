@@ -39,7 +39,7 @@ Run `python3 antenna_clip.py` from `sensor/keyed` to regenerate the STL and slic
 
 ## Clip-on cable guide
 
-For the guide alone, open [Cable-clip-H2S.3mf](Cable-clip-H2S.3mf) in Bambu Studio. Print **one** for either board, flat in ASA with a 0.4 mm nozzle, 0.2 mm layers and supports off. The [STL](../stl/cable-clip.stl) is also available. Keep both existing tall sides and both angled risers. The two sides are identical, one fitted a half-turn around from the other. The clips hook behind the posts without drilling, trimming or replacing anything.
+For the guide alone, open [Cable-clip-H2S.3mf](Cable-clip-H2S.3mf) in Bambu Studio. Print **one** for either board, flat in ASA with a 0.4 mm nozzle, 0.2 mm layers and supports off. The [STL](../stl/cable-clip.stl) is also available. The standalone project uses the same five walls, solid interior and 10 mm outer brim as plate 4. The guide fits the existing service-end posts. The new links between the central hooks and their bearing pads are permanent. Remove only the brim. Check that both hooks squeeze in and spring back before routing the leads.
 
 | B14 · solar only | B16 · solar and A3 vibration sensor |
 |---|---|

@@ -9,9 +9,9 @@ import plate_plan as plan
 # Rotating within the bed keeps the 45 degree outward pair below
 # 160 mm in both directions without changing the printing face.
 MINI_TURNS = {'Rear-exit-45-antenna': 33, 'Rear-exit-45-USB': -34}
-PINS = {'mini': ((57,18), (57,48), (143,25)),
-        'h2s': ((64,202), (176,202), (282,202)),
-        'a1': ((69,137), (184,137), (224,65))}
+PINS = {'mini': ((57,18), (57,48)),
+        'h2s': ((64,202), (176,202)),
+        'a1': ((69,137), (184,137))}
 CRADLE = {'h2s': (170,146), 'a1': (128,128)}
 
 
@@ -34,8 +34,8 @@ def sample(holder):
 def layouts(printer='h2s'):
     p = parts('B16')
     pairs = {(a,d):pair for a,d,pair in model(p) if d>=0}
-    *pins, stop = PINS[printer]
-    yield 'clips', [('pin',joint.pin(),*xy) for xy in pins] + [('rear-stop',cradle.key(),*stop)]
+    pins = PINS[printer]
+    yield 'clips', [('pin',joint.pin(),*xy) for xy in pins]
     cx, cy = (128,128) if printer == 'a1' else (170,160)
     offset = 63 if printer == 'a1' else 65
     for (a,d), pair in pairs.items():
@@ -212,7 +212,7 @@ def verify_clip_brims(folder, gcode, plates, pins):
                          if kind == feature]).reshape(-1,2)
     wall, brim = points('Outer wall'), points('Brim')
     objects = list(folder.glob(f"{plates['clips']:02d}-??-*.stl"))
-    assert len(objects) == 13
+    assert len(objects) == 12
     for obj in objects:
         lo,hi = tm.load_mesh(obj).bounds[:,:2]
         def extent(xy):
@@ -241,7 +241,7 @@ def verify_clip_brims(folder, gcode, plates, pins):
 
 def check_solar(folder,printer='h2s'):
     plates = plan.numbers(plan.PROJECTS[printer])
-    *pins, stop = PINS[printer]
+    pins = PINS[printer]
     cx,cy = CRADLE.get(printer,(90,90))
     verify_upright_roofs(folder, plates)
     verify_fork_roofs(folder, plates, (cx,cy))
@@ -249,8 +249,6 @@ def check_solar(folder,printer='h2s'):
     verify_clip_brims(folder,clips,plates,pins)
     for x,y in pins:
         verify_pin(clips,x,y)
-    centre = cradle.key().bounds[:,0].mean()
-    verify_pin(clips,stop[0]-centre-20+.5,stop[1])
     assert not any(kind == 'Sparse infill' for _,kind,*_ in h2s.extrusions(clips,.2,12))
     for panel in plan.PANELS:
         if panel not in plates:

@@ -2,6 +2,7 @@ import * as T from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import { applyFinish, shadePodRecesses } from './finishes.js';
+import { panelCoordinates } from './gull.js';
 import { weather } from './surface.js';
 function smooth(part){
   if(part.geometry.attributes.normal)return;
@@ -35,7 +36,7 @@ export function finish(part){
   else smooth(part);
   shadePodRecesses(part);
   part.castShadow=part.receiveShadow=true;
-  if(!m.flatShading)weather(m,cell?'pv':n==='Body_Shell'?'case':surface||'hardware');
+  if(!m.flatShading)weather(m,cell?'pv':n==='Solar_P105Skin'?'skin':n==='Body_Shell'?'case':surface||'hardware');
 }
 
 // Alternate parts are already in fitted CAD coordinates. Keep finishes
@@ -66,6 +67,7 @@ export function solarSettings(parts,alternates){
         selected.set(part,value.geometry);
         part.geometry=value.geometry;
       }else part.geometry=value;
+      if(/^Solar_P105(Cells|Skin)$/.test(part.name))panelCoordinates(part.geometry,direction,angle);
     }
   };
 }
@@ -84,7 +86,6 @@ export function pose(name,view,detail,direction='away',angle=25){
   }
   if(view==='solar'&&detail){
     if(solarDisconnect.test(name))return null;
-    if(name==='Solar_CradleStop')return null;
     if(panel.test(name)){
       if(turn)v.x=119;
       else v.set(119*Math.cos(pitch),-119*Math.sin(pitch),0);
@@ -98,7 +99,6 @@ export function pose(name,view,detail,direction='away',angle=25){
   if(name.startsWith('Solar_')){
     if(name==='Solar_AntennaBrace')v.z=-75;
     else if(name.startsWith('Solar_CradlePin'))v.set(-117,286,0);
-    else if(name==='Solar_CradleStop')v.set(-70,386,0);
     else if(/^Solar_Support/.test(name)){
       v.set(0,84,name.endsWith('0')?-36:36);
     }

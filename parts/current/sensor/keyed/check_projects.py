@@ -29,15 +29,18 @@ def check_front_wall(vertices):
     assert depths.count(3.85)>=4, 'missing local wall backing'
 
 
-def check_brace(vertices):
-    # All three saved projects must use the current printable brace.
+def check_accessory(part, vertices):
+    # All three saved projects must use the current printable clips.
     # Compare all STL vertices, independent of triangle ordering or plate position.
-    stl = (Path(__file__).parent/'stl/antenna-clip.stl').read_bytes()
+    stl = (Path(__file__).parent/'stl'/part).read_bytes()
     count, = unpack_from('<I',stl,80)
     source = [unpack_from('<3f',stl,96+50*i+12*j) for i in range(count) for j in range(3)]
     lo = [min(row) for row in zip(*source)]
     hi = [max(row) for row in zip(*source)]
-    assert abs(hi[2]-lo[2]-5.6)<.001 and abs(lo[1]-84.6)<.001 and hi[1]<123
+    if part == 'antenna-clip.stl':
+        assert abs(hi[2]-lo[2]-5.6)<.001 and abs(lo[1]-84.6)<.001 and hi[1]<123
+    else:
+        assert abs(hi[2]-lo[2]-4)<.001 and abs(lo[1]-85.2)<.001
     def normal(points):
         start = [min(row) for row in zip(*points)]
         return sorted(set(tuple(round(x-y,2) for x,y in zip(point,start)) for point in points))
@@ -54,7 +57,7 @@ def check_geometry(archive, doc, labels):
     model = ET.fromstring(archive.read('3D/3dmodel.model'))
     components = {o.get('id'):o.find('.//{*}component') for o in model.iterfind('.//{*}object')}
     expected = {panel+'.stl':2 for panel in plan.PANELS if panel in labels}
-    cases = {'B14.stl','B16.stl','antenna-clip.stl'}
+    cases = {'B14.stl','B16.stl','antenna-clip.stl','cable-clip.stl'}
     for obj in doc.findall('object'):
         part = attr(obj,'name').split('-',2)[2]
         if part not in expected and part not in cases:
@@ -65,13 +68,22 @@ def check_geometry(archive, doc, labels):
         vertices = [tuple(float(v.get(axis)) for axis in 'xyz')
                     for v in mesh.iterfind('.//{*}vertex')]
         if part in cases:
-            if part == 'antenna-clip.stl':
-                check_brace(vertices)
+            if part.endswith('-clip.stl'):
+                check_accessory(part,vertices)
             else:
                 check_front_wall(vertices)
             cases.remove(part)
             continue
         bed = min(z for x,y,z in vertices)
+        # Both stops taper 0.5 mm over 12 mm, with a 56 mm centre opening.
+        back = min(x for x,y,z in vertices)
+        top = 28.6 if part == 'FIT0600.stl' else 26.5
+        corners = {(round(x-back,2), round(y,2)) for x,y,z in vertices
+                   if abs(z-bed-top)<.001 and x-back<10 and abs(y)<35}
+        assert corners == {(x,y) for x in (.2,9.35) for y in (-28,28)}, (part,corners)
+        outer = {(round(x-back,2),round(y,2)) for x,y,z in vertices
+                 if abs(z-bed-top+.5)<.001 and x-back<10 and abs(abs(y)-40)<.001}
+        assert outer == {(x,y) for x in (0,9.55) for y in (-40,40)}, (part,outer)
         # Verify both outside shoulders reach the wall before the groove.
         # Each outer saddle has two transitions per side; the centre section
         # is already full width above the fork so has no lower transition.
@@ -96,7 +108,8 @@ def check_geometry(archive, doc, labels):
             assert len(bottom) == (6 if part == 'P105.stl' else 8), (part,side,bottom)
         # Lugs down. Each crown is 3.7 mm wide and runs 18 mm across
         # the pocket. The 45° slopes close 6.4 mm on either side.
-        crown = {(round(x,3),round(y,3)) for x,y,z in vertices if abs(z-bed-20.6)<.001}
+        crown = {(round(x,3),round(y,3)) for x,y,z in vertices
+                 if abs(z-bed-20.6)<.001 and abs(y)>=60}
         assert crown, f'{part} has no arched joint'
         # Outer ramp corners also lie on the crown plane. Only the two
         # edges of the bridge run the entire length of both pockets.
@@ -194,7 +207,7 @@ def check():
     lid = Counter(['lid.stl'])
     clips = Counter({'ribbed.stl':8, 'antenna-clip.stl':1, 'cable-clip.stl':1})
     assert h['white'] == lid
-    assert h['clips'] == clips + Counter({'pin.stl':2, 'rear-stop.stl':1})
+    assert h['clips'] == clips + Counter({'pin.stl':2})
     assert m['white'] == lid and m['clips'] == h['clips']
     for role in plan.UPRIGHTS:
         singles = [key for key in plan.MINI_UPRIGHTS if key.startswith(role+'-')]
@@ -220,7 +233,7 @@ def check():
                 pair = role + str(angle)
                 assert h[pair] == Counter(f'{kind}-{angle}-{end}.stl' for end in ends)
                 for panel in ('P105','FIT0600'):
-                    assert kit(h,case,'white','clips',pair,panel).total() == 22
+                    assert kit(h,case,'white','clips',pair,panel).total() == 21
     with ZipFile(ROOT/'MarikoNode-STLs.zip') as archive:
         assert archive.testzip() is None
         sensor = Path(__file__).resolve().parents[1]

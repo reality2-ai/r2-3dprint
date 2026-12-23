@@ -28,9 +28,9 @@ def guide():
 |---|---|
 | Case and matching battery holder | **{h['B14']}** B14, two cells · **{h['B16']}** B16, three cells |
 | White lid | **{h['white']}** |
-| Reinforced clips, two pins and one panel stop | **{h['clips']}** |
+| Reinforced clips and two long pins | **{h['clips']}** |
 | One pair of uprights | Choose from the table below |
-| Low cradle | **{h['P105']}** Voltaic P105 · **{h['FIT0600']}** DFRobot FIT0600 (H2S only) |
+| Drop-in cradle | **{h['P105']}** Voltaic P105 · **{h['FIT0600']}** DFRobot FIT0600 (H2S only) |
 
 | Tilt and lid access | {angles} |
 |---|{'---:|' * len(plan.ANGLES)}
@@ -46,7 +46,7 @@ The viewer opens on **B16, P105, 25° outward**. Print **{h['B16']}, {h['white']
 | Choose | A1 mini plate numbers |
 |---|---|
 | Case and battery holder | **{m['B14']} + {m['holder14']}** B14, two cells · **{m['B16']} + {m['holder16']}** B16, three cells |
-| Lid and reinforced clips, pins and panel stop | **{m['white']} + {m['clips']}** |
+| Lid and reinforced clips and two long pins | **{m['white']} + {m['clips']}** |
 | Uprights | Choose one pair below |
 | Cradle on a larger printer | P105 on A1 or H2S plate **{h['P105']}** · FIT0600 on H2S plate **{h['FIT0600']}** |
 
@@ -71,15 +71,15 @@ ESTIMATES = {
     'B14': ('B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners', '239.5 g', '10 h 26 min'),
     'B16': ('B16 shell, three-cell holder and two tube joiners', '243.8 g', '10 h 42 min'),
     'white': ('White outline lid', '50.7 g', '2 h 30 min'),
-    'clips': ('Eight lid clips, antenna brace, cable guide, two long pins and short stop', '29.0 g', '1 h 56 min'),
+    'clips': ('Eight lid clips, antenna brace, cable guide and two long pins', '26.7 g', '1 h 49 min'),
     'rear15': ('Outward 15°, rear exit', '47.7 g', '2 h 35 min'),
     'side15': ('Sideways 15° pair', '51.2 g', '2 h 49 min'),
-    'rear25': ('Outward 25°, rear exit', '55.5 g', '2 h 53 min'),
-    'side25': ('Sideways 25° pair', '60.4 g', '3 h 10 min'),
+    'rear25': ('Outward 25°, rear exit', '55.6 g', '2 h 52 min'),
+    'side25': ('Sideways 25° pair', '60.4 g', '3 h 9 min'),
     'rear45': ('Outward 45°, rear exit', '73.6 g', '3 h 35 min'),
-    'side45': ('Sideways 45° pair with wider roots', '71.5 g', '3 h 45 min'),
-    'P105': ('Voltaic P105 reinforced low cradle', '79.1 g', '3 h 55 min'),
-    'FIT0600': ('DFRobot FIT0600 reinforced low cradle', '94.3 g', '4 h 40 min'),
+    'side45': ('Sideways 45° pair with wider roots', '71.3 g', '3 h 44 min'),
+    'P105': ('Voltaic P105 drop-in cradle', '80.9 g', '3 h 56 min'),
+    'FIT0600': ('DFRobot FIT0600 drop-in cradle', '96.4 g', '4 h 41 min'),
     'pod': ('[B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs', '27.8 g', '1 h 41 min'),
     'tree': ('Optional flush front tree, print separately and glue in', '0.9 g', '24 min'),
 }

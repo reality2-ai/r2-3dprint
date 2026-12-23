@@ -15,6 +15,7 @@ from plates import support, check_forks
 from check import HERE, QUICK, b, read, tm
 from inlay import check_lugs
 from antenna_clip import check_slice as check_antenna_paths
+from cable_clip import check_slice as check_cable_paths
 import h2s
 import h2s_plates as hp
 
@@ -270,6 +271,8 @@ def check(tmp,plates,printer):
         if role=='clips':
             (x,y), = [(x,y) for stem,x,y,_ in hp.PLATES[key] if Path(stem).name=='antenna-clip']
             check_antenna_paths(gcode,y,x)
+            (x,y), = [(x,y) for stem,x,y,_ in hp.PLATES[key] if Path(stem).name=='cable-clip']
+            check_cable_paths(gcode,x,y)
         if role=='pod':
             check_catch_webs(gcode,centre)
             check_pulse(gcode,centre)

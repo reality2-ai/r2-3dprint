@@ -21,7 +21,7 @@ H2S = {
     'white': 'White - outline lid',
     'clips': 'White - reinforced clips + pins',
     **UPRIGHTS,
-    **{panel: panel + ' low cradle' for panel in PANELS},
+    **{panel: panel + ' drop-in cradle' for panel in PANELS},
     **OPTIONAL,
 }
 # The full-size A1 shares the P105 plate numbers used in the viewer.
