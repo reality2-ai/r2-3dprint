@@ -93,6 +93,16 @@ def floor():
     return cap,seal
 
 
+def pulse():
+    # Original A2 vibration mark, centred above the sensor seat at V42.
+    points=[(-10,0),(-6,0),(-5,2),(-3,-3),(0,4),(2,-3),(4,1),(5,0),(10,0)]
+    dots=[p.CS.circle(.55,36).translate((u,42+v)) for u,v in points]
+    stroke=p.CS()
+    for a,bend in zip(dots,dots[1:]):
+        stroke+=(a+bend).hull()
+    return p.slab(stroke,BODY-.6,BODY+.2)
+
+
 def sleeve():
     # A single rounded rectangle from the closed roof to the drip edge.
     # Only the jack needs extra depth. End that step below the keeper,
@@ -141,7 +151,9 @@ def sleeve():
     label=warning()
     lo,hi=label.bounds
     assert FACE-hi[1]>1.8 and lo[1]-RIM>1.8 and 19-hi[0]>2
-    shell=cut([shell,label])
+    shell=cut([shell,label,pulse()])
+    # Check the full area behind the engraving over the slide channel.
+    b.filled(shell,wall(21.2,38.4,46.6,11.65,BODY-.6),'2 mm pulse floor')
     b.filled(shell,wall(33,lo[1],hi[1],30.2,31.999),'skirt warning wall')
     assert shell.is_volume and shell.body_count==1
     return shell

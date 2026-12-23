@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
+import { applyFinish, shadePodRecesses } from './finishes.js';
 import { weather } from './surface.js';
 function smooth(part){
   if(part.geometry.attributes.normal)return;
@@ -17,30 +18,24 @@ export function finish(part){
   const n=part.name,m=part.material=part.material.clone();
   m.color.convertSRGBToLinear();
   m.flatShading=false;
-  const metal=/^(Bracket_|Pin_|Lock_|Lugs_|CapFix_|Lid_(Clamps|Corners)|Solar_(P105Bolt|Stop|Anchor|BeamBolts|Feet)|.*RPSMA|Board_Screw|Board_J18Screw)/.test(n);
-  const plastic=/^(Front_Tree|Body_Shell|Lid_Cover|Lid_Clip|Solar_(AntennaBrace|Cradle|Shoe|Support|Carrier|P105Rail|P105Adapter)|Pod_Sleeve|Hood_Cap)/.test(n);
+  const surface=applyFinish(n,m);
   const cell=n==='Solar_P105Cells';
-  if(cell){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;}
-  if(metal){
-    m.metalness=.83;m.roughness=.29;
-    m.color.set(/^Bracket_(Plate|Strip)/.test(n)?0x929ea0:m.color.r>m.color.b*1.4?0xe6ae58:0xc2caca);
-  }else if(cell){
+  if(cell){
+    m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;
     m.metalness=.33;m.roughness=.21;m.color.set(0x153450);
   }else if(/^Radar_(Housing|Lens|Nut)$/.test(n)){
     // Black moulded exterior, with a smoother finish on the dome.
     m.color.set(0x151618);
     m.roughness=n==='Radar_Lens'?.36:.57;
     m.metalness=0;
-  }else if(plastic){
-    if(!pod.test(n))m.color.set(n==='Front_Tree'?0x08634c:n==='Solar_AntennaBrace'?0xe59724:0xefece1);
-    m.roughness=.55;m.metalness=.03;
-  }else if(/Whip|Jumper|^Lead_|^USB_|^Solar_Lead/.test(n)){
+  }else if(!surface && /Whip|Jumper|^Lead_|^USB_/.test(n)){
     m.roughness=.49;m.metalness=.05;
   }
   if(n.startsWith('Board_Parts'))m.flatShading=true;
   else smooth(part);
+  shadePodRecesses(part);
   part.castShadow=part.receiveShadow=true;
-  if(!m.flatShading)weather(m,cell?'pv':plastic?'asa':'hardware');
+  if(!m.flatShading)weather(m,cell?'pv':n==='Body_Shell'?'case':surface||'hardware');
 }
 
 // Alternate parts are already in fitted CAD coordinates. Keep finishes

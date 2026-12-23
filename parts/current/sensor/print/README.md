@@ -1,6 +1,6 @@
 # MarikoNode print files
 
-**Current clipped B14 and B16** — Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) as a project in Bambu Studio. [Choose four plates](../keyed/#one-h2s-project) for the case, holder, lid and solar mount. Both panel sizes are included.
+**Current clipped B14 and B16** — Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) as a project in Bambu Studio. [Choose five plates](../keyed/#one-h2s-project) for the case, holder, lid and solar mount. Both panel sizes are included.
 
 | Other builds and replacements | What to open |
 |---|---|

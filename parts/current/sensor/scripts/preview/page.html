@@ -1,94 +1,119 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MarikoNode · 3D inspection</title>
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarikoNode · Full 3D Inspection</title>
 <style>
-__VIEWER_STYLES__
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-[hidden],html.screwless #inspection,html:is(.rak,.kit) #caseViews,
-html:not(.rak) #rakViews,html:not(.kit) #kitViews{display:none}
-#topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:white;border-bottom:1px solid #dce4e2;padding:12px 16px}
-#topbar strong{font-size:18px;letter-spacing:-.04em}
-#topbar span{font-weight:400;color:#607781;margin-left:10px}
-#cases{display:flex;gap:3px;background:#edf3f1;padding:4px;border-radius:10px;flex-wrap:wrap}
-#cases button{background:none;border:none;font-size:13px;font-weight:570;padding:8px 12px}
-#cases [aria-pressed=true]{background:#116758;color:white}
-#treeMount{position:relative;overflow:hidden;flex:1;min-height:0}
-#inspection,#screwless,#treeMount{flex:1;min-height:0;overflow:auto}
-#inspection main{min-height:fit-content;grid-template-rows:auto minmax(190px,1fr) auto}
-#stage{overflow:hidden}
-#msg{position:absolute;inset:44% 0 auto;text-align:center}
-#inspection:has(#msg) :is(header,footer){visibility:hidden}
-.tools,.choice,#heading,#serviceType:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-#caseViews:before{content:'DETAILS';letter-spacing:.14em;font-size:11px;color:#45716d;font-weight:750}
-#caption,#note{display:block}
-#note{font-size:.88em;color:#4a6c67;margin-top:3px}
-#description{max-width:100%;width:100%}
-#caseGroups{width:100%}
-#inspection footer nav:empty{display:none}
-#heading,#serviceType{padding-left:10px;border-left:1px solid #aac0bb}
-.choice[hidden]{display:none}
-.choice label{margin:0}
-#boardLift,#turns{width:clamp(85px,22vw,240px)}
-output{font-variant-numeric:tabular-nums}
-button:disabled{opacity:.5;cursor:default}
-details{position:relative;z-index:2}
-summary,select{cursor:pointer;font:inherit;color:inherit;border:1px solid #aac0bb;border-radius:8px;background:#ffffffaa;padding:9px 11px}
-summary:hover,select:hover{box-shadow:0 0 0 2px #6baba7}
-#parts{position:absolute;top:calc(100% + 6px);right:0;width:max-content;max-width:92vw;max-height:min(56dvh,480px);overflow:auto;background:white;border:1px solid #aac0bb;border-radius:10px;box-shadow:0 4px 16px #20374520;padding:6px}
-#parts label{display:flex;align-items:center;gap:7px;cursor:pointer;padding:5px 8px;margin:0}
-.tools button,.tools select,summary{font-size:14px}
-#inspection header nav{margin-left:auto}
-@media(max-width:1100px){
- #cases{width:100%}#cases button{flex:auto}
- #inspection header nav{width:100%;margin-left:0}
- #parts{right:auto;left:0}
-
+__STYLE__
+body{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:white;border-bottom:1px solid #dce4e2}
+strong{font-size:18px;letter-spacing:-.5px}header span{margin-left:12px;color:#507074}
+nav{display:flex;gap:4px}nav button{white-space:nowrap;font-weight:600;padding:10px 16px}
+#viewer{display:block;position:relative;flex:1;min-height:0}
+main,aside,#hint{position:absolute}
+aside{width:304px;padding:18px 20px;top:18px;left:18px;max-height:calc(100% - 36px)}
+main{left:322px}
+#view,#rak,#kit{display:grid;grid-template-columns:repeat(3,1fr)}
+#kit{grid-template-columns:repeat(2,1fr)}
+#view button,#rak button{padding:9px 2px}
+#view button:last-child,#rak button:last-child{grid-column:1/-1}
+#view h2{grid-column:1/-1;margin:8px 0 3px}
+#full>p:first-child{display:none}
+#recipe,#info{font-size:13px}
+#recipe{color:#507074}
+#info{min-height:2.8em}
+@media(min-width:721px) and (max-height:950px) and (min-height:686px){
+aside{padding:14px 18px}aside button,#view button,#rak button{padding:7px 2px}
+h2{margin:9px 0 5px}h1{font-size:23px}#info,#recipe,#actions,#warning{margin-top:8px}
 }
-@media(max-width:700px){
- #topbar{padding:10px;gap:6px}
- #cases button{padding:7px 3px;font-size:12px}
- #parts label{font-size:13px}
- .tools,.choice,#heading,#serviceType:not([hidden]){gap:4px}
- .tools button,.tools select,summary{font-size:12px;padding:6px 7px}
- #caseViews:before{font-size:10px}
- #heading,#serviceType{border:none;padding:0}
- #inspection header nav{justify-content:space-between}
+#msg{position:absolute;inset:40% 10% auto 30%;text-align:center}
+body[data-ready] #msg{display:none}
+#podTravel,#travelNut{display:block;margin-top:10px}
+input[type=range]{width:100%;accent-color:#185659}
+#warning{color:#944300;font-size:12px;font-weight:650}
+@media(max-width:720px),(max-height:685px){
+header{padding:7px 10px}header span{display:none}
+#viewer{display:flex;flex-direction:column}
+main,aside{position:static}main{flex:1;min-height:0}
+aside{width:auto;max-height:48dvh;padding:10px}
+#view{grid-template-columns:repeat(4,1fr)}
+#view h2{display:none}
+#rak,#kit,#podTravel,#travelNut,#style,#warning{grid-column:1/-1}
+#warning{display:block;text-align:center;margin:0}
+#kit{grid-template-columns:repeat(4,1fr)}
+#board,#angle,#direction,#panel{display:flex}
+#actions{margin:0}
+#view button,#rak button,button{padding:8px 2px}
 }
-@media(max-width:480px){
- #topbar span{display:none}
- #cases button{font-size:11px;padding:7px 1px}
- .tools button,.tools select,summary{font-size:11px;padding:6px 4px}
+@media(max-width:540px){
+nav{width:100%}nav button{padding:10px 5px}
 }
-.sensorTag{position:absolute;pointer-events:none;background:#132f3d;color:white;border:1px solid #a3e4ce;font-weight:650;font-size:13px;padding:6px 10px;box-shadow:0 2px 9px #122e3d46;border-radius:8px}
-.sensorTag.left{transform:translate(calc(-100% - 45px),25px)}
-.sensorTag.right{transform:translate(35px,-40px)}
-.sensorTag:before{content:"";position:absolute;height:2px;background:#ffe09a;box-shadow:0 0 2px #192835}
-.sensorTag.left:before{width:51.48px;top:-1px;left:100%;transform-origin:left;transform:rotate(-29.05deg)}
-.sensorTag.right:before{width:36px;top:31px;right:100%;transform-origin:right;transform:rotate(-14.4deg)}
-@media(max-width:580px){.sensorTag{font-size:11px;padding:5px 7px}.sensorTag.right:before{top:31px}}
+#tools{align-items:center;gap:14px}
+#drawing{flex:none;font-weight:600;border:1px solid #8caeae;background:white;padding:9px 14px}
+#drawing:hover,#sheets a:hover{background:#dfefeb}
+#retainer{align-items:center;grid-column:1/-1;margin-top:10px}
+#retainer span{font-size:12px;font-weight:600;padding-right:5px}
+#sheets{width:min(1200px,96vw);max-width:none;max-height:96dvh;padding:0;border:none;border-radius:14px;color:#163d40}
+#sheets[open]{display:flex;flex-direction:column}
+#sheets::backdrop{background:#0f292dc4}
+#sheets header,#sheets footer{flex-wrap:wrap;gap:10px}
+#sheets button,#sheets a{flex:none;font-size:14px;font-weight:600;padding:9px 12px}
+#sheets a{color:#185659;text-decoration:none;border:1px solid #8caeae;border-radius:7px}
+#sheets footer{display:flex;align-items:center;justify-content:flex-end;border-top:1px solid #dce4e2;padding:10px 20px}
+#sheets footer span{font-size:13px;color:#507074;margin-right:auto}
+#paper{display:block;overflow:auto;background:#e3ebe9}
+#paper img{display:block;margin:auto;width:min(100%,calc((96dvh - 130px)*1.414));min-width:min(100%,740px);cursor:zoom-in}
+#paper.zoom img{width:max(1200px,150%);cursor:zoom-out}
+#paper.zoom{height:calc(96dvh - 150px)}
+@media(max-width:880px){
+ header span{display:none}#tools{gap:5px}nav button,#drawing{padding:9px 6px}
+ #sheets header,#sheets footer{padding:8px;gap:6px}#sheets button,#sheets a{padding:8px;font-size:12px}
+ #sheets nav{order:3;width:100%}#sheets nav button{flex:1}
+}
+@media(max-width:720px),(max-height:685px){#view button:last-child{grid-column:auto}
+#retainer{margin-top:0}#tools{width:100%}body>header>strong{display:none}#cases{flex:1}}
+@media(max-width:430px){#tools button{font-size:11px;padding:9px 4px}}
+@media(max-width:365px){#tools{flex-wrap:wrap}#drawing{width:100%}}
+__PALETTE__
+#accents{position:absolute;top:18px;right:20px}
+@media(max-width:720px),(max-height:685px){
+ #accents{position:static;align-self:center;margin:0 0 6px}
+}
 </style>
-<div id="topbar"><strong>MarikoNode <span>Sensor enclosure</span></strong><div id="cases" role="group" aria-label="Model"></div></div>
-<section id="inspection">
-<main>
-<header>
-<div><small id="edition"></small><h1></h1></div>
-<nav aria-label="Model tools"><details><summary>Parts</summary><div id="parts"></div></details><div class="tools"><select id="projection" aria-label="Camera projection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset view</button></div></nav>
-</header>
-<div id="stage"><div id="msg">Loading geometry…</div><canvas aria-label="Drag to rotate, scroll or pinch to zoom, right-drag to pan"></canvas></div>
-<footer>
-<nav id="caseGroups" aria-label="Assembly view"></nav>
-<nav id="caseViews" aria-label="Details"></nav>
-<nav id="rakViews" aria-label="RAK views"></nav>
-<nav id="kitViews" aria-label="Printed bracket views"></nav>
-<div class="choice" id="tilt" role="group" aria-label="Panel tilt" hidden><small>TILT</small><button>15°</button><button>25°</button><button>45°</button></div><div class="choice" id="joint" role="group" aria-label="Seal inspection" hidden><button>Closed</button><button>Lid raised</button></div><div class="choice" id="tree" role="group" aria-label="Tree insert" hidden><button>Recess only</button><button>With insert</button></div><div class="choice" id="ports" role="group" aria-label="Connector pockets" hidden><button>M8</button><button>LoRa &amp; Wi-Fi</button></div>
-<div id="description" aria-live="polite"><span id="caption"></span><span id="note">Fit prototype · Bare PCBs, panel and lock simplified · Seal and lens performance unverified.</span></div>
-</footer></main>
+<header><strong>MarikoNode<span>Full 3D Inspection</span></strong>
+<div id="tools"><nav aria-label="Model" id="cases"><button>Main</button><button>RAK Holder</button><button>Printed Bracket</button></nav>
+<button id="drawing" aria-haspopup="dialog" aria-controls="sheets">Bracket drawing</button></div></header>
+<dialog id="sheets" aria-labelledby="sheetTitle">
+<header><strong id="sheetTitle">Steel bracket</strong>
+<nav aria-label="Drawing sheets"><button>Plate &amp; strips</button><button>Locking bar</button><button>Assembly</button></nav>
+<button id="closeDrawing" aria-label="Close drawings">Close ×</button></header>
+<div id="paper" tabindex="0" title="Click to zoom">
+<img src="data:image/svg+xml;base64,__welded-bracket__" alt="Steel backplate drill and weld positions, clamp strips and captive hardware">
+<img hidden src="data:image/svg+xml;base64,__keeper-pin__" alt="316 stainless locking bar, dimensions and cross-drill">
+<img hidden src="data:image/svg+xml;base64,__keeper-fit__" alt="Under-stud clearance, split pin and padlock installation">
+</div>
+<footer><span>Quote and trial fit · A4 · Click drawing to zoom</span>
+<a download="MarikoNode-73-bracket.pdf" href="data:application/pdf;base64,__PDF__">PDF · 3 sheets</a>
+<a download="MarikoNode-73-steel.zip" href="data:application/zip;base64,__CUTS__">PDF + DXFs</a></footer>
+</dialog>
+<section id="viewer">
+<main></main>
+<div id="accents" role="group" aria-label="Clip and logo colour" hidden></div>
+<aside>__CONTROLS__</aside>
+<div id="hint">Drag to rotate &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; CAD model</div>
+<p id="msg">Loading the assembly…</p>
 </section>
-<section id="treeMount" hidden></section>
-<template id="treeTemplate">__TREE_TEMPLATE__</template>
-<script>__TREE_DATA__</script>
-<section id="screwless" hidden></section>
-<template id="clipTemplate">__CLIP_TEMPLATE__</template>
-<script>const clipModels=__CLIP_MODELS__;</script>
-<script>const data=__NATIVE_MODELS__;</script>
-<script>__SCRIPT__</script>
-</html>
+<template id="details">
+<section id="other" hidden>
+<section id="printed">
+<h2>Backplate</h2><div id="style"><button>H2S · one piece</button><button>A1 mini</button></div>
+<h2>Assembly</h2><div id="kit"></div>
+<label id="travelNut" hidden>Turns <output id="count"></output><input type="range" id="turns" step=".05"></label>
+</section>
+<section id="holder"><h2>Assembly</h2><div id="rak"></div></section>
+</section>
+<div hidden id="retainer" role="group" aria-label="Locking bar retainer"><span>Retainer</span><button>Padlock</button><button>Split pin</button></div>
+<label id="podTravel" hidden>Withdraw board <output id="mm"></output><input type="range" id="withdraw" max="96" value="72"></label>
+<p id="warning" hidden>SENSOR ONLY / NO ETHERNET / NO PoE<br>A3 vibration pod · Bench trial</p>
+</template>
+<script>__TREE__
+const inspectionModels=__MODELS__;</script>
+<script>__SCRIPT__</script></html>

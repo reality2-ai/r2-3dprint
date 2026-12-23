@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { accents, applyFinish, isAccent } from './finishes.js';
 import { finish,pose,solarSettings } from './parts.js';
 
 // Run from this directory after installing the parent preview dependencies.
@@ -12,6 +13,7 @@ const data=Uint8Array.from(Buffer.from(assets.model,'base64'));
 const model=(await new GLTFLoader().parseAsync(data.buffer,'')).scene;
 const fitted=model.children.map(p=>p.name);
 assert.equal(new Set(fitted).size,fitted.length);
+assert(!fitted.includes('Solar_CableTies'));
 for(const name of ['Body_Shell','Front_Tree','Lid_Cover','Gasket_Closed','Bracket_Plate',
   'Board_R16','Pod_Sleeve','Solar_LeadAway','Solar_P105Board','Solar_P105Adapter','Solar_CradleStop',
   'Solar_CradlePin0','Solar_CradlePin1','Solar_Support0','Solar_Support1']){
@@ -47,6 +49,38 @@ model.traverse(part=>{
     assert(!shift||shift.toArray().every(Number.isFinite),name);
   }
 });
+// The small pod and the main housing share a finish. Check actual
+// materials after loading, including meshes that shared a CAD colour.
+const material=name=>model.getObjectByName(name).material;
+for(const [reference,others] of [
+  ['Entry_Washer',['MainPort_Seal','Gasket_Pod','Gasket_Closed','Radar_FaceSeal']],
+  ['Body_Shell',['Pod_Sleeve','Hood_Cap','Lid_Cover','Solar_Support0','Solar_P105Adapter']],
+  ['Front_Tree',['Lid_Clip00','Solar_AntennaBrace','Solar_CradleStop','Solar_CradlePin0']],
+  ['Solar_LeadAway',['Jumper_Cable','Lead_Jacket','LoRa_Tail','WiFi_Tail','RadarWire_J6_1']]
+]){
+  for(const name of others)assert(material(reference).color.equals(material(name).color),name);
+}
+// No electrical parts, case plastic or steel hardware should follow the swatches.
+assert.deepEqual(Object.keys(accents),['Blue','Grey','Black','Brown','Green']);
+assert.deepEqual(fitted.filter(isAccent).sort(),[
+  'Front_Tree','Solar_AntennaBrace','Solar_CradleStop','Solar_CradlePin0','Solar_CradlePin1',
+  ...[0,1].flatMap(side=>[0,1,2,3].map(i=>'Lid_Clip'+side+i)),
+].sort());
+for(const name of ['Tree','Clip0','Brace','Stop','Pin0','Pin1','TestPin'])assert(isAccent(name),name);
+for(const name of ['Lid','Frame','B16Case','Pin_Retainer','Mount_Lock_SplitPin'])assert(!isAccent(name),name);
+const seal=material('Entry_Washer');
+assert.equal(seal.color.getHex(),0x282b2d);
+for(const name of ['GlandWasher','B16Port13','Pod_Gasket_Pod','TestBack_Gasket_Pod']){
+  const sample=material('Front_Tree').clone();
+  applyFinish(name,sample);
+  assert(seal.color.equals(sample.color) && sample.roughness===seal.roughness,name);
+}
+assert(material('Body_Shell').color.r>.85);
+assert(material('Front_Tree').color.b>.45 && material('Front_Tree').color.r<.05);
+assert.equal(material('Jumper_Cable').color.getHex(),0x393d41);
+assert(material('Jumper_MainPortGrip').color.b < material('Jumper_Cable').color.b);
+for(const name of ['Bracket_Plate','Bracket_Strip0','Bracket_Nut00','Bracket_M10x40','Pin_Retainer'])
+  assert(material(name).metalness>.8,name);
 assert.equal(pose('Solar_P105Adapter','solar',true).length(),0);
 // The panel lead meets the internal jacket at the floor. No intermediate
 // coupler or loose lead should remain when the panel is slid out.
@@ -113,7 +147,7 @@ console.log(count,'parts,',triangles,'triangles. All fitted vertices and positio
       for(let i=0;i<envelope.count;i++){
         const across=turn?-turn*envelope.getZ(i):envelope.getX(i);
         const z=(envelope.getY(i)*1000-datum)*Math.cos(pitch)+across*1000*Math.sin(pitch);
-        assert(z>21.99&&z<25.61,'Panel seat '+direction+angle);
+        assert(z>6.99&&z<10.61,'Panel seat '+direction+angle);
       }
       const rails=active.filter(p=>p.name.startsWith('Solar_P105Rail'));
       assert.equal(rails.length,0);

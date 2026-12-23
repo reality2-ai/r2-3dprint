@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarikoNode | Solar mount load study</title>
+<style>
+*{box-sizing:border-box}body{background:#eff4f3;color:#163d40;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:1090px;margin:0 auto;padding:32px 20px}small,h2,label{letter-spacing:1.4px;text-transform:uppercase;font-size:12px;font-weight:700}
+small{color:#984713}h1{font-size:clamp(27px,4vw,40px);letter-spacing:-1.5px;line-height:1.1;margin:8px 0}
+h2{margin:0 0 7px}p{margin:10px 0}header p{max-width:850px}section{background:white;border-radius:18px;padding:20px;margin:20px 0}
+form,.metrics,.charts{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+select{display:block;background:#eaf2f1;border:none;border-radius:8px;color:inherit;font:500 15px system-ui;padding:11px;margin-top:6px;width:100%}
+article{padding:12px;background:#f6f9f9;border-radius:12px}
+b{font-weight:650}h3{font-size:18px;letter-spacing:-.4px;margin:0}
+canvas{display:block;width:100%;aspect-ratio:1.7;margin:10px 0}
+strong{display:block;font-size:22px}summary{cursor:pointer;font-weight:650}
+.legend{width:75%;margin:15px auto 8px}.scale{height:10px;border-radius:8px}.range{display:flex;justify-content:space-between}
+.range,footer,.metrics,#note{font-size:14px;color:#456161}.metrics{gap:8px;grid-template-columns:1fr 1fr}
+details{margin-top:15px}table{border-collapse:collapse;font-size:14px;width:100%}td,th{text-align:right;padding:7px 4px;border-bottom:1px solid #dae5e4}
+td:first-child,th:first-child{text-align:left}a{color:#145d5b}.scroll{overflow:auto}
+@media(max-width:700px){form,.charts{grid-template-columns:1fr}main{padding:20px 12px}section{padding:14px}.legend{width:100%}}
+</style>
+<main>
+<header><small>MarikoNode · H2S · Static FEM study</small><h1>Reinforced solar mount under wind load</h1>
+<p>The wider rails cut predicted cradle movement by about 83% at 1 mm mesh pitch. Both cradles still flex most at the outboard end. On the 45° sideways pair, watch where the legs meet the case. The model holds the connections in place, so it cannot tell us when a clip will release.</p></header>
+<section>
+<form>
+<label>Component<select id="part"><option value="even">Cradle · both edges</option><option value="one-edge">Cradle · one edge</option>
+<option value="A45D180H0">45° sideways · low upright</option><option value="A45D180H1">45° sideways · tall upright</option>
+<option value="A45D90H0">45° outward · antenna side</option><option value="A25D90H0">25° outward · antenna side</option><option value="A15D90H0">15° outward · antenna side</option>
+<option value="A45D90H1">45° outward · USB side</option><option value="A25D90H1">25° outward · USB side</option><option value="A15D90H1">15° outward · USB side</option>
+<option value="A25D180H0">25° sideways · low upright</option><option value="A25D180H1">25° sideways · tall upright</option>
+<option value="A15D180H0">15° sideways · low upright</option><option value="A15D180H1">15° sideways · tall upright</option>
+<option value="Pin0">Transverse pin</option></select></label>
+<label>Show<select id="field"><option value="vm">Von Mises stress</option><option value="d">Displacement magnitude</option></select></label>
+<label>Element size<select id="mesh"></select></label></form>
+<div class="legend"><div class="scale"></div><div class="range"><span>0</span><span id="units"></span></div></div>
+<div class="charts">
+<article><h3>Voltaic P105 · 33 N</h3><canvas></canvas><div class="metrics"></div></article>
+<article><h3>DFRobot FIT0600 · 42 N</h3><canvas></canvas><div class="metrics"></div></article>
+</div>
+<p id="note"></p>
+<details open><summary>Mesh sensitivity at 1 kPa</summary><div class="scroll"><table><thead><tr><th>Panel</th><th>Grid (mm)</th><th>Elements</th><th>Motion (mm)</th><th>99th percentile (MPa)</th><th>Peak (MPa)</th></tr></thead><tbody></tbody></table></div></details>
+</section>
+<section><h2>How to read these results</h2>
+<p>The same illustrative net pressure of 1,000 Pa acts perpendicular to each panel. The area includes the full nominal panel envelope. The one-edge case moves all the load onto one rail. It tests sensitivity to uneven loading. The pin and upright cases use equal sharing between the two sides.</p>
+<p>Colours give the maximum through the thickness of the undeformed shape. Each pair uses one colour scale. Stress is sampled at element centres. The displacement maps average the eight nodal magnitudes in each element. The numerical maximum uses individual nodes. Scales change with the selection.</p>
+<p>These are separate linear models of solid parts with an assumed modulus of 1,500 MPa and Poisson ratio of 0.35. Before and after values compare the same load and grid spacing. The calculation fixes bearing regions. The analysed cradles had two rear holes. The current cradles have solid rear shelves. It omits print layers, infill, joint slip, fatigue, creep, thermal effects, panel stiffness, aerodynamic flutter and site wind conditions. Local peaks are mesh sensitive. Do not add the displacements or interpret these values as a safe speed or a strength rating.</p>
+<p><b>Before field use</b> check both pressure directions, corner pulls, twisting, cycling and hot printed samples on a restrained bench assembly. Provide a separate engineered restraint to steel for the panel and cradle. Agree site loads with the bridge engineer.</p></section>
+<footer>Comparative analysis of the reinforced clipped solar mount · B14 and B16 share these parts.</footer>
+</main>
+<script>
+const results=FEM_DATA
+const $=s=>document.querySelector(s)
+const ramp=['#24465a','#216d91','#199e95','#83cb8d','#f2d864','#f58d44','#ba3729']
+$('.scale').style.background='linear-gradient(90deg,'+ramp.join(',')+')'
+const rgb=ramp.map(c=>c.slice(1).match(/../g).map(s=>parseInt(s,16)))
+function colour(t){
+ const f=Math.min(.99999,t)*(rgb.length-1), i=Math.floor(f)
+ return rgb[i].map((v,j)=>Math.round(v+(rgb[i+1][j]-v)*(f-i)))
+}
+function draw(canvas,model,key,max){
+ const raw=atob(model[key]),ctx=canvas.getContext('2d')
+ const w=model.w,h=model.height
+ const scale=Math.min(740/w,430/h)
+ canvas.width=760; canvas.height=447
+ const tile=document.createElement('canvas')
+ tile.width=w;tile.height=h
+ const tc=tile.getContext('2d'),img=tc.createImageData(w,h)
+ const table=Array.from({length:255},(_,i)=>[...colour(i/254*model[key+'Scale']/max),255])
+ for(let i=0;i<raw.length;i++){
+    const v=raw.charCodeAt(i)
+    if(v)img.data.set(table[v-1],4*i)
+ }
+ tc.putImageData(img,0,0)
+ ctx.imageSmoothingEnabled=false
+ ctx.drawImage(tile,(760-w*scale)/2,(447-h*scale)/2,w*scale,h*scale)
+}
+function refresh(change){
+ const part=$('#part').value, key=$('#field').value
+ const frame=part==='even'||part==='one-edge'
+ const matches=results.filter(r=>frame?r.load===part:r.part===part)
+ const sizes=[...new Set(matches.map(m=>m.h))].sort((a,b)=>a-b)
+ if(change)$('#mesh').innerHTML=sizes.map(s=>'<option value="'+s+'">'+s.toFixed(1)+' mm</option>').join('')
+ const left=m=>m.part==='Frame'||m.load==='P105'
+ const rows=matches.sort((a,b)=>Number(left(b))-Number(left(a))||a.h-b.h)
+ const pair=rows.filter(r=>r.h===Number($('#mesh').value))
+ const max=Math.max(...pair.map(m=>m[key+'Scale']))
+ $('#units').textContent=max.toFixed(3)+(key==='vm'?' MPa':' mm')
+ document.querySelectorAll('article').forEach((a,i)=>{
+   const m=pair[i]
+   draw(a.querySelector('canvas'),m,key,max)
+   a.querySelector('.metrics').innerHTML='<div>Max movement<strong>'+m.max_mm.toFixed(3)+' mm</strong></div><div>Peak stress<strong>'+m.max_MPa.toFixed(2)+' MPa</strong></div>'
+   if(m.prior){
+     const reduction=100*(1-m.max_mm/m.prior.max_mm)
+     a.querySelector('.metrics').insertAdjacentHTML('beforeend','<div>Previously '+m.prior.max_mm.toFixed(3)+' mm</div><div>Previously '+m.prior.max_MPa.toFixed(2)+' MPa</div>')
+     a.querySelector('.metrics').insertAdjacentHTML('beforeend','<b style="grid-column:1/-1;color:#116758">'+reduction.toFixed(1)+'% less movement</b>')
+   }
+ })
+ $('#note').textContent=frame?'Top view. The panel projects to the right. The two middle lug pairs are restrained at the pin holes.':
+   part==='Pin0'?'Side view. The split end is at the right. The three fork fingers are modelled as narrow restraints.':
+   'Side view. The two feet are restrained inside the case sockets. The fork carries the panel load at the top.'
+ $('tbody').innerHTML=rows.map(m=>'<tr><td>'+(left(m)?'P105':'FIT0600')+'</td><td>'+m.h.toFixed(1)+'</td><td>'+m.elements.toLocaleString('en-NZ')+'</td><td>'+m.max_mm.toFixed(3)+'</td><td>'+m.p99_MPa.toFixed(2)+'</td><td>'+m.max_MPa.toFixed(2)+'</td></tr>').join('')
+}
+$('form').onchange=e=>refresh(e.target.id==='part')
+refresh(true)
+</script></html>

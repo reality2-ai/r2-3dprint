@@ -86,15 +86,15 @@ def h2s_groups(tmp, stl, integral):
     for board, count in [('B14', 2), ('B16', 3)]:
         groups[board] = [
             (tmp/board, *BASE, 0), *hp.battery_parts(count, 255, 156)]
-    groups['white'] = [
-        (QUICK/'stl/lid', *LID, 0),
-        # Keep all eight small footprints behind the lid, away from the door
-        # at Y=0. The side guides leave room for separate 5 mm brims.
-        *[(QUICK/'clip-test/ribbed', x, 278, 0) for x in range(51,290,34)],
-        (stl/'antenna-clip',286,160,0),
-        (stl/'cable-clip',60,160,90)]
+    groups['white'] = [(QUICK/'stl/lid', *LID, 0)]
+    groups['clips'] = [
+        # Keep all eight small footprints at the rear, away from the door
+        # at Y=0. Leave room for separate 10 mm brims around every clip.
+        *[(QUICK/'clip-test/ribbed', x, 278, 0) for x in range(37,304,38)],
+        (stl/'antenna-clip',210,129,0),
+        (stl/'cable-clip',107,129,0)]
     for key, objects in solar.layouts():
-        groups[key] = []
+        groups.setdefault(key, [])
         for label, mesh, x, y in objects:
             assert mesh.is_volume and mesh.body_count == 1, label
             stem = tmp/label
@@ -119,6 +119,8 @@ def layout(tmp, mini=False):
         items = groups[role]
         hp.PLATES[key] = [(str(stem),x,y,r) for stem,x,y,r in items]
         spacing = dict(clearance=16) if role in plan.UPRIGHTS or role in plan.PANELS else limits
+        if not mini and role == 'clips':
+            spacing = dict(clearance=22, margin=12)
         # Unique names also distinguish otherwise identical gasket joiners.
         plates[key] = [(Path(f'{i:02}-{f.name}'),m) for f,m in hp.layout(key,**spacing)]
     return plates
@@ -126,6 +128,15 @@ def layout(tmp, mini=False):
 
 def overrides(file, mini=False):
     bridge_speed = '30' if mini else '30,30,30'
+    if not mini:
+        role = file.stem.split('-',2)[2]
+        if role in plan.PANELS:
+            return dict(brim_type='outer_only', brim_width='8')
+        if int(file.stem.split('-',1)[0]) == plan.numbers(plan.H2S)['clips']:
+            # Sixty 0.2 mm layers cover even the tallest clip. Let Studio
+            # lay solid fill without an incompatible sparse pattern override.
+            return dict(wall_loops='5', top_shell_layers='60',
+                        brim_type='outer_only', brim_width='10', brim_object_gap='0.05')
     if file.stem.endswith(('-B14','-B16')):
         return dict(top_shell_layers='90', bridge_angle='0', bridge_speed=bridge_speed)
     if file.stem.endswith('-lid'):
@@ -165,11 +176,27 @@ def build(tmp, output, mini=False, slice_check=False):
                 assert attrs['name']==file.name
                 assert overrides(file,mini).items() <= attrs.items()
         assert not by_id
+    if not mini:
+        solar.reinforce_feet(project,models)
     if slice_check:
         h2s.slice_project(tmp,name)
         check(tmp,plates,mini)
     shutil.copyfile(project,output/project.name)
     print(name,len(plates),'plates',len(models),'objects')
+
+
+def check_pulse(gcode, mini):
+    """The 0.6 mm pulse recess should trace both tips on three 0.2 mm layers."""
+    cx,cy = (57,90) if mini else (137,160)
+    row = cy-19.25+42
+    paths = {}
+    for z,feature,_,_,x,y in h2s.extrusions(gcode,13.4,14.4):
+        if feature=='Outer wall' and abs(x-cx)<12 and abs(y-row)<6:
+            paths.setdefault(z,[]).append((x-cx,y-row))
+    assert set(paths)=={13.8,14,14.2}, paths.keys()
+    for points in paths.values():
+        xs,ys=zip(*points)
+        assert min(xs)<-9 and max(xs)>9 and min(ys)<-3 and max(ys)>4
 
 
 def check_catch_webs(gcode, mini):
@@ -238,6 +265,7 @@ def check(tmp,plates,mini):
             check_forks(gcode,[(Path(f),x,y,r) for f,x,y,r in hp.PLATES[key]])
         if role=='pod':
             check_catch_webs(gcode,mini)
+            check_pulse(gcode,mini)
         if role=='tree':
             check_lugs(gcode,(90,90) if mini else (170,160))
     if not mini:

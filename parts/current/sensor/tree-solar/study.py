@@ -8,7 +8,7 @@ sys.path.insert(0, str(KEYED))
 from check import b, c, v, parts, rot, move, tm, np, fittings, panel_transform as original_pose, p105
 from antenna_clip import fitted, mount_check
 import joint
-from limbs import roots
+from limbs import roots, reinforced_root
 from service_check import LIFT
 import cradle
 
@@ -26,13 +26,18 @@ def panel_transform(a,d):
     return result
 
 
+def cable_tip(points, a, d):
+    return tm.transform_points(np.array(points)-[0,0,cradle.DROP[False]], panel_transform(a,d))
+
+
 def panel_cable(a,d,solar):
-    lift = panel_transform(a,d)[2,3]-p105.transform(a,d)[2,3]
-    return p105.cable(a,d,solar,lift=lift)
+    tip = cable_tip([[120,0,0],[120,0,20],[68,0,20]],a,d)
+    return b.lead([(*solar,0),(*solar,-30),(*solar,-45),(52,57,-45),(128,25,-25),
+                   (128,0,34),*tip],p105.CABLE_OD)
 
 
 def parked_lead(a,d):
-    tip = tm.transform_points([[149,0,-14],[120,0,-15],[120,0,20],[68,0,20]],panel_transform(a,d))
+    tip = cable_tip([[149,0,-2],[120,0,-3],[120,0,20],[68,0,20]],a,d)
     return b.lead([(*c.SOLAR,0),(*c.SOLAR,-38),(100,-5,-36),
                   (119,-110,15),(119,-110,100),(157,-110,103),*tip],3.2)
 
@@ -75,15 +80,17 @@ def base_items(p):
     yield 'Stop', cradle.latch()
     for i,s in enumerate([1,-1]):
         yield 'Pin'+str(i), move(joint.pin(),0,s*joint.PITCH,joint.Z_PIN)
-    yield 'P105', b.box([223,148,3.6], [18,0,23.8])
+    yield 'P105', cradle.lowered(b.box([223,148,3.6], [18,0,23.8]))
     yield from cradle.panel(True).items()
 
 
 def model(p):
     foot = roots(crop(p['Shoe0'], [120,40,86], [0,94,43]))
+    broad = reinforced_root(foot)
     for angle in (15, 25, 45):
         for direction in (0, 90):
-            holders = [joint.holder(foot,angle,direction,s,panel_transform(angle,direction)) for s in (1,-1)]
+            base = broad if angle == 45 and direction else foot
+            holders = [joint.holder(base,angle,direction,s,panel_transform(angle,direction)) for s in (1,-1)]
             yield angle, direction, holders
             if direction:
                 yield angle, -90, [rot(h, 180) for h in reversed(holders)]
@@ -111,7 +118,7 @@ def check():
         print(a, d, 'rear' if rear else 'front', 'pair cm³', round(sum(h.volume for h in pair)/1000), flush=True)
         top = {k:place(m,a,d)
                for k,m in base.items()}
-        top['Junction'] = place(p105.junction(),a,d)
+        top['Junction'] = place(cradle.lowered(p105.junction()),a,d)
         top['lead'] = panel_cable(a,d,c.SOLAR)
         top['parked'] = parked_lead(a,d)
         # With the lid going back the lead can stay at the front.

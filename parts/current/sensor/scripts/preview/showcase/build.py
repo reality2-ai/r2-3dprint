@@ -30,6 +30,7 @@ def build(target):
     assets['model'] = base64.b64encode(clipped).decode('ascii')
     assets['tilt'] = base64.b64encode(tilt).decode('ascii')
     page = (HERE / 'index.html').read_text()
+    page = page.replace('__PALETTE__', (HERE / 'palette.css').read_text())
     page = page.replace('__TREE__', logo.attrib['d']).replace('__DATA__', json.dumps(assets))
     license = Path(subprocess.check_output(
         ['node', '-p', 'require.resolve("three")'], cwd=HERE, text=True).strip()).parents[1] / 'LICENSE'

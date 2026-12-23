@@ -124,3 +124,16 @@ def web(side, angle, direction, pose, prof):
         return raw
     cap=b.box([400,400,400],[0,0,-200.1]).apply_transform(pose)
     return tm.boolean.intersection([raw,cap])
+
+
+def reinforced_root(foot):
+    """Spread bending into both solid posts without bridging either spring slot."""
+    # Draw once in the antenna side print face. The opposite side rotates
+    # the entire foot including these haunches. Preserve the Y=99 print bed.
+    outside = curve([(42,34),(42,41),(46,42),(46,53)])
+    outside += curve([(46,53),(46,64),(46,71),(46,76)])[1:]
+    inside = curve([(-34,34),(-34,42),(-28,42),(-28,54)])
+    inside += curve([(-28,54),(-28,63),(-24,66),(-24,72)])[1:]
+    pads = CS([[(38,34),*outside,(38,76)]])
+    pads += CS([[(-39,34),*inside,(-24,76),(-39,76)]])
+    return tm.boolean.union([foot,face(pads,10)])

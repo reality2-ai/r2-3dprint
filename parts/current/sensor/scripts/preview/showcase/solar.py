@@ -4,7 +4,7 @@ import sys
 
 SENSOR = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(SENSOR/'tree-solar'))
-from study import c, parts, rot, tm, model, base_items, panel_cable, place
+from study import cradle, c, parts, rot, tm, model, base_items, panel_cable, place
 from check import p105
 
 
@@ -47,7 +47,7 @@ def fitted_scenes(base=SENSOR/"view/MarikoNode-73.glb"):
             add(name,place(m,angle,turn))
         for label,mesh,_ in panel:
             if label in ('Board','Skin','Cells','Junction'):
-                add('P105'+label,place(mesh,angle,turn))
+                add('P105'+label,place(cradle.lowered(mesh),angle,turn))
         add('LeadAway',panel_cable(angle,turn,c.SOLAR))
 
     return [s.export(file_type='glb',include_normals=False) for s in (fitted,alternatives)]

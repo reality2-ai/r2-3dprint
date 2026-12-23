@@ -4,7 +4,7 @@
 
 [Open the offline viewer](../../../archive/sensor/integral/Integral-tabs.html) · [B14 model](../../../archive/sensor/integral/Integral-B14.glb) · [B16 model](../../../archive/sensor/integral/Integral-B16.glb) · [Individual STLs](stl/)
 
-Open [Empty case](../../../archive/sensor/integral/Integral-tabs.html#empty) to inspect the four PCB posts and the rounded corners of the six-tab prototype. To compare the newer keyed design, select **Clipped** in the [main viewer](../view/MarikoNode-73.html#Clipped) and switch between B14 and B16.
+Open [Empty case](../../../archive/sensor/integral/Integral-tabs.html#empty) to inspect the four PCB posts and the rounded corners of the six-tab prototype. To compare the newer keyed design, select **Main** in the [main viewer](../view/MarikoNode-73.html#Clipped) and switch between B14 and B16.
 
 Choose **Front logo** for a close-up. Switch **Clip-in tree** and **Two-colour lid** independently. The viewer opens with the contrasting front and the single-colour outline lid. [Choose the matching H2S plate](#front-and-lid-logos).
 

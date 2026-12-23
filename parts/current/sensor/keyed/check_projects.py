@@ -51,8 +51,9 @@ def check_geometry(archive, doc, h2s):
         # the pocket. The 45° slopes close 6.4 mm on either side.
         crown = {(round(x,3),round(y,3)) for x,y,z in vertices if abs(z-bed-20.6)<.001}
         assert crown, f'{part} has no arched joint'
-        left = min(x for x,y in crown)
-        right = max(x for x,y in crown)
+        # Outer ramp corners also lie on the crown plane. Only the two
+        # edges of the bridge run the entire length of both pockets.
+        left, right = sorted(x for x,n in Counter(x for x,y in crown).items() if n==4)
         assert abs(right-left-3.7)<.01, (part,left,right)
         ends = sorted({y for x,y in crown})
         assert len(ends)==2*expected.pop(part), (part,ends)
@@ -72,6 +73,21 @@ def plates(name, printer, material, labels):
         doc = ET.fromstring(archive.read('Metadata/model_settings.config'))
         check_geometry(archive, doc, printer == 'Bambu Lab H2S')
         if printer == 'Bambu Lab H2S':
+            for obj in doc.findall('object'):
+                number = int(attr(obj,'name').split('-',1)[0])
+                role = list(labels)[number-1]
+                if role == 'clips':
+                    assert attr(obj,'wall_loops') == '5'
+                    assert attr(obj,'top_shell_layers') == '60'
+                    assert attr(obj,'brim_type') == 'outer_only'
+                    assert attr(obj,'brim_width') == '10'
+                    assert float(attr(obj,'brim_object_gap')) == .05
+                if role in plan.PANELS:
+                    assert attr(obj,'brim_type') == 'outer_only' and attr(obj,'brim_width') == '8'
+                mods = obj.findall("part[@subtype='modifier_part']")
+                assert len(mods) == (2 if role in plan.UPRIGHTS else 0)
+                assert all(attr(m,'top_shell_layers') == '90' for m in mods)
+                assert not obj.findall(".//metadata[@key='sparse_infill_pattern']")
             ranges = ET.fromstring(archive.read('Metadata/layer_config_ranges.xml'))
             # Bambu can serialise metadata in arbitrary order. Layer range
             # indices refer to the build list, not the metadata list.
@@ -81,7 +97,7 @@ def plates(name, printer, material, labels):
             checked = set()
             for obj in ranges.findall('object'):
                 part = sequence[int(obj.get('id'))-1]
-                start = 42
+                start = {'P105.stl':27, 'FIT0600.stl':28.6}[part]
                 band, = obj.findall('range')
                 assert float(band.get('min_z')) == start
                 assert float(band.get('max_z')) == start+5.6
@@ -123,11 +139,12 @@ def check_viewers():
 def check():
     h = plates('MarikoNode-H2S.3mf', 'Bambu Lab H2S', 'ASA', plan.H2S)
     m = plates('MarikoNode-A1-mini.3mf', 'Bambu Lab A1 mini', 'PETG', plan.MINI)
-    assert (len(h),len(m)) == (13,15)
+    assert (len(h),len(m)) == (14,15)
     assert not any('a2-' in part for project in (h,m) for plate in project.values() for part in plate)
     lid = Counter(['lid.stl'])
     clips = Counter({'ribbed.stl':8, 'antenna-clip.stl':1, 'cable-clip.stl':1})
-    assert h['white'] == lid + clips
+    assert h['white'] == lid
+    assert h['clips'] == clips + Counter({'pin.stl':2, 'rear-stop.stl':1})
     assert m['white'] == lid and m['clips'] == clips + Counter({'key.stl':4, 'keeper.stl':2})
     assert m['sides'] == Counter({'side.stl':2})
     for role, part in [('carrier','deck'), ('frame','upper-frame'), ('rail','panel-rail'),
@@ -138,7 +155,7 @@ def check():
     assert not any(part.endswith('-rail-test.stl') for plate in h.values() for part in plate)
     assert not any({'fork.stl','lugs.stl'} & plate.keys() for plate in h.values())
     for panel in ('P105','FIT0600'):
-        assert h[panel] == Counter({panel+'.stl':1,'pin.stl':2,'rear-stop.stl':1})
+        assert h[panel] == Counter({panel+'.stl':1})
     for case, holder, count, base in [('B14','holder14',2,'usb-base'), ('B16','holder16',3,'base')]:
         assert m[case] == Counter([case+'.stl'])
         assert h[case] == kit(m,case,holder)
@@ -151,7 +168,7 @@ def check():
                 pair = role + str(angle)
                 assert h[pair] == Counter(f'{kind}-{angle}-{end}.stl' for end in ends)
                 for panel in ('P105','FIT0600'):
-                    assert kit(h,case,'white',pair,panel).total() == 22
+                    assert kit(h,case,'white','clips',pair,panel).total() == 22
     plate_guide.update()
     check_viewers()
     print('Verified 24 H2S kits, four arched pockets, two fine-layer bands, mini parts, guides and viewers.')

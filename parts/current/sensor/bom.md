@@ -74,6 +74,10 @@ The electronics, cells, contacts, tape and internal wiring depend on the board b
 
 ## Steel bridge mount per location
 
+[Three-sheet A4 drawing](fabrication/MarikoNode-73-bracket.pdf) · [Drawing and DXF downloads](view/MarikoNode-73.html#Drawing) · [Split pin](view/MarikoNode-73.html#SplitPin) · [Padlock](view/MarikoNode-73.html#Padlock)
+
+The two 1:1 mm DXFs cover the welded steel plate and pressure strip. Make two strips. Turn the locking bar to sheet 2. Leave the central anchor pair unused with the A3 pod.
+
 | Qty | Item | Fabrication reference or dimensions |
 | ---: | --- | --- |
 | 1 | Steel backplate | 208 × 72 × 8 mm, welded-plate.dxf. Leave the four weld centres solid. Drill the four Ø2.5 A3 holes and tap M3 × 0.5 |

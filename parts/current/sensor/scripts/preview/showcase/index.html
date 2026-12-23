@@ -86,6 +86,17 @@ p{margin:0;color:#476260;line-height:1.58;font-size:clamp(15px,1.18vw,19px);text
  .copy .tilt{gap:3px;margin-top:6px}.tilt button{padding:7px 8px;font-size:11px}
  .tilt svg{display:none}
 }
+__PALETTE__
+#accents{position:absolute;z-index:1;right:clamp(14px,3.2vw,64px);top:89px}
+@media(max-width:800px),(max-aspect-ratio:5/6){#accents{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 54px)}}
+/* Leave the gap showing the dog clear of the colour controls. */
+@media(min-width:640px) and (max-width:1200px) and (min-height:631px){
+ .bridge #accents{top:24px;right:50%;transform:translateX(50%)}
+}
+@media(max-width:639px) and (min-aspect-ratio:2/3) and (orientation:portrait){
+ .bridge #accents{left:12px;right:auto}
+}
+@media(max-height:630px) and (orientation:landscape){#accents{top:9px;right:50%;transform:translateX(50%)}}
 </style></head>
 <body><main>
 <header>
@@ -96,6 +107,7 @@ p{margin:0;color:#476260;line-height:1.58;font-size:clamp(15px,1.18vw,19px);text
 <button id="bridge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 14h20M6 20V4m12 16V4M2 9q2 0 4-5 6 10 12 0 2 5 4 5M10 10v4m4-4v4"/></svg>On bridge</button>
 </div>
 </header>
+<div id="accents" role="group" aria-label="Clip and logo colour" hidden></div>
 <canvas aria-label="MarikoNode CAD assembly. Drag to orbit, scroll or pinch to zoom. Arrow keys rotate the view." tabindex="0"></canvas>
 <div id="state" role="status">Loading the CAD assembly…</div>
 <section class="copy" aria-live="polite" hidden><div id="eyebrow"></div><h1></h1><p></p>

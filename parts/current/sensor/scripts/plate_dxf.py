@@ -13,7 +13,7 @@ def write_plate(directory: Path, parts, name):
     rear = PLATES[name]
     np.testing.assert_allclose(plate.bounds, [[rear, -104, -6], [rear+8, 104, 66]])
     holes = [(x,y,4.3,"BRIDGE") for x,y in BRIDGE_HOLES]
-    holes += [(x,y,1.25,"A2_M3_TAP_DRILL") for x,y in POD_TAPS]
+    holes += [(x,y,1.25,"POD_M3_TAP_DRILL" if name != "plate" else "A2_M3_TAP_DRILL") for x,y in POD_TAPS]
     if name == "plate":
         holes += [(x,y,2.5,"M6_PILOT") for x,y in product((67,141),(26,54))]
     for x,y,r,_ in holes:

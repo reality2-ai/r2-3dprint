@@ -47,7 +47,7 @@ def build():
     for k,m,col in c.hardware():
         add('Radar'+k,m,'242931')
     for k,m,col in c.gland_parts():
-        add('Gland'+k,c.advance(m,*c.SOLAR),col)
+        add('Gland'+k,c.advance(m,*c.SOLAR),'282b2d' if k=='Washer' else col)
     add('B14Case',parts('B14')['Case'],'397172')
     for board in ('B14','B16'):
         for i,m in enumerate(fittings(board)):
@@ -61,20 +61,20 @@ def build():
             elif k in ('Stop','Pin0','Pin1'):
                 add(k,m,'c33c32')
             elif k=='Outlet':
-                add('DFBox',b.box([30,30,9.5],[154,0,29.25]),'242930')
-                add('DFLead',b.lead([(168,0,29),(209,0,29)],3),'232a34')
+                add('DFBox',cradle.lowered(b.box([30,30,9.5],[154,0,29.25]),True),'242930')
+                add('DFLead',cradle.lowered(b.lead([(168,0,29),(209,0,29)],3),True),'232a34')
             else:
                 add('DF'+k,m,'b68840' if k.startswith('Eye') else '252e36')
     for k,m,col in p105.display_parts():
         if k in ('Board','Cells','Junction','Skin'):
-            add('PV'+k,move(m,0,0,.14) if k=='Cells' else m,col)
+            add('PV'+k,cradle.lowered(move(m,0,0,.14) if k=='Cells' else m),col)
     # Cut through the actual test channel and the maximum panel envelope.
     # Section the FIT0600 through the centre of a mounting eyelet.
     for df,tag in ((False,'RailPV'),(True,'RailDF')):
         window = cradle.block(-24,0,52,82,12,36)
         def section(mesh):
             return tm.boolean.intersection([mesh,window])
-        channel = section(move(cradle.rail_sample(df),-24,0,0))
+        channel = section(move(cradle.reference_sample(df),-24,0,0))
         previous = previous_channel(df)
         add(tag+'Channel',channel,'377773')
         add(tag+'Previous',previous,'377773')
@@ -84,7 +84,7 @@ def build():
         patch = tm.boolean.intersection([gap,cradle.block(-.05,1,65,78,25,33)])
         add(tag+'Added',move(patch,.015,0,0),'ff692c')
         if df:
-            parts_df = cradle.panel(True)
+            parts_df = cradle.reference_panel(True)
             eye = section(move(parts_df['Eye179.5_67.5'],-179.5,0,0))
             sheet = section(move(parts_df['Sheet'],-179.5,0,0))
             add(tag+'Eye',eye,'dc9e45')
@@ -93,7 +93,7 @@ def build():
             sheet = section(p105.rim())
         add(tag+'Panel',sheet,'466991')
     for cell in range(10):
-        add('DFCell'+str(cell), b.box([20,124,.15],[-63+21*cell,0,24.58]),'294866')
+        add('DFCell'+str(cell), cradle.lowered(b.box([20,124,.15],[-63+21*cell,0,24.58]),True),'294866')
     for a,d,pair in model(p):
         if (a,d)==(25,90):
             fork,lug = sample(pair[1])

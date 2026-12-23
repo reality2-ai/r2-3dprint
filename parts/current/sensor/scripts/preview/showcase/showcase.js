@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { finish,pose,solarSettings } from './parts.js';
 import { setting } from './setting.js';
 import { shading } from './shading.js';
+import { colourSelector } from './palette.js';
 import { field } from './surface.js';
 
 const el=q=>document.querySelector(q);
@@ -15,11 +16,13 @@ const views={
   vibration:['A3 direct RJ45','Bridge vibration','Both accelerometers slide in from below. The one-piece housing stays on the bridge. Sensor only. No Ethernet or PoE. Seal and fit under review.'],
   exploded:['Assembly detail','Inside the sensor','The enclosure and electronics are on the left. The solar mount is on the right. Wiring is hidden for clarity.'],
 };
-// Target, camera direction, minimum vertical and horizontal framing in millimetres.
+// Target, camera direction, minimum height and width, optional camera distance (mm).
 const frames={
   assembly:[[0,72,30],[.96,.52,1.08],456,472],
-  antenna:[[0,82,-80],[1.04,.34,-1],222,239],
-  installation:[[0,65,21],[.64,.088,1],553,397],
+  antenna:[[0,82,-80],[1.04,.34,-1],222,239,868],
+  // Look through separate railing gaps at the front plate and the dog.
+  // Fixed distances preserve these sightlines when the viewport changes.
+  installation:[[0,65,21],[.622,.12,1],570,501,945],
   solar:[[15,87,27],[.59,.47,1.12],410,469],
   removed:[[70,85,30],[.56,.46,1.18],441,545],
   radar:[[0,32,22],[.64,-1.17,.56],434,514],
@@ -48,6 +51,7 @@ async function init(){
 
   const parts=[];
   model.traverse(p=>{if(p.isMesh){finish(p);parts.push(p)}});
+  const showColours=colourSelector(parts,schedule);
   const setSolar=solarSettings(parts,await load(assets.tilt));
   const tilt=el('.tilt');
   let direction='away',angle=25;
@@ -103,7 +107,7 @@ async function init(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     const portrait=narrow.matches, aspect=w/h;
     const focus=bridge&&antennaSide()?'antenna':detail?(view==='solar'?'removed':'sensors'):view;
-    const [target,dir,high,wide]=focus==='removed'
+    const [target,dir,high,wide,distance]=focus==='removed'
       ?[[-41,117,20],[.56,.46,1.18],480,535]:frames[focus];
     const fillH=bridge?.98:portrait?(h<660?.41:.48):.83;
     const fillW=bridge?.9:portrait?.9:.61;
@@ -112,7 +116,7 @@ async function init(){
     else el('.copy').style.maxWidth='';
     // Keep the same sightline through the railing on narrow screens.
     // Widen the lens instead of backing away from the installation.
-    const radius=initialDistance=bridge?868:height/(2*Math.tan(T.MathUtils.degToRad(29/2)));
+    const radius=initialDistance=distance??height/(2*Math.tan(T.MathUtils.degToRad(29/2)));
     camera.fov=bridge?T.MathUtils.radToDeg(2*Math.atan(height/(2*radius))):29;
     camera.clearViewOffset();
     camera.aspect=aspect;
@@ -164,6 +168,7 @@ async function init(){
       if(animate&&!software&&!part.position.equals(end))movements.push([part,part.position.clone(),end]);
       else part.position.copy(end);
     }
+    showColours();
     if(keepCamera){renderer.shadowMap.needsUpdate=true;schedule()}
     else frame();
     if(movements.length){

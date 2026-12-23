@@ -21,16 +21,17 @@ def guide():
     return f"""| Choose one per row | H2S plate numbers |
 |---|---|
 | Case and matching battery holder | **{h['B14']}** B14, two cells · **{h['B16']}** B16, three cells |
-| White parts | **{h['white']}** lid and clips |
+| White lid | **{h['white']}** |
+| Reinforced clips, two pins and one panel stop | **{h['clips']}** |
 | One pair of uprights | Choose from the table below |
-| Cradle including two pins and one panel stop | **{h['P105']}** Voltaic P105 · **{h['FIT0600']}** DFRobot FIT0600 |
+| Low cradle | **{h['P105']}** Voltaic P105 · **{h['FIT0600']}** DFRobot FIT0600 |
 
 | Tilt and lid access | {angles} |
 |---|{'---:|' * len(plan.ANGLES)}
 | Outward · lid exits at the back | {rear} |
 | Left or right · swap the short and tall sides | {side} |
 
-The viewer opens on **B16, P105, 25° outward**. Print **{h['B16']}, {h['white']}, {h['rear25']} and {h['P105']}**.
+The viewer opens on **B16, P105, 25° outward**. Print **{h['B16']}, {h['white']}, {h['clips']}, {h['rear25']} and {h['P105']}**.
 
 ## A1 mini · split mount
 
@@ -57,15 +58,16 @@ For a B16 with the P105 at 45°, print **{once}** once each and **{m['tilt45']},
 ESTIMATES = {
     'B14': ('B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners', '239.5 g', '10 h 24 min'),
     'B16': ('B16 shell, three-cell holder and two tube joiners', '243.8 g', '10 h 41 min'),
-    'white': ('White outline lid, eight clips, antenna brace and optional cable guide', '63.0 g', '3 h 19 min'),
-    'rear15': ('Outward 15°, rear exit', '45.9 g', '2 h 31 min'),
-    'side15': ('Sideways 15° pair', '49.7 g', '2 h 45 min'),
-    'rear25': ('Outward 25°, rear exit', '53.7 g', '2 h 48 min'),
-    'side25': ('Sideways 25° pair', '58.5 g', '3 h 06 min'),
-    'rear45': ('Outward 45°, rear exit', '71.8 g', '3 h 31 min'),
-    'side45': ('Sideways 45° pair', '68.6 g', '3 h 38 min'),
-    'P105': ('Voltaic P105 cradle, two pins and stop', '128.2 g', '5 h 46 min'),
-    'FIT0600': ('DFRobot FIT0600 cradle, two pins and stop', '142.2 g', '6 h 24 min'),
+    'white': ('White outline lid', '50.7 g', '2 h 30 min'),
+    'clips': ('Eight lid clips, antenna brace, cable guide, two long pins and short stop', '28.6 g', '1 h 54 min'),
+    'rear15': ('Outward 15°, rear exit', '47.7 g', '2 h 35 min'),
+    'side15': ('Sideways 15° pair', '51.2 g', '2 h 49 min'),
+    'rear25': ('Outward 25°, rear exit', '55.5 g', '2 h 53 min'),
+    'side25': ('Sideways 25° pair', '60.4 g', '3 h 10 min'),
+    'rear45': ('Outward 45°, rear exit', '73.6 g', '3 h 35 min'),
+    'side45': ('Sideways 45° pair with wider roots', '71.5 g', '3 h 45 min'),
+    'P105': ('Voltaic P105 reinforced low cradle', '76.6 g', '3 h 45 min'),
+    'FIT0600': ('DFRobot FIT0600 reinforced low cradle', '91.0 g', '4 h 26 min'),
     'pod': ('[B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs', '28.4 g', '1 h 41 min'),
     'tree': ('Optional flush front tree, print separately and glue in', '0.9 g', '24 min'),
 }

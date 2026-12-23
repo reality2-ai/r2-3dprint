@@ -143,21 +143,25 @@ export function sheepdog(){
     [23,0,1,91,83],[48,0,-1,76,64],[65,0,-5,60,44],[81,0,-12,52,36],
     [103,0,-14,47,32],[135,0,-14,42,29],[157,0,-15,32,22],[169,0,-12,15,13]
   ],face,p=>p.z<39?16:p.z<62?6:3);
-  // Muzzle, lip line and an open lower jaw. The tongue drapes over the
-  // lower incisors and curls slightly to one side.
+  // Relaxed pant. The upper lip covers the canines and the tongue drapes
+  // over the lower incisors. Shade its crease directly on the surface.
   surface(head,'z',[[32,0,-31,37,20],[61,0,-44,47,20],[88,0,-51,36,20],
     [110,0,-58,31,22],[132,0,-64,30,13],[149,0,-73,17,6]],0x1b0d10);
   surface(head,'z',[[30,0,-46,47,18],[64,0,-58,46,21],[99,0,-77,36,15],
     [131,0,-92,33,13],[150,0,-93,24,9],[156,0,-91,4,2]],p=>p.y< -74?dusty(p,.55):0x281e19,5);
   surface(head,'z',[[74,0,-58,28,11],[119,0,-64,31,12],[143,1,-68,28,11],
     [159,5,-78,29,14],[170,8,-97,28,16],[177,12,-116,24,12],[183,14,-124,16,8],[187,15,-125,1,1]],
-    p=>new T.Color(0x76323c).lerp(new T.Color(0xbe5967),clamp((p.z-100)/76,0,1)));
-  line(head,solid(0x933c49),.95,[0,-52,109],[2,-55,140],[5,-67,159],[9,-85,172],[13,-104,180]);
+    p=>{
+      const centre=clamp((-p.y-68)*.24,0,14);
+      const crease=Math.exp(-(((p.x-centre)/2.8)**2+((p.y+91)/24)**2));
+      return new T.Color(0x76323c).lerp(new T.Color(0xbe5967),clamp((p.z-100)/76,0,1))
+        .multiplyScalar(1-.24*crease);
+    });
   oval(head,nose,0,-2,163,31,20,22);
   for(const s of [-1,1]){
     oval(head,lip,16*s,1,180,8,5,4).rotation.z=s*.3;
-    line(head,lip,3.1,[s*53,-28,61],[s*38,-35,86],[s*27,-38,125],[s*19,-36,146],[0,-34,157]);
-    surface(head,'y',[[-46,32*s,115,.6,.6],[-43,33*s,116,2.7,3.5],[-37,33*s,117,3.5,5]],0xc3b293);
+    surface(head,'z',[[55,s*41,-30,2,2],[72,s*44,-31,5,5],[94,s*36,-36,6,6],
+      [114,s*31,-38,6,6],[135,s*24,-38,6,5],[150,s*14,-37,6,4],[157,0,-35,3,2]],0x1a1212);
     // Brow, almond-shaped eyes and small reflected highlights.
     const socket=oval(head,lip,s*44,19,62,16,9,7);
     socket.rotation.y=s*.55;socket.rotation.z=s*.23;

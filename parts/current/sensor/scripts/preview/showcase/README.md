@@ -2,13 +2,17 @@
 
 This viewer uses **one** copy of the full B16 [MarikoNode 73 GLB](../../../view/MarikoNode-73.glb). Studio and On bridge use the same parts at the same coordinates. The Solar demonstration hides disconnected leads. On the clipped mount the stop comes out and the P105 slides towards the bridge. Exploded separates the two assemblies for clarity. Vibration hides the main case to show the [A3 slide-in RJ45 trial](../../../a3.md). The bridge, scenery, weathered red single-cab ute and anchor hardware are illustrative.
 
-The clipped case uses the [current H2S solar mount](../../../tree-solar/). The shell, lid, front tree, antenna brace, eight clips and four board screws come from the [shared B16 assembly](../../../keyed/Keyed-B16.glb). The branching uprights, one-piece cradle, two pins and panel stop come from the print project's CAD. The previous split mount stays in the inspection viewer for the A1 mini. Shared links to earlier cases now open the clipped model.
+The clipped case uses the [current H2S solar mount](../../../tree-solar/). The shell, lid, front tree, antenna brace, eight clips and four board screws come from the [shared B16 assembly](../../../keyed/Keyed-B16.glb). The branching uprights, one-piece cradle, two pins and panel stop come from the print project's CAD. The separate keyed viewer retains the A1 mini split mount. Shared links to earlier cases now open the clipped model.
+
+[Shared finishes](finishes.js) give Full 3D Inspection, Studio and On bridge white housings and supports, blue clips and front tree, charcoal grey cables, dark rubber seals and steel fittings. The printed bracket preview uses the metal finish to show the intended hardware. The bridge scene adds road splash near the base and streaks below the lid. These changes only affect rendering.
+
+Choose a swatch to change the front tree, lid clips, antenna brace, solar pins and stop together. Blue is the default. The other options are grey, black, brown and green. On the website the selection is saved in the address, for example `?colour=green#bridge-clipped?tilt=left-25`. The swatches hide in views without these parts.
 
 **On bridge** is the default scene. The camera opens on the B16 mounted on the outside face of the kerb. Drag to orbit around the sensor, zoom out to see the span, or reset to return to the close-up. **Studio** provides the assembly, solar, radar, vibration and exploded controls.
 
 **Solar tilt** appears on the bridge and in the Studio assembly and Solar views. Left slopes towards the service ports, Right towards the antennas, and Away towards the river. Choose 15°, 25° or 45°. Swap the sideways pair for left or right. Outward tilt allows rear lid exit only. Take the unit off the bridge before withdrawing the panel.
 
-Open `#bridge-clipped?side=antenna` to start on the antenna side and see the gold brace on the upright. The usual bridge link still opens on the connector side.
+Open `#bridge-clipped?side=antenna` to start on the antenna side and see the blue brace on the upright. The usual bridge link still opens on the connector side.
 
 The link includes your selection, for example `#bridge-clipped?tilt=left-25` or `#solar-clipped?tilt=right-45`. The default is 25° away with the low uprights. The nine fitted positions come from [solar.py](solar.py), using the same uprights as the H2S project. The shell and bridge stay fixed when you change the tilt.
 

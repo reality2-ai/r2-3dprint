@@ -59,9 +59,22 @@ export function weather(m,kind){
         float bus=1.-smoothstep(.19,.19+fwidth(vCAD.z),abs(abs(vCAD.z)-31.));
         diffuseColor.rgb+=vec3(.09,.11,.12)*(.34*finger+bus);
         patina*=.63;
-      `:kind==='asa'?`
+      `:kind==='asa'||kind==='case'?`
         float layer=vCAD.y*5.;
         diffuseColor.rgb*=1.+.082*sin(6.283185*layer)*(1.-smoothstep(.08,.62,fwidth(layer)));
+      `:''}
+      ${kind==='case'?`
+        // CAD Y is height in mm. Keep the clean Studio finish and let
+        // only the field enclosure pick up rim streaks and low splash.
+        float h=vCAD.y;
+        float low=1.-smoothstep(1.,22.,h+10.*(coarse-.5));
+        float rim=exp(-abs(h-63.)*.19);
+        float streak=smoothstep(.49,.70,rain)*(.45+.55*coarse);
+        float splash=smoothstep(.46,.67,texture2D(uGrime,coord/56.).r);
+        float soil=low*(.12+.42*splash+.20*grit+.23*dirt.r)
+                  +rim*(.14+.34*dirt.r)+streak*(.12+.23*smoothstep(16.,62.,h));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.125,.072),
+                             uField*min(soil,.68)*(1.-abs(w.y)));
       `:''}
       diffuseColor.rgb*=1.+.08*grain+uField*(.28*(coarse-.5)+.23*grain-.31*tracks);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.37,.31,.205),patina);

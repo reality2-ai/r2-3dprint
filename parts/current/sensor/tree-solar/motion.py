@@ -48,11 +48,18 @@ def slide_checks(base):
             b.blocked(move(sheet,*delta),frame,'sheet capture')
         b.blocked(move(base['Stop'],0,0,1),frame,'key tips')
         b.blocked(move(base['Stop'],0,0,-1),frame,'key head')
-        # Spring end is the same as the cross pins, shortened from the root.
-        released = tm.boolean.intersection([squeeze(1.15), b.box([45,20,14],[25,0,0])])
-        released = rot(move(released,-20,0,0),90,1)
-        for height in (0,1,4,12,20,35,42,50):
-            b.clear(move(released,-98.05,0,height),frame,'stop insertion')
+        for side in (-1,1):
+            head = move(joint.prism(-132,-37.3,joint.octagon(7,3.6,1.6)),0,side*joint.PITCH,joint.Z_PIN)
+            b.clear(frame,move(head,0,-.4*side,.2),'pin head and flared seat')
+        # Test the printed short stop with imposed squeeze at the barbs.
+        squeezed = base['Stop'].copy()
+        _,y,z = squeezed.vertices.T
+        t = np.clip((cradle.ROOT-z)/(17+cradle.ROOT),0,1)
+        y[:] -= np.sign(y)*1.15*t*t*(1.5-.5*t)
+        assert squeezed.is_volume
+        for height in range(46):
+            b.clear(move(squeezed,0,0,height),frame,'short stop insertion')
+    assert cradle.panel(False)['Junction'].bounds[0,2] - cradle.POST >= 1
 
 
 def check():
@@ -102,7 +109,7 @@ def check():
         # An extended diagonal approach can hit the tall LoRa antenna.
         # Lower vertically first, then engage the fingers along their axis.
         for frame in (*frames,base['P105'],base['Sheet'],base['Outlet'],
-                      base['Stop'],cradle.p105.junction()):
+                      base['Stop'],cradle.lowered(cradle.p105.junction())):
             entry = place(move(frame,0,0,25),a,d)
             for rise in (1,4,10,18,30,45,60,80,100,130,160):
                 dropping = move(entry,0,0,rise)

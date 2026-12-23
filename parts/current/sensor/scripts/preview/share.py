@@ -79,7 +79,7 @@ def shared_parts():
                     'battery-holder/src/two_part_cradle.scad']:
         for file in sorted(ROOT.glob(pattern)):
             yield file, file.relative_to(ROOT).as_posix()
-    for name in ['welded-plate.dxf', 'bridge-plate.dxf', 'keeper-pin.svg', 'welded-bracket.svg', 'pressure-strip.dxf']:
+    for name in ['welded-plate.dxf', 'bridge-plate.dxf', 'keeper-pin.svg', 'welded-bracket.svg', 'keeper-fit.svg', 'pressure-strip.dxf']:
         yield SENSOR / 'fabrication' / name, 'Fabrication/' + name
     for name in ['plate.stl', 'welded-plate.stl', 'gasket.stl', 'gasket-closed.stl']:
         yield SENSOR / 'stl/shared' / name, 'Reference/' + name

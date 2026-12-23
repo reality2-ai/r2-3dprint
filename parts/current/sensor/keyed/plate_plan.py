@@ -18,9 +18,10 @@ OPTIONAL = {'pod': 'B16 A3 slide-in - bench fit', 'tree': 'Optional - front tree
 H2S = {
     'B14': 'B14 case + 2 cells',
     'B16': 'B16 case + 3 cells',
-    'white': 'White - lid + all clips',
+    'white': 'White - outline lid',
+    'clips': 'White - reinforced clips + pins',
     **UPRIGHTS,
-    **{panel: panel + ' cradle and clips' for panel in PANELS},
+    **{panel: panel + ' low cradle' for panel in PANELS},
     **OPTIONAL,
 }
 MINI = {
@@ -46,5 +47,5 @@ def numbers(plan):
 def viewer_plates():
     """Keys for the case, lid and cradle, plus each selectable solar pose."""
     h = numbers(H2S)
-    return {key: h[key] for key in ('B14', 'B16', 'white', *PANELS)} | {
+    return {key: h[key] for key in ('B14', 'B16', 'white', 'clips', *PANELS)} | {
         f'A{a}D{d+90}': h[upright(a, d)] for a in ANGLES for d in (-90, 0, 90)}

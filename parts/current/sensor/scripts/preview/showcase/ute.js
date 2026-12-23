@@ -53,6 +53,33 @@ function used(material,kind,origin){
         ${kind==='paint'?`
           diffuseColor.rgb*=.80+.23*dust.r+.10*streak;
           diffuseColor.rgb=mix(diffuseColor.rgb,earth,haze);
+        `:kind==='bumper'?`
+          // Chipped plating, horizontal scuffs and rain trails under the fixings.
+          vec2 face=vec2(p.x,p.y+.68*(2695.-p.z));
+          vec3 spots=texture2D(grime,face/1320.).rgb;
+          float pits=texture2D(grime,face/365.).r;
+          float chip=smoothstep(.69,.84,pits*.64+spots.r*.36+.12*spots.g);
+          float foot=1.-smoothstep(537.,637.,p.y+53.*(blotch-.5));
+          float rust=exp(-abs(abs(p.x)-322.)/19.)*step(p.y,631.);
+          float scrape=texture2D(grime,vec2(p.x*.12,p.y)/380.).r;
+          float nick=smoothstep(.72,.87,scrape+.12*grit)*smoothstep(.35,.66,blotch);
+          mud=clamp(.08+foot*(.17+.61*blotch)+.46*speck+.15*streak,.0,.88);
+          diffuseColor.rgb*=.61+.5*spots.r+.3*grit;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.051,.022),
+            min(1.,chip*(.33+.68*foot)+rust*(.25+.46*blotch)));
+          diffuseColor.rgb+=nick*vec3(.53,.51,.46);
+        `:kind==='tyre'||kind==='tread'?`
+          float radius=length(vec2(abs(p.z)-${axle}.,p.y-380.));
+          float cake=smoothstep(.35,.74,blotch+.21*(dust.r-.5));
+          // Contact faces scrub clean. Dry clay remains down in the voids.
+          float channel=1.-smoothstep(354.,379.,radius);
+          mud=(.035+.55*cake+.085*grit)*(.13+.87*channel);
+          ${kind==='tyre'?`
+            // The bulging sidewall picks up splash, with a darker bead.
+            float sidewall=smoothstep(239.,313.,radius)*(1.-smoothstep(331.,356.,radius));
+            mud*=.23+.51*sidewall;
+          `:''}
+          diffuseColor.rgb*=.78+.37*grit;
         `:`
           // Turning tyres and rims carry a film around their full circumference.
           float radius=length(vec2(abs(p.z)-${axle}.,p.y-380.));
@@ -65,6 +92,48 @@ function used(material,kind,origin){
     if(kind!=='glass')shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
       '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.65*mud+.18*blotch,.08,1.);');
   };
+}
+
+// Four rows of offset mud-terrain blocks. Wrap their footprints around
+// the carcass and carry the outer lugs down onto the rounded shoulders.
+// One shared mesh for all four wheels keeps the tread to four draw calls.
+function farmTread(){
+  const vertices=[],indices=[],count=32,pitch=2*Math.PI/count;
+  function lug(hand,angle,outline,shoulder){
+    const base=vertices.length/3,n=outline.length;
+    const cx=shoulder?90:29;
+    // The root runs into the rubber and the top edge is worn round.
+    for(const [size,r] of [[1.06,351],[1,376],[.89,380]]){
+      for(const [u,v] of outline){
+        const x=cx+size*(u-cx),a=angle+size*v/380;
+        const roll=Math.max(0,x-103);
+        const radius=r-.044*roll*roll;
+        vertices.push(hand*x,radius*Math.cos(a),radius*Math.sin(a));
+      }
+    }
+    for(let i=0;i<2*n;i++){
+      const a=base+i,b=a+(i%n===n-1 ? 1-n : 1);
+      indices.push(a,b,a+n,b,b+n,a+n);
+    }
+    const top=base+2*n;
+    for(const face of T.ShapeUtils.triangulateShape(outline.map(([x,y])=>new T.Vector2(x,y)),[]))
+      indices.push(...face.map(j=>top+j));
+  }
+  for(let i=0;i<count;i++)for(const hand of [-1,1]){
+    const a=(i+(hand===1 ? .48 : 0))*pitch;
+    const long=(i%2===0)===(hand===1);
+    // Broad shoulders with alternating notches and bent centre bars.
+    const end=long?131:123;
+    lug(hand,a,[[66,-23],[98,-28],[end,-20],[end,21],[107,25],[95,16],[88,26],[65,23]],true);
+    lug(hand,a+.23*pitch,[[6,-13],[31,-28],[52,-27],[54,-5],[43,0],[54,5],[51,20],[29,20],[7,31]],false);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geo.setIndex(indices);
+  // Split the edges before computing normals so each lug has crisp flanks.
+  const tread=geo.toNonIndexed();
+  tread.computeVertexNormals();
+  return tread;
 }
 
 // A fictional front plate with a grubby bottom edge and two screw heads.
@@ -135,13 +204,23 @@ export function ute(){
   }
   const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
   const sides=[-1,1],lugCount=5;
-  box(trim,0,509,0,1390,480,4840,100);
+  const carcass=finish(0x131516,0,.91),blocks=finish(0x282729,0,.84);
+  used(carcass,'tyre',truck.position);
+  used(blocks,'tread',truck.position);
+  const profile=[[207,115],[229,125],[246,128],[269,130],[278,129],[281,126],
+    [284,130],[304,130],[327,126],[346,119],[356,109],[360,94],[361,0]];
+  const tyre=new T.LatheGeometry([...profile,...profile.slice(0,-1).reverse().map(([r,x])=>[r,-x])]
+    .map(([r,x])=>new T.Vector2(r,x)),80);
+  const tread=farmTread();
+  box(trim,0,509,0,1280,480,4840,100);
   box(trim,0,888,1104,1580,354,2744,110);
   for(const side of sides){
     for(const z of [-axle,axle]){
       const disk=(mat,r,w,x)=>{mesh(new T.CylinderGeometry(r,r,w,48),mat,side*x,380,z).rotation.z=Math.PI/2};
       const ring=(mat,r,d,x)=>{mesh(new T.TorusGeometry(r,d,10,48),mat,side*x,380,z).rotation.y=Math.PI/2};
-      disk(rubber,375,238,801);ring(rubber,338,38,890);ring(rubber,310,17,911);
+      mesh(tyre,carcass,side*801,380,z).rotation.z=Math.PI/2;
+      mesh(tread,blocks,side*801,380,z).rotation.x=z>0 ? .07 : 0;
+      ring(carcass,243,4,929);ring(carcass,313,3,928);
       disk(trim,228,251,801);disk(alloy,207,265,801);
       ring(alloy,207,15,936);ring(dark,147,12,938);disk(dark,73,303,801);
       for(let i=0;i<lugCount;i++){
@@ -228,6 +307,59 @@ export function ute(){
   for(const s of sides)box(dark,s*791,1500,-420,43,580,43);
   for(const y of [1300,1500,1775])box(dark,0,y,-420,1620,29,34);
   for(let i=-4;i<=4;i++)box(dark,i*165,1531,-420,16,450,16);
+  // Shallow pressed reflector, bulb and rubber gasket behind a curved
+  // fluted lens. Keep the glass out of the depth and shadow maps.
+  const reflector=finish(0xd2d1c6,.92,.17);
+  reflector.envMapIntensity=1.32;
+  const lens=new T.MeshStandardMaterial({
+    color:0xc0d4d7,roughness:.105,metalness:.26,transparent:true,opacity:.28,
+    depthWrite:false,envMapIntensity:1.75,side:T.DoubleSide,forceSinglePass:true
+  });
+  const signal=lens.clone();
+  signal.color.setHex(0xf78115);
+  signal.opacity=.71;
+  signal.roughness=.21;
+  const amberBacking=finish(0x944013,.55,.3);
+  function indicator(x,y,z,width,height){
+    const cover=skin(signal,range(64,t=>range(8,s=>{
+      const crown=3*Math.sin(s*Math.PI)*Math.sin(t*Math.PI);
+      return [x+width*(t-.5),y+height*(s-.5),z+crown+.88*Math.cos(t*32*Math.PI)];
+    })));
+    cover.castShadow=cover.receiveShadow=false;
+  }
+  function headlamp(x){
+    const y=885;
+    box(trim,x,y,2603,288,239,22,14);
+    const surround=(mat,w,h,z,r)=>{
+      // The back of the headlamp is above the grille. Only the rim
+      // projects forward to the glass.
+      const rows=range(80,t=>{
+        const a=2*Math.PI*t;
+        const u=Math.cos(a),v=Math.sin(a),q=(u**12+v**12)**(-1/12);
+        return r.map(([offset,depth])=>[x+u*q*(w+offset),y+v*q*(h+offset),z+depth]);
+      });
+      skin(mat,rows);
+    };
+    surround(alloy,130,106,2658,[[10,-49],[10,-7],[7,-1],[3,0],[-6,-3],[-10,-9]]);
+    surround(trim,119,95,2656,[[5,-9],[5,0],[-2,1],[-5,-4]]);
+    skin(reflector,range(80,t=>{
+      const a=2*Math.PI*t,u=Math.cos(a),v=Math.sin(a);
+      return range(8,s=>{
+        const r=.12+.88*s,q=1+r*r*((u**10+v**10)**(-.1)-1);
+        return [x+u*q*r*117,y+v*q*r*94,2616+38*r*r+1.35*Math.cos(20*a)*r];
+      });
+    }));
+    const bulb=mesh(new T.SphereGeometry(22,20,12),dark,x,y,2628);
+    bulb.scale.set(1,.88,.85);
+    mesh(new T.SphereGeometry(14,16,10),reflector,x,y,2638);
+    const cover=skin(lens,range(96,t=>range(16,s=>{
+      const u=2*t-1,v=2*s-1;
+      const crown=9*(1-u*u)*(1-v*v);
+      const flutes=(1.1+.45*v)*Math.cos(t*32*Math.PI)+.36*Math.cos(s*8*Math.PI);
+      return [x+118*u,y+94*v,2657+crown+flutes];
+    })));
+    cover.castShadow=cover.receiveShadow=false;
+  }
   // A squared bonnet and rectangular headlights above a narrow bumper.
   skin(paint,range(20,v=>range(32,u=>{
     const a=2*u-1;
@@ -237,14 +369,34 @@ export function ute(){
   box(trim,0,871,2565,1666,348,76,36);
   for(let i=0;i<5;i++)box(dark,0,737+i*66,2605,1070,25,24,6);
   box(trim,0,868,2620,402,109,20);
-  box(alloy,0,619,2604,1846,163,174,34);
-  box(trim,0,600,2695,392,147,14);
+  // Rolled steel bar with a buckled lower lip and a shallow parking dent.
+  const steel=finish(0x999b95,.68,.39);
+  used(steel,'bumper',truck.position);
+  const channel=[[700,2517],[701,2651],[697,2674],[689,2685],[678,2690],
+    ...range(18,t=>[674-111*t,2691+5*Math.sin(Math.PI*t)]),
+    [552,2690],[540,2680],[535,2660],[535,2520]];
+  skin(steel,range(154,t=>{
+    const x=1800*t-900;
+    return channel.map(([y,z])=>{
+      const near=Math.exp(-(((x-429)/117)**2+((y-586-.18*(x-429))/47)**2));
+      const bent=Math.exp(-(((x+769)/135)**2+((y-554)/60)**2));
+      return [x,y+15*bent+4*near,z-29*near-24*bent-10*(x/900)**6];
+    });
+  }));
+  box(trim,0,600,2699,392,147,14);
   for(const s of sides){
-    box(alloy,s*687,885,2609,282,235,37,16);
-    box(light,s*687,885,2630,238,195,18,9);
-    box(amber,s*843,879,2584,66,190,92,18);
+    headlamp(s*687);
+    box(amberBacking,s*850,879,2584,66,190,104,13);
+    indicator(s*850,879,2638,58,179);
     box(trim,s*898,619,2558,104,178,295,26);
-    box(amber,s*636,616,2691,203,67,18,8);
+    box(trim,s*636,616,2694,222,79,20,10);
+    box(amberBacking,s*636,616,2703,201,62,14,7);
+    indicator(s*636,616,2712,195,57);
+    for(const dx of [-87,87])mesh(new T.CylinderGeometry(5,5,6,10),dark,s*636+dx,616,2715).rotation.x=Math.PI/2;
+    for(const x of [322,793]){
+      mesh(new T.CylinderGeometry(20,20,12,20),dark,s*x,631,2694).rotation.x=Math.PI/2;
+      mesh(new T.CylinderGeometry(14,14,15,6),steel,s*x,631,2700).rotation.x=Math.PI/2;
+    }
     box(light,0,602,s>0?2708:-2664,359,124,14,7);
   }
   mesh(new T.PlaneGeometry(353,118),frontPlate(),0,602,2716);

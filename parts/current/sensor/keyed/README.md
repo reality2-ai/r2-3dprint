@@ -8,7 +8,7 @@ Before printing a shell, you can try the [single M10 track](../print/h2s/compact
 
 Open [MarikoNode-H2S.3mf](../../../../MarikoNode-H2S.3mf) **as a project** in Bambu Studio to retain plate names, placement and object settings. Select and slice one plate at a time. The project uses a 0.4 mm nozzle, 0.20 mm Standard and ASA with supports off.
 
-Print **four plates**. Choose a shell, the white lid and clips, one pair of uprights and one cradle. See the [plate guide by angle](../../../../), [3D model](../view/MarikoNode-73.html#Clipped) and [solar assembly and lid access](../tree-solar/). Keep the fine layer settings on the curved lips.
+Print **five plates**. Choose a shell, the white lid, the reinforced clips, one pair of uprights and one cradle. See the [plate guide by angle](../../../../), [3D model](../view/MarikoNode-73.html#Clipped) and [solar assembly and lid access](../tree-solar/). Keep the fine layer settings on the curved lips.
 
 [Upright and cradle plate numbers, weights and print times](../tree-solar/#print)
 
@@ -18,9 +18,10 @@ Print **four plates**. Choose a shell, the white lid and clips, one pair of upri
 |---:|---|---:|---:|
 | 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 239.5 g | 10 h 24 min |
 | 2 | B16 shell, three-cell holder and two tube joiners | 243.8 g | 10 h 41 min |
-| 3 | White outline lid, eight clips, antenna brace and optional cable guide | 63.0 g | 3 h 19 min |
-| 12 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
-| 13 | Optional flush front tree, print separately and glue in | 0.9 g | 24 min |
+| 3 | White outline lid | 50.7 g | 2 h 30 min |
+| 4 | Eight lid clips, antenna brace, cable guide, two long pins and short stop | 28.6 g | 1 h 54 min |
+| 13 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 28.4 g | 1 h 41 min |
+| 14 | Optional flush front tree, print separately and glue in | 0.9 g | 24 min |
 
 <!-- End plate guide -->
 
@@ -28,7 +29,9 @@ Print **four plates**. Choose a shell, the white lid and clips, one pair of upri
 
 Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
-Keep the white plate in its saved layout. The lid sits face down in the centre and all eight lid clips have separate brims along the rear, away from the door. To replace just two clips, keep the middle two objects ending in `ribbed.stl` enabled and disable the remaining objects. To omit the cable guide, disable the object ending in `cable-clip.stl`. See [individual clip reprints](upgrades/) for the antenna brace and cable guide.
+Keep the two white plates in their saved layouts. The lid prints face down on plate 3. All eight lid clips have separate brims at the rear of plate 4, away from the door. Plate 4 also carries the antenna brace, optional cable guide, two long pins and matching short stop. All 13 parts have five walls where space allows and solid interiors.
+
+All 13 parts on plate 4 have separate 10 mm outer brims with a 0.05 mm gap. Slice the clips plate and check the first layer in **Preview** to see the brim. Once cool, peel off each brim, clear the clip jaws and remove the thin strip between the pin tips. Check that both tips move and spring back freely. To replace just two clips, keep the middle two objects ending in `ribbed.stl` enabled and disable the remaining objects. To omit the cable guide, disable the object ending in `cable-clip.stl`. See [individual clip reprints](upgrades/) for the antenna brace and cable guide.
 
 ## Flush front tree
 
@@ -46,7 +49,7 @@ The following instructions and plate numbers apply to the [previous 12-plate H2S
 
 Already printed an earlier keyed mount? See [retrofits](upgrades/) for the two taller sides or three-way tilt conversion. Earlier trials and standalone projects are in the [archive](../../../archive/sensor/).
 
-[Split mount](../view/MarikoNode-73.html#Split) · [Open the offline cutaway viewer](Keyed.html)
+[Open the offline split mount and cutaway viewer](Keyed.html)
 
 ## Remove the lid with the solar kit attached
 

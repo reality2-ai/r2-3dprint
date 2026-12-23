@@ -1,0 +1,13 @@
+#accents{display:flex;align-items:center;gap:2px;padding:5px 7px 5px 12px;border:1px solid #193d3614;border-radius:16px;background:#fffffff2;box-shadow:0 3px 15px #1734330d,0 1px 3px #183a3612}
+#accents span{width:49px;font-size:13px;font-weight:600}
+#accents button{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;background:transparent}
+#accents button::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--swatch)}
+#accents button:hover{background:#dce7e3}
+#accents button[aria-pressed=true]::before{outline:2px solid var(--swatch);outline-offset:2px}
+#accents button[aria-pressed=true]::after{content:"";position:absolute;width:5px;height:10px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+@media(max-width:800px),(max-height:685px){
+ #accents{padding:3px 5px 3px 10px;gap:0}
+ #accents span{font-size:12px;width:44px}
+ #accents button{width:32px;height:32px}
+ #accents button::before{width:21px;height:21px}
+}

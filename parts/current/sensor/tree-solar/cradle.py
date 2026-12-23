@@ -2,14 +2,32 @@
 from check import b, tm, np, move, rot, p105
 import joint
 
-# The rear stop is a short version of the split pin, vertical behind the sheet.
+# All heights in the pin frame. Keep the feet and pin line fixed.
+# Keep at least 2.5 mm of solid roof between the fork crown and the
+# panel channel. FIT0600 eyelets run 2.5 mm below the sheet on entry.
+DROP = (15, 13.4)
+POST = 1.0
+ROOT = POST - 2
+HALF = 24.75
+# Thicken the continuous rails towards the open centre. Preserve the outside
+# fork cheeks, the bed plane and the height of the panel seats.
+SPINE_INNER = 49
+SPINE_TOP = 4.5
+
+
+def lowered(m, df=False):
+    return move(m, 0, 0, -DROP[df])
+
+
 def key():
-    # Printed on the same broad face as the transverse pins. A tall handle
-    # blocks the entry and the sprung tips emerge underneath the centre post.
-    tail = move(joint.pin(),-20,0,0)
-    tail = tm.boolean.intersection([tail,b.box([42,20,14],[3,0,0])])
-    head = joint.prism(-31,-17.3,joint.octagon(7.4,3.6,1.6))
-    return tm.boolean.union([tail,head])
+    # Bring the grip down to the lowered post, keeping the barbs underneath.
+    # Shift only the rounded slot root to leave a solid land below the grip.
+    shaft = move(joint.pin(),-20,0,0)
+    x = shaft.vertices[:,0]
+    x[x<0] += 5 - ROOT
+    shaft = tm.boolean.intersection([shaft,block(-5,24,-10,10,-7,7)])
+    head = joint.prism(-POST-14.6,-POST-.3,joint.octagon(7.4,3.6,1.6))
+    return tm.boolean.union([shaft,head])
 
 
 def latch():
@@ -30,6 +48,11 @@ def block(x0,x1,y0,y1,z0,z1):
 
 
 def panel(df):
+    return {k: lowered(m, df) for k, m in reference_panel(df).items()}
+
+
+def reference_panel(df):
+    """Panel in the original rail coordinates for local lip sections."""
     if not df:
         return {'PV':p105.rim(),'Junction':p105.junction()}
     result={'Sheet':block(-93,187,-75,75,22.5,24.5),
@@ -69,6 +92,10 @@ def rails(df,x0,x1):
 
 
 def rail_sample(df):
+    return lowered(reference_sample(df), df)
+
+
+def reference_sample(df):
     # A short, paired section kept at working width by a thin bottom tie.
     # Remove a whole number of layers below the grooves for a faster print.
     ends = [tm.boolean.intersection([rail,block(-1,25,-85,85,13,40)])
@@ -94,24 +121,79 @@ def fork_relief(side):
     return rib(profile,*sorted([61*side,80*side]))
 
 
+def windows(df):
+    # Preserve continuous material over the fork group and both end stops.
+    # Keep an extra saddle above the forward tie for the longer panel.
+    return [(-72, -HALF), (HALF, 73), (96, 147)] if df else [(-72, -HALF), (HALF, 102)]
+
+
+def saddles(df):
+    ends = [-104] + [x for pair in windows(df) for x in pair] + [188 if df else 130.5]
+    return list(zip(ends[::2], ends[1::2]))
+
+
+def transverse(poly, x0, x1, side):
+    m = plate(poly, x0, x1)
+    return m.apply_transform(np.array([[0,0,1,0], [side,0,0,0], [0,1,0,0], [0,0,0,1]]))
+
+
+def opening(start, stop, roof):
+    # Blend the sloping buttresses into the reinforced spine.
+    # Round the exposed top corners while leaving the capture face intact.
+    a = np.arctan2(6, 6)
+    points = [(start-2, 40)]
+    points += [(start-2+2*np.cos(t), roof-2+2*np.sin(t))
+               for t in np.linspace(np.pi/2, 0, 12)]
+    points.append((start, SPINE_TOP+6-6*np.sin(a)))
+    points += [(start+6+6*(np.cos(t)+np.cos(a)), SPINE_TOP+6+6*np.sin(t))
+               for t in np.linspace(-np.pi+a, -np.pi/2, 13)]
+    return rib(points+[(start+stop-x,z) for x,z in points[::-1]], -85, 85)
+
+
 def cradle(df):
     end = 188 if df else 130.5
-    # A recessed floor tie at either end and a high central removable stop.
-    # Leave the centre open for the panel junction, outlet and loose lead.
-    members=[block(-104,-92,-60,60,-17,-9),
-             block(75,87,-60,60,-17,-9),
-             block(-104,-92,-9,9,-17,17)]
+    roof = (33.4 if df else 34.4)-DROP[df]
+    floor = (19.55 if df else 22)-DROP[df]
+    assert floor - RISE >= 2.5
+    members = [block(-104,-92,-60,60,-17,-9), block(75,87,-60,60,-17,-9),
+               block(-104,-92,-9,9,-17,POST)]
     cuts = [move(rot(joint.prism(-40,40,joint.octagon(4.15,3.85,1.6)),-90,1),-98.05,0,0)]
-    lower = 19.55 if df else 22
-    members.extend(rails(df,-104,end+4))
-    for s in (-1,1):
-        # Full-height end stops catch the downhill edge clear of the cable.
-        members.append(block(end,end+4,min(54*s,81*s),max(54*s,81*s),17.8,29))
+    # Reuse the channel including the arc, the guide wall and the eyelet step.
+    lip = [(y,z-DROP[df]) for y,z in rail_profile(df)[4:-1]]
+    for side in (-1,1):
+        def span(a,b):
+            return sorted([a*side,b*side])
+        # Central bearing stays on the same three fingers. The outer bevel
+        # starts above the middle arch to clear the elbow on the 45 degree fork.
+        # Both spans continue past the central lugs, with no step at
+        # the high-moment forward junction or at the cross ties.
+        members.append(block(-104,end+4,*span(SPINE_INNER,61),-17,SPINE_TOP))
+        central = [(54,-17),(61,-17),(61,3.6),(79,3.6),(81,5.6),*lip,(54,floor)]
+        members.append(transverse(central,-HALF,HALF,side))
         for t in (-1,1):
             x = 16.5*t
-            members.append(block(x-8.25,x+8.25,min(60*s,79.5*s),max(60*s,79.5*s),-17,lower))
-        members.append(block(-10,10,min(60*s,79*s),max(60*s,79*s),-3,lower))
-        cuts.extend([fork_relief(s),joint.bore(s)])
+            members.append(block(x-8.25,x+8.25,*span(60,79.5),-17,floor))
+        members.append(block(-10,10,*span(60,79),-3,floor))
+        cuts.extend([fork_relief(side),joint.bore(side)])
+        # Start the outer 45 degree ramp earlier, leaving space for the
+        # wide pin head during insertion. Flare inward under the panel.
+        edge = 61 if df else 63
+        outer = [(54,-17),(61,-17),(61,-8.4),(81,11.6),*lip,
+                 (edge,floor),(edge,5),(62,4),(54,-4)]
+        # Keep both fork paths and the pin release clear. Only the outlying
+        # saddles flare out below the top of the fingers.
+        for lo,hi in [(-104,-72), (73,96), (147,end+4)] if df else [(-104,-72),(102,end+4)]:
+            members.append(transverse(outer,lo,hi,side))
+
+        members.append(transverse([(edge,5.8),(75.2,5.8),(81,11.6),(81,17),(edge,17)],
+                                  end,end+4,side))
+    cuts.extend(opening(lo,hi,roof) for lo,hi in windows(df))
     if df:
-        cuts.append(rib([(156,-18),(200,-18),(200,26)],-90,90))
-    return tm.boolean.difference([tm.boolean.union(members),*cuts])
+        cuts.append(rib([(170,-18),(200,-18),(200,12)],-90,90))
+    # Reduce the mid spans of the cross ties, preserve all corner connections.
+    for x in [-98,81]:
+        for s in [-1,1]:
+            centre = [(10,-9), (16,-11.6)] if x<0 else [(0,-11.6)]
+            poly = centre+[(46,-11.6), (54,-9), (54,0), (centre[0][0],0)]
+            cuts.append(transverse(poly, x-7, x+7, s))
+    return tm.boolean.difference([tm.boolean.union(members), *cuts])

@@ -12,7 +12,7 @@
     .hole{fill:white;stroke:#17364a;stroke-width:.6}
   </style>
   <circle id="anchor" class="hole" r="4.3"/>
-  <circle id="a2" r="1.25" fill="#147566" stroke="#004941" stroke-width=".35"/>
+  <circle id="pod" r="1.25" fill="#147566" stroke="#004941" stroke-width=".35"/>
   <g id="stud">
     <circle r="5" fill="#ffda86" stroke="#90520b" stroke-width=".6"/>
     <path d="M-8 0H8M0-8V8" stroke="#90520b" stroke-width=".5"/>
@@ -25,7 +25,7 @@
 <text x="1124" y="103" text-anchor="end">Nominal dimensions in mm   /   Do not scale</text>
 <path d="M64 130H1124M64 523H1124M64 756H1124" stroke="#a1b9bb" stroke-width="2"/>
 <text x="64" y="165" class="cap">PLATE   /   1 × 208 × 72 × 8</text>
-<text x="724" y="165" text-anchor="end">Case side   ·   Top edge up</text>
+<text x="724" y="165" text-anchor="end">Case side   ·   Origin at lower left</text>
 <!-- Datum at lower left, +Y up. Gold crosses are weld centres only. -->
 <g transform="translate(100 410) scale(3 -3)">
   <rect class="metal" width="208" height="72"/>
@@ -35,8 +35,8 @@
   <use xlink:href="#anchor" x="104" y="11"/><use xlink:href="#anchor" x="104" y="61"/>
   <use xlink:href="#anchor" x="164" y="11"/><use xlink:href="#anchor" x="164" y="61"/>
   <use xlink:href="#anchor" x="194" y="11"/><use xlink:href="#anchor" x="194" y="36"/><use xlink:href="#anchor" x="194" y="61"/>
-  <use xlink:href="#a2" x="88" y="16"/><use xlink:href="#a2" x="119" y="16"/>
-  <use xlink:href="#a2" x="88" y="67"/><use xlink:href="#a2" x="119" y="67"/>
+  <use xlink:href="#pod" x="88" y="16"/><use xlink:href="#pod" x="119" y="16"/>
+  <use xlink:href="#pod" x="88" y="67"/><use xlink:href="#pod" x="119" y="67"/>
   <use xlink:href="#stud" x="67" y="26"/><use xlink:href="#stud" x="141" y="26"/>
   <use xlink:href="#stud" x="67" y="55"/><use xlink:href="#stud" x="141" y="55"/>
 </g>
@@ -45,8 +45,8 @@
 <text x="412" y="295" text-anchor="middle" class="dim">74 × 29</text>
 <text x="118" y="433" style="font-weight:bold;fill:#90520b">4 weld centres   ·   X 67, 141   /   Y 26, 55   ·   Leave solid</text>
 <text x="64" y="460">10 × Ø8.6 through   ·   X 14, 44, 104, 164, 194 at Y 11 and 61</text>
-<text x="64" y="485">2 × Ø8.6 through   ·   X 14, 194 at Y 36. Datum at lower left.</text>
-<text x="64" y="510" style="font-size:16px;font-weight:bold;fill:#096b61">A2 · 4 × Ø2.5 drill and tap M3 × 0.5 through · X 88, 119 at Y 16 and 67</text>
+<text x="64" y="485">2 × Ø8.6 through   ·   X 14, 194 at Y 36. Leave X 104 free for A3.</text>
+<text x="64" y="510" style="font-size:16px;font-weight:bold;fill:#096b61">A3 trial · 4 × Ø2.5 drill and tap M3 × 0.5 through · X 88, 119 at Y 16 and 67</text>
 <text x="791" y="165" class="cap">STRIPS   /   2 × 28 × 54 × 3</text>
 <g transform="translate(812 410) scale(4 -4)">
   <rect width="28" height="54" class="metal"/>
@@ -66,15 +66,15 @@
 <text x="64" y="623">Head 16 across flats × 6.4 high. One flat up.</text>
 <text x="64" y="651">Plate face to underside of head 40.</text>
 <text x="64" y="679">4 × M10 × 1.5 thin nuts, 16 across flats × 5.</text>
-<text x="64" y="707">No washers in this trial. Use one keeper pin</text>
-<text x="64" y="735">per bracket. See separate pin drawing.</text>
+<text x="64" y="707">No washers. Allow free thread travel from</text>
+<text x="64" y="735">8.2 to 14.7 behind the heads.</text>
 <text x="600" y="560" class="cap">CAPTURE HARDWARE BEFORE WELDING</text>
 <text x="600" y="595">1. Pass each bolt pair through a strip. Fit nuts.</text>
-<text x="600" y="623">2. Fixture threaded ends against the solid plate.</text>
-<text x="600" y="651">3. Confirm weld method and thread protection.</text>
+<text x="600" y="623">2. Jig bolt axes square to the solid plate.</text>
+<text x="600" y="651">3. Protect threads. Weld the threaded ends.</text>
 <text x="600" y="679">4. After welding, check free nut and strip travel.</text>
 <text x="600" y="707">From wall outwards, the fitted order is plate,</text>
 <text x="600" y="735">nut, strip, case lip and bolt head.</text>
 <text x="64" y="799">Confirm grade, finish, tolerances, retention and site loads before use.</text>
-<text x="1124" y="799" text-anchor="end" class="cap">73   /   BRACKET   /   B</text>
+<text x="1124" y="799" text-anchor="end" class="cap">73   /   REV C   /   1 OF 3</text>
 </svg>

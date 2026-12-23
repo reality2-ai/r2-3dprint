@@ -2,7 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 
-export function mountTree(root,poses,data,board='B16',view=0){
+export function mountTree(root,poses,data,board='B16',view=0,extend=null){
 const $ = s => root.querySelector(s)
 const renderer = new T.WebGLRenderer({antialias:true,alpha:true})
 renderer.setPixelRatio(Math.min(2,devicePixelRatio))
@@ -17,8 +17,9 @@ orbit.maxDistance = 2000
 // A parallel projection keeps the back edge from obscuring the tiny
 // clearance at the front of the groove. Orbit and zoom still work.
 const sectionCamera = new T.OrthographicCamera(-1,1,1,-1,.1,3000)
+let inspection
 function render(){
-    if(trial ? options.stage!==3 : options.view!==5) return renderer.render(scene,camera)
+    if(trial ? options.stage!==3 : options.view!==5 || inspection?.other()) return renderer.render(scene,camera)
     const halfHeight = camera.position.distanceTo(orbit.target)*Math.tan(camera.fov*Math.PI/360)
     sectionCamera.top=halfHeight
     sectionCamera.bottom=-halfHeight
@@ -46,9 +47,15 @@ function reset(){
     else if(options.view===5) camera.position.set(1,0,0)
     else camera.position.set(.70,-1.28,.34)
     orbit.target.set(0,0,0)
+    inspection?.orient(trial)
     fitCamera()
 }
 function fitCamera(){
+    if(inspection?.fit(trial)){
+        orbit.update()
+        render()
+        return
+    }
     const rail=!trial && options.view===5
     const roof=trial && options.stage===3
     orbit.minDistance=rail||roof?18:140
@@ -94,6 +101,7 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
         n.material.needsUpdate=true
     }
     function update(){
+        inspection?.prepare(trial)
         const d=[-90,0,90][options.direction],a=[15,25,45][options.angle]
         const rear=d===0
         const tag='A'+a+'D'+(d+90)
@@ -162,14 +170,14 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
             }else if(explode && k==='Brace') obj.visible=false
         }
         $('#jointHint').textContent=options.stage===3?
-            'The green cradle grows inwards at 45° above the rounded finger. Only 3.7 mm remains to bridge.':
+            'The cradle grows inwards at 45° above the rounded finger. Only 3.7 mm remains to bridge.':
             'To release, squeeze both tips together and pull the pin out by its wide head.'
         $('#board').hidden=rail
         $('#recipe').hidden=trial
         const cradlePlate=poses.plates[df?'FIT0600':'P105']
         const casePlate=poses.plates[options.board?'B16':'B14']
-        $('#recipe').textContent=rail?'H2S · Plate '+cradlePlate+' · Cradle section':
-            'H2S plates · '+[casePlate,poses.plates.white,plate,cradlePlate].join(' + ')
+        $('#recipe').textContent=rail?'H2S · Plate '+cradlePlate+' · 8 mm outer brim':
+            'H2S plates · '+[casePlate,poses.plates.white,poses.plates.clips,plate,cradlePlate].join(' + ')
         $('#info').hidden=trial
         $('#info').textContent=rail ?
             (overlay ? 'Orange shows material added to the shallow lip. The new tip is '+(df?'4.07':'4.97')+' mm thick.' :
@@ -184,14 +192,16 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
             'Swap the two side holders to reverse the slope. '+(df?'The DFRobot sheet is a size reference.':'Two pins secure the cradle. The short clip closes the entry.')
         for(const [key,v] of Object.entries(options))
             root.querySelectorAll('#'+key+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v))
+        inspection?.update(trial)
         render()
     }
+    inspection=extend?.({scene,renderer,assembly,camera,orbit,options,update,reset,render})
     for(const key of Object.keys(options))
         root.querySelectorAll('#'+key+' button').forEach((b,i)=>b.onclick=()=>{
             const wasRail=options.view===5
             options[key]=i
             update()
-            if(key==="stage" || wasRail!==(options.view===5)) reset()
+            if(key==="stage" || (inspection && key==="view") || wasRail!==(options.view===5)) reset()
             else fitCamera()
         })
     $('#travel').oninput=update
@@ -210,7 +220,10 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
     if(location.hash.toLowerCase()==='#joint'){
         $('#toggle').click()
         $('#stage button:last-child').click()
-    }else update()
+    }else {
+        update()
+        if(inspection) reset()
+    }
     ;(root.host||document.body).dataset.ready='true'
 })
 

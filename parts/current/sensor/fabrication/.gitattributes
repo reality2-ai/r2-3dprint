@@ -1,0 +1,2 @@
+# The DXF writer emits CRLF records. Preserve them across checkouts.
+*.dxf -text whitespace=cr-at-eol
