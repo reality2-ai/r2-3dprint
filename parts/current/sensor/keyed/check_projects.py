@@ -84,6 +84,16 @@ def check_geometry(archive, doc, labels):
             # The FIT0600 end chamfer trims the bottom of its last ramp.
             top_x = 148 if part == 'FIT0600.stl' and x == 139.6 else x
             assert (top_x,81 if y>0 else -81) in ends, (part,x,y)
+        # Every clip, including the centre one, reaches 7 mm onto the
+        # spine. Both ends must share the same inner wall down to the rail.
+        floor = 24 if part == 'P105.stl' else 23.15
+        for side in (-1,1):
+            def seat_edges(height):
+                return {round(x,2) for x,y,z in vertices
+                        if abs(y-side*54)<.001 and abs(z-bed-height)<.001}
+            bottom = seat_edges(21.5)
+            assert bottom == seat_edges(floor), (part,side,bottom)
+            assert len(bottom) == (6 if part == 'P105.stl' else 8), (part,side,bottom)
         # Lugs down. Each crown is 3.7 mm wide and runs 18 mm across
         # the pocket. The 45° slopes close 6.4 mm on either side.
         crown = {(round(x,3),round(y,3)) for x,y,z in vertices if abs(z-bed-20.6)<.001}

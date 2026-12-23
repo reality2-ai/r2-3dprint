@@ -170,7 +170,10 @@ def cradle(df):
         # Both spans continue past the central lugs, with no step at
         # the high-moment forward junction or at the cross ties.
         members.append(block(-104,end+4,*span(SPINE_INNER,61),-17,SPINE_TOP))
-        central = [(54,-17),(61,-17),(61,3.6),(79,3.6),(81,5.6),*lip,(54,floor)]
+        # Carry every seat onto the spine at the same inner edge. The
+        # old outer bevel left a notch along the top of the spine.
+        seat = [*lip,(54,floor)]
+        central = [(54,-17),(61,-17),(61,3.6),(79,3.6),(81,5.6),*seat]
         members.append(transverse(central,-HALF,HALF,side))
         for t in (-1,1):
             x = 16.5*t
@@ -179,14 +182,13 @@ def cradle(df):
         cuts.extend([fork_relief(side),joint.bore(side)])
         # Keep the lower 45 degree ramp clear of the pin head. Spread
         # the load into the rail above it with a wider shoulder.
-        edge = 61 if df else 63
-        outer = [(54,-17),(61,-17),*SHOULDER,*lip,
-                 (edge,floor),(edge,5),(62,4),(54,-4)]
+        outer = [(54,-17),(61,-17),*SHOULDER,*seat]
         # Keep both fork paths and the pin release clear. Only the outlying
         # saddles flare out below the top of the fingers.
         for lo,hi in [(-104,-72), (73,96), (147,end+4)] if df else [(-104,-72),(102,end+4)]:
             members.append(transverse(outer,lo,hi,side))
 
+        edge = 61 if df else 63  # inner edge of the downhill stop only
         members.append(transverse([(edge,5.8),(75.2,5.8),(81,11.6),(81,17),(edge,17)],
                                   end,end+4,side))
     cuts.extend(opening(lo,hi,roof) for lo,hi in windows(df))

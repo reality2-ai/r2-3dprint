@@ -20,8 +20,8 @@ On H2S open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle,
 | 8 | Sideways 25° pair | 60.4 g | 3 h 10 min |
 | 9 | Outward 45°, rear exit | 73.6 g | 3 h 35 min |
 | 10 | Sideways 45° pair with wider roots | 71.5 g | 3 h 45 min |
-| 11 | Voltaic P105 reinforced low cradle | 78.9 g | 3 h 56 min |
-| 12 | DFRobot FIT0600 reinforced low cradle | 94.5 g | 4 h 42 min |
+| 11 | Voltaic P105 reinforced low cradle | 79.1 g | 3 h 55 min |
+| 12 | DFRobot FIT0600 reinforced low cradle | 94.3 g | 4 h 40 min |
 
 <!-- End plate guide -->
 
@@ -35,7 +35,7 @@ The P105 sits 15 mm closer to the pins than the previous full-length rails. The 
 
 If you have the low cradle with the short rear stop, reprint only the cradle. Choose plate **11** for the P105 or **12** for the FIT0600 (H2S only). Keep the same uprights, pins and stop.
 
-The outer supports now flare to full width below the panel. Measured horizontally at the panel seat, the material behind the groove increases from 1.45 to 6.05 mm on the P105 and from 2.95 to 5.45 mm on the FIT0600. The grooves, eyelet clearance and overall width are unchanged.
+Each clip sits 7 mm onto the rail, with the same flat joint as the centre clip. The outer supports flare to full width below the panel. Measured horizontally at the panel seat, the material behind the groove increases from 1.45 to 6.05 mm on the P105 and from 2.95 to 5.45 mm on the FIT0600. The grooves, eyelet clearance and overall width are unchanged.
 
 [Inspect the fitted case](../view/MarikoNode-73.html) · [Review the load study](loads.md)
 
