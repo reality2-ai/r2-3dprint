@@ -91,8 +91,8 @@ async function init(){
       if((interacting||moving)&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){schedule();return}
       gl.deleteSync(fence);
     }
-    if(interacting||moving)renderer.render(scene,camera);
-    else paint(scene,camera,!bridge);
+    // Keep the same shading during orbit and zoom as on the final frame.
+    paint(scene,camera,!bridge,env.vehicle);
     canvas.dataset.mount='clipped';
     canvas.dataset.drawn=view;
     canvas.dataset.tilt=direction+angle;
@@ -120,15 +120,27 @@ async function init(){
     camera.fov=bridge?T.MathUtils.radToDeg(2*Math.atan(height/(2*radius))):29;
     camera.clearViewOffset();
     camera.aspect=aspect;
-    const cx=bridge?.5:portrait?.48:.61;
+    // Keep the sightlines at both edges short of the ends of the deck.
+    // Width is the full horizontal span at unit depth. Allow for the
+    // camera backing away 3 m with the last visible piers over 50 m out.
+    const span=height*aspect/radius,margin=1.09;
+    let cx=portrait?.48:.61;
+    if(bridge){
+      // On wide screens put any extra width across the road, preserving
+      // the opening angle through the railing on either side of the unit.
+      const along=Math.tan(Math.atan(Math.abs(dir[0]/dir[2]))/margin);
+      const shift=Math.max(0,.5-along/span);
+      cx=.5+Math.sign(dir[2])*shift;
+    }
     const cy=bridge?(portrait?.55:.58):portrait?.382:.505;
     camera.setViewOffset(w,h,(.5-cx)*w,(.5-cy)*h,w,h);
     camera.updateProjectionMatrix();
     controls.target.fromArray(target);
     camera.position.fromArray(dir).setLength(radius).add(controls.target);
-    controls.minDistance=radius*.34;controls.maxDistance=bridge?27000:radius*2.25;
-    controls.minAzimuthAngle=bridge?.34:-Infinity;
-    controls.maxAzimuthAngle=bridge?2.35:Infinity;
+    controls.minDistance=radius*.34;
+    controls.maxDistance=bridge?3000:radius*2.25;
+    controls.minAzimuthAngle=bridge?Math.max(.34,margin*Math.atan(span*(1-cx))):-Infinity;
+    controls.maxAzimuthAngle=bridge?Math.min(2.35,Math.PI-margin*Math.atan(span*cx)):Infinity;
     controls.minPolarAngle=bridge?.64:0;
     controls.maxPolarAngle=bridge?1.86:Math.PI;
     controls.update();

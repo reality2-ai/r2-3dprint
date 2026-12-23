@@ -34,7 +34,7 @@ export function setting(scene,renderer,plate) {
   const wall=bounds.min.x;
   const front=bounds.max.x;
   const load = new T.TextureLoader();
-  let lake, ready;
+  let lake, ready, vehicle;
   async function build(){
     const [stone,normal,skyMap]=await Promise.all(['diff','nor_gl','lakeside'].map(k=>load.loadAsync(assets[k])));
     for(const t of [stone,normal]){
@@ -206,7 +206,7 @@ export function setting(scene,renderer,plate) {
       }
     }
     // Looking toward +Z, +X is the driver's left. Leave the sensor in clear view.
-    const vehicle=ute();
+    vehicle=ute();
     vehicle.position.set(centre+1830,0,-5730);
     site.add(vehicle);
     // Outermost pairs of Ø8.6 anchor holes on the 208 × 72 plate.
@@ -217,6 +217,7 @@ export function setting(scene,renderer,plate) {
     }
   }
   return {
+    get vehicle(){return site.visible?vehicle:null},
     loadBridge:()=>ready??=build(),
     light(bridge,exploded,centre){
       site.visible=bridge;

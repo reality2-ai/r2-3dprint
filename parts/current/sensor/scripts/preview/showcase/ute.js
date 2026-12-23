@@ -3,8 +3,11 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { sheepdog } from './sheepdog.js';
 import { grime } from './surface.js';
 
-// One dirt field across the separate body panels, in local millimetres.
-const scale=.925,axle=1540;
+// Local millimetres. The loaded hub sits 17 mm below the free tyre radius.
+const scale=.925,axle=1540,hub=363,track=801,radius=380;
+export const wheelSize=new T.Vector4(track,hub,axle,radius);
+
+// One dirt field across the separate body panels.
 function used(material,kind,origin){
   material.customProgramCacheKey=()=>kind;
   material.onBeforeCompile=shader=>{
@@ -69,7 +72,7 @@ function used(material,kind,origin){
             min(1.,chip*(.33+.68*foot)+rust*(.25+.46*blotch)));
           diffuseColor.rgb+=nick*vec3(.53,.51,.46);
         `:kind==='tyre'||kind==='tread'?`
-          float radius=length(vec2(abs(p.z)-${axle}.,p.y-380.));
+          float radius=length(vec2(abs(p.z)-${axle}.,p.y-${hub}.));
           float cake=smoothstep(.35,.74,blotch+.21*(dust.r-.5));
           // Contact faces scrub clean. Dry clay remains down in the voids.
           float channel=1.-smoothstep(354.,379.,radius);
@@ -82,7 +85,7 @@ function used(material,kind,origin){
           diffuseColor.rgb*=.78+.37*grit;
         `:`
           // Turning tyres and rims carry a film around their full circumference.
-          float radius=length(vec2(abs(p.z)-${axle}.,p.y-380.));
+          float radius=length(vec2(abs(p.z)-${axle}.,p.y-${hub}.));
           mud=mix(.57*mud,.20+.23*blotch,1.-smoothstep(373.,394.,radius));
           diffuseColor.rgb+=.045*grit*vec3(.86,.68,.51);
         `}
@@ -96,19 +99,19 @@ function used(material,kind,origin){
 
 // Four rows of offset mud-terrain blocks. Wrap their footprints around
 // the carcass and carry the outer lugs down onto the rounded shoulders.
-// One shared mesh for all four wheels keeps the tread to four draw calls.
+// Share the mesh across each axle, with a different tread phase at the front.
 function farmTread(){
   const vertices=[],indices=[],count=32,pitch=2*Math.PI/count;
   function lug(hand,angle,outline,shoulder){
     const base=vertices.length/3,n=outline.length;
     const cx=shoulder?90:29;
     // The root runs into the rubber and the top edge is worn round.
-    for(const [size,r] of [[1.06,351],[1,376],[.89,380]]){
+    for(const [size,r] of [[1.06,351],[1,radius-4],[.89,radius]]){
       for(const [u,v] of outline){
-        const x=cx+size*(u-cx),a=angle+size*v/380;
+        const x=cx+size*(u-cx),a=angle+size*v/radius;
         const roll=Math.max(0,x-103);
-        const radius=r-.044*roll*roll;
-        vertices.push(hand*x,radius*Math.cos(a),radius*Math.sin(a));
+        const depth=r-.044*roll*roll;
+        vertices.push(hand*x,depth*Math.cos(a),depth*Math.sin(a));
       }
     }
     for(let i=0;i<2*n;i++){
@@ -131,9 +134,24 @@ function farmTread(){
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geo.setIndex(indices);
   // Split the edges before computing normals so each lug has crisp flanks.
-  const tread=geo.toNonIndexed();
-  tread.computeVertexNormals();
-  return tread;
+  return geo.toNonIndexed();
+}
+
+// Deform the rubber in axle coordinates, after rotating the tread into
+// position. Move the roots with the blocks so the grooves stay open.
+function loaded(geometry){
+  const v=geometry.attributes.position;
+  for(let i=0;i<v.count;i++){
+    const x=v.getX(i),y=v.getY(i),z=v.getZ(i);
+    if(y>=0)continue;
+    const r=Math.hypot(y,z);
+    const squash=Math.max(0,-radius*y/r-hub);
+    const flex=T.MathUtils.smoothstep(r,230,350);
+    const bulge=10*Math.exp(-(z*z/23000+((r-309)/40)**2));
+    v.setXYZ(i,x*(1+bulge/130),y+flex*squash,z);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
 // A fictional front plate with a grubby bottom edge and two screw heads.
@@ -209,23 +227,26 @@ export function ute(){
   used(blocks,'tread',truck.position);
   const profile=[[207,115],[229,125],[246,128],[269,130],[278,129],[281,126],
     [284,130],[304,130],[327,126],[346,119],[356,109],[360,94],[361,0]];
-  const tyre=new T.LatheGeometry([...profile,...profile.slice(0,-1).reverse().map(([r,x])=>[r,-x])]
-    .map(([r,x])=>new T.Vector2(r,x)),80);
-  const tread=farmTread();
+  const tyre=loaded(new T.LatheGeometry([...profile,...profile.slice(0,-1).reverse().map(([r,x])=>[r,-x])]
+    .map(([r,x])=>new T.Vector2(r,x)),112).rotateZ(Math.PI/2));
+  const tread=farmTread(),front=loaded(tread.clone().rotateX(.07));
+  loaded(tread);
+  const bead=[[243,4,128],[313,3,127]].map(([r,d,x])=>
+    loaded(new T.TorusGeometry(r,d,10,80).rotateY(Math.PI/2).translate(x,0,0)));
   box(trim,0,509,0,1280,480,4840,100);
   box(trim,0,888,1104,1580,354,2744,110);
   for(const side of sides){
     for(const z of [-axle,axle]){
-      const disk=(mat,r,w,x)=>{mesh(new T.CylinderGeometry(r,r,w,48),mat,side*x,380,z).rotation.z=Math.PI/2};
-      const ring=(mat,r,d,x)=>{mesh(new T.TorusGeometry(r,d,10,48),mat,side*x,380,z).rotation.y=Math.PI/2};
-      mesh(tyre,carcass,side*801,380,z).rotation.z=Math.PI/2;
-      mesh(tread,blocks,side*801,380,z).rotation.x=z>0 ? .07 : 0;
-      ring(carcass,243,4,929);ring(carcass,313,3,928);
-      disk(trim,228,251,801);disk(alloy,207,265,801);
-      ring(alloy,207,15,936);ring(dark,147,12,938);disk(dark,73,303,801);
+      const disk=(mat,r,w,x)=>{mesh(new T.CylinderGeometry(r,r,w,48),mat,side*x,hub,z).rotation.z=Math.PI/2};
+      const ring=(mat,r,d,x)=>{mesh(new T.TorusGeometry(r,d,10,48),mat,side*x,hub,z).rotation.y=Math.PI/2};
+      mesh(tyre,carcass,side*track,hub,z);
+      mesh(z>0?front:tread,blocks,side*track,hub,z);
+      for(const band of bead)mesh(band,carcass,side*track,hub,z).scale.x=side;
+      disk(trim,228,251,track);disk(alloy,207,265,track);
+      ring(alloy,207,15,936);ring(dark,147,12,938);disk(dark,73,303,track);
       for(let i=0;i<lugCount;i++){
         const a=2*Math.PI*i/lugCount;
-        mesh(new T.CylinderGeometry(15,15,18,6),dark,side*942,380+Math.cos(a)*103,z+Math.sin(a)*103).rotation.z=Math.PI/2;
+        mesh(new T.CylinderGeometry(15,15,18,6),dark,side*942,hub+Math.cos(a)*103,z+Math.sin(a)*103).rotation.z=Math.PI/2;
       }
       box(rubber,side*830,339,z-453,232,272,36).rotation.x=-.09;
       const arch=range(40,t=>Math.PI*t);
@@ -409,7 +430,7 @@ export function ute(){
       void main(){
         vec2 p=abs((st-.5)*vec2(2950.,6120.));
         float d=length(max((p-vec2(684.,2130.))/vec2(613.,850.),0.));
-        float wheel=length((p-vec2(801.,1540.))/vec2(300.,385.));
+        float wheel=length((p-vec2(${track}.,${axle}.))/vec2(300.,385.));
         gl_FragColor=vec4(.009,.007,.005,.66*(1.-smoothstep(.03,1.,d))+.30*(1.-smoothstep(.18,1.,wheel)));
       }`
   });

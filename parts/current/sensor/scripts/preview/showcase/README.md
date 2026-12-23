@@ -8,7 +8,7 @@ The clipped case uses the [current H2S solar mount](../../../tree-solar/). The s
 
 Choose a swatch to change the front tree, lid clips, antenna brace, solar pins and stop together. Blue is the default. The other options are grey, black, brown and green. On the website the selection is saved in the address, for example `?colour=green#bridge-clipped?tilt=left-25`. The swatches hide in views without these parts.
 
-**On bridge** is the default scene. The camera opens on the B16 mounted on the outside face of the kerb. Drag to orbit around the sensor, zoom out to see the span, or reset to return to the close-up. **Studio** provides the assembly, solar, radar, vibration and exploded controls.
+**On bridge** is the default scene. The camera opens on the B16 mounted on the outside face of the kerb. Drag to orbit around the sensor, zoom out to 3 m for a wider view, or reset to return to the close-up. The orbit limits adapt to the viewport to keep both ends of the bridge out of shot. **Studio** provides the assembly, solar, radar, vibration and exploded controls.
 
 **Solar tilt** appears on the bridge and in the Studio assembly and Solar views. Left slopes towards the service ports, Right towards the antennas, and Away towards the river. Choose 15°, 25° or 45°. Swap the sideways pair for left or right. Outward tilt allows rear lid exit only. Take the unit off the bridge before withdrawing the panel.
 
@@ -17,6 +17,8 @@ Open `#bridge-clipped?side=antenna` to start on the antenna side and see the blu
 The link includes your selection, for example `#bridge-clipped?tilt=left-25` or `#solar-clipped?tilt=right-45`. The default is 25° away with the low uprights. The nine fitted positions come from [solar.py](solar.py), using the same uprights as the H2S project. The shell and bridge stay fixed when you change the tilt.
 
 The heading dog rides in the tray of the ute in the background. The ute faces +Z and travels on the +X side of the centre line, the driver's left. The ute is an original model inspired by the [red 1982 Hilux in the first Crumpy and Scotty ad](https://www.toyota.co.nz/about-toyota/toyota-news/2020/august/where-are-crumpys-bush-bashing-river-running-hiluxes/).
+
+The tyres flatten at the road and bulge slightly above the contact patch. A short rotational blur suggests motion in a still photograph. On browsers with floating-point render targets, the wheel blur and Studio contact shadows stay active while you orbit or zoom.
 
 From the `parts/current` directory, using the sensor CAD Python environment with Trimesh and Manifold and after [regenerating the fitted assembly](../../../compact.md#share-the-model) if needed, run
 
