@@ -131,7 +131,9 @@ def main():
                 expect_hits(b_vertical, 28, cy, [0, DECK])
                 expect_hits(b_vertical, 34, cy, [0, DECK-0.4])
             for x in (25, 35):
-                expect_hits(b_vertical, x, WIDTH-0.6, [0, LIP_TOP-0.4])
+                # Both reversal stops run flush to the outside of the wall.
+                for inset in (0.6, 0.025):
+                    expect_hits(b_vertical, x, WIDTH-inset, [0, LIP_TOP-0.4])
         inspect(paths["footprint"], [FOOT, WIDTH, 0.01])  # only the base touches the board
         report["footprint_mm"] = [FOOT, WIDTH]
         openings = []

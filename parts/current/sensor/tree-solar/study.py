@@ -9,7 +9,7 @@ from check import b, c, v, parts, rot, move, tm, np, fittings, panel_transform a
 from antenna_clip import fitted, mount_check
 from cable_clip import fitted as cable_guide
 import joint
-from limbs import roots, reinforced_root
+from limbs import roots
 from service_check import LIFT
 import cradle
 
@@ -85,8 +85,8 @@ def base_items(p):
 
 
 def model(p):
-    foot = roots(crop(p['Shoe0'], [120,40,86], [0,94,43]))
-    broad = reinforced_root(foot)
+    foot = roots(p['Shoe0'])
+    broad = roots(p['Shoe0'], wide=True)
     for angle in (15, 25, 45):
         for direction in (0, 90):
             base = broad if angle == 45 and direction else foot
@@ -101,6 +101,10 @@ def check():
     p = boards['B16']
     both = {board: fixtures(board, q) for board,q in boards.items()}
     for board,items in both.items():
+        # The bed bevel must meet both M10 track roots on layer one.
+        for sign in (-1,1):
+            b.filled(items['Case'],b.box([.35,39.8,.18],[-51.95,34.5*sign,.1]),
+                     board+' continuous track foot')
         for path in ('back','front'):
             sweep=items[path]
             for k,m in items.items():
@@ -130,6 +134,17 @@ def check():
             # The full 10 mm post must continue through the former lid
             # spring pocket. Keep the neighbouring catch slot open.
             foot = rot(holder,180*i)
+            # STL loses vertex identities. Coincident edges must still make
+            # one closed part, with no doubled-back fins along the rim.
+            welded = tm.Trimesh(foot.vertices, foot.faces)
+            assert welded.is_volume and welded.body_count == 1, (a,d,i)
+            edges = welded.vertices[welded.face_adjacency_edges]
+            fins = (welded.face_adjacency_angles > np.radians(145)) & (
+                np.linalg.norm(edges[:,1]-edges[:,0],axis=1) > .1)
+            assert not fins.any(), (a,d,i,edges[fins][:3])
+            b.clear(foot,cradle.block(19,23.7,89.1,98.9,70,75.9),'old deck spur')
+            b.clear(foot,cradle.block(32.56,32.99,95.7,98.9,58.1,75.9),'free inner catch')
+            b.filled(foot,cradle.block(24.2,32.5,95.7,98.9,75,77),'inner catch root')
             # Check the visible toe and the shoulder at the socket separately.
             # The 7.82 mm key and post share the same plane at the joint.
             for x in (-38,38):

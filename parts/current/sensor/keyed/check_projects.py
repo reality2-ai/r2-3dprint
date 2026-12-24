@@ -78,12 +78,6 @@ def check_geometry(archive, doc, labels):
         # Both stops taper 0.5 mm over 12 mm, with a 56 mm centre opening.
         back = min(x for x,y,z in vertices)
         top = 28.6 if part == 'FIT0600.stl' else 26.5
-        corners = {(round(x-back,2), round(y,2)) for x,y,z in vertices
-                   if abs(z-bed-top)<.001 and x-back<10 and abs(y)<35}
-        assert corners == {(x,y) for x in (.2,9.35) for y in (-28,28)}, (part,corners)
-        outer = {(round(x-back,2),round(y,2)) for x,y,z in vertices
-                 if abs(z-bed-top+.5)<.001 and x-back<10 and abs(abs(y)-40)<.001}
-        assert outer == {(x,y) for x in (0,9.55) for y in (-40,40)}, (part,outer)
         # Coordinates from the rear of the frame and the bed. Check both
         # rails, including the extra forward hook on the FIT0600.
         df = part=='FIT0600.stl'
@@ -92,6 +86,11 @@ def check_geometry(archive, doc, labels):
             def stations(y,height):
                 return {round(x-back,2) for x,v,z in vertices
                         if abs(v-side*y)<.001 and abs(z-bed-height)<.001}
+            # Both ends of the sloping stop have the same 0.2 mm bevel.
+            # Check the top lands and the full-width faces just below.
+            for y,height in ((28,top),(40,top-.5)):
+                assert stations(y,height) == {.2,9.35}, (part,side,y)
+                assert stations(y,height-.2) == {0,9.55}, (part,side,y)
             # Full 12 mm seat and 8 mm runouts, including the two shoulders
             # next to the centre fork. The rear tie ends 12 mm from the back.
             fronts = {177,200,251,296} if df else {206,238.5}

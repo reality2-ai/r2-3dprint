@@ -85,6 +85,11 @@ module base(wifi=true,spares=false,link=true,columns=true) {
             }
             factory_land();
             side_tracks();
+            // The drafted bed bevel starts 0.114 mm inboard of the track
+            // backs. Continue the floor under both roots to the keeper eyes.
+            for (s=[-1,1]) scale([1,s,1])
+                block(-52.2,-51.6,(rail_pitch-track_width)/2-6,
+                      (rail_pitch+track_width)/2,0,1.2);
             seal_rim(inner_drop=columns ? 0 : .6);
             slide_sockets();
             wall_ports(ports,spares=spares,link=link);

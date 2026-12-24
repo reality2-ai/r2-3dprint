@@ -1,7 +1,9 @@
 // Finish the compact parts without rounding any gasket or fitting surfaces.
 // Optional H2S print variant. Keep the A1 mini meshes and mating faces unchanged.
 asa_webs = false;
-// The front corners ease into the square lower portion that joins the eyes.
+// Start the blend at the top of the keeper eyes. Starting lower leaves
+// a tapered crevice between each eye and the rounded track wall.
+keeper_height = 24;
 module track_blank() {
     top = track_seat+track_roof;
     module plan() {
@@ -11,8 +13,8 @@ module track_blank() {
         }
     }
     hull() {
-        block(-69,-52,-track_width/2,track_width/2,0,20);
-        translate([0,0,24]) linear_extrude(top-24) plan();
+        block(-69,-52,-track_width/2,track_width/2,0,keeper_height);
+        translate([0,0,keeper_height]) linear_extrude(top-keeper_height) plan();
     }
 }
 
@@ -31,7 +33,7 @@ module keeper_eye() {
         hull() {
             translate([-83,10]) circle(r=8);
             translate([-83,8]) circle(r=8);
-            translate([-69,0]) square([17.2,24]);
+            translate([-69,0]) square([17.2,keeper_height]);
         }
 }
 

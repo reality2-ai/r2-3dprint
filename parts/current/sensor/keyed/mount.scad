@@ -110,10 +110,11 @@ module slide_insert(x) {
          [89,50.84],[84.84,50.84],[84.84,51.58]],
         [for(i=[len(arc)-1:-1:0]) arc[i]]));
     // Carry the same plane right through the post. Return to the
-    // original width above the key, clear of the moving catch.
+    // original width above the key, clear of the moving catch. Start
+    // at the Z40.5 tangent so the insert cannot break the rolled edge.
     translate([post,0,0]) rounded_post_end(extra);
     translate([0,99,0]) rotate([90,0,0]) linear_extrude(10)
-        polygon([[edge-1,39],[edge+extra,39],[edge+extra,51],
+        polygon([[edge-1,40.5],[edge+extra,40.5],[edge+extra,51],
                  [edge,55],[edge-1,55]]);
 }
 

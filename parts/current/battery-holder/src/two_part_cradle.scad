@@ -263,7 +263,9 @@ module base() {
             translate([x-rib_w/2,cy(i),0]) rotate([90,0,90])
                 linear_extrude(rib_w) section_profile();
     if(slim) for(x=[clip_ends[0],clip_ends[1]-key_length])
-        box(x,x+key_length,base_w-1.35,base_w-0.05,deck_top-0.1,key_top);
+        // Keep the outside of the reversal stop flush with the cradle.
+        // The inner face and the gap to the keyed leg locate the frame.
+        box(x,x+key_length,base_w-1.35,base_w,deck_top-0.1,key_top);
     difference() {
         union() {
             difference() {

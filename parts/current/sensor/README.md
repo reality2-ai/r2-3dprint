@@ -10,6 +10,8 @@ In **Main**, choose **B14** or **B16** and select **Mount** for the steel plate.
 
 The bridge mount is separate. See [bridge hardware](#bridge-hardware) for the printed test bracket and steel version.
 
+[Compare the printed surfaces in section](images/surface-details.png) at the case floor, battery stops and solar cradle. The [upright close-ups](tree-solar/upright-details.png) show the antenna clearance and post curves.
+
 ## Bridge hardware
 
 Use two [clamp plates](stl/bracket-fit/clamp-plate.stl) on the [printed bench bracket](bracket-fit.md). For steel use the [fabrication notes](vibration.md). The [RAK cage](rak-cage.md) uses the same mount. The [A3 vibration pod](a3.md) stays on the plate.

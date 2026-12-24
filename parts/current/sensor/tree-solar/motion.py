@@ -38,6 +38,13 @@ def check_drop(df,frame,stops):
             return cradle.block(x0,x1,*sorted((side*y0,side*y1)),z0,z1)
         b.filled(frame,section(-103.99,-92.01,cradle.STOP_INNER+.01,55,-16.99,floor-.01),'full stop shelf')
         b.clear(frame,section(-103.99,-92.01,cradle.STOP_OUTER+3.01,55,floor+.01,floor+4),'flat channel entry')
+        # Both 0.2 mm edge breaks follow the slope to its low end.
+        low = seat+cradle.STOP_HEIGHT-cradle.STOP_TAPER
+        for edge, inward in ((-104,1),(cradle.STOP_FACE,-1)):
+            x = edge+.04*inward
+            y = side*(cradle.STOP_OUTER-.5)
+            b.clear(frame,b.box([.07,.6,.07],[x,y,low-.04]),'outer stop bevel')
+            b.filled(frame,b.box([.2,.5,.2],[x+.1*inward,y,low-.35]),'stop below bevel')
         # The full seat shares the spine, including the innermost 5 mm.
         for lo,hi in cradle.saddles(df):
             b.filled(frame,section(lo+.01,hi-.01,49.01,60.99,4.49,floor-.01),'full-width hook')

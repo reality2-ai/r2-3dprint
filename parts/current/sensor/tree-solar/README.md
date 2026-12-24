@@ -14,12 +14,12 @@ On H2S open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle,
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 5 | Outward 15°, rear exit | 62.3 g | 3 h 6 min |
-| 6 | Sideways 15° pair | 65.8 g | 3 h 20 min |
-| 7 | Outward 25°, rear exit | 70.1 g | 3 h 24 min |
-| 8 | Sideways 25° pair | 74.9 g | 3 h 41 min |
-| 9 | Outward 45°, rear exit | 88.1 g | 4 h 7 min |
-| 10 | Sideways 45° pair with wider roots | 86.9 g | 4 h 17 min |
+| 5 | Outward 15°, rear exit | 61.9 g | 3 h 5 min |
+| 6 | Sideways 15° pair | 65.5 g | 3 h 19 min |
+| 7 | Outward 25°, rear exit | 69.8 g | 3 h 23 min |
+| 8 | Sideways 25° pair | 74.6 g | 3 h 41 min |
+| 9 | Outward 45°, rear exit | 87.8 g | 4 h 6 min |
+| 10 | Sideways 45° pair with wider roots | 86.9 g | 4 h 16 min |
 | 11 | Voltaic P105 drop-in cradle | 81.2 g | 3 h 56 min |
 | 12 | DFRobot FIT0600 drop-in cradle | 97.2 g | 4 h 42 min |
 
@@ -39,7 +39,11 @@ The P105 sits 15 mm closer to the pins than the previous full-length rails. The 
 
 ![Added material in orange behind the antenna jaw, through the pin arms, at the upper slide root and at the pod slot ends.](reinforcement.png)
 
-All six upright pairs now leave the space below the antenna and cable clip opening clear. Removing the two scrolls on each upright leaves the slides, catches, clip seats and upper ribs unchanged. Existing uprights still fit. For a new pair, choose just the plate for your angle.
+The six upright pairs share the same slide and clip interfaces. The inner shoulder now runs flat across the release spring, without the pointed end of the former deck brace. Both 45° sideways posts have a continuous reinforcing curve. The small steps inside the opening locate the antenna brace or cable guide. Leave those steps intact.
+
+![Before and after the upright changes at the spring and the wider 45° post](upright-details.png)
+
+Existing uprights still fit. To update just the uprights, choose the plate for your angle or the two matching A1 mini plates. The comparison below shows the earlier removal of the decorative scrolls.
 
 ![The 25° outward upright before and after removing the two decorative scrolls](uprights.png)
 

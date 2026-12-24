@@ -18,7 +18,7 @@ def branch(points,r0,r1):
 
 def face(shape, depth):
     # Grow from the outside print face back towards the case.
-    data=shape.simplify(.012).extrude(depth).to_mesh()
+    data=shape.simplify(.001).extrude(depth).to_mesh()
     return move(rot(tm.Trimesh(data.vert_properties[:,:3],data.tri_verts),90,0),0,99,0)
 
 
@@ -28,14 +28,13 @@ def curve(points):
     return list(np.stack([u**3,3*t*u*u,3*u*t*t,t**3],axis=1)@points)
 
 def shoulders():
-    outer=curve([(43,49),(43,63),(46,66),(46,76)])
-    outer+=curve([(46,76),(46,86),(36,89),(36,96)])[1:]
-    shoulder=CS([[(34,49),*outer,(34,96)]])
-    inner=curve([(-43,76),(-43,87),(-36,90),(-36,96)])
-    shoulder+=CS([[(-34,76),(-34,96),*inner[::-1]]])
-    wing=curve([(-51.85,80),(-51.85,88),(-36,89),(-36,96)])
-    anchor=CS([[(-51.85,76),(-34,76),(-34,96),*wing[::-1]]])
-    return shoulder,anchor
+    # Single boundary from each spring root into the crown. Keep the
+    # antenna clip stops 32 mm apart and the 34 mm opening above them.
+    left=curve([(-43,76),(-43,87),(-36,90),(-36,96)])
+    right=curve([(46,76),(46,86),(36,89),(36,96)])
+    ledge=curve([(16,78),(16,76.9),(16.9,76),(18,76)])
+    return CS([[*right,*left[::-1],(-16,76),(-16,81),(-17,81),(-17,86),
+               (17,86),(17,81),(16,81),*ledge,(21,76)]])
 
 
 def flat_seat(pads):
@@ -51,7 +50,7 @@ def flat_seat(pads):
     ramp = face(CS([[(0,30),(8,30),(8,59),(0,51)]]),12)
     cut = tm.boolean.intersection([move(cut,0,0,33),ramp])
     for x in (-38,38):
-        wide = tm.boolean.difference([wide,move(cut,x+5.06,0,0)])
+        wide = tm.boolean.difference([wide,move(cut,x+5.07,0,0)])
     return wide
 
 
@@ -68,16 +67,35 @@ def slide_fillet(x):
     return part.apply_transform([[0,0,1,x-2.75],[1,0,0,0],[0,1,0,0],[0,0,0,1]])
 
 
-def roots(foot):
-    # Replace the old square ledges above both slides with the curved
-    # shoulders. Blend the slide roots independently of the catches.
-    foot=tm.boolean.difference([foot,*[b.box([30,40,20],[55*s,94,86]) for s in (-1,1)]])
-    shoulder,anchor=shoulders()
-    haunch=curve([(-33,43),(-33,70),(-21,64),(-19,77)])
-    # Span the old lid-spring relief (X -40, Z 62.5..74.5) at full
-    # post depth. The outboard catch and its free slot are beyond X -43.
-    inside=CS([[(-41,43),*haunch,(-41,77)]])
-    return tm.boolean.union([foot,face(shoulder,10),face(anchor,3.4),flat_seat(inside),
+def roots(foot, wide=False):
+    # Reuse only the tested slide toes, keys and flexible catches. The
+    # former deck had a diagonal brace ending in a spike beside the spring.
+    lower = b.box([120,40,42],[0,94,21])
+    keys = b.box([100,12,30],[0,83,45])
+    catches = [b.box([10,30,36],[-48.25,94,58]),
+               b.box([8.9,30,37],[28.3,94,58.5])]
+    foot = tm.boolean.intersection([foot,tm.boolean.union([lower,keys,*catches])])
+    wing=curve([(-51.85,80),(-51.85,88),(-36,89),(-36,96)])
+    anchor=CS([[(-51.85,76),(-34,76),(-34,96),*wing[::-1]]])
+    # A single profile per post avoids the ridge where the previous
+    # 45° reinforcing pads crossed the thinner curved haunches.
+    if wide:
+        inside=curve([(-33.6,36),(-33.15,42),(-28,43),(-28,54)])
+        inside+=curve([(-28,54),(-28,66),(-21.4,66),(-19,74)])[1:]
+        outside=curve([(42.4,36),(42.88,42),(46,43),(46,53)])
+    else:
+        inside=curve([(-32.93,52),(-32.93,65),(-22,64),(-19,74)])
+        outside=curve([(43.07,52),(43.07,62),(46,66),(46,76)])
+    inside+=curve([(-19,74),(-18.55,75.5),(-18,76),(-16,76)])[1:]
+    # Both posts overlap the shoulder internally above Z76. Keep the
+    # spring slots open and the keys flush along their full width.
+    if not wide:
+        inside.insert(0,(-32.93,41))
+        outside.insert(0,(43.07,41))
+    left=CS([[(-43,41),*inside,(-16,77),(-42,77),(-42,76),(-43,76)]])
+    right=CS([[(33,41),*outside,(46,76),(45,76),(45,77),(33,77)]])
+    posts=flat_seat(left+right) if wide else face(left+right,10)
+    return tm.boolean.union([foot,posts,face(anchor,3.4),
                              slide_fillet(-38),slide_fillet(38)])
 
 
@@ -131,13 +149,6 @@ def web(side, angle, direction, pose, prof):
             root+=branch([(crown[0]*.5,86+.42*span),
                           (crown[0]*.54,86+.60*span),
                           (x+s*width*.09,z-.46*h),target],6.1,5.7)
-        if span>136 and direction:
-            # Round bud between the main branches.
-            mid = (x+crown[0])*.55
-            tip = (mid,z*.53+crown[1]*.47-22)
-            root+=branch([(crown[0]*.80,86+.66*span),
-                          (crown[0]*.88,tip[1]-19),(mid,tip[1]-19),tip],3.6,2.6)
-            root+=CS.circle(4.4,32).translate(tip)
     if span>20:
         root+=branch([(crown[0]*.27,86+.30*span),
                       (crown[0]*.39,86+.59*span),
@@ -150,20 +161,27 @@ def web(side, angle, direction, pose, prof):
                 root+=CS.circle(3,48).translate((29*sign,125.4))
         elif angle==45:
             root+=CS.circle(5.3,48).translate((0,95))
-    root=root.offset(2.1).offset(-2.1).simplify(.015)
-    root-=CS.square([34,10]).translate((-17,76))
-    # Blend the perimeter where the ribs grow from the shoulders. Restrict
-    # the blend to the outside, well clear of the antenna and socket lands.
-    shoulder,_=shoulders()
-    # The USB foot is turned through 180 degrees, including its catch.
+    # Merge in the print plane before rounding. Overlaying two slightly
+    # different polygon approximations left fins where the outlines crossed.
+    root=root.offset(2.1, quality=64).offset(-2.1).simplify(.01)
+    # Clear the cusp at the two infill circles on the tall 15° fork.
+    if direction and side<0 and angle==15:
+        root=root.offset(-.12).offset(.12, quality=24)
+    root ^= CS.square([140,250]).translate((-70,76))
+    root -= CS.square([34,10]).translate((-17,76))
+    shoulder=shoulders()
     if side<0:
         shoulder=shoulder.mirror((1,0))
     rim=root+shoulder
-    smooth=rim.offset(4).offset(-4)
-    for s in (-1,1):
-        band=CS.square([26,23]).translate((26 if s>0 else -52,79))
-        root+=(smooth ^ band)
-    data=root.extrude(10).to_mesh()
+    smooth=rim.offset(4, quality=96).offset(-4).simplify(.018)
+    for x in (-55,23):
+        band=CS.square([32,28]).translate((x,77))
+        rim=(rim-band)+(smooth ^ band)
+    # Keep the mating edge exactly planar after simplifying the curved rim.
+    loops=rim.simplify(.018).to_polygons()
+    for loop in loops:
+        loop[loop[:,1] < 76.02,1]=76
+    data=CS(loops).extrude(10).to_mesh()
     raw=tm.Trimesh(data.vert_properties[:,:3],data.tri_verts)
     raw=move(rot(raw,90,0),0,94*side+5,0)
     # Trim along the bearing plane. Do not extend above the frame.
@@ -171,16 +189,3 @@ def web(side, angle, direction, pose, prof):
         return raw
     cap=b.box([400,400,400],[0,0,-200.1]).apply_transform(pose)
     return tm.boolean.intersection([raw,cap])
-
-
-def reinforced_root(foot):
-    """Spread bending into both solid posts without bridging either spring slot."""
-    # Draw once in the antenna side print face. The opposite side rotates
-    # the entire foot including these haunches. Preserve the Y=99 print bed.
-    outside = curve([(42,34),(42,41),(46,42),(46,53)])
-    outside += curve([(46,53),(46,64),(46,71),(46,76)])[1:]
-    inside = curve([(-34,34),(-34,42),(-28,42),(-28,54)])
-    inside += curve([(-28,54),(-28,63),(-24,66),(-24,72)])[1:]
-    pads = CS([[(38,34),*outside,(38,76)]])
-    pads += CS([[(-39,34),*inside,(-24,76),(-39,76)]])
-    return tm.boolean.union([foot,flat_seat(pads)])

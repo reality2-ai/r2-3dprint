@@ -205,7 +205,7 @@ def entrance_stops(df):
     top = seat+STOP_HEIGHT
     # Each stop runs to the rear edge of the tie. Keep both edge breaks
     # symmetric so the panel must be bowed in either direction.
-    profile = [(-104,-17),(STOP_FACE,-17),(STOP_FACE,top-.2),
+    profile = [(-104,0),(STOP_FACE,0),(STOP_FACE,top-.2),
                (STOP_FACE-.2,top),(-103.8,top),(-104,top-.2)]
     # Blend straight onto the channel floor, below the eyelet sweep.
     floor = channel_floor(df)
@@ -216,11 +216,14 @@ def entrance_stops(df):
     stops = []
     for sign in (-1,1):
         stop = rib(profile,*sorted((inner*sign,outer*sign)))
-        # Follow the bowed sheet from 2.5 down to 2 mm over 12 mm.
+        # Tilt the complete head so both 0.2 mm bevels follow the
+        # bowed sheet. A horizontal bevel cut short leaves a triangular
+        # ridge. The sheared lower edge stays buried in the shelf.
         slope = STOP_TAPER/(outer-inner)
-        cut = [(y,top-(y-inner)*slope) for y in (inner-1,outer+1)]
-        cutter = transverse([*cut,(outer+1,top+2),(inner-1,top+2)],-105,-93,sign)
-        stop = tm.boolean.difference([stop,cutter])
+        shear = np.eye(4)
+        shear[2,1] = -sign*slope
+        shear[2,3] = inner*slope
+        stop.apply_transform(shear)
         # The full 12 mm depth of the tie carries the shelf into the rail.
         # Only the retaining face and its fillet project above the shelf.
         web = block(-104,-92,*sorted((inner*sign,55*sign)),-17,floor)
