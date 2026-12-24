@@ -79,6 +79,8 @@ def check():
     assert abs(clip.extents[2]-5.6)<.001
     jaw = clip.vertices[clip.vertices[:,1] > 117.5, 2]
     assert np.isclose(np.ptp(jaw), 4)  # Both cradles stay at 20 layers.
+    # The common crossbar behind the Wi-Fi grip must stay full depth.
+    b.filled(clip,b.box([1,2.5,5.58],[c.WIFI_X,106.13,83]),'jaw backing')
     mount_check(clip,parts('B16')['Shoe0'],snug=True)
     # A hard 14 mm cylinder must seat, but cannot pass the relaxed mouth.
     for x in (20, c.WIFI_X):
@@ -255,7 +257,16 @@ def build(work, with_sides=False):
     hp.PLATES[name] = [(str(path),170,clip_y,0)]
     if with_sides:
         # Same tall side twice. Turn the second part around during assembly.
-        hp.PLATES[name].extend((str(HERE/'stl/side'),x,132,0) for x in (111,229))
+        # Weld coincident points before the two translations. Otherwise
+        # binary STL rounding collapses micro-edges on just one copy.
+        side=read('side')
+        volume=side.volume
+        side.merge_vertices(digits_vertex=4)
+        side.update_faces(side.nondegenerate_faces())
+        side.update_faces(side.unique_faces())
+        assert side.is_volume and side.body_count==1 and abs(volume-side.volume)<.001
+        side.export(work/'side.stl')
+        hp.PLATES[name].extend((str(work/'side'),x,132,0) for x in (111,229))
     hp.build(work,name,profiles,False,profile_override='keyed-standard')
     check_slice(work/name/'plate_1.gcode',clip_y)
     project=name+'.3mf'

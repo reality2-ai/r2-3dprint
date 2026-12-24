@@ -1,0 +1,43 @@
+file,volume_mm3,voxel_mm,voxel_to_stl_volume,isolated_starts,narrow_overlap_patches,first_split_radius_mm,second_core_mm3,second_core_bounds_mm
+01 - B14 case + 2 cells/1x B14 shell.stl,279428.47,0.2,1.00001,0,344,1.2,3615.296,-22.89 -37.80 1.30 52.91 37.80 2.70
+01 - B14 case + 2 cells/1x battery-2-protected-two-part-frame.stl,5697.31,0.1,1.00025,0,0,0.7,6.639,-19.40 -4.55 14.25 -18.70 5.55 16.65
+01 - B14 case + 2 cells/1x battery-2-protected-two-part-usb-base.stl,15087.82,0.1,1.00153,0,4,0.6,0.364,-2.55 21.75 5.45 2.55 22.05 5.75
+01 - B14 case + 2 cells/2x gasket joiner.stl,25.55,0.1,1.00011,0,0,,,
+02 - B16 case + 3 cells/1x B16 shell.stl,277257.06,0.2,1.00014,0,344,1.2,3615.296,-22.89 -37.80 1.30 52.91 37.80 2.70
+02 - B16 case + 3 cells/1x battery-3-protected-two-part-base.stl,21232.04,0.1,1.0014,0,4,0.6,0.364,-2.55 27.30 5.45 2.55 27.60 5.75
+02 - B16 case + 3 cells/1x battery-3-protected-two-part-frame.stl,8028.68,0.1,1.00028,0,0,0.7,6.639,-29.40 -4.55 14.25 -28.70 5.55 16.65
+02 - B16 case + 3 cells/2x gasket joiner.stl,25.55,0.1,1.00011,0,0,,,
+03 - White - outline lid/1x outline lid.stl,78428.5,0.2,1.00025,0,0,,,
+04 - White - reinforced clips + pins/1x antenna clip.stl,3025.44,0.1,1.00076,0,2,0.8,495.111,14.33 -18.13 0.85 27.33 18.17 4.75
+04 - White - reinforced clips + pins/1x optional cable guide.stl,2935.14,0.1,1.00036,0,0,1.1,0.414,-33.65 16.00 1.15 -33.25 17.20 2.85
+04 - White - reinforced clips + pins/2x long solar pin.stl,3980.29,0.1,1.00006,0,0,,,
+04 - White - reinforced clips + pins/8x lid clip.stl,1328.03,0.1,1.00516,0,0,,,
+05 - Rear-exit 15 deg/1x Rear-exit-15-USB.stl,54553.76,0.2,1.00114,0,0,,,
+05 - Rear-exit 15 deg/1x Rear-exit-15-antenna.stl,54553.45,0.2,1.00429,0,0,,,
+06 - Side 15 deg/1x Side-15-short.stl,48540.3,0.2,1.00317,0,3,,,
+06 - Side 15 deg/1x Side-15-tall.stl,73349.68,0.2,1.00019,0,3,,,
+07 - Rear-exit 25 deg/1x Rear-exit-25-USB.stl,66551.77,0.2,1.0013,0,0,,,
+07 - Rear-exit 25 deg/1x Rear-exit-25-antenna.stl,66551.32,0.2,1.0035,0,0,,,
+08 - Side 25 deg/1x Side-25-short.stl,54048.5,0.2,1.00286,0,3,,,
+08 - Side 25 deg/1x Side-25-tall.stl,93124.78,0.2,0.99999,0,3,,,
+09 - Rear-exit 45 deg/1x Rear-exit-45-USB.stl,92343.05,0.2,1.00074,0,0,,,
+09 - Rear-exit 45 deg/1x Rear-exit-45-antenna.stl,92342.16,0.2,1.00219,0,0,,,
+10 - Side 45 deg/1x Side-45-short.stl,57583.21,0.2,1.00266,0,6,,,
+10 - Side 45 deg/1x Side-45-tall.stl,120061.79,0.2,1.00007,0,6,,,
+11 - P105 drop-in cradle/1x P105 cradle.stl,233708.81,0.2,1.00002,0,0,,,
+12 - FIT0600 drop-in cradle/1x FIT0600 cradle.stl,273928.13,0.2,1.00133,0,0,,,
+13 - B16 A3 slide-in - bench fit/1x a3-floor.stl,1910.59,0.1,1.00482,0,2,,,
+13 - B16 A3 slide-in - bench fit/1x a3-shell.stl,54189.38,0.2,0.99765,0,14,1.0,119.680,-22.14 -50.05 10.70 -19.34 -35.85 20.30
+14 - Optional - front tree/1x front-inlay.stl,948.46,0.1,1.00092,0,0,0.5,0.424,-5.49 -17.52 0.55 -2.79 -14.82 0.65
+Extras - RAK and track test/1x RAK cage.stl,256090.53,0.2,1.0009,0,0,,,
+Extras - RAK and track test/1x track gauge.stl,24342.98,0.1,0.99997,0,0,,,
+Extras - bench bracket/01 - Thread trial/1x check.stl,7790.46,0.1,1.00002,0,0,,,
+Extras - bench bracket/01 - Thread trial/1x stud.stl,4547.72,0.1,0.99984,0,0,,,
+Extras - bench bracket/01 - Thread trial/2x nut.stl,715.72,0.1,0.99995,0,0,,,
+Extras - bench bracket/02 - Hardware/1x pin.stl,4180.08,0.1,1.00158,0,0,0.7,63.414,70.95 -2.25 0.75 76.25 2.25 4.45
+Extras - bench bracket/02 - Hardware/2x clamp-plate.stl,4830.72,0.1,0.9999,0,0,,,
+Extras - bench bracket/02 - Hardware/4x stud.stl,4547.72,0.1,0.99984,0,0,,,
+Extras - bench bracket/02 - Hardware/8x nut.stl,715.72,0.1,0.99995,0,0,,,
+Extras - bench bracket/03 - One-piece plate/1x plate.stl,110250.13,0.1,1.00001,0,0,,,
+Extras - bench bracket/04 - Split plate/1x centre.stl,84590.34,0.1,1.00019,0,0,,,
+Extras - bench bracket/04 - Split plate/2x end.stl,12720.12,0.1,0.99986,0,0,,,

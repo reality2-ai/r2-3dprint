@@ -63,13 +63,18 @@ def verify_pin(gcode, x0, y0):
     for z,kind,x,y,u,w in h2s.extrusions(gcode,.2,7.2):
         if kind not in ('Outer wall','Overhang wall') or abs(y-y0)>8:
             continue
-        for dx in (24,38):
+        for dx in (24,34,38):
             test = x0-.5+dx
             if min(x,u)<=test<max(x,u):
                 paths.setdefault((dx,z),[]).append(y+(w-y)*(test-x)/(u-x)-y0)
     for i in range(1,37):
         walls = sorted(paths[24,round(i*.2,2)])
-        assert len(walls)==4 and walls[2]-walls[1]>3, 'closed pin slot'
+        # Two outer wall centrelines add ~0.42 mm to the measured gap.
+        # Bed compensation widens the first layer gap by up to 0.38 mm.
+        limit = 3.06 if i == 1 else 2.81
+        assert len(walls)==4 and 2.43<walls[2]-walls[1]<limit, ('pin root',walls)
+        tips = sorted(paths[34,round(i*.2,2)])
+        assert len(tips)==4 and 3<tips[2]-tips[1]<3.42, ('pin release',tips)
     tips = sorted(paths[38,3.6])
     assert tips[0]<-4.7 and tips[-1]>4.7, 'missing pin tips'
 
@@ -104,7 +109,7 @@ def verify_lip_paths(tmp, plates, centre):
         # The centre fork already has a vertical wall here.
         outer=[mid+(lo+hi)/2 for lo,hi in cradle.saddles(df) if lo>0 or hi<0]
         ramps={(x,s):{} for x in outer for s in (-1,1)}
-        for z,kind,x,y,u,w in h2s.extrusions(tmp/f'plate_{i}.gcode',12.6,23):
+        for z,kind,x,y,u,w in h2s.extrusions(tmp/f'plate_{i}.gcode',2.6,23):
             if kind not in ('Outer wall','Overhang wall'): continue
             for station in outer:
                 if min(x,u)<=station<max(x,u):
@@ -112,8 +117,13 @@ def verify_lip_paths(tmp, plates, centre):
                     e=ramps[station,1 if pos>0 else -1]
                     e[z]=max(e.get(z,0),abs(pos))
         for k,e in ramps.items():
-            values=[e[round(12.6+j*.16,2)] for j in range(66)]
-            assert abs(values[0]-64.69)<.06 and abs(values[-1]-80.79)<.06, (i,k)
+            # The pin head passes under the rear saddle. Forward braces
+            # slope at 45° for 6 mm longer before the fine layer band.
+            rear = k[0] < mid
+            values=[e[round(2.6+j*.2,2)] for j in range(50)]
+            values.extend(e[round(12.6+j*.16,2)] for j in range(66))
+            assert abs(values[0]-60.79)<.06 and abs(values[-1]-80.79)<.06, (i,k)
+            assert abs(values[50]-(64.69 if rear else 70.69))<.06, (i,k)
             assert max(abs(np.diff(values))) < .28, (i,k)
         stations=[mid+x for lo,hi in cradle.saddles(df) for x in (lo+4,(lo+hi)/2,hi-4)]
         paths={(x,s):{} for x in stations for s in (-1,1)}
@@ -133,6 +143,88 @@ def verify_lip_paths(tmp, plates, centre):
         print(i,len(paths),'stations passed on curved lips')
 
 
+def check_socket_roofs(gcode, centre):
+    """The first pass over each socket must reach the 0.55 mm sacrificial web."""
+    cx,cy = centre[0]+15,centre[1]
+    crossed = set()
+    for z,kind,x,y,u,v in h2s.extrusions(gcode,51.2,51.2):
+        if kind not in ('Overhang wall','Bridge'):
+            continue
+        sign = 1 if y>cy else -1
+        if not 85<abs(y-cy)<88.5 or abs(v-y)>.05:
+            continue
+        left,right = sorted(((x-cx)*sign,(u-cx)*sign))
+        for entry in (-32.75,43.25):
+            if kind=='Overhang wall' and left<entry-6 and entry-2<right<entry:
+                # Studio splits off supported end segments. Leave no more
+                # than one half-bead to the inner edge of the web.
+                assert right>=entry-.85, (gcode,entry,sign,right)
+            if left<entry-6 and entry-.85<=right<=entry:
+                crossed.add((entry,sign))
+    assert len(crossed)==4, (gcode,crossed)
+
+
+def check_solid_joints(gcode, shells=None, uprights=()):
+    """Check sliced material in the sockets or both feet of each bed-oriented upright."""
+    slides = []
+    if shells is not None:
+        cx,cy = shells
+        zones = [(cx+15+sx*38,cy+sy*81.5,1,0) for sx in (-1,1) for sy in (-1,1)]
+        half_x,half_y,lo,hi = 5.25,7,6,62
+    else:
+        zones = []
+        for path in uprights:
+            role = path.stem.split('-',2)[2]
+            a = np.deg2rad(MINI_TURNS.get(role,0) if len(uprights)==1 else 0)
+            c,s = np.cos(a),np.sin(a)
+            rotation = np.array([[c,-s],[s,c]])
+            flat = tm.load_mesh(path).vertices[:,:2] @ rotation
+            sign = 1 if role.endswith(('-antenna','-short')) else -1
+            corner = flat.min(0) if sign==1 else flat.max(0)
+            for x in (10,86):
+                u,v = rotation @ (corner + sign*np.array([x,24]))
+                zones.append((u,v,c,s))
+                # Centre of the key relative to the foot modifier. Both
+                # local bed axes reverse on the second upright.
+                a0,b0 = rotation @ (corner + sign*np.array([x+5,42.5-29.41]))
+                slides.append((a0,b0,c,s,{}))
+        half_x,half_y,lo,hi = 10.5,24,0,18.4
+    assert len(zones) in (2,4)
+    seen = set()
+    for z,kind,x,y,u,v in h2s.extrusions(gcode,lo,hi):
+        if slides and z>=14:
+            assert not kind.startswith('Support'), (gcode,z,kind)
+            if kind in ('Outer wall','Overhang wall'):
+                for cx,cy,c,s,rows in slides:
+                    a = c*(x-cx)+s*(y-cy)
+                    d = c*(u-cx)+s*(v-cy)
+                    if min(a,d)<=0<max(a,d):
+                        t = a/(a-d)
+                        height = c*(y-cy+t*(v-y))-s*(x-cx+t*(u-x))
+                        if abs(height)<14:
+                            rows.setdefault(z,[]).append(height)
+        if kind not in ('Sparse infill','Internal solid infill','Inner wall'):
+            continue
+        if kind!='Sparse infill' and len(seen)==len(zones):
+            continue
+        px,py = (x+u)/2,(y+v)/2
+        for i,(cx,cy,c,s) in enumerate(zones):
+            dx,dy = px-cx,py-cy
+            if abs(c*dx+s*dy)<half_x and abs(c*dy-s*dx)<half_y:
+                assert kind!='Sparse infill', (gcode,i,z,px,py)
+                seen.add(i)
+    assert len(seen)==len(zones), (gcode,seen)
+    # Measure both ends in the sliced outer contours. Allow the short
+    # square return, then 45° growth and a retreat over the rounded tip.
+    for cx,cy,_,_,rows in slides:
+        assert len(rows)==23 and min(rows)==14 and max(rows)==18.4, (gcode,cx,cy,rows)
+        for side in (-1,1):
+            edge = np.array([max(side*h for h in rows[z]) for z in sorted(rows)])
+            assert .65 < edge[2]-edge[1] < .95, (gcode,edge)
+            assert np.diff(edge[2:]).max()<.22, (gcode,edge)
+            assert 12.2 < max(edge) < 12.5 and max(edge)-edge[-1]>.15, (gcode,edge)
+
+
 def verify_upright_roofs(folder, plates):
     """Check all three bore roofs in each printed fork, including side slopes."""
     for role,plate in plates.items():
@@ -141,6 +233,7 @@ def verify_upright_roofs(folder, plates):
         # Facets are from the final bed-oriented exports, in plate coordinates.
         files = sorted(folder.glob(f'{plate:02d}-??-*.stl'))
         assert len(files)==(1 if role in plan.MINI_UPRIGHTS else 2)
+        check_solid_joints(folder/f'plate_{plate}.gcode',uprights=files)
         roofs = []
         for path in files:
             mesh = tm.load_mesh(path)
@@ -269,7 +362,7 @@ def check_solar(folder,printer='h2s'):
 
 
 def reinforce_feet(project, models, printer='h2s'):
-    """Local infill modifiers for the two latch springs on each printed upright."""
+    """Solidify both sides of the four joints without filling the entire case."""
     from uuid import uuid4
     core = '{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}'
     prod = '{http://schemas.microsoft.com/3dmanufacturing/production/2015/06}'
@@ -285,7 +378,8 @@ def reinforce_feet(project, models, printer='h2s'):
         edits = {}
         for (file,mesh),item in zip(models,doc.findall('.//{*}item'),strict=True):
             role = file.stem.split('-',2)[2]
-            if not role.startswith(('Side-', 'Rear-exit-')):
+            shell = role in ('B14','B16')
+            if not shell and not role.startswith(('Side-', 'Rear-exit-')):
                 continue
             sign = 1 if role.endswith(('-antenna','-short')) else -1
             oid = item.get('objectid')
@@ -297,7 +391,7 @@ def reinforce_feet(project, models, printer='h2s'):
             resources = data.find(core+'resources')
             pivot = np.fromstring(source.get('transform'),sep=' ')[-3:]
             # The second upright prints mirrored in XY. Datum in the original
-            # upright is X0, Z29.24 at the foot and Y99 against the bed.
+            # upright is X0, Z29.41 at the foot and Y99 against the bed.
             # Undo a diagonal bed turn to locate the latch pads, then turn
             # the modifier boxes and their centres about the same bed origin.
             turn = MINI_TURNS.get(role,0) if printer == 'mini' else 0
@@ -305,10 +399,27 @@ def reinforce_feet(project, models, printer='h2s'):
             local = (mesh.vertices-mesh.bounds.mean(axis=0)) @ rotation[:3,:3]
             width, height, depth = np.ptp(local,axis=0)
             offset = (local.min(axis=0)+local.max(axis=0))/2
-            for x in (-47.65,28.35):
-                pad = offset + [(x+51.85-width/2)*sign, (62-29.24-height/2)*sign, 7.5-depth/2]
+            if shell:
+                # The bridge tracks shift the centre of the shell bounds to X -15.
+                # Span the full heel, both retaining lips and the adjacent wall.
+                # End the extra walls at Z51. Above the slot, two walls
+                # reach the breakaway web and the centre can bridge across.
+                zones = []
+                for x in (-23,53):
+                    for y in (-81.5,81.5):
+                        zones.append(([x,y,28-depth/2], [14,16,46], 'Solid socket',
+                                      dict(wall_loops='16')))
+                        zones.append(([x,y,60.5-depth/2], [14,16,19], 'Socket roof',
+                                      dict(wall_loops='2',top_shell_layers='100')))
+            else:
+                # One continuous zone per foot from the spring through the
+                # dovetail, including the return 18.34 mm above the print bed.
+                zones = [(offset + [(x-width/2)*sign, (24-height/2)*sign, 9.5-depth/2],
+                          [22,50,20], 'Solid foot', dict(top_shell_layers='100'))
+                         for x in (10,86)]
+            for pad,size,name,fill in zones:
                 centre = pivot + rotation[:3,:3] @ pad
-                cube = tm.creation.box(extents=[9.6,32,16], transform=rotation)
+                cube = tm.creation.box(extents=size, transform=rotation)
                 vol = ET.SubElement(resources,core+'object',id=str(uid),type='model')
                 vol.set(prod+'UUID',str(uuid4()))
                 geo = ET.SubElement(vol,core+'mesh')
@@ -324,12 +435,12 @@ def reinforce_feet(project, models, printer='h2s'):
                     prod+'path':path,prod+'UUID':str(uuid4()),'objectid':str(uid),
                     'transform':' '.join(map(str,matrix.T[:,:3].flat))})
                 part = ET.SubElement(settings[oid],'part',id=str(uid),subtype='modifier_part',uuid=str(uuid4()))
-                for key,value in dict(name='Solid latch',matrix=' '.join(map(str,matrix.flat)),
-                                      top_shell_layers='90').items():
+                for key,value in dict(name=name,
+                                      matrix=' '.join(map(str,matrix.flat)), **fill).items():
                     ET.SubElement(part,'metadata',key=key,value=value)
                 uid+=1
             edits[entry]=data
-        assert len(edits)==(len(plan.MINI_UPRIGHTS) if printer=='mini' else 2*len(plan.UPRIGHTS))
+        assert len(edits)==2+(len(plan.MINI_UPRIGHTS) if printer=='mini' else 2*len(plan.UPRIGHTS))
         edits.update({'3D/3dmodel.model':doc,'Metadata/model_settings.config':config})
         for key in src.namelist():
             dst.writestr(key,ET.tostring(edits[key],encoding='utf-8',xml_declaration=True)

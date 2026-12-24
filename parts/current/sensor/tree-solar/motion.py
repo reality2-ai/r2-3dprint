@@ -38,6 +38,21 @@ def check_drop(df,frame,stops):
             return cradle.block(x0,x1,*sorted((side*y0,side*y1)),z0,z1)
         b.filled(frame,section(-103.99,-92.01,cradle.STOP_INNER+.01,55,-16.99,floor-.01),'full stop shelf')
         b.clear(frame,section(-103.99,-92.01,cradle.STOP_OUTER+3.01,55,floor+.01,floor+4),'flat channel entry')
+        # The full seat shares the spine, including the innermost 5 mm.
+        for lo,hi in cradle.saddles(df):
+            b.filled(frame,section(lo+.01,hi-.01,49.01,60.99,4.49,floor-.01),'full-width hook')
+            if lo>0:
+                # Follow the FIT0600 end chamfer (z=x-188) past X170.
+                brace = section(lo+.01,hi-.01,61,65,-10.3,4)
+                if df and hi>170:
+                    trim = cradle.rib([(170,-18),(200,-18),(200,12)],-90,90)
+                    brace = tm.boolean.difference([brace,trim])
+                b.filled(frame,brace,'deep forward brace')
+        for window in cradle.windows(df):
+            for x,sign in zip(window,(1,-1)):
+                if abs(x)!=cradle.HALF:
+                    a,bound=sorted((x,x+sign*2))
+                    b.filled(frame,section(a,bound,60,63,-5,4),'curved hook root')
         for x in (-98,81):
             b.filled(frame,section(max(-103.99,x-6.9),x+6.9,49.01,54.1,-16.99,4.49),'intact side rail')
     for bow in (.5,1,1.5,2,2.5,cradle.BOW):
@@ -125,6 +140,12 @@ def check():
     base = dict(base_items(p))
     slide_checks(base)
     closed = squeeze(1.15)
+    # Each arm must clear its partner even when both barbs are pinched.
+    # Hold a 0.48 mm feeler down the centre, excluding the round nose.
+    b.clear(closed,cradle.block(15.1,43.1,-.24,.24,-4,4),'pin squeeze gap')
+    for side in (-1,1):
+        band = sorted((side*1.11,side*3.89))
+        b.filled(joint.pin(),cradle.block(15,24.75,*band,-1.99,1.99),'pin lug section')
     for a,d,pair in model(p):
         print(a,d,flush=True)
         transform = panel_transform(a,d)

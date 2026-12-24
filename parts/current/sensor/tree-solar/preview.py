@@ -58,18 +58,18 @@ def build():
     # Cut through the actual test channel and the maximum panel envelope.
     # Section the FIT0600 through the centre of a mounting eyelet.
     for df,tag in ((False,'RailPV'),(True,'RailDF')):
-        window = cradle.block(-24,0,52,82,12,36)
+        window = cradle.block(-24,0,48,82,12,36)
         def section(mesh):
             return tm.boolean.intersection([mesh,window])
         channel = section(move(cradle.reference_sample(df),-24,0,0))
-        old = cradle.reference_sample(df, [(61,-8.4),(81,11.6)])
+        old = cradle.reference_sample(df, previous=True)
         previous = section(move(old,-24,0,0))
         add(tag+'Channel',channel,'377773')
         add(tag+'Previous',previous,'377773')
-        # Highlight just the material under the groove, on its cut face.
+        # Highlight just the material behind and under the groove, on its cut face.
         # The tiny offset separates coincident surfaces in the renderer.
         gap = tm.boolean.difference([channel,previous])
-        patch = tm.boolean.intersection([gap,cradle.block(-.05,1,60,82,12,30)])
+        patch = tm.boolean.intersection([gap,cradle.block(-.05,1,48,82,12,30)])
         add(tag+'Added',move(patch,.015,0,0),'ff692c')
         if df:
             parts_df = cradle.reference_panel(True)

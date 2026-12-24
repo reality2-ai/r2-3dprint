@@ -31,32 +31,106 @@ module draw_key(reference=false){
         [-3.75,77.25],[-4.68,78.55],[-4.68,79.12],[-w,80.15],[-w,96],
         [-6.5,96],[-7.5,97],[-7.5,98.6]]));
 }
+// Round the pull on all three exposed edges. The first 0.5 mm is a
+// printable bevel on the bed, the inside rolls away under the fingertip.
+module finger_pad(x,w) {
+    module section(y,inset,span=w-4) {
+        translate([x-w/2,y,46.4]) rotate([90,0,0]) linear_extrude(eps)
+            offset(r=2-inset,$fn=32)
+                translate([-span/2,0]) square([span,5]);
+    }
+    hull() {
+        // Fade the bevel out at the sides so it meets the spring flush.
+        section(99,.5,w-3);
+        section(98.5,0);
+        for(a=[0:10:90]) section(95.2-1.4*sin(a),1.4*(1-cos(a)));
+    }
+}
+
+// Keep the full stop and the clearance to the antenna on the narrow pull.
+module shoe_lock(edge) {
+    x=edge-.20;
+    w=edge>0 ? 4.9 : 8.4;
+    // The narrow pull flows into the full 3.4 mm spring over 6 mm.
+    // Beyond the spring, raise that curve 1:4 towards the case so the
+    // rotating tip stays clear of the antenna. Retain the square stop.
+    module flare(depth, rise) {
+        multmatrix([[1,0,0,0],[0,1,rise,0],[0,0,1,0],[0,0,0,1]])
+            linear_extrude(depth)
+                polygon(concat([[x,58],[x,47],[x-w,47]],
+                    [for(i=[0:24]) let(t=i/24)
+                        [x-w-(8.4-w)*t*t*(3-2*t),52+6*t]]));
+    }
+    if(edge>0) {
+        intersection() {
+            block(x-8.4,x,86.35,99,50,58);
+            union() {
+                translate([0,99,0]) rotate([90,0,0]) flare(3.4,0);
+                translate([0,95.6,0]) rotate([90,0,0]) flare(95.6-86.35,.25);
+            }
+        }
+    } else block(x-w,x,86.35,99,50,58);
+    block(x-8.4,x,95.6,99,58,edge<0?81:77);
+    finger_pad(x,w);
+}
+// The flat print face is at Y99. Roll the semicircular end back by
+// 0.9 mm there, spreading to full radius over the first 2.5 mm.
+// Stretch only towards the free end of the slide. The other edge
+// sets the clearance to the spring and stays at its original datum.
+module rounded_post_end(extra) {
+    r=slide_leg_w/2;
+    module disc(x,y,z,r,depth) {
+        translate([x,y,z]) rotate([90,0,0]) cylinder(r=r,h=depth);
+    }
+    translate([extra/2,0,0]) scale([1+extra/slide_leg_w,1,1]) hull() {
+        for(s=[-1,1]) disc(s*(r-2),99,40.5,2,10);
+        // The bottom of the post rolls under the neck at Z34.16.
+        translate([0,0,34.16]) scale([1,1,.95]) {
+            disc(0,96.5,0,r,7.5);
+            for(i=[1:12]) let(t=i/12)
+                disc(0,96.5+2.5*t,0,r-.9*t*t,eps);
+        }
+    }
+}
+
+// Viewed along the slide, round the two acute ends where each 45°
+// ramp meets the back bearing face. Tangency limits outward growth
+// to 1 mm per mm of print height after the 0.74 mm square return.
+module slide_insert(x) {
+    width=7.82;
+    post=sign(x)*slide_lock_x;
+    edge=post+slide_leg_w/2;
+    extra=x+width-edge;
+    radius=.5;
+    cy=80.66+radius;
+    cz=55.76-radius*(1+sqrt(2));
+    arc=[for(a=[180:-5:45]) [cy+radius*cos(a),cz+radius*sin(a)]];
+    yz_profile(x,width,concat([for(p=arc) [p.x,85-p.y]],
+        [[84.84,33.42],[84.84,34.16],[89,34.16],
+         [89,50.84],[84.84,50.84],[84.84,51.58]],
+        [for(i=[len(arc)-1:-1:0]) arc[i]]));
+    // Carry the same plane right through the post. Return to the
+    // original width above the key, clear of the moving catch.
+    translate([post,0,0]) rounded_post_end(extra);
+    translate([0,99,0]) rotate([90,0,0]) linear_extrude(10)
+        polygon([[edge-1,39],[edge+extra,39],[edge+extra,51],
+                 [edge,55],[edge-1,55]]);
+}
+
 module original_side(){
     difference(){
         union(){
             difference(){
                 snap_shoe();
                 // Replace the old single hooks and the open upper ramp.
-                for(x=slide_x) block(x-.05,x+8.05,79,88.96,27,56);
+                for(x=slide_x) {
+                    block(x-.05,x+8.05,79,89,27,56);
+                    // Remove the narrow remnant of the old 7.8 mm key too.
+                    block(sign(x)*slide_lock_x+slide_leg_w/2,x+8.05,88.95,90,27,56);
+                }
                 block(-55,55,78,101,81,100);
             }
-            for(x=slide_x){
-                // The flared foot prints from the neck outwards at 45 degrees.
-                // Short square returns catch behind both lips. Flat pads brace the foot at the back of the socket.
-                yz_profile(x,7.82,[[80.66,29.24],[84.84,33.42],[84.84,34.16],[89.9,34.16],
-                          [89.9,50.84],[84.84,50.84],[84.84,51.58],[80.66,55.76]]);
-                // Carry the entire lower edge straight back to the bed.
-                block(x,x+7.82,89,99,34.16,42);
-            }
-            // Reinforce the existing end catches, one per leg. Keep the
-            // outboard release free of the receiver and the antenna.
-            for(edge=[-slide_outer,slide_inner]){
-                x=edge-.20;
-                // 17 layers deep on a 0.20 mm bed. Continue over the
-                // outboard anchor so the spring has no narrow neck.
-                block(x-8.4,x,95.6,97,57,edge<0?81:77);
-                block(x-(edge>0?4.9:8.4),x,95.6,97,50,57.1);
-            }
+            for(x=slide_x) slide_insert(x);
             // A downward return engages the inner slope of the ridge.
             // The shelf under the carrier prevents the return riding up.
             translate([0,0,deck_z]) yz_profile(-44,88,[

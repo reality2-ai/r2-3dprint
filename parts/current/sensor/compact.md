@@ -245,7 +245,7 @@ B14 keeps a solid wall in the RJ45 position.
 
 The 6.5 mm LoRa and Wi-Fi holes have smooth clamping faces on both
 sides of a 2.4 mm wall. The outer seat is cut into the tapered wall.
-Either side can take the nut. Hold the opposite fitting while
+The Ø25 recess has a rounded crown with 30° tangents across the wall and a 45° ramp through the depth of the rim. Check for loose strands at the crown after printing. Either side can take the nut. Hold the opposite fitting while
 tightening to avoid twisting the coax. Check the seal, available thread
 and that the antenna screws fully home. The model checks an 18 mm
 washer on either face and a 24 mm coupling from 1 mm beyond the face.

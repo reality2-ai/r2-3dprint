@@ -1,11 +1,11 @@
 // Two-part holder for two or three protected 18650s (69 mm including cap).
-// The 60 mm foot carries two snap lugs and a thermistor post. Only the
+// The 60 mm foot carries two recessed catches and a thermistor post. Only the
 // foot touches the PCB. The contact frame prints upside down with the roof
 // on the bed. Each 2 mm end bar has two open 2.1 mm copper exits.
 // Overall frame length is 73.8 mm. The extra material is on the outside.
 // Keep 9.6 mm of clearance below the overhanging ends, 1 mm negative
 // dimples and 0.4 mm nominal preload with the assumed 0.1 mm copper.
-// Frame legs drop between the cradle sections and snap over the lugs.
+// Solid spring legs run inside the deck outline and hook under the base lugs.
 //
 // The three-cell version (user request) must be narrow (user: 60 mm, then
 // about 2 mm more was spare), so it is "slim": three 18.5 mm lanes (see fit_d)
@@ -79,8 +79,14 @@ thermistor_d = 4; // user: bead about 4 mm
 post_w = 2;
 post_l = 5;
 post_below_axis = 0.8;
-lug_x = [27,33]; // snap lugs between the clip sections, at both edges
-lug_t = 1.85;
+lug_x = slim ? [26.8,33.2] : [27,33]; // snap lugs between the clip sections, at both edges
+// The keyed pair has no through window. Toe and lug sit inboard of
+// the rail so the leg clears the PCB hardware during release.
+toe_y = 2.80;
+nose_y = 2.20;
+toe_top = 4.9;
+lug_face = 3.05;
+lug_t = 1.85; // legacy separate-shell variant below
 lug_top = 6.8;
 hook_depth = 0.9; // 0.8 mm of square shoulder behind the leg
 hook_bottom = 5.05;
@@ -155,10 +161,10 @@ assert(roof_clearance>=rail_clearance && roof_edge>=0.45 && roof_edge_z>rail_z+1
 assert(cy(0)-roof_w(rail_z)>rail_ys[0][1] && (!centre_rails || cy(0)+roof_w(rail_z)<rail_ys[1][0]),
        "Roof must cover the rails it joins");
 assert(!slim || cy(1)-cy(0)-2*roof_w(rail_z)>=1.2, "Roof between cells too thin");
-assert(window[0]<lug_x[0]-0.1 && window[1]>lug_x[1]+0.1 &&
+assert(slim || window[0]<lug_x[0]-0.1 && window[1]>lug_x[1]+0.1 &&
        window[2]<hook_bottom && window[3]>hook_top);
 assert(lug_x[0]>leg_x[0] && lug_x[1]<leg_x[1]);
-assert(!slim || min(window[0]-keyed_leg_x[0],keyed_leg_x[1]-window[1]) >= 1.2-1e-9);
+assert(!slim || (toe_top < hook_bottom && toe_y < lug_face && toe_y > nose_y));
 assert(thermistor_x-post_l/2>clip_ends[0] && thermistor_x+post_l/2<clip_ends[1]);
 assert(post_top<bead_z && post_top>bead_z-thermistor_d/2/sqrt(2)+0.2);
 assert(cone_apex>deck_top+0.6, "Keep a floor under the bead cup");
@@ -210,6 +216,16 @@ module thermistor_post() {
 }
 
 module lug() {
+    if(slim) {
+        // The back slopes under the cell shoulder. Widen the stem into the
+        // deck, clear of the open thermistor groove on the entry side.
+        prism_x([[lug_face,deck_top-.1],[6.3,deck_top-.1],
+                 [4.85,4.75],[3.5,6.4],[3.1,6.4],[nose_y,5.5],
+                 [nose_y,hook_bottom],[lug_face,hook_bottom]],lug_x[0],lug_x[1]);
+    } else shell_lug();
+}
+
+module shell_lug() {
     // Right-hand (-Y) lug; the hook faces the frame leg outside it.
     face = rail_ys[0][1]+0.1;
     translate([lug_x[0],face,deck_top-0.01])
@@ -326,6 +342,29 @@ module bars(spread=0) {
     for(i=[0:cells-1]) translate([ni,cy(i),axis_z]) rounded_cap(dimple_d,dimple_h);
 }
 
+// Printed roof down. A continuous blade replaces the two narrow strips
+// around the old window. Only the last 0.60 mm forms a retaining flat.
+// Curve the leg into the roof inside the cell shoulder clearance.
+module latch_leg(ends) {
+    fillet = [for(i=[0:16]) let(t=i/16)
+        [1.2+.95*t*t,rail_z-3+3*t]];
+    profile = concat([[.65,deck_top+.1],[2.05,deck_top+.1],
+                      [toe_y,4.05],[toe_y,toe_top],[nose_y,toe_top],
+                      [2.05,5.05],[2.05,6.55],[1.2,8.75]],
+                     // Thickened stem and a rounded release ridge. Set the
+                     // toe 0.65 mm inboard to clear the B16 components.
+                     fillet,[[2.15,frame_top],[-.3,frame_top],[-.3,9],
+                             [-.64,8.55],[-.7,8.4],[-.7,8.05],
+                             [-.64,7.9],[.65,6.55]]);
+    prism_x(profile,ends[0],ends[1]);
+    // As the frame prints upside down, carry the toe out first at both
+    // ends. Its retaining face then spans a 6.9 mm bridge. Leave 0.25
+    // each side of the base lug for assembly and release.
+    for(span=[[ends[0],lug_x[0]-.25],[lug_x[1]+.25,ends[1]]])
+        prism_x([[1.95,4.4],[toe_y,4.4],[toe_y,5.5],[2.05,6.55],[1.95,6.55]],
+                span[0],span[1]);
+}
+
 module rails(spread=0) {
     // Start inside the bars, so no rail corner lands on a bar's outer edge.
     x0 = neg_out-spread+0.3;
@@ -338,7 +377,10 @@ module rails(spread=0) {
             box(foot_l+fit,x1,a[0],a[1],under_z,frame_top);
             // Between the clip sections: edge legs to the deck, centre over the bead.
             ends = slim && k==n_rails-1 ? keyed_leg_x : leg_x;
-            box(ends[0],ends[1],a[0],a[1],low,frame_top);
+            if(slim && k==0) latch_leg(ends);
+            else if(slim && k==n_rails-1)
+                translate([0,base_w,0]) mirror([0,1,0]) latch_leg(ends);
+            else box(ends[0],ends[1],a[0],a[1],low,frame_top);
         }
         roof(x0,x1); }
         // Open both ends of each rail so copper can wrap around both sides.
@@ -347,9 +389,9 @@ module rails(spread=0) {
             box(pi-slot_d,pi+0.5,rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,under_z-1,slot_top);
         }
         // Snap windows and lead-in chamfers on the edge legs.
-        for(k=[0,n_rails-1]) box(window[0],window[1],rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,
+        if(!slim) for(k=[0,n_rails-1]) box(window[0],window[1],rail_ys[k][0]-0.01,rail_ys[k][1]+0.01,
                          window[2],window[3]);
-        for(m=[0,1]) translate([0,m*base_w,0]) mirror([0,m,0])
+        if(!slim) for(m=[0,1]) translate([0,m*base_w,0]) mirror([0,m,0])
             translate([leg_x[0]-1,rail_ys[0][1],deck_top+0.1]) rotate([0,90,0])
                 linear_extrude(leg_x[1]-leg_x[0]+2)
                     polygon([[0.01,0.01],[0.01,-leg_chamfer],[-leg_chamfer,0.01]]);
@@ -442,7 +484,9 @@ else if(part=="reversed-before-contact") intersection() {
 }
 else if(part=="snap-retention") intersection() {
     base(); translate([0,0,0.3]) frame();
-    union() for(k=[0,n_rails-1])
+    if(slim) union() for(m=[0,1]) translate([0,m*base_w,0]) mirror([0,m,0])
+        box(lug_x[0],lug_x[1],nose_y,toe_y,hook_bottom,5.5);
+    else union() for(k=[0,n_rails-1])
         box(window[0],window[1],rail_ys[k][0],rail_ys[k][1],hook_bottom,hook_top);
 }
 else if(part=="interference") intersection() { union() { base(); frame(); } probe_cells(); }

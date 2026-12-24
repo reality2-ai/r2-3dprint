@@ -130,6 +130,27 @@ def check():
             # The full 10 mm post must continue through the former lid
             # spring pocket. Keep the neighbouring catch slot open.
             foot = rot(holder,180*i)
+            # Check the visible toe and the shoulder at the socket separately.
+            # The 7.82 mm key and post share the same plane at the joint.
+            for x in (-38,38):
+                b.filled(foot,b.box([2,5,2],[x,92,31]),'rounded post end')
+                b.clear(foot,b.box([2,.5,.35],[x,98.7,29.7]),'rolled print edge')
+                b.filled(foot,b.box([1,.5,.3],[x,98.7,30.5]),'toe at print face')
+                b.filled(foot,b.box([7.8,3,15],[x+1.16,86.9,42.5]),'slide width')
+                b.filled(foot,cradle.block(x+5.01,x+5.069,81,89.55,34.2,50.8),'full key')
+                b.clear(foot,cradle.block(x+5.071,x+5.11,81,89.55,34.2,50.8),'flush key')
+                # Material above the former square corner, with at least
+                # 0.13 mm still clear at the top of the socket mouth.
+                b.filled(foot,cradle.block(x-2.74,x+5.06,88.85,89,50.84,51.05),'key fillet')
+                b.clear(foot,cradle.block(x-2.74,x+5.06,85,88.5,50.87,51),'key mouth')
+                if a==45 and d:
+                    b.filled(foot,b.box([.1,7,1],[x+5.15,95,41]),'wide post reinforcement')
+            # A continuous flare behind the stop, clear of the whip below.
+            b.filled(foot,cradle.block(26.2,27.7,86.4,98.9,57.2,57.9),'catch flare')
+            b.clear(foot,cradle.block(24,27.6,86.4,98.9,50,52),'antenna relief')
+            b.clear(foot,b.box([8,.5,1.5],[0,98.7,86.8]),'brace entrance arch')
+            b.filled(foot,b.box([8,4,1],[0,91.5,86.55]),'brace ceiling')
+            b.clear(foot,cradle.block(-21,21,89,99,60,67),'clear space below brace')
             b.filled(foot,cradle.block(-39.99,-33.1,89.01,98.99,62.51,74.49),'solid upright root')
             b.clear(foot,cradle.block(-43.42,-43.05,95.65,98.95,58.1,75.8),'free outer catch')
         b.clear(*pair, 'holders')

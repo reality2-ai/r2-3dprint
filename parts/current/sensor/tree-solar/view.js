@@ -183,8 +183,8 @@ new GLTFLoader().parse(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'',
         $('#info').hidden=trial
         $('#info').textContent=rail ?
             (overlay ? 'Orange shows the extra material supporting the hook. The groove is unchanged.' :
-             previous ? 'The old outside slope left a thin joint below the groove.' :
-             'Outside wall at the panel seat: '+(df?'5.45':'6.05')+' mm. The reinforcement continues below the groove.')+
+             previous ? 'The previous hook covered 7 mm of the 12 mm rail.' :
+             'The hook now covers all 12 mm of the rail. The forward brace reaches 6 mm farther down.')+
             (df?' Gold shows the eyelet envelope.':' Blue shows the 3.6 mm panel.') :
             load ? 'Bow the centre gently upwards across the width. Slide past both raised stops, then let the panel settle flat. Reverse to remove.' :
             rear ?

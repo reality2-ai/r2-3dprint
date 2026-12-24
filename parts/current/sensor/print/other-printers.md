@@ -19,15 +19,17 @@ These numbers and names follow the H2S plates. For **B16, P105, 25° outward**, 
 
 The antenna brace holds both 14 mm shafts 37 mm from the end wall. Check the hinge positions and the 11.6 mm openings before putting load on either socket. The three dots face down when installed.
 
+Folder 04 includes the reinforced antenna brace and the tapered-slot solar pins. Check that the slot stays open, from 2.2 mm inside the lug to 2.8 mm at the tips. Keep the small radius where the top of each slide meets the upright. The rounded ends on the A3 release slots are permanent.
+
 ## Settings to enter in your slicer
 
 Both formats carry geometry only. These are starting points from the Bambu projects. Check your printer and filament profile for temperatures and cooling. Preview the first layer, narrow bridges and moving joints before printing.
 
 - **General** — 0.4 mm nozzle, 0.20 mm layers, textured PEI, automatic supports off. H2S ASA uses two walls, five top and three bottom layers, 15% grid. A1 PETG uses four walls, five top and bottom layers, 25% gyroid. Start with 5 mm outer brims and 0.15 mm separation where space allows.
-- **Shell** — Base down. Use 90 top layers to fill the track roofs and 30 mm/s bridges across the narrow span. Remove the four built-in breakaway webs at the solar sockets before assembly.
+- **Shell** — Base down. Use 90 top layers to fill the track roofs and 30 mm/s bridges across the narrow span. At each socket use a 14 × 16 mm modifier footprint at X −23 and +53, Y ±81.5 relative to the centre of the shell’s bounding box on the bed. The bridge tracks shift this datum 15 mm from the case centre. Use 16 wall loops from Z5 to Z51. From Z51 to Z70 use two walls and 100 top layers so the first lines over the opening can reach the breakaway web. Check the bridge direction and solid fill in preview. Remove the four built-in breakaway webs at the solar sockets before assembly.
 - **Lid** — Outline down. Use 30 mm/s bridges. The reference bridge angle is 17° in Bambu Studio. Check that lines cross the grooves in your slicer.
 - **Reinforced clips and pins** — Five walls, solid through the part (60 top layers at 0.20 mm), 10 mm outer brim, 0.05 mm separation. Leave at least 22 mm between parts. Trim around arms, pin slots and tips.
-- **Uprights and cradle** — Two walls. Check that bridges cross the short dimension of each arched pocket. The projects reinforce both upright feet with solid fill. Use two 9.6 × 32 × 16 mm solid modifier boxes per upright. For the antenna or short piece, measure centres from the lower-left of its XY bounds at (4.2, 32.76) and (80.2, 32.76) mm. For USB or tall, measure left and down from the upper-right. Centre both at Z7.5. Check the preview covers the two spring roots. Modifiers are slicer settings, never separate printed parts.
+- **Uprights and cradle** — Two walls. Check that bridges cross the short dimension of each arched pocket. The projects reinforce both upright feet with solid fill. Use two 22 × 50 × 20 mm solid modifier boxes per upright (100 top layers at 0.20 mm). For the antenna or short piece, measure centres from the lower-left of its XY bounds at (10, 24) and (86, 24) mm. For USB or tall, measure left and down from the upper-right. Centre both at Z9.5. Rotate the modifiers with the part. Check the sliced preview has no sparse infill in either slide, spring root or case socket. Modifiers are slicer settings, never separate printed parts.
 - **Cradle** — Lugs down, 8 mm outer brim. Use 0.16 mm layers from Z12.6 to 23 mm for the flared supports on both models. Set 0.08 mm layers on the curved retaining lips from Z27 to 32.6 mm for P105 or Z28.6 to 34.2 mm for FIT0600. Keep the rest at 0.20 mm. The P105 with brim needs about 254.5 mm of clear bed width.
 - **Front tree** — Variable line width (Arachne), five walls, six top and bottom layers, no brim.
 

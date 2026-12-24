@@ -12,6 +12,12 @@ Open **one project** in Bambu Studio. Choose **Open as project** to retain the n
 
 For all three printers, start with **1** for B14 or **2** for B16. Add **3** for the lid and **4** for clips and two long mounting pins. Both panel stops are built into the cradle. On the mini add **5** for the B14 holder or **6** for B16. The larger printers include the holder with the case.
 
+**Upgrading an existing case** · Plate **4** has the [reinforced long pins and antenna brace](../parts/current/sensor/tree-solar/reinforcement.png). For the rounded foot joints, print the upright pair for your angle and direction. The revised [A3 trial sleeve](../parts/current/sensor/a3.md) is on **13** for H2S, **12** for A1 or **18** for A1 mini.
+
+**Battery holder repairs** require the matching base and top. The [solid legs](../parts/current/battery-holder/#solid-legs-and-recessed-catches) clip into recesses in the new base. For just the holder on the H2S, open the [B12/B14 two-cell](../parts/current/sensor/print/h2s/plates/B14-two-cell-holder.3mf) or [B16 three-cell](../parts/current/sensor/print/h2s/plates/B16-three-cell-holder.3mf) project.
+
+For the rounded pull tabs alone, reprint the upright pair for your angle. The [new tabs](../parts/current/sensor/tree-solar/rounded-joints.png) fit the previous sockets. For reinforcement on both sides of the joint, also print the matching case. Leave **Solid foot**, **Solid socket** and **Socket roof** enabled in the project.
+
 For other slicers, download [individual STL parts](MarikoNode-STLs.zip) or [individual standard 3MF parts](MarikoNode-3MFs.zip). Both contain the same full-scale models, quantities and [settings guide](../parts/current/sensor/print/other-printers.md). Their folders follow the H2S numbering. They include the RAK holder and printed bench bracket.
 
 **B16 vibration port · SENSOR ONLY / NO ETHERNET / NO PoE.** The A3 pod is a bench trial.

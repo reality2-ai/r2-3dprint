@@ -54,10 +54,12 @@ def parts(board,angle=25,heading=0):
         p[f'Clip{i}3']=rot(move(rot(clip,90),2,85.5,0),180*i)
     return p
 
-def fittings(board):
+def fittings(board, *, whips=True):
     for radio in (['LoRa'] if board=='B14' else ['LoRa','WiFi']):
-        for m in b.antenna(radio,2.4):
-            yield c.radio_port(m,radio)
+        fitting,whip=b.antenna(radio,2.4)
+        yield c.radio_port(fitting,radio)
+        if whips:
+            yield c.radio_port(whip,radio)
     for _,m,_ in pod.ports():yield m
     if board=='B16':
         for key,m,_ in pod.connector((0,0,0),'MainPort'):
@@ -145,19 +147,36 @@ def verify(board):
         # Model each release as a cantilever with an end load. This checks
         # the tip path only, not the force or the material strain.
         if i==0:
+            # The slide and post share one flat face through the joint.
+            # Probe both sides of the plane, even when the STL has no seam.
+            for x in (-40.75,35.25):
+                edge=x+7.82
+                for sign,test in [(-1,b.filled),(1,b.clear)]:
+                    test(shoe,b.box([.04,14,16.6],[edge+.022*sign,88,42.5]),'flat slide face')
+                # Keep square shoulders behind both lips and a broad
+                # back face. The two R0.5 ends must clear the old points.
+                b.filled(shoe,b.box([7.8,.3,21.5],[x+3.91,80.83,42.5]),'back bearing')
+                for s in (-1,1):
+                    b.filled(shoe,b.box([7.8,.3,.64],[x+3.91,84.66,42.5+s*8.71]),'return')
+                    b.clear(shoe,b.box([8,1,.45],[x+3.91,81.2,42.5+s*12.95]),'rounded edge')
+            lora_whip = list(fittings(board))[1]
             for x in [-47.65,28.35]:
-                tip=tm.boolean.intersection([shoe,b.box([8.6,13,13],[x,92.5,53])])
+                tip=tm.boolean.intersection([shoe,b.box([8.6,13,16],[x,92.5,51.5])])
                 assert tip.volume>100
                 for pull in np.linspace(.05,3.1,16):
                     t=tm.transformations.rotation_matrix(1.5*pull/22,[1,0,0],[x,97.3,54])
                     t[1,3]+=pull
                     out=tip.copy().apply_transform(t)
                     b.clear(out,case,'release lug sweep')
+                    if x>0:
+                        b.clear(out,lora_whip,'release lug vs fitted LoRa whip')
                 assert out.bounds[0,1]>88.65
                 for dx in [1,4,8.25]:
                     b.clear(move(out,dx,0,0),case,'withdrawn lug')
         core=tm.boolean.difference([shoe,*cuts])
-        shell=[case,p['Lid'],*fittings(board),*[m for k,m in p.items() if k.startswith('Clip')]]
+        # As in tree-solar/motion.py, the external elbows unscrew before
+        # sideways travel. Keep the panel fittings in the case throughout.
+        shell=[case,p['Lid'],*fittings(board,whips=False),*[m for k,m in p.items() if k.startswith('Clip')]]
         for dx,dy in [(8.25,y) for y in range(11,0,-1)]+[(x,0) for x in np.linspace(8.25,0,12)]:
             for other in shell:b.clear(move(core,s*dx,s*dy,0),other,f'entry {i}, {dx} {dy}')
         for dx in [0,.5,2,5,10,20,35,50,75,90,115,130]:

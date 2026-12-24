@@ -1,5 +1,5 @@
 """Drop-in panel joint. Millimetres in panel coordinates, X along the pins."""
-from limbs import web
+from limbs import CS, web, window_trim
 from check import tm, np, b, rot, move
 
 PITCH = 70.5
@@ -46,8 +46,16 @@ def pin():
         points = [[x,s*y,z] for x,y in profile for z in (-.85, .85)]
         points += [[x,s*y,z] for x in (END+.35,END+2) for y in (3,3.9) for z in (-2,2)]
         ears.append(tm.convex.convex_hull(np.array(points)))
-    slot = b.box([36,2.8,12],[33,0,0])
-    return tm.boolean.difference([tm.boolean.union([body,head,*ears]),slot,b.cylinder(2.8,-6,6,15,0)])
+    # Keep 2.8 mm per arm through the forward lug (ends at X24.75).
+    # Ease back to the original 2.8 mm gap before the release barbs.
+    t = np.linspace(0,1,25)
+    wall = [(15,1.1), *zip(25+9*t, 1.1+.3*t*t*(3-2*t)), (45,1.4)]
+    nose = [(15+1.1*np.cos(a),1.1*np.sin(a))
+            for a in np.linspace(np.pi/2,3*np.pi/2,33)[1:-1]]
+    profile = CS([[*[(x,-y) for x,y in wall],*wall[::-1],*nose]])
+    slot = profile.extrude(12).translate((0,0,-6)).to_mesh()
+    cut = tm.Trimesh(slot.vert_properties[:,:3],slot.tri_verts)
+    return tm.boolean.difference([tm.boolean.union([body,head,*ears]),cut])
 
 
 def finger_profile(angle,direction,side,lo=-DEPTH,hi=0):
@@ -97,4 +105,4 @@ def holder(foot,angle,direction,side,pose):
             pad = tm.boolean.difference([pad,b.box([100,300,100],[0,0,36])])
         members.append(pad)
     solid = tm.boolean.union(members)
-    return tm.boolean.difference([solid,bore(side,angle if direction else 0).apply_transform(pose)])
+    return tm.boolean.difference([solid,window_trim(side),bore(side,angle if direction else 0).apply_transform(pose)])

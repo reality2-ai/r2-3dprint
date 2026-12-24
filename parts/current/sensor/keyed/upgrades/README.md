@@ -23,9 +23,15 @@ Run `python3 plates.py --mount` and `python3 direction_plates.py` from `sensor/k
 
 Select **Show cutaway** to see the two hooks behind the uprights. Switch between B14 and B16 to check the antenna positions.
 
+| B16 with the brace fitted | Section through the jaws and hooks |
+|---|---|
+| ![Uprights and both antennas](antenna-fitted.png) | ![Brace in orange with hooks behind both uprights](antenna-section.png) |
+
 For a replacement print one [H2S ASA brace](Antenna-clip-H2S.3mf), [A1 mini PETG brace](Antenna-clip-A1-mini.3mf) or [flat STL](../stl/antenna-clip.stl). For the split mount there is also an [H2S brace with both tall sides](Antenna-clip-and-tall-sides-H2S.3mf). Plate 4 of every main project includes the brace.
 
 The standalone **A1 mini test** uses PETG on textured PEI with five walls and solid fill. Keep the 10 mm outer brim and 0.05 mm gap. First-layer walls run at 20 mm/s and fill at 30 mm/s. Slice and check the brim in Preview. Let the plate cool, then remove the brim from both jaws and hooks before fitting.
+
+The crossbar behind the Wi-Fi jaw now measures 2.6 mm at the centre of the bore, up from 1.6 mm. The added material faces the posts. The jaw centres, reach and grip openings are unchanged. The same brace fits B14 with its second jaw empty.
 
 Both bearing blocks join the forks up to 0.25 mm from the post face. The hooks are 4.6 mm thick in the 5 mm opening. The jaw roots are up to 5.6 mm thick and the tips taper to 4 mm. The nominal 14 mm shaft sits in a 14.3 mm seat behind an 11.6 mm throat, 0.5 mm narrower than before. Check the shafts about 34 mm above the hinges. Verify insertion, spring return and retention on a print before fitting in the field.
 

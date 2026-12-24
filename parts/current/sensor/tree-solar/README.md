@@ -14,14 +14,14 @@ On H2S open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle,
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 5 | Outward 15°, rear exit | 47.7 g | 2 h 35 min |
-| 6 | Sideways 15° pair | 51.2 g | 2 h 49 min |
-| 7 | Outward 25°, rear exit | 55.6 g | 2 h 52 min |
-| 8 | Sideways 25° pair | 60.4 g | 3 h 9 min |
-| 9 | Outward 45°, rear exit | 73.6 g | 3 h 35 min |
-| 10 | Sideways 45° pair with wider roots | 71.3 g | 3 h 44 min |
-| 11 | Voltaic P105 drop-in cradle | 80.9 g | 3 h 56 min |
-| 12 | DFRobot FIT0600 drop-in cradle | 96.4 g | 4 h 41 min |
+| 5 | Outward 15°, rear exit | 62.3 g | 3 h 6 min |
+| 6 | Sideways 15° pair | 65.8 g | 3 h 20 min |
+| 7 | Outward 25°, rear exit | 70.1 g | 3 h 24 min |
+| 8 | Sideways 25° pair | 74.9 g | 3 h 41 min |
+| 9 | Outward 45°, rear exit | 88.1 g | 4 h 7 min |
+| 10 | Sideways 45° pair with wider roots | 86.9 g | 4 h 17 min |
+| 11 | Voltaic P105 drop-in cradle | 81.2 g | 3 h 56 min |
+| 12 | DFRobot FIT0600 drop-in cradle | 97.2 g | 4 h 42 min |
 
 <!-- End plate guide -->
 
@@ -31,9 +31,33 @@ The P105 sits 15 mm closer to the pins than the previous full-length rails. The 
 
 ![P105 rear corner viewed from the bridge end. The continuous shelf replaces the slot and step.](entrance-shelf.png)
 
-**Keep the object settings when opening the project.** The loose clips and pins use five walls where space allows and solid interiors. Each upright has two local solid infill modifiers at the case catches. Leave them in place. They add no separate printed parts. Test each latch by hand after cooling. Check that both tips return without cracking.
+**Keep the object settings when opening the project.** The loose clips and pins use five walls where space allows and solid interiors. Each socket has two modifier regions. Extra walls fill the lower section and solid layers span the roof. Each upright has two more modifiers covering the slides and springs. These keep the joints solid while the rest uses the normal print profile. Leave the modifiers in place. Test each latch by hand after cooling. Check that both tips return without cracking.
 
 ## Reinforced mount
+
+**Joint update.** On plate 4 the two long pins now have 2.8 mm arms through the forward lug, tapering to 2.5 mm at the release end. Clear the brim from the entire slot. The tips should close together with finger pressure and both should spring back after seating. The same plate includes the reinforced antenna brace. Each upright has a 0.65 mm radius above each key where it meets the post. The case, pin bores and both panel cradles still fit the same interfaces. Reprint just the affected items and the upright pair for your angle.
+
+![Added material in orange behind the antenna jaw, through the pin arms, at the upper slide root and at the pod slot ends.](reinforcement.png)
+
+All six upright pairs now leave the space below the antenna and cable clip opening clear. Removing the two scrolls on each upright leaves the slides, catches, clip seats and upper ribs unchanged. Existing uprights still fit. For a new pair, choose just the plate for your angle.
+
+![The 25° outward upright before and after removing the two decorative scrolls](uprights.png)
+
+The free end of each release extends 2.6 mm farther down. Slip a fingertip under its curved lip and lift it away from the case to free the square catch. Release both catches on the same upright before sliding it. Unscrew the antenna whips first and leave their panel fittings installed.
+
+![Before and after. The B16 antenna recesses, strut ends, clip opening and cradle saddles have rounded outer faces.](rounded-joints.png)
+
+On the antenna side, the narrow release tab widens smoothly over 6 mm into the spring. Its locking face stays square. Each post ends in a rounded foot that curves back 0.9 mm at the print face. The opening for the antenna brace or cable guide has a 2.4 mm arch on the visible face and retains the 34 × 5 mm seat behind it.
+
+**Case slides.** The 7.82 mm insert now meets the post on one flat face. The 0.5 mm radius on each tip removes the sharp point while preserving the 45° ramp, the square 0.74 mm retaining shoulder and the flat back. A 0.9 mm radius left too little contact in the 1° tipping check. The smaller round passed that CAD check. No change to the case or cradle is needed.
+
+![Slide sections showing the rounded tips inside the existing socket and the flat face across the join](slide-fit.png)
+
+Print the upright pair on the broad outer faces as supplied, with supports off. Inspect the first ledge under each flare for loose strands after cooling. Slide each upright in separately. Check both catches engage, the feet resist rocking and the releases work without forcing them. Slicing and clearance checks cannot establish retention under load.
+
+Both cradles have 5 mm radii on the exposed tops of the panel clips and smaller 2 mm radii at the inside ends. The pin holes stay in place. Reprint just the upright pair for the new feet and arch. Choose the matching cradle for the rounded panel clips.
+
+The new uprights still fit existing cases. Reprint the case as well to get solid sockets. For other slicers, follow the [local reinforcement settings](../print/other-printers.md). Check the mating faces, spring return and pull resistance on a bench before use. The earlier load study does not rate these prints for wind.
 
 ![Cross-sections comparing the earlier and reinforced uprights and cable guide. Orange marks the added plastic. The narrow gap next to the upright catch stays open.](reinforced-joints.png)
 
@@ -43,7 +67,9 @@ The P105 sits 15 mm closer to the pins than the previous full-length rails. The 
 
 **Cradle** · For the drop-in stops and thicker panel hooks, choose plate **11** for the P105 or **12** for the FIT0600 (H2S only). Keep the same uprights and long pins.
 
-Each clip sits 7 mm onto the rail, with the same flat joint as the centre clip. The outer supports flare to full width below the panel. Measured horizontally at the panel seat, the material behind the groove increases from 1.45 to 6.05 mm on the P105 and from 2.95 to 5.45 mm on the FIT0600. The grooves, eyelet clearance and overall width are unchanged.
+Each hook now spans the full 12 mm rail, up from 7 mm. The ends blend into the rail over 8 mm. The outer hooks have curved gussets, and the forward braces reach 6 mm farther down at 45°. The rear braces leave the pin heads room to slide through. The centre hook keeps straight sides beside the three fingers. The grooves, eyelet clearance and overall width are unchanged.
+
+![Previous and revised hook joints on the FIT0600 and P105. The top row shows the forward brace, the middle shows the full-width seat and the bottom shows the rear brace.](hook-roots.png)
 
 [Inspect the fitted case](../view/MarikoNode-73.html) · [Review the load study](loads.md)
 
@@ -66,7 +92,7 @@ The four cradle bores have 5.10 mm flats on both panels. The two arched pockets 
 
 ## Check the curved channels
 
-Select [Rail fit](Tree-solar.html#rail) to inspect the joint under the retaining lip. Select **Previous** for the earlier thin support or **Overlay** to see the added material in orange.
+Select [Rail fit](Tree-solar.html#rail) to inspect the joint under the retaining lip. Select **Previous** for the earlier 7 mm joint or **Overlay** to see the added material at a forward hook in orange.
 
 Check the printed cradle for bowing, lifted corners or sagging lips. Slide the panel through both grooves together and check clearance around the eyelets and cable outlet. Stop if an edge catches, scrapes or needs force. Check that both fixed stops engage and the flat panel resists a straight pull.
 

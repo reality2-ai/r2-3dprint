@@ -139,7 +139,11 @@ def sleeve():
     slots=[]
     for s in (-1,1):
         for z in (10,21):
-            slots.append(wall(7,-31,-16.1,z-.6,z+.6,s*21))
+            # End each 1.2 mm release slot with a half-round at the
+            # original limit. Leave the full 2.5 mm skirt below it.
+            end = p.turn(p.cyl(1.2,-3.5,3.5),1,90)
+            slots.append(union([wall(7,-30.4,-16.1,z-.6,z+.6,s*21),
+                                move(end,s*21,-30.4,z)]))
         slots.append(wall(7,-16.5,-15.7,9.4,21.6,s*21))
     shell=cut([shell,*slots])
     for s in (-1,1):

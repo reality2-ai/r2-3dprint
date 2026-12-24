@@ -84,28 +84,27 @@ def check_geometry(archive, doc, labels):
         outer = {(round(x-back,2),round(y,2)) for x,y,z in vertices
                  if abs(z-bed-top+.5)<.001 and x-back<10 and abs(abs(y)-40)<.001}
         assert outer == {(x,y) for x in (0,9.55) for y in (-40,40)}, (part,outer)
-        # Verify both outside shoulders reach the wall before the groove.
-        # Each outer saddle has two transitions per side; the centre section
-        # is already full width above the fork so has no lower transition.
-        starts = {(round(x,2),round(y,2)) for x,y,z in vertices
-                  if abs(z-bed-12.6)<.001 and abs(abs(y)-65)<.001}
-        ends = {(round(x,2),round(y,2)) for x,y,z in vertices
-                if abs(z-bed-22.6)<.001 and abs(abs(y)-81)<.001}
-        assert len(starts) == (8 if part=='P105.stl' else 12), part
-        for x,y in starts:
-            # The FIT0600 end chamfer trims the bottom of its last ramp.
-            top_x = 148 if part == 'FIT0600.stl' and x == 139.6 else x
-            assert (top_x,81 if y>0 else -81) in ends, (part,x,y)
-        # Every clip, including the centre one, reaches 7 mm onto the
-        # spine. Both ends must share the same inner wall down to the rail.
-        floor = 24 if part == 'P105.stl' else 23.15
+        # Coordinates from the rear of the frame and the bed. Check both
+        # rails, including the extra forward hook on the FIT0600.
+        df = part=='FIT0600.stl'
+        floor = 23.15 if df else 24
         for side in (-1,1):
-            def seat_edges(height):
-                return {round(x,2) for x,y,z in vertices
-                        if abs(y-side*54)<.001 and abs(z-bed-height)<.001}
-            bottom = seat_edges(21.5)
-            assert bottom == seat_edges(floor), (part,side,bottom)
-            assert len(bottom) == (6 if part == 'P105.stl' else 8), (part,side,bottom)
+            def stations(y,height):
+                return {round(x-back,2) for x,v,z in vertices
+                        if abs(v-side*y)<.001 and abs(z-bed-height)<.001}
+            # Full 12 mm seat and 8 mm runouts, including the two shoulders
+            # next to the centre fork. The rear tie ends 12 mm from the back.
+            fronts = {177,200,251,296} if df else {206,238.5}
+            assert {12,32,79.25,128.75,*fronts} <= stations(49,floor), part
+            ramps = {169,208,243} if df else {198}
+            assert {40,71.25,136.75,*ramps} <= stations(49,21.5), part
+            # The entry clears the pin head. Forward supports start lower
+            # and the end chamfer clips the last one on the long panel.
+            # At Y65 the R8 flare ends 8 - sqrt(48) mm past the 32 mm seat.
+            assert {0,33.07} <= stations(65,12.6), part
+            assert {0,32,*fronts} <= stations(81,22.6), part
+            feet = {169,200,208,243,277.6} if df else {198,238.5}
+            assert feet <= stations(61,2.6), part
         # Lugs down. Each crown is 3.7 mm wide and runs 18 mm across
         # the pocket. The 45° slopes close 6.4 mm on either side.
         crown = {(round(x,3),round(y,3)) for x,y,z in vertices
@@ -144,8 +143,14 @@ def plates(name, printer, material, labels):
             if role in plan.PANELS:
                 assert attr(obj,'brim_type') == 'outer_only' and attr(obj,'brim_width') == '8'
             mods = obj.findall("part[@subtype='modifier_part']")
-            assert len(mods) == (2 if role in plan.UPRIGHTS or role in plan.MINI_UPRIGHTS else 0)
-            assert all(attr(m,'top_shell_layers') == '90' for m in mods)
+            if attr(obj,'name').split('-',2)[2] in ('B14.stl','B16.stl'):
+                assert Counter((attr(m,'name'),attr(m,'wall_loops')) for m in mods)=={
+                    ('Solid socket','16'):4, ('Socket roof','2'):4}
+                assert all(attr(m,'top_shell_layers')=='100' for m in mods if attr(m,'name')=='Socket roof')
+            elif role in plan.UPRIGHTS or role in plan.MINI_UPRIGHTS:
+                assert len(mods)==2 and all(attr(m,'top_shell_layers')=='100' for m in mods)
+            else:
+                assert not mods
             assert not obj.findall(".//metadata[@key='sparse_infill_pattern']")
         if 'P105' in labels:
             ranges = ET.fromstring(archive.read('Metadata/layer_config_ranges.xml'))

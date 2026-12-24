@@ -22,6 +22,10 @@ SPINE_TOP = 4.5
 # width just below both grooves. 1.6 mm out per mm up needs 0.16 mm
 # layers here (0.256 mm sideways step). Heights are in the pin frame.
 SHOULDER = [(61,-8.4), (65,-4.4), (81,5.6)]
+# Only the entry end needs the pin-head relief. Carry the forward
+# hooks down almost to the bed at a full 45 degrees.
+FORWARD = [(61,-14.4), (81,5.6)]
+FLARE = 8
 
 
 def lowered(m, df=False):
@@ -83,15 +87,21 @@ def rail_sample(df):
     return lowered(reference_sample(df), df)
 
 
-def reference_sample(df, shoulder=SHOULDER):
+def reference_sample(df, previous=False):
     # A short, paired section kept at working width by a thin bottom tie.
     # Remove a whole number of layers below the grooves for a faster print.
     # Use the actual outer slope and wall rather than the centre fork.
-    points = [(54,0),(61,0)] + [(y,z+DROP[df]) for y,z in shoulder]
-    points += rail_profile(df) + [(54,19.55 if df else 22)]
+    shoulder = SHOULDER if previous else FORWARD
+    points = [(SPINE_INNER,-5),(61,-5)] + [(y,z+DROP[df]) for y,z in shoulder]
+    points += rail_profile(df)
+    if previous:
+        points += [(54,19.55 if df else 22),(54,SPINE_TOP+DROP[df]),
+                   (SPINE_INNER,SPINE_TOP+DROP[df])]
+    else:
+        points.append((SPINE_INNER,19.55 if df else 22))
     ends = [tm.boolean.intersection([transverse(points,0,24,side),block(-1,25,-85,85,13,40)])
             for side in (-1,1)]
-    return tm.boolean.union([*ends,block(7,17,-57,57,13,15.4)])
+    return tm.boolean.union([*ends,block(7,17,-52,52,13,15.4)])
 
 
 # Between the lugs, the central finger has a 16 mm width with R5
@@ -128,17 +138,54 @@ def transverse(poly, x0, x1, side):
     return m.apply_transform(np.array([[0,0,1,0], [side,0,0,0], [0,1,0,0], [0,0,0,1]]))
 
 
-def opening(start, stop, roof):
-    # Blend the sloping buttresses into the reinforced spine.
-    # Round the exposed top corners while leaving the capture face intact.
-    a = np.arctan2(6, 6)
-    points = [(start-2, 40)]
-    points += [(start-2+2*np.cos(t), roof-2+2*np.sin(t))
-               for t in np.linspace(np.pi/2, 0, 12)]
-    points.append((start, SPINE_TOP+6-6*np.sin(a)))
-    points += [(start+6+6*(np.cos(t)+np.cos(a)), SPINE_TOP+6+6*np.sin(t))
-               for t in np.linspace(-np.pi+a, -np.pi/2, 13)]
-    return rib(points+[(start+stop-x,z) for x,z in points[::-1]], -85, 85)
+def crown(df, roof):
+    # Roll the exposed corners around a 5 mm ball. Use a smaller radius
+    # along the inside to keep material above the curved panel return.
+    # The rectangular base retains the full width of every saddle.
+    base = roof-8
+    masks = [block(-105,193,-82,82,-18,base)]
+    angles = np.linspace(0,np.pi/2,13)
+    for lo,hi in saddles(df):
+        points = []
+        for x,dx in ((lo,1),(hi,-1)):
+            for sy in (-1,1):
+                points.append((x,sy*81,base))
+                for a in angles:
+                    points.append((x+dx*2*(1-np.cos(a)),sy*70,roof-2*(1-np.sin(a))))
+                    r = 5*np.cos(a)
+                    points.extend((x+dx*(5-r*np.cos(t)),sy*(76+r*np.sin(t)),roof-5+5*np.sin(a))
+                                  for t in angles)
+        mesh = b.md.Manifold.hull_points(np.array(points)).to_mesh()
+        masks.append(tm.Trimesh(mesh.vert_properties[:,:3],mesh.tri_verts))
+    return tm.boolean.union(masks)
+
+
+def seat_roots(df, side):
+    """Full-width seats with tangent runouts into the long rail."""
+    floor = channel_floor(df)
+    t = np.linspace(0,1,25)
+    transition = list(zip(FLARE*t, floor-(floor-SPINE_TOP)*t*t*(3-2*t)))
+    arc = np.linspace(0,np.pi/2,25)
+    for start,stop in windows(df):
+        # Roll down along the spine on either side of the opening.
+        for x,sign in ((start,1),(stop,-1)):
+            cap = [(x,-17),(x+sign*FLARE,-17)]
+            cap += [(x+sign*dx,z) for dx,z in reversed(transition)]
+            # Reverse the reflected polygons to keep positive winding.
+            yield rib(cap[::sign],*sorted([side*SPINE_INNER,side*61]))
+            if abs(x)==HALF:
+                continue  # Straight sides beside the three moving fingers.
+            # Fan the outer buttress lengthwise into the rail. Clip it to
+            # the same ramp so each layer rests on the layer below it.
+            shoulder = SHOULDER if x<0 else FORWARD
+            curve = [(x+sign*FLARE*(1-np.cos(a)),side*(61+FLARE*(1-np.sin(a))))
+                     for a in arc]
+            outline = [(x,side*61),*curve]
+            fan = plate(outline[::-sign*side],-17,floor)
+            wedge = transverse([*shoulder,(81,floor),(61,floor)],
+                               *sorted([x,x+sign*FLARE]),side)
+            top = rib(cap[::sign], *sorted([side*61,side*(61+FLARE)]))
+            yield tm.boolean.intersection([fan,wedge,top])
 
 
 def bow_section(width,thick,seat,bow):
@@ -203,8 +250,8 @@ def cradle(df):
         members.append(block(-104,end+4,*span(SPINE_INNER,61),-17,SPINE_TOP))
         # Carry every seat onto the spine at the same inner edge. The
         # old outer bevel left a notch along the top of the spine.
-        seat = [*lip,(54,floor)]
-        central = [(54,-17),(61,-17),(61,3.6),(79,3.6),(81,5.6),*seat]
+        seat = [*lip,(SPINE_INNER,floor)]
+        central = [(SPINE_INNER,-17),(61,-17),(61,3.6),(79,3.6),(81,5.6),*seat]
         members.append(transverse(central,-HALF,HALF,side))
         for t in (-1,1):
             x = 16.5*t
@@ -213,16 +260,17 @@ def cradle(df):
         cuts.extend([fork_relief(side),joint.bore(side)])
         # Keep the lower 45 degree ramp clear of the pin head. Spread
         # the load into the rail above it with a wider shoulder.
-        outer = [(54,-17),(61,-17),*SHOULDER,*seat]
+        members.extend(seat_roots(df,side))
         # Keep both fork paths and the pin release clear. Only the outlying
         # saddles flare out below the top of the fingers.
         for lo,hi in [(-104,-72), (73,96), (147,end+4)] if df else [(-104,-72),(102,end+4)]:
+            ramp = SHOULDER if lo<0 else FORWARD
+            outer = [(SPINE_INNER,-17),(61,-17),*ramp,*seat]
             members.append(transverse(outer,lo,hi,side))
 
         edge = 61 if df else 63  # inner edge of the downhill stop only
         members.append(transverse([(edge,5.8),(75.2,5.8),(81,11.6),(81,17),(edge,17)],
                                   end,end+4,side))
-    cuts.extend(opening(lo,hi,roof) for lo,hi in windows(df))
     if df:
         cuts.append(rib([(170,-18),(200,-18),(200,12)],-90,90))
     # Reduce the mid spans of the cross ties, preserve all corner connections.
@@ -235,4 +283,5 @@ def cradle(df):
                            (SPINE_INNER,0), (centre[0][0],0)]
             cuts.append(transverse(poly, x-7, x+7, s))
     frame = tm.boolean.difference([tm.boolean.union(members), *cuts])
+    frame = tm.boolean.intersection([frame,crown(df,roof)])
     return tm.boolean.union([frame, *entrance_stops(df)])

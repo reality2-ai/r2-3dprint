@@ -118,7 +118,7 @@ def main():
         with ThreadPoolExecutor(max_workers=4) as pool:
             paths = dict(pool.map(export, jobs))
 
-        # ---- Base: the unchanged 60 mm clip foot, post and lugs.
+        # ---- Base: 60 mm clip foot, post and lugs.
         base = triangles(paths["base"])
         report = {"cells": CELLS, "slim": SLIM, "fit_d_mm": FIT_D,
                   "base": inspect(paths["base"], [FOOT, WIDTH, LIP_TOP if SLIM else 16.6002])}
@@ -169,11 +169,20 @@ def main():
         expect_hits(b_vertical, 30, mid+0.5, [0, apex+0.5])  # 90-degree cone
         expect_hits(b_vertical, 27.7, mid, [0, BEAD_Z-0.8])
         post, face = [mid-1, mid+1], RAILS[0][1]+0.1
-        expect_hits(b_swapped, 28, 4.5, [face, face+1.85, *post, WIDTH-face-1.85, WIDTH-face])
-        expect_hits(b_swapped, 28, 5.2, [face-0.9, face+1.85, *post, WIDTH-face-1.85, WIDTH-face+0.9])
-        cam = 5.6+0.65/0.95*(6.65-5.6)  # at face minus 0.25 mm
-        floor = DECK-1.5 if SLIM else DECK  # slim: thermistor wire groove under the hook
-        expect_hits(b_vertical, 30, face-0.25, [0, DECK, 5.05, cam])  # hook, no groove under it
+        if SLIM:
+            # Probe the side recess and the sloping back of its buttress.
+            for z,outer,inner in [(4.75,3.05,4.85),(5.2,2.2,4.85-1.35*.45/1.65)]:
+                expect_hits(b_swapped,28,z,[outer,inner,*post,WIDTH-inner,WIDTH-outer])
+            expect_hits(b_vertical,30,2.55,[0,DECK,5.05,5.85])
+            report["solid_catch_mm"] = {"width": 6.4, "leg_thickness": 1.5,
+                                         "recess": .85, "engagement": .6, "vertical_play": .15}
+        else:
+            expect_hits(b_swapped, 28, 4.5, [face, face+1.85, *post, WIDTH-face-1.85, WIDTH-face])
+            expect_hits(b_swapped, 28, 5.2, [face-0.9, face+1.85, *post, WIDTH-face-1.85, WIDTH-face+0.9])
+            cam = 5.6+0.65/0.95*(6.65-5.6)  # at face minus 0.25 mm
+            expect_hits(b_vertical,30,face-.25,[0,DECK,5.05,cam])
+            report["snap_hook_mm"] = {"x":[27,33],"catch_z":5.05,"depth_beyond_leg":.8}
+        floor = DECK-1.5 if SLIM else DECK  # groove beside the hook
         if SLIM:  # open groove from the post's slot to the -Y edge, nothing above it anywhere
             exit_x, jog = 25.5, mid-1-1.5
             for y in (0.3, face+0.7, 5, CY[0], jog+0.75):
@@ -184,24 +193,25 @@ def main():
             expect_hits(b_swapped, exit_x, 2.5, [jog+1.5, WIDTH])  # straight out to the edge
             expect_hits(b_swapped, 30, 2.5, [0, jog, mid, WIDTH])  # under the post's slot
             expect_hits(b_swapped, 30, 1.0, [0, WIDTH])  # 1.7 mm floor under it
-            # Above the deck: lugs intact over the groove; only the post's +Y half remains.
-            expect_hits(b_swapped, 30, 4.0, [face, face+1.85, mid, mid+1, WIDTH-face-1.85, WIDTH-face])
+            # Above the deck, both lugs and the post's +Y half remain.
+            back = 6.3-1.45*.9/1.65
+            expect_hits(b_swapped,30,4.0,[3.05,back,mid,mid+1,WIDTH-back,WIDTH-3.05])
             report["thermistor_wire_groove_mm"] = {"width": 1.5, "floor_z": round(floor, 3),
                                                    "path_xy": [[30, round(mid, 3)], [30, round(jog+0.75, 3)],
                                                                [exit_x, round(jog+0.75, 3)], [exit_x, 0]],
                                                    "open_from_above": True}
         report["thermistor_bead_centre_z"] = round(BEAD_Z, 3)
-        report["snap_hook_mm"] = {"x": [27, 33], "catch_z": 5.05, "depth_beyond_leg": 0.8}
 
         # ---- Frame: printed upside down, flat top on the bed.
-        report["frame_print"] = inspect(paths["frame-print"], [pos_out-neg_out, WIDTH, TOP-DECK-0.1])
+        frame_width = WIDTH + (1.4 if SLIM else 0)
+        report["frame_print"] = inspect(paths["frame-print"], [pos_out-neg_out, frame_width, TOP-DECK-0.1])
         frame = triangles(paths["frame"])
         f_swapped, f_vertical = views(frame)
         xs = [p[0] for face in frame for p in face]
         zs = [p[2] for face in frame for p in face]
         assert abs(min(xs)-neg_out)<0.001 and abs(max(xs)-pos_out)<0.001
         assert abs(min(zs)-DECK-0.1)<0.001 and abs(max(zs)-TOP)<0.001
-        report["assembled_mm"] = {"x": [neg_out, pos_out], "width": WIDTH, "top": TOP,
+        report["assembled_mm"] = {"x": [neg_out, pos_out], "width": frame_width, "top": TOP,
                                   "below_18mm_cell_tops": round(DECK+18-TOP, 4)}
         # Bars, full width; dimples on the negative bar only.
         for cy in CY:
@@ -221,11 +231,24 @@ def main():
         for a, b in (RAILS[0], RAILS[-1]):
             y = (a+b)/2
             keyed = SLIM and a > WIDTH/2
+            if SLIM:
+                y = WIDTH-.95 if keyed else .95
             ends = [25.6, 34.4] if keyed else LEG_X
             for x in (25, 35):
                 expect_hits(f_vertical, x, y, [RAIL_Z if keyed else DECK+0.1, TOP])
-            expect_hits(f_vertical, 30, y, [DECK+0.1, WINDOW[2], WINDOW[3], TOP])
+            solid = [DECK+.1,TOP]
+            expect_hits(f_vertical,30,y,solid if SLIM else [DECK+.1,WINDOW[2],WINDOW[3],TOP])
+            if SLIM:
+                for height in (4.5,5.4,6.3,10,15):
+                    hits = [x for x in axial_crossings(frame,y,height) if 0 < x < FOOT]
+                    assert len(hits)==2 and all(abs(x-a)<.005 for x,a in zip(hits,ends)), hits
+                # Check the two bridge anchors and the central gap for the lug.
+                anchor_y = WIDTH-2.6 if keyed else 2.6
+                expect_hits(frame,anchor_y,5.25,[ends[0],26.55,33.45,ends[1]])
             expect_hits(frame, y, 4, ends)
+        if SLIM:
+            for z,lo,hi in [(4.55,.65,2.8),(5.2,.65,2.05),(12,-.3,1.2),(8.2,-.7,2.05-1.65*.85/2.2)]:
+                expect_hits(f_swapped,30,z,[lo,hi,WIDTH-hi,WIDTH-lo])
         expect_hits(f_vertical, 30, mid, [RAIL_Z if SLIM else BEAD_Z+2+FIT, TOP])
         # Roof over the cell shoulders, 0.4 mm outside each cell, full length.
         r = R+ROOF_CLEAR
@@ -234,6 +257,8 @@ def main():
             for x in (neg_out+0.5, -3, 12, 30, 48, FOOT+3, pos_out-0.5):
                 hits = [0, WIDTH] if x in (neg_out+0.5, pos_out-0.5) else \
                     [0, *[y for cy in CY for y in (cy-w, cy+w)], WIDTH]
+                if SLIM and x == 30:
+                    hits[0],hits[-1] = -.3,WIDTH+.3
                 expect_hits(f_swapped, x, z, hits)
         w_top = math.sqrt(r*r-(TOP-0.6-AXIS)**2)
         expect_hits(f_swapped, 12, TOP-0.3, [0, *[y for cy in CY for y in (cy-w_top, cy+w_top)], WIDTH])
@@ -255,8 +280,8 @@ def main():
         # Verify handedness independently of the now symmetric contact exits.
         if SLIM:
             for x in (25, 35):
-                expect_hits(p_vertical, x, WIDTH-sum(RAILS[0])/2, [0, TOP-DECK-0.1])
-                expect_hits(p_vertical, x, WIDTH-sum(RAILS[-1])/2, [0, TOP-RAIL_Z])
+                expect_hits(p_vertical, x, WIDTH-.95, [0, TOP-DECK-0.1])
+                expect_hits(p_vertical, x, .95, [0, TOP-RAIL_Z])
         assert abs(volume(printed)-volume(frame)) < 1e-5*volume(frame)  # STL rounding only
         report["tape_slots_mm"] = {"exits_per_bar": 2, "width_from_bar": 2.1, "open_below_to_z": round(SLOT_TOP, 4),
                                    "bar_join_height": round(TOP-SLOT_TOP, 4),
@@ -275,8 +300,8 @@ def main():
             elif name.startswith("retention"):
                 assert measured > 1, (name, measured)  # slim: the divider lips hold the middle cell too
             elif name == "snap-retention":
-                # The SCAD probe clips to the two disjoint hook windows.
-                for side, (lo, hi) in zip(("right", "left"), (RAILS[0], RAILS[-1])):
+                # The SCAD probe clips to the two disjoint retaining faces.
+                for side, (lo, hi) in zip(("right", "left"), [(0,WIDTH/2),(WIDTH/2,WIDTH)]):
                     hook = [f for f in faces if all(lo-0.001 <= p[1] <= hi+0.001 for p in f)]
                     caught = volume(hook)
                     assert caught > 0.5, (side, caught)

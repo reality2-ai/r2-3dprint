@@ -38,7 +38,7 @@ def validate(work):
     b.clear(base,wire,'wire exit')
     # A vertical lift can't move any part of the frame outside its XY
     # projection. Also reserve space for the snap leg to deflect by 1 mm.
-    assert frame.bounds[0,1] >= -1e-5
+    assert frame.bounds[0,1] >= -.701  # rounded release ridges
     assert min(-plug.bounds[1,1],-wire.bounds[1,1]) > 2
     added=tm.boolean.intersection([base,b.box([100,20,40],[30,-10,15])])
     # Allow rounding in the archived ASCII STL relative to binary output.

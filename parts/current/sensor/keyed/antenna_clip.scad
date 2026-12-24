@@ -86,6 +86,13 @@ module jaw_link(x, side) {
 difference() {
     mount() {
         root_link();
+        // The Wi-Fi bore leaves only 1.6 mm behind the jaw. Extend
+        // the crossbar inwards locally without moving the antenna.
+        hull() {
+            translate([-12.25,106.8]) circle(r=2);
+            translate([-7,106.8]) circle(r=1);
+            translate([-15,106.8]) circle(r=2);
+        }
         for (x=[20,-12.25]) {
             jaw_link(x,sign(x));
             shoulder(x,whip_y);

@@ -32,7 +32,7 @@ front_width=41;
 // Add 0.4 mm across the narrow necks without changing the full-size lid.
 front_reinforcement=.20;
 front_z=27.4;
-front_depth=lid_logo_spec()[1];
+front_depth=logo_depth;
 front_clearance=.05;
 front_grip=.04;
 front_lead=.2;

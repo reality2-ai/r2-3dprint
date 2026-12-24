@@ -258,6 +258,8 @@ def check(tmp,plates,printer):
         gcode = tmp/f'plate_{i}.gcode'
         if role in ('B14','B16'):
             h2s.check_stop_paths(gcode,base)
+            solar.check_solid_joints(gcode,shells=base)
+            solar.check_socket_roofs(gcode,base)
         if any(f == 'case/gasket-joiner' for f,*_ in hp.PLATES[key]):
             hp.check_joiners(gcode,key)
             hp.check_usb_pocket(gcode,key)

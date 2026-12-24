@@ -140,6 +140,33 @@ def holder(name):
     return result
 
 
+def check_leg_release(pack, obstacles):
+    """Prescribed outward pull at the toe, then lift. No force or material model."""
+    base, frame = pack['Batterybase'], pack['Batteryframe']
+    # Both frames are centred on the cell row. The side ribs project
+    # 0.7 mm beyond each edge, and the centre of the jaws is X30 locally.
+    x0,x1 = frame.bounds[:,0]
+    yc = np.mean(base.bounds[:,1])
+    deck = base.bounds[0,2]
+    for edge,sign in [(x0+.7,-1),(x1-.7,1)]:
+        centre = [edge,yc,deck+9.5]
+        leg = tm.boolean.intersection([frame,b.box([7,12,13],centre)])
+        assert leg.is_volume
+        assert b.overlap(move(leg,0,0,.35),base)>.74, 'missing toe engagement'
+        sweep = b.box([7,13,18],[edge,yc,deck+12])
+        nearby = [(k,m) for k,m in obstacles.items() if b.overlap(m,sweep)>.001]
+        u = np.maximum(0,(deck+17.2-leg.vertices[:,2])/(17.2-4.9))
+        profile = np.where(u<1,u*u*(3-u)/2,1+1.5*(u-1))
+        for pull in np.linspace(0,.85,18):
+            opened = leg.copy()
+            opened.vertices[:,0] += sign*pull*profile
+            for lift in ([0] if pull<.85 else np.linspace(0,3.5,36)):
+                tip = move(opened,0,0,lift)
+                b.clear(tip,base,'toe release')
+                for label,mesh in nearby:
+                    b.clear(tip,mesh,'release vs '+label)
+
+
 def check_holder(name):
     parts=build(name)
     data=json.loads((SCRIPTS/'preview/b14.json').read_text()) if name=='B14' else r16.DATA
@@ -150,6 +177,7 @@ def check_holder(name):
     for label,mesh in pack.items():
         for k,m in parts.items():
             b.clear(mesh,m,label+' vs '+k)
+    check_leg_release(pack,parts)
     print(name,'holder and cells clear the modelled board components, fasteners and case')
 
 

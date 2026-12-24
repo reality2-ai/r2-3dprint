@@ -22,15 +22,16 @@ m8_lip = 1; // Optional M8 reducer only.
 port_rim = 16;
 assert(port_z + port_rim/2 < height - skirt_depth, "Keep collars below the lid skirt");
 
-// Roof the coupling clearance with 45° side slopes tangent to Ø25.
-// Carry the 45° roof down to the face so the flare cannot foul a washer.
+// Blend the Ø25 clearance into a crown the size of the antenna hole.
+// 30° tangents across the wall, still 45° through the depth of the flare.
 // In the port coordinates -Y is up and +Z points out of the wall.
 module coupling_relief() {
     r = 12.5;
+    crown = radio_bore/2;
     intersection() {
         linear_extrude(11) hull() {
             circle(r=r);
-            translate([0,-r*sqrt(2)]) square(eps,center=true);
+            translate([0,-(r-crown)/cos(30)]) circle(r=crown);
         }
         yz_profile(-14,28,[[1-r,0],[r+1,0],[r+1,11],[-r-10,11]]);
     }

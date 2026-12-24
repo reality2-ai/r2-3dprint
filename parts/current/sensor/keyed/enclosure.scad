@@ -53,6 +53,17 @@ module shell_blank(b14) {
     }
 }
 
+// A swept heel grows from the wall at no more than 1 mm out per mm up.
+// Keep the full 10.5 mm width and flat faces around the retaining lips.
+module slide_sockets() {
+    heel = [for(i=[0:16]) let(t=i/16) [77+3*t*t,6+6*t]];
+    toe = [for(i=[0:16]) let(t=i/16) [85.5+6*t-3*t*t,17.5+6*t]];
+    cap = [for(i=[0:16]) let(a=i*90/16) [86+2.5*cos(a),59.5+2.5*sin(a)]];
+    for(s=[-1,1], x=slide_x) scale([s,s,1])
+        yz_profile(x-slide_stop,slide_stop+slide_span,
+            concat([[76.1,6]],heel,toe,cap,[[79.5,62],[76.1,60]]));
+}
+
 // Side entry only. The 17 mm throat is narrower than the flared head.
 // The two shoulders are outside the dry wall. Leave 2.5 mm end stops.
 module slide_cuts(){

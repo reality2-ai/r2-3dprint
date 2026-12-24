@@ -1,12 +1,24 @@
 # Compact Radar Sensor Box battery holders
 
+## Solid legs and recessed catches
+
+**Reprint the base and the top together.** The new top has no rectangular holes in the legs. Each solid leg has a small inward-facing toe that engages a recess in the base. The old windowed top and old base are incompatible with this pair.
+
+- [Two cells for B12/B14, H2S](../sensor/print/h2s/plates/B14-two-cell-holder.3mf)
+- [Three cells for B16, H2S](../sensor/print/h2s/plates/B16-three-cell-holder.3mf)
+- In the [full printer projects](../../../sensor/), use plate **1** or **2** on H2S and A1, or **5** or **6** on A1 mini.
+
+![Old and new legs viewed from below. Blue is the frame, gold is the base. The lower row cuts through the retaining faces.](images/solid-leg.png)
+
+Print the top upside down as supplied. Check the flat face of each toe for sag and both recesses for strands. Try the empty holder first. Align the signs and press down evenly above the legs. Check that both toes engage and resist a gentle lift. To release, ease both rounded ridges outwards just enough to clear the recesses, then lift the frame straight up. Avoid levering against the board. Check the copper and wires again with dummy cells before fitting batteries.
+
 ## B12 and B14 · two-cell base with USB plug pocket
 
 [3D fit study with the top lifted](images/USB-holder.html#top-off) · [H2S project](../sensor/keyed/upgrades/B12-B14-USB-holder-H2S.3mf) · [Replacement base STL](stl/battery-2-protected-two-part-usb-base.stl)
 
-The [B14 case plate on H2S or A1 and B14 holder plate on A1 mini](../../../) include this base and the standard top. For a [complete H2S holder reprint](../sensor/print/h2s/plates/B14-two-cell-holder.3mf), allow about 1 h 27 min and 18.8 g of ASA including the two gasket joiners.
+The [B14 case plate on H2S or A1 and B14 holder plate on A1 mini](../../../) include this base and the standard top. For a [complete H2S holder reprint](../sensor/print/h2s/plates/B14-two-cell-holder.3mf), allow about 1 h 28 min and 19.0 g of ASA including the two gasket joiners.
 
-Pair this base with the [standard two-cell contact frame](stl/battery-2-protected-two-part-frame.stl). The USB plug and wires stay on the base when the frame lifts off for battery changes. The earlier trial with a pocket on the top is incompatible with this base. The three-cell build is unchanged.
+Pair this base with the [standard two-cell contact frame](stl/battery-2-protected-two-part-frame.stl). The USB plug and wires stay on the base when the frame lifts off for battery changes. The earlier trial with a pocket on the top is incompatible with this base. The three-cell base uses the same catch design without a USB pocket.
 
 With the cell positives pointing up, the pocket sits on the right, above the frame catch. The plug's 10 mm side lies parallel to the battery, the 4.5 mm side points out and the 6 mm depth runs along the cell. The pocket joins the full 3.2 mm deck across 7.2 mm. A 1.15 mm gap above the deck lets the outer battery wall flex. The nominal grip interference is 0.25 mm.
 
@@ -34,13 +46,9 @@ notches was very difficult. As the user suggested, it is now two parts.
   frame leg. Lowered straight down backwards, the long leg hits both stops
   while the copper tape is still above the cells. The keyed pair has been
   checked in CAD and awaits a physical fit test.
-- **Reinforced two- and three-cell holders.** Both versions have 2 mm end bars,
-  four open copper slots and two larger hooks. Print a matched base and top.
-  Each 1.85 mm lug has a square shoulder reaching 0.8 mm behind its leg,
-  with a longer ramp and a taller window for the hook to return into. The
-  contact planes, centre spacing and board footprint stay in place.
+- **Both sizes** keep the 2 mm end bars and four open copper slots. The spring legs grow from 1.2 to 1.5 mm thick and widen into a curved root at the roof. Each toe is 2.15 mm thick at its widest and overlaps the base by 0.60 mm in a 0.85 mm deep recess. Short ribs support both ends of the retaining face as it prints. The 0.7 mm release ridges sit above the nearby board components. The contact planes, cell spacing and board footprint stay in place.
 - **Two-cell dimensions.**
-  The base measures 60 × 50.4 × 17.0 mm including the pocket, or 60 × 41.5 × 17.0 mm without it. The frame measures 73.8 × 41.5 mm with its top at 20.7 mm.
+  The base measures 60 × 50.4 × 17.0 mm including the pocket, or 60 × 41.5 × 17.0 mm without it. The frame measures 73.8 × 42.9 mm across the ridges with its top at 20.7 mm.
   - One cradle block per clip section, drawn for 18.5 mm cells (`fit_d`).
     The outer walls have 25° lips and the divider has small 15° lips on both
     faces. See the three-cell section below for why.
@@ -76,16 +84,14 @@ notches was very difficult. As the user suggested, it is now two parts.
   its cup. Follow the recessed − and + in each lane when clipping in the cells.
   All positive terminals face the same end. Match the signs on the frame to the
   base, then press the frame straight down over the cell ends until both side legs click
-  onto their lugs. The legs flex outward about 0.8 mm as they pass the hooks.
-  To remove, pull both legs outward and lift.
+  into the side recesses. Use the release ridges to disengage the toes.
 - **Drop strength:** in an end-on knock, the side legs bear directly on the
   clip-section ends, so the base takes the load instead of a short joint at
   the foot edge. Each bar joins the rails over 4.2 mm of height above the tape
   slots on both sides and along the roof. The extra millimetre on each bar
   projects outwards. Check end clearance in any other enclosure. Drop
   strength still needs a physical test.
-- Unchanged: nothing beyond the foot below 9.6 mm, 1 mm dimples at the minus
-  end, 68.6 mm taped gap (0.4 mm nominal preload).
+- The end bars still clear the mounting plane by 9.6 mm. The release ridges extend 0.7 mm past the sides. The minus end keeps its 1 mm dimples and the taped gap remains 68.6 mm (0.4 mm nominal preload).
 
 Rebuild with `python3 battery-holder/scripts/build_two_part_cradle.py`. It
 checks both meshes, footprint, frame-to-base clearance, the reversed frame
@@ -94,18 +100,18 @@ with the frame lifted 0.3 mm, the polarity marks, bars, dimples, roof, slots
 (including their side in the turned-over print STL), legs,
 the 9.6 mm limit beyond the foot, preload, clips, thermistor and lip retention.
 
-The illustrations below predate the thicker bars and wider slots.
+These views show the B12/B14 two-cell holder with its fixed USB pocket and [solid legs](#solid-legs-and-recessed-catches). The plain base uses the same frame.
 
 ![Exploded: base, cells and contact frame](images/two-part-exploded.png)
 ![Assembled](images/two-part-assembly.png)
 ![Empty holder with frame fitted](images/two-part-empty.png)
 ![Frame with tape laid in, before fitting](images/two-part-frame-taped.png)
 
-The base detail shows the two stops in orange, the wire groove in yellow, and the recessed polarity marks in each lane.
+The base detail shows the stops, thermistor wire groove and polarity marks. The USB pocket stays with the base.
 
 ![Keyed base with polarity marks, both stops, and the open thermistor wire groove](images/two-part-base-wires.png)
 
-### Three-cell version (61.5 mm wide)
+### Three-cell version (61.5 mm base)
 
 Three cells side by side. The user first set a **60 mm maximum width**; the
 60 mm print bowed at the bottom once the cells were in, and about 2 mm of width
@@ -121,7 +127,7 @@ keyed revision uses its lane dimensions, thermistor route and contact spacing.
 - [Base](stl/battery-3-protected-two-part-base.stl) ·
   [contact frame](stl/battery-3-protected-two-part-frame.stl) · same source,
   built with `cells=3`
-- **61.5 × 73.8 mm**. Base 60 × 61.5 × 17.0 mm; frame top 20.7 mm, as before.
+- **Three-cell dimensions**. The base is 60 × 61.5 × 17.0 mm. The frame measures 73.8 × 62.9 mm across the release ridges with its top at 20.7 mm.
 - Three 18.6 mm lanes leave 1.5 mm at each edge and between neighbours, so each cell
   no longer has its own shell:
   - **Outer walls:** 1.45 mm at the equator, with 25° lips over the two outer
@@ -151,7 +157,7 @@ keyed revision uses its lane dimensions, thermistor route and contact spacing.
   leads had to be threaded through and soldered in place; now nothing covers
   it. Press the leads in and the bead into its cup before clipping in the
   cells, which drop past the bead. The floor under the groove is 1.7 mm.
-- Snap legs and lugs only at the two outer edges, as before.
+- The two outer legs engage the recessed catches in the base.
 - **Measured cells:** `fit_d` in the source (18.5 mm) sets the lanes, lips,
   roof and bead together. If you measure your cells, set it to the largest
   diameter (across the protection strip) plus about 0.2 mm for the print.
@@ -164,6 +170,8 @@ divider lips. It checks roof engagement above a clip section for each cell
 lifted 0.8 mm, clear of both end bars, and checks that the base clips every cell.
 Run `python3 battery-holder/test/test_two_part_diameters.py` for complete
 three-cell regression builds at 18.2 and 18.6 mm.
+
+The [solid legs](#solid-legs-and-recessed-catches) engage both sides of the three-cell base.
 
 ![Three cells, exploded](images/three-cell-two-part-exploded.png)
 ![Three cells, assembled](images/three-cell-two-part-assembly.png)

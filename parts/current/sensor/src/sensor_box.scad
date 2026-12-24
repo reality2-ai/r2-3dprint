@@ -103,8 +103,8 @@ module base(wifi=true,spares=false,link=true,columns=true) {
     }
 }
 
-// Reuse the Heltec router lid's tree profile and recess depth, centred here.
-logo_depth = lid_logo_spec()[1];
+// Share the Heltec tree artwork, but keep 2.4 mm behind the sensor lid recess.
+logo_depth = 0.8;
 logo_turn = -90; // Rotate the roots from -Y to the bridge plate at -X.
 assert(logo_depth>0 && lid_t-logo_depth>=2.4);
 
