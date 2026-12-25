@@ -1,0 +1,167 @@
+"""Build the separate home pole accessory and check the current B14/B16 tracks."""
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+import trimesh as tm
+
+HERE = Path(__file__).resolve().parent
+SENSOR = HERE.parent
+REPO = HERE.parents[3]
+OUT = REPO / 'sensor/home-mount'
+sys.path[:0] = [str(SENSOR/'scripts'), str(SENSOR/'keyed'), str(SENSOR/'scripts/preview')]
+import build as geometry
+import h2s
+from printer_profiles import BEDS, petg_settings
+from bracket_overview import render, COLOURS
+
+
+def fitted(mesh):
+    return mesh.copy().apply_translation([-80, 0, -3])
+
+
+def check(mesh):
+    assert mesh.is_volume and mesh.body_count == 1
+    assert abs(mesh.bounds[0, 2]) < .001
+    assert (mesh.extents[:2] + 16 < 180).all(), '8 mm brim must fit A1 mini'
+    mount = fitted(mesh)
+    cases = {board: tm.load_mesh(SENSOR/'keyed/stl'/f'{board}.stl')
+             for board in ('B14', 'B16')}
+    samples = np.linspace(0, 56, 57)
+    for board, case in cases.items():
+        for lift in samples:
+            geometry.clear(mount, case.copy().apply_translation([0, 0, lift]),
+                           f'{board}: vertical insertion at {lift:.1f} mm')
+        # Test all three constrained motions: down, sideways and away from pole.
+        for delta in ([0, 0, -.25], [0, .8, 0], [0, -.8, 0], [1, 0, 0]):
+            overlap = geometry.overlap(mount, case.copy().apply_translation(delta))
+            assert overlap > .1, (board, delta, overlap)
+    pole = tm.creation.cylinder(radius=50, height=160, sections=192)
+    pole.apply_translation([-80-50/np.cos(np.pi/6), 0, 25])
+    square = geometry.box([100, 100, 160], [-80-38*np.tan(np.pi/6)-50, 0, 25])
+    for name, post in [('round', pole), ('square', square)]:
+        geometry.clear(mount, post, name+' post and saddle')
+        for board, case in cases.items():
+            geometry.clear(case, post, board+' and '+name+' post')
+    # The straps cross the front face between the slots, away from both rails.
+    for z in (11, 40):
+        strap = geometry.box([2.5, 36, 10], [-73.5, 0, z-2])
+        geometry.clear(mount, strap, 'front strap span')
+        for case in cases.values():
+            geometry.clear(case, strap, 'strap and case')
+        # A 2.5 mm thick strap must also clear the saddle's contact regions.
+        ring = tm.boolean.difference([
+            tm.creation.cylinder(radius=52.5, height=10, sections=192),
+            tm.creation.cylinder(radius=50, height=12, sections=192)])
+        ring.apply_translation([-80-50/np.cos(np.pi/6), 0, z-2])
+        geometry.clear(mount, ring, 'round pole strap and saddle reliefs')
+        square_ring = tm.boolean.difference([
+            geometry.box([105,105,10], [-80-38*np.tan(np.pi/6)-50,0,z-2]),
+            geometry.box([100,100,12], [-80-38*np.tan(np.pi/6)-50,0,z-2])])
+        geometry.clear(mount, square_ring, 'square post strap and saddle reliefs')
+    return dict(single_watertight_body=True, print_dimensions_mm=mesh.extents.round(3).tolist(),
+                b14_b16_insertion_samples_each=len(samples), insertion_travel_mm=56,
+                seated_capture_and_top_stop=True, nominal_100mm_round_and_square_posts=True,
+                strap_front_and_saddle_clearance=True, fits_a1_mini_with_8mm_brim=True), cases, pole
+
+
+def preview(mesh, cases, pole):
+    # The existing engineering renderer expects Y up.
+    def upright(m):
+        return m.copy().apply_transform([[1,0,0,0],[0,0,1,0],[0,-1,0,0],[0,0,0,1]])
+    COLOURS.update(mount=(47,140,136), pole=(175,159,128))
+    from PIL import Image, ImageDraw, ImageFont
+    from io import BytesIO
+    sheet = Image.new('RGB', (1600, 940), 'white')
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 25)
+    small = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 20)
+    mount = fitted(mesh)
+    views = [([(upright(mount), 'mount')], 38, 'One piece / two integral sliders'),
+             ([(upright(mount), 'mount'), (upright(pole), 'pole'),
+               (upright(cases['B16']), 'shell')], 38, 'On a 100 mm pole / case shown transparent')]
+    for i, (items, yaw, label) in enumerate(views):
+        picture = Image.open(BytesIO(base64.b64decode(render(items, yaw, 22, (780, 730)))))
+        sheet.paste(picture, (10+i*800, 90))
+        draw.text((30+i*800, 48), label, fill='#193d40', font=font)
+    draw.text((30, 850), '75 mm slider centres  |  98 mm wide  |  58 mm high  |  two strap levels',
+              fill='#193d40', font=font)
+    draw.text((30, 897), 'Lower box onto sliders; lift to remove. CAD fit checked; physical fit and retention pending.',
+              fill='#435456', font=small)
+    sheet.save(OUT/'preview.png')
+
+
+def projects(mesh, work):
+    location = subprocess.check_output(['flatpak', 'info', '--show-location', h2s.APP], text=True)
+    profiles = Path(location.strip())/'files/share/BambuStudio/profiles/BBL'
+    results = {}
+    for printer, label in [('h2s', 'H2S'), ('a1', 'A1'), ('mini', 'A1-mini')]:
+        name = 'Home-pole-mount-'+label
+        folder = work/printer
+        folder.mkdir()
+        settings = (h2s.settings(profiles, 'keyed-standard') if printer=='h2s'
+                    else petg_settings(profiles, printer))
+        settings[2].update(wall_loops='5', top_shell_layers='6', bottom_shell_layers='6',
+                           sparse_infill_pattern='gyroid', sparse_infill_density='30%',
+                           enable_support='0', brim_type='outer_only', brim_width='8',
+                           brim_object_gap='0.15')
+        centre = np.array(BEDS[printer])/2
+        placed = mesh.copy().apply_translation([*centre, mesh.extents[2]/2]-mesh.bounds.mean(0))
+        models = [(Path(name+'.stl'), placed)]
+        with (folder/'build.log').open('w') as log:
+            # Bambu's command-line output is verbose; preserve it with the slices.
+            saved = os.dup(1)
+            try:
+                sys.stdout.flush()
+                os.dup2(log.fileno(), 1)
+                h2s.export_project(folder, profiles, name, 'home-pole', models, presets=settings)
+                h2s.verify_models(folder/(name+'.3mf'), profiles, 'home-pole', models, presets=settings)
+                h2s.slice_project(folder, name)
+            finally:
+                os.dup2(saved, 1)
+                os.close(saved)
+        row = h2s.inspect_slice(folder, name, centre=centre.tolist())
+        project = folder/(name+'.3mf')
+        shutil.copyfile(project, OUT/project.name)
+        results[printer] = dict(file=project.name, grams=row[1], minutes=row[2],
+                                no_supports_or_plate_warnings=True,
+                                project_sha256=hashlib.sha256(project.read_bytes()).hexdigest())
+        print(printer, results[printer], flush=True)
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check-only', action='store_true')
+    parser.add_argument('--work', type=Path)
+    args = parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    stl = OUT/'Home-pole-mount.stl'
+    if not args.check_only:
+        subprocess.run([os.getenv('OPENSCAD', 'openscad'), '--hardwarnings', '--export-format',
+                        'binstl', '-o', str(stl), str(HERE/'mount.scad')], check=True)
+    mesh = tm.load_mesh(stl)
+    report, cases, pole = check(mesh)
+    print(json.dumps(report, indent=2), flush=True)
+    if args.check_only:
+        return
+    preview(mesh, cases, pole)
+    work = args.work or Path(tempfile.mkdtemp(prefix='mariko-home-', dir=Path.home()/'.cache'))
+    work.mkdir(parents=True, exist_ok=True)
+    report['printers'] = projects(mesh, work)
+    report['stl_sha256'] = hashlib.sha256(stl.read_bytes()).hexdigest()
+    report['limits'] = 'CAD and slicing only; printed fit, strap grip, strength and outdoor loading untested.'
+    (HERE/'validation.json').write_text(json.dumps(report, indent=2)+'\n')
+    print('Build and slice records:', work)
+
+
+if __name__ == '__main__':
+    main()

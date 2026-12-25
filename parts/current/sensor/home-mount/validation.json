@@ -1,0 +1,39 @@
+{
+  "single_watertight_body": true,
+  "print_dimensions_mm": [
+    46.039,
+    98.0,
+    58.0
+  ],
+  "b14_b16_insertion_samples_each": 57,
+  "insertion_travel_mm": 56,
+  "seated_capture_and_top_stop": true,
+  "nominal_100mm_round_and_square_posts": true,
+  "strap_front_and_saddle_clearance": true,
+  "fits_a1_mini_with_8mm_brim": true,
+  "printers": {
+    "h2s": {
+      "file": "Home-pole-mount-H2S.3mf",
+      "grams": 63.3,
+      "minutes": 208,
+      "no_supports_or_plate_warnings": true,
+      "project_sha256": "2539079d860255eea976fb3ade18516cfba36a12584c017e29b768185e542814"
+    },
+    "a1": {
+      "file": "Home-pole-mount-A1.3mf",
+      "grams": 78.9,
+      "minutes": 221,
+      "no_supports_or_plate_warnings": true,
+      "project_sha256": "29c44264b7c469c3a645b3bb9ec8e2e0ecbe42dbd18e010cc5ff297e8523a4e8"
+    },
+    "mini": {
+      "file": "Home-pole-mount-A1-mini.3mf",
+      "grams": 78.9,
+      "minutes": 215,
+      "no_supports_or_plate_warnings": true,
+      "project_sha256": "987b52e84d53a8bec79e1df17f9bed7894735659b0494421eb940bdd8953c095"
+    }
+  },
+  "stl_sha256": "7b8c6d90dc17f43bd645d1798e5947b56bf1d3a5934a17b86f75df5c58b29034",
+  "limits": "CAD and slicing only; printed fit, strap grip, strength and outdoor loading untested."
+}

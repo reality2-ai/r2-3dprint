@@ -10,6 +10,10 @@ Open **one project** in Bambu Studio. Choose **Open as project** to retain the n
 
 [Choose plates by angle and panel](../#h2s-and-full-size-a1--five-plates-for-a-clipped-case) · [A1 mini plate guide](../#a1-mini--current-parts) · [Assembly and CAD](../parts/current/sensor/)
 
+**Home pole mount** · [One-piece slide-on mount](home-mount/) for an approximately
+100 mm pole or post. Two straps secure the mount; its sliders replace the M10
+bolt heads. Separate H2S, A1 and A1 mini projects and an STL are available.
+
 For all three printers, start with **1** for B14 or **2** for B16. Add **3** for the lid and **4** for clips and two long mounting pins. Both panel stops are built into the cradle. On the mini add **5** for the B14 holder or **6** for B16. The larger printers include the holder with the case.
 
 **Upgrading an existing case** · Plate **4** has the [reinforced long pins and antenna brace](../parts/current/sensor/tree-solar/reinforcement.png). For the rounded foot joints, print the upright pair for your angle and direction. The revised [A3 trial sleeve](../parts/current/sensor/a3.md) is on **13** for H2S, **12** for A1 or **18** for A1 mini.
