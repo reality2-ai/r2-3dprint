@@ -10,8 +10,9 @@ In **Main**, choose **B14** or **B16** and select **Mount** for the steel plate.
 
 The bridge mount is separate. See [bridge hardware](#bridge-hardware) for the printed test bracket and steel version.
 
-For home use, the [one-piece pole mount](home-mount/) has two integral sliders
-for the rear tracks and strap slots for an approximately 100 mm pole or post.
+For home use, the [flat-backed timber mount](home-mount/) has two integral sliders
+for the rear tracks and four 5 mm holes for fixing it to upright timber
+with 4 mm wood screws.
 It replaces the M10 mounting hardware and lifts off for servicing. An optional
 6 mm keeper through the case eyes stops it lifting in a gust.
 

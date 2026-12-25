@@ -14,11 +14,11 @@ Open **one project** in Bambu Studio. Choose **Open as project** to retain the n
 plates and ten separate RAK/bracket plates passed their slice checks.
 [Verification record](../parts/current/sensor/print/rebuild-validation.json)
 
-**Home pole mount** · [One-piece slide-on mount](home-mount/) for an approximately
-100 mm pole or post. Two straps secure the mount; its sliders replace the M10
-bolt heads. Separate H2S, A1 and A1 mini projects and an STL are available.
-The mount was revised after the full rebuild: it now has a bore for an optional
-6 mm keeper that stops the box lifting, and both straps sit higher.
+**Home timber mount** · [One-piece slide-on mount](home-mount/) with a flat
+back and four 5 mm holes for 4 mm wood screws. Fix it to upright timber about
+100 mm wide. Its sliders replace the M10 bolt heads; an optional 6 mm keeper
+stops the box lifting. Separate H2S, A1 and A1 mini projects and an STL are
+available. These were rebuilt after the full rebuild for the flat-back revision.
 
 For all three printers, start with **1** for B14 or **2** for B16. Add **3** for the lid and **4** for clips and two long mounting pins. Both panel stops are built into the cradle. On the mini add **5** for the B14 holder or **6** for B16. The larger printers include the holder with the case.
 

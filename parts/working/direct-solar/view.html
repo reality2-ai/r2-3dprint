@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarikoNode | Five-piece solar mount</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 60% 46%,#fff 0,#eff3f2 66%,#e2eae8);color:#163d40;font:15px system-ui,sans-serif}
+canvas{width:100%;height:100%;touch-action:none;display:block}main{position:fixed;inset:0 0 0 286px}
+aside{position:fixed;left:24px;top:24px;width:270px;padding:22px;border-radius:18px;background:#ffffffed;box-shadow:0 6px 32px #184d4310}
+h1{font-size:26px;line-height:1.1;letter-spacing:-.8px;margin:9px 0 18px}
+h2,small{font-weight:700;font-size:11px;letter-spacing:1.3px;text-transform:uppercase;margin:17px 0 7px;color:#507074}
+small{color:#ad5719}p{line-height:1.45;font-size:14px;margin:12px 0 0}button{cursor:pointer;font:inherit;font-size:13px;padding:9px 6px;flex:1;border:0;border-radius:7px;background:#eaf0ef;color:#1d4649}
+button:hover{background:#d4e6e4}button[aria-pressed=true]{background:#185659;color:white}div{display:flex;gap:4px}
+#hint{color:#587171;font-size:12px;text-align:center;position:fixed;bottom:15px;right:20px;pointer-events:none}
+b{color:#ae5513}#actions{margin-top:12px}#toggle{background:#235257;color:white}section[hidden]{display:none}aside{max-height:calc(100% - 48px);overflow:auto}
+@media(max-width:720px),(max-height:685px){aside{inset:auto 0 0;width:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-radius:0}h1,h2,small,p,#hint{display:none}main{inset:0 0 144px}#actions,#stage{grid-column:1/3;margin:0}section{display:contents}button{font-size:12px;padding:10px 3px}}
+</style>
+<main></main>
+<aside>
+<small id="tag">B16 &nbsp;/&nbsp; Flat-print trial</small>
+<h1>Five-piece<br>solar mount</h1>
+<section id="full"><p><b>Two angled holders</b> connect the case directly to the panel base. Two edge rails hold the panel.</p>
+<h2>Panel slope</h2><div id="direction"><button>Left</button><button>Outward</button><button>Right</button></div>
+<h2>Angle</h2><div id="angle"><button>15°</button><button>25°</button><button>45°</button></div>
+<h2>Panel</h2><div id="panel"><button>Voltaic P105</button><button>DFRobot</button></div>
+<h2>Assembly</h2><div id="view"><button>Fitted</button><button>Exploded</button><button>Holders</button></div>
+</section>
+<section id="test" hidden>
+<p>Plate 1 tests one <b>fork</b>, two lugs and a split pin. Align the lugs between the fingers, then push the red pin through until both tips spring out.</p>
+<h2>Joint test</h2>
+<div id="stage"><button>Separate</button><button>Aligned</button><button>Locked</button></div>
+<p>To release, squeeze the two tips together and pull the pin out by its wide head.</p>
+</section>
+<div id="actions"><button id="toggle">Plate 1 joint</button><button id="reset">Reset camera</button></div>
+<p id="info"></p>
+</aside>
+<div id="hint">Drag to rotate &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; CAD concept</div>
+<script>window.poses=POSES_DATA;window.data='MODEL_DATA';</script>
+<script>BUNDLED_JS</script></html>

@@ -1,48 +1,50 @@
-# Home pole mount · slide-on box
+# Home timber mount · slide-on box
 
-Print **one piece**. Strap it to an approximately 100 mm pole or post, then
-lower the B14 or B16 box onto its two sliders. No M10 bolts are needed. One
-optional **M6 × 150 mm bolt and nyloc nut** stops the box lifting off.
+Print **one piece**, screw its flat back to upright timber, then lower the
+B14 or B16 box onto its two sliders. Four **4 mm pan-head wood screws** fix
+the mount. An optional **M6 × 150 mm bolt and nyloc nut** keeps the box from
+lifting off.
 
-![One-piece mount and fitted B16](preview.png)
+![Flat-backed mount and fitted B16](preview.png)
 
 | Printer | Open as a project | Material | Slicer estimate |
 |---|---|---|---|
-| H2S | [Home pole mount](Home-pole-mount-H2S.3mf) | ASA | 65.0 g · 3 h 31 min |
-| A1 | [Home pole mount](Home-pole-mount-A1.3mf) | PETG | 81.0 g · 3 h 45 min |
-| A1 mini | [Home pole mount](Home-pole-mount-A1-mini.3mf) | PETG | 81.0 g · 3 h 40 min |
+| H2S | [Timber mount](Home-pole-mount-H2S.3mf) | ASA | 51.6 g · 2 h 38 min |
+| A1 | [Timber mount](Home-pole-mount-A1.3mf) | PETG | 64.3 g · 2 h 51 min |
+| A1 mini | [Timber mount](Home-pole-mount-A1-mini.3mf) | PETG | 64.3 g · 2 h 46 min |
 | Other slicers | [STL, millimetres](Home-pole-mount.stl) | PETG or ASA | |
+
+The existing filenames are retained; all files above now contain the
+**flat-backed timber version**, replacing the V-shaped strap mount.
 
 Keep the supplied upright orientation. Use a 0.4 mm nozzle, 0.20 mm layers,
 five walls, six top and bottom layers, 30% gyroid, an 8 mm outer brim and
-supports off. The part is **98 × 58 × 46 mm** and fits all three beds.
+supports off. The part is **98 mm wide × 58 mm high × 35.1 mm deep** and fits
+all three beds. Its backplate is 5 mm thick.
 
-1. Remove the brim, strings and any first-layer flare. Clear the square bore
-   that runs across the mount near its bottom edge. Try the mount in the
-   box's two rear grooves before attaching it to the pole. The sliders are
-   75 mm apart and fit the current Revision E B14/B16 tracks.
-2. Feed two straps or cable ties through the two pairs of slots, across the
-   front of the plate and around the pole. Use straps up to **10 mm wide and
-   2.5 mm thick**, long enough to wrap the pole and secure the ends. Keep the
-   buckles or tie heads beside or behind the pole. Tighten both evenly.
-3. Orient the pointed slider ends upwards. Lower the box over both sliders
-   together until its closed track ends seat. Check that the mount stays
-   firmly on the pole and the box cannot pull directly away from it.
-4. **Keeper, recommended with a solar panel fitted.** Pass an M6 × 150 mm
-   bolt through one eye at the bottom rear corner of the box, through the
-   mount and out through the other eye. Fit a washer and nyloc nut. Run the
-   nut up until it just touches, without squeezing the eyes together. The
-   bridge kit's 6 mm keeper with its padlock or split pin also fits. Check
-   that the box now lifts only a millimetre or so.
-5. To remove the box, take out the keeper, then lift the box at least
-   **56 mm** before moving it away from the pole. Leave that much lifting
-   space above it and enough cable slack.
+1. Remove the brim, strings and first-layer flare. Clear the four screw
+   holes and keeper bore. Try the mount in the box's rear grooves first.
+2. Fix it to flat upright timber, about 100 mm wide, with the pointed slider
+   ends upwards. The four **5 mm holes** form a **40 × 25 mm rectangle**.
+   Their centres are 29 and 69 mm from the left edge and 21 and 46 mm from
+   the bottom. Use 4 mm pan-head screws; heads or washers must be at most
+   10 mm across and the head/washer stack at most 4 mm high. Choose screw
+   length and pilot holes to suit the timber; a 30 mm screw penetrates about
+   25 mm beyond the plate. Seat the screws without crushing the plastic.
+3. Lower the box over both sliders until the closed track ends seat.
+   Check that it cannot pull directly away from the timber.
+4. **Keeper, recommended with a solar panel fitted:** pass an M6 × 150 mm
+   bolt through one case eye, both mount roots and the other eye. Use a
+   washer at each end and a nyloc nut. Run the nut up just until it touches,
+   without squeezing the eyes together. The bridge kit's 6 mm keeper also
+   fits. Check that the box now lifts only a millimetre or so.
+5. To remove the box, withdraw the keeper, then lift the box at least
+   **56 mm** before moving it away. Leave that much space above the box
+   and enough cable slack.
 
-The V-shaped back suits a round pole; its outer flat lands also sit on a
-square post. The keeper needs a pole of about 85 mm or more: on a thinner
-pole the pin meets the pole. Without the keeper this is a **gravity-seated,
-lift-off mount**, and a gust under a solar panel could lift the box. Check
-the printed fit, the keeper and actual strap grip before leaving the box in
-place. Physical strength and outdoor loading are untested.
+The keeper clears the timber. Without the keeper the box is gravity seated
+and a gust under a solar panel could lift it. Check printed fit, keeper
+alignment and the actual timber fixings before use. Physical strength,
+creep and outdoor loading are untested.
 
 [Design and verification](../../parts/current/sensor/home-mount/)
