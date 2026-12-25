@@ -60,7 +60,7 @@ Open [the 3D model](parts/current/sensor/tree-solar/Tree-solar.html) locally to 
 
 If a wall blocks the rear, lift the case off its bracket before removing the lid.
 
-**Solar joints** · For the [rounded finger tabs](parts/current/sensor/tree-solar/rounded-joints.png) and solid feet, print the upright pair for your angle. For solid sockets too, print the matching case on **1** or **2**. Keep the local modifiers when opening the project. Remove the antenna whips before sliding the uprights.
+**Solar joints** · For solid joints around both long pins, reprint your upright pair and the matching cradle. Keep the **Solid fork** and **Solid lugs** modifiers when opening the project. [Compare the sliced layers](parts/current/sensor/tree-solar/pin-fill.png). Existing pins and cases still fit. For solid case sockets on an older build, print **1** or **2**. Remove the antenna whips before sliding the uprights.
 
 **Other upgrades** · The optional [cable guide](parts/current/sensor/keyed/upgrades/Cable-clip-H2S.3mf) is also on plate **4**. The thicker panel hooks are part of the cradle on **11** or **12**. The guide and cradle fit independently. Existing pins still fit. For the [reinforced pins and antenna brace](parts/current/sensor/tree-solar/reinforcement.png), reprint plate **4**. The new cradles have two fixed stops at the bridge end. Bow the panel gently across its width, slide it in and let it settle flat behind both stops. [Assembly and removal](parts/current/sensor/tree-solar/)
 

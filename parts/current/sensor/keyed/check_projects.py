@@ -147,9 +147,15 @@ def plates(name, printer, material, labels):
                     ('Solid socket','16'):4, ('Socket roof','2'):4}
                 assert all(attr(m,'top_shell_layers')=='100' for m in mods if attr(m,'name')=='Socket roof')
             elif role in plan.UPRIGHTS or role in plan.MINI_UPRIGHTS:
-                assert len(mods)==2 and all(attr(m,'top_shell_layers')=='100' for m in mods)
+                assert Counter(attr(m,'name') for m in mods)=={'Solid foot':2,'Solid fork':1}
+                assert all(attr(m,'top_shell_layers')=='100' for m in mods if attr(m,'name')=='Solid foot')
+            elif role in plan.PANELS:
+                assert [attr(m,'name') for m in mods]==['Solid lugs']*2
             else:
                 assert not mods
+            for m in mods:
+                if attr(m,'name') in ('Solid fork','Solid lugs'):
+                    assert attr(m,'wall_loops')=='2' and attr(m,'top_shell_layers')=='350'
             assert not obj.findall(".//metadata[@key='sparse_infill_pattern']")
         if 'P105' in labels:
             ranges = ET.fromstring(archive.read('Metadata/layer_config_ranges.xml'))

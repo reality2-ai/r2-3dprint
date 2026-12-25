@@ -1,0 +1,177 @@
+{
+  "date": "2026-12-25",
+  "scope": "Upper solar pin joint slicer reinforcement; part geometry unchanged",
+  "method": "Rechecked saved Bambu Studio slices whose source projects match the printer-facing files byte for byte",
+  "printers": {
+    "h2s": {
+      "project": "sensor/MarikoNode-H2S.3mf",
+      "project_sha256": "d86b56cd63c40156d4173554043170eb66df226864c109e969139f731531d950",
+      "upright_feet_and_pin_bearings_solid": true,
+      "bore_bridges_cross_short_dimension": true,
+      "cradle_lugs_and_arched_bridges": true,
+      "fine_layer_lip_paths": true,
+      "affected_slices": [
+        {
+          "plate": 5,
+          "slice_return_code": 0,
+          "gcode_sha256": "da8c73b36f8a2fe42b00fa66865a3aca17cf238793fe3ab503b5399fe8774415"
+        },
+        {
+          "plate": 6,
+          "slice_return_code": 0,
+          "gcode_sha256": "cd150e58fb579a94a541cf88abb474cdd2099c6a0d3e75a7b1ecee785791138b"
+        },
+        {
+          "plate": 7,
+          "slice_return_code": 0,
+          "gcode_sha256": "50d1edb5b6aff09a81f4c39e43b38975be378ac9c3409540d1e78b5da51fe6f8"
+        },
+        {
+          "plate": 8,
+          "slice_return_code": 0,
+          "gcode_sha256": "c5ea981b2e962352cf0223bf103eea84360f133931cffc441c7f1724a5bc0311"
+        },
+        {
+          "plate": 9,
+          "slice_return_code": 0,
+          "gcode_sha256": "10db88b1ecd961a23688404a23797b3b4037a62988f116e69128e40e6090d588"
+        },
+        {
+          "plate": 10,
+          "slice_return_code": 0,
+          "gcode_sha256": "1a87185841a80f4976c9c9973f9e0946161c4dc13566cf41f86eb57e59c65fcc"
+        },
+        {
+          "plate": 11,
+          "slice_return_code": 0,
+          "gcode_sha256": "01cdf0c48452164e8c650a892153339461a1cacc5c75e556c6c9fc9b4a1e15c1"
+        },
+        {
+          "plate": 12,
+          "slice_return_code": 0,
+          "gcode_sha256": "8822e3ad25a515d9d2fc74efe4dbe14ae927627391b190028ca21a760921356c"
+        }
+      ]
+    },
+    "a1": {
+      "project": "sensor/MarikoNode-A1.3mf",
+      "project_sha256": "d10c04dc48fb96095301d9d0d203c109fc42f49518b70ddcf9a92b7c3483eb8e",
+      "upright_feet_and_pin_bearings_solid": true,
+      "bore_bridges_cross_short_dimension": true,
+      "cradle_lugs_and_arched_bridges": true,
+      "fine_layer_lip_paths": true,
+      "affected_slices": [
+        {
+          "plate": 5,
+          "slice_return_code": 0,
+          "gcode_sha256": "25602ecf4ef8add44008b25833cadffced82f9ed6864a4c43ac0ea987521a40d"
+        },
+        {
+          "plate": 6,
+          "slice_return_code": 0,
+          "gcode_sha256": "19714c72d1fd443002349b788ea74513ae6c202ed53e421b94a686c05b8bf5d3"
+        },
+        {
+          "plate": 7,
+          "slice_return_code": 0,
+          "gcode_sha256": "e90a5aa48eccebe0bb639481c4ede3ee0e03646431590046464793d96fbda46c"
+        },
+        {
+          "plate": 8,
+          "slice_return_code": 0,
+          "gcode_sha256": "404e22eeb35055b3c996244d2fe67f0b0f22511d9ebad5d9788a67e522240a21"
+        },
+        {
+          "plate": 9,
+          "slice_return_code": 0,
+          "gcode_sha256": "768634ebf235511074f6d99083cd3e61e0ec41e952194820e46ae679b8fda5ff"
+        },
+        {
+          "plate": 10,
+          "slice_return_code": 0,
+          "gcode_sha256": "eda0b3730719dbddc2a9f816289d5f3920752ed228d9a11c2ddedce86df04617"
+        },
+        {
+          "plate": 11,
+          "slice_return_code": 0,
+          "gcode_sha256": "48000e6d37fdb84950740a25d3d1cefd8ef3f76e2fb58bb6dd83b40bbeaca12a"
+        }
+      ]
+    },
+    "mini": {
+      "project": "sensor/MarikoNode-A1-mini.3mf",
+      "project_sha256": "a7f4417e946499b1eea6cd200930452960b00de53d044f537b96ab0c4ef181b3",
+      "upright_feet_and_pin_bearings_solid": true,
+      "bore_bridges_cross_short_dimension": true,
+      "cradle_lugs_and_arched_bridges": "not on mini",
+      "fine_layer_lip_paths": "not on mini",
+      "affected_slices": [
+        {
+          "plate": 7,
+          "slice_return_code": 0,
+          "gcode_sha256": "657515289194ddd7285bea3d49fb96aca60f99aa5e62f1695365be6f244402c3"
+        },
+        {
+          "plate": 8,
+          "slice_return_code": 0,
+          "gcode_sha256": "a8b15fa755c1c908b0f99f48b4d62ff3fa4ef6bbd2e1038507d2d5ba19c867a5"
+        },
+        {
+          "plate": 9,
+          "slice_return_code": 0,
+          "gcode_sha256": "7e74c9290b4accf4001a349f338687ab547e3b53bd4cebc3e7caaddc5d7e159d"
+        },
+        {
+          "plate": 10,
+          "slice_return_code": 0,
+          "gcode_sha256": "e82dbd6378817e1839c042de0ce6c6dc1fa7428d1e8384d6feb3c44d054fb801"
+        },
+        {
+          "plate": 11,
+          "slice_return_code": 0,
+          "gcode_sha256": "ae7f0c8c65e1dcc864daa3ae9165ebd755fbfeea6e1f14f28fed8221e0acf6c9"
+        },
+        {
+          "plate": 12,
+          "slice_return_code": 0,
+          "gcode_sha256": "24882e914c8450ff5501e3b8e074a24596c833b6ab2a5885b58d6b7f0dfa056c"
+        },
+        {
+          "plate": 13,
+          "slice_return_code": 0,
+          "gcode_sha256": "4f7a931259bed4c5ac46e2f196185c6e5baaba37698a047d348be9ab8b99e2b7"
+        },
+        {
+          "plate": 14,
+          "slice_return_code": 0,
+          "gcode_sha256": "272cbb73b5d81c3294997bed41c1b1a346f236b286bd56e289c6f8bd074593d2"
+        },
+        {
+          "plate": 15,
+          "slice_return_code": 0,
+          "gcode_sha256": "eb79fa40b2ac2324142d286f8318f4dfbb2bcef082eada339a538e47ad54d331"
+        },
+        {
+          "plate": 16,
+          "slice_return_code": 0,
+          "gcode_sha256": "4b69959f0060be14fb3c6166763c197112fa35047f405be94c323e63b9637a99"
+        },
+        {
+          "plate": 17,
+          "slice_return_code": 0,
+          "gcode_sha256": "dee963f4bbfed1c1ce75ee451e79a6011bfe743f527c4e79113fe2300a570b97"
+        }
+      ]
+    }
+  },
+  "limits": [
+    "CAD and toolpath checks do not establish physical fit, joint strength, fatigue or wind resistance",
+    "Unchanged plates were checked for project/guide consistency, not resliced in this verification"
+  ],
+  "affected_plate_count": 26,
+  "plate_warnings": 0,
+  "support_toolpaths": false,
+  "printable_meshes_unchanged_from": "662a81e25c27cb887448b421c33b11ca87537b79",
+  "project_guide_viewer_consistency": "passed",
+  "parts_pack_geometry": "unchanged; both packs contain the current reinforcement guide"
+}

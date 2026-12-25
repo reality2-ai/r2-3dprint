@@ -15,7 +15,7 @@ These numbers and names follow the H2S plates. For **B16, P105, 25° outward**, 
 
 **13** is the optional B16 A3 slide-in vibration pod for **bench fit only**. Snip the web at each catch. The B16 port is **SENSOR ONLY / NO ETHERNET / NO PoE**. **14** is the optional contrasting tree. Dry-fit and glue it into the front recess.
 
-**180 mm beds** · Both cradles and the tall 45° sideways upright need a larger printer. Print other uprights individually. For 45° outward, rotate the antenna part +33° and USB part −34° about Z after placing the foot modifiers. Use a 5 mm outer brim. Leave the 177 mm shell unbrimmed and check excluded areas.
+**180 mm beds** · Both cradles and the tall 45° sideways upright need a larger printer. Print other uprights individually. For 45° outward, rotate the antenna part +33° and USB part −34° about Z after placing the foot and fork modifiers. Use a 5 mm outer brim. Leave the 177 mm shell unbrimmed and check excluded areas.
 
 The antenna brace holds both 14 mm shafts 37 mm from the end wall. Check the hinge positions and the 11.6 mm openings before putting load on either socket. The three dots face down when installed.
 
@@ -30,6 +30,10 @@ Both formats carry geometry only. These are starting points from the Bambu proje
 - **Lid** — Outline down. Use 30 mm/s bridges. The reference bridge angle is 17° in Bambu Studio. Check that lines cross the grooves in your slicer.
 - **Reinforced clips and pins** — Five walls, solid through the part (60 top layers at 0.20 mm), 10 mm outer brim, 0.05 mm separation. Leave at least 22 mm between parts. Trim around arms, pin slots and tips.
 - **Uprights and cradle** — Two walls. Check that bridges cross the short dimension of each arched pocket. The projects reinforce both upright feet with solid fill. Use two 22 × 50 × 20 mm solid modifier boxes per upright (100 top layers at 0.20 mm). For the antenna or short piece, measure centres from the lower-left of its XY bounds at (10, 24) and (86, 24) mm. For USB or tall, measure left and down from the upper-right. Centre both at Z9.5. Rotate the modifiers with the part. Check the sliced preview has no sparse infill in either slide, spring root or case socket. Modifiers are slicer settings, never separate printed parts.
+- **Upper pin joints** — Fill the following regions solid with two perimeter walls. The Bambu projects use 350 top layers locally. In other slicers use a local solid fill setting. Keep the normal infill elsewhere. Inspect the sliced pin holes and arched pockets for short transverse bridges.
+  - **Outward upright** — Centre an 80 × 25 mm rectangle on the middle pin hole in plan, long axis parallel to the pin, through the full print height. Rotate it with the part on a diagonal bed layout.
+  - **Sideways upright** — Use 80 mm along the pin, centred across the three fingers. Start at the outer end of the fingers and extend towards the feet through the full print height. For short and tall respectively use 30.67 and 24.95 mm at 15°, 40.60 and 26.80 mm at 25°, or 28.40 mm for both at 45°.
+  - **Both cradles** — Apply two 61.5 × 28 mm solid regions from the bed to 24.5 mm. Centre them 104 mm from the entrance end along the rails and 68 mm either side of the centreline. Each covers both lugs on one rail and the pocket between them.
 - **Cradle** — Lugs down, 8 mm outer brim. Use 0.16 mm layers from Z12.6 to 23 mm for the flared supports on both models. Set 0.08 mm layers on the curved retaining lips from Z27 to 32.6 mm for P105 or Z28.6 to 34.2 mm for FIT0600. Keep the rest at 0.20 mm. The P105 with brim needs about 254.5 mm of clear bed width.
 - **Front tree** — Variable line width (Arachne), five walls, six top and bottom layers, no brim.
 

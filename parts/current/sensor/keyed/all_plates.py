@@ -181,7 +181,7 @@ def build(tmp, output, printer='h2s', slice_check=False):
                 assert attrs['name']==file.name
                 assert overrides(file,printer).items() <= attrs.items()
         assert not by_id
-    solar.reinforce_feet(project,models,printer)
+    solar.reinforce_joints(project,models,printer)
     if slice_check:
         h2s.slice_project(tmp,name)
         check(tmp,plates,printer)

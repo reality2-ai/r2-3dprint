@@ -14,14 +14,14 @@ On H2S open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle,
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 5 | Outward 15°, rear exit | 61.9 g | 3 h 5 min |
-| 6 | Sideways 15° pair | 65.5 g | 3 h 19 min |
-| 7 | Outward 25°, rear exit | 69.8 g | 3 h 23 min |
-| 8 | Sideways 25° pair | 74.6 g | 3 h 41 min |
-| 9 | Outward 45°, rear exit | 87.8 g | 4 h 6 min |
-| 10 | Sideways 45° pair with wider roots | 86.9 g | 4 h 16 min |
-| 11 | Voltaic P105 drop-in cradle | 81.2 g | 3 h 56 min |
-| 12 | DFRobot FIT0600 drop-in cradle | 97.2 g | 4 h 42 min |
+| 5 | Outward 15°, rear exit | 89.5 g | 4 h 7 min |
+| 6 | Sideways 15° pair | 99.2 g | 4 h 34 min |
+| 7 | Outward 25°, rear exit | 97.5 g | 4 h 24 min |
+| 8 | Sideways 25° pair | 113.3 g | 5 h 5 min |
+| 9 | Outward 45°, rear exit | 115.6 g | 5 h 7 min |
+| 10 | Sideways 45° pair with wider roots | 130.8 g | 5 h 51 min |
+| 11 | Voltaic P105 drop-in cradle | 113.0 g | 5 h 9 min |
+| 12 | DFRobot FIT0600 drop-in cradle | 126.9 g | 5 h 51 min |
 
 <!-- End plate guide -->
 
@@ -31,9 +31,24 @@ The P105 sits 15 mm closer to the pins than the previous full-length rails. The 
 
 ![P105 rear corner viewed from the bridge end. The continuous shelf replaces the slot and step.](entrance-shelf.png)
 
-**Keep the object settings when opening the project.** The loose clips and pins use five walls where space allows and solid interiors. Each socket has two modifier regions. Extra walls fill the lower section and solid layers span the roof. Each upright has two more modifiers covering the slides and springs. These keep the joints solid while the rest uses the normal print profile. Leave the modifiers in place. Test each latch by hand after cooling. Check that both tips return without cracking.
-
 ## Reinforced mount
+
+**For the upper joint upgrade, reprint the upright pair and the matching cradle.** Keep the same case, clips and two long pins. The H2S and A1 projects have the new settings on the upright and cradle plates. The A1 mini project includes them on every upright that fits. Plate numbers and part shapes are unchanged.
+
+![H2S slices before and after local reinforcement of the three upright fingers and two mating lugs](pin-fill.png)
+
+Open the 3MF as a project and keep the modifiers. **Solid fork** covers all three fingers of each upright and continues into their roots. **Solid lugs** covers both lugs on each rail, the arched pocket and 7 mm of the rail. These regions use two walls and 350 top layers to make the joint solid even through the deep 45° sideways fork. The long spans retain their normal infill. Check that the bridge lines cross the short dimension of each hole and the arch.
+
+**Verification, 25 December 2026.** The source projects used for the saved slices
+match the current H2S, A1 and A1 mini projects byte for byte. All 26 affected plates passed the solid
+joint and bridge-direction checks, with no plate warnings or support toolpaths.
+The cradle fine-layer paths also passed. Printable meshes are unchanged from
+`662a81e`; this update adds local slicer reinforcement. The
+[verification record](pin-fill-validation.json) identifies the projects and
+checked slices by SHA-256. Guides, parts packs and viewer plate selections agree.
+Physical fit, retention, strength, fatigue and wind resistance remain bench tests.
+
+The loose clips and pins still use five walls where space allows and solid interiors. Extra walls fill the lower section of each case socket and solid layers span the roof. The two **Solid foot** modifiers on each upright cover the slides and springs. Test each latch by hand after cooling. Check that both tips return without cracking.
 
 **Joint update.** On plate 4 the two long pins now have 2.8 mm arms through the forward lug, tapering to 2.5 mm at the release end. Clear the brim from the entire slot. The tips should close together with finger pressure and both should spring back after seating. The same plate includes the reinforced antenna brace. Each upright has a 0.65 mm radius above each key where it meets the post. The case, pin bores and both panel cradles still fit the same interfaces. Reprint just the affected items and the upright pair for your angle.
 

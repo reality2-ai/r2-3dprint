@@ -225,6 +225,51 @@ def check_solid_joints(gcode, shells=None, uprights=()):
             assert 12.2 < max(edge) < 12.5 and max(edge)-edge[-1]>.15, (gcode,edge)
 
 
+def bore_roofs(mesh):
+    """Locate the three flat bore crowns in the actual print orientation."""
+    faces = []
+    for ids,normal,origin,area in zip(mesh.facets,mesh.facets_normal,
+                                       mesh.facets_origin,mesh.facets_area):
+        # Exclude the bed and small returns on the two case feet.
+        if normal[2]>-.99999 or origin[2]<.01 or area<10:
+            continue
+        points = mesh.triangles[ids,:,:2].reshape(-1,2)
+        # Use the narrowest projection normal to any triangle edge.
+        # A triangulation diagonal is never narrower than the short side.
+        edges = np.diff(mesh.triangles[ids,:,:2],axis=1).reshape(-1,2)
+        edges /= np.linalg.norm(edges,axis=1)[:,None]
+        normals = edges[:,::-1]*[-1,1]
+        i = np.argmin(np.ptp(points @ normals.T,axis=0))
+        axes = np.column_stack((normals[i],edges[i]))
+        uv = points @ axes
+        width,length = np.ptp(uv,axis=0)
+        assert width<=4.51 and 11.99<=length<=16.01, (mesh.bounds,width,length)
+        centre = (uv.min(0)+uv.max(0))/2 @ axes.T
+        faces.append((origin[2],centre,axes,length,[]))
+    assert len(faces)==3, faces
+    return faces
+
+
+def check_pin_fill(gcode, bearings):
+    """Check both sides of every pin hole, including the roots behind it."""
+    # Coordinates from the bearing geometry, independent of modifier boxes.
+    # Each region is centred on one hole, with its long axis along the pin.
+    seen = set()
+    for z,kind,x,y,u,v in h2s.extrusions(gcode,.2,max(b[-1] for b in bearings)):
+        if kind not in ('Sparse infill','Internal solid infill'):
+            continue
+        if kind!='Sparse infill' and len(seen)==len(bearings):
+            continue
+        for i,(cx,cy,c,s,half_length,half_width,top) in enumerate(bearings):
+            if z>top:
+                continue
+            dx,dy=(x+u)/2-cx,(y+v)/2-cy
+            if abs(c*dx+s*dy)<half_length and abs(c*dy-s*dx)<half_width:
+                assert kind!='Sparse infill', (gcode,'sparse pin joint',i,z,x,y)
+                seen.add(i)
+    assert len(seen)==len(bearings), (gcode,'missing solid pin joint',seen)
+
+
 def verify_upright_roofs(folder, plates):
     """Check all three bore roofs in each printed fork, including side slopes."""
     for role,plate in plates.items():
@@ -237,27 +282,10 @@ def verify_upright_roofs(folder, plates):
         roofs = []
         for path in files:
             mesh = tm.load_mesh(path)
-            faces = []
-            for ids,normal,origin,area in zip(mesh.facets,mesh.facets_normal,
-                                               mesh.facets_origin,mesh.facets_area):
-                # Exclude the bed and small returns on the two case feet.
-                if normal[2]>-.99999 or origin[2]<.01 or area<10:
-                    continue
-                points = mesh.triangles[ids,:,:2].reshape(-1,2)
-                # Use the narrowest projection normal to any triangle edge.
-                # A triangulation diagonal is never narrower than the short side.
-                edges = np.diff(mesh.triangles[ids,:,:2],axis=1).reshape(-1,2)
-                edges /= np.linalg.norm(edges,axis=1)[:,None]
-                normals = edges[:,::-1]*[-1,1]
-                i = np.argmin(np.ptp(points @ normals.T,axis=0))
-                axes = np.column_stack((normals[i],edges[i]))
-                uv = points @ axes
-                width,length = np.ptp(uv,axis=0)
-                assert width<=4.51 and 11.99<=length<=16.01, (path,width,length)
-                centre = (uv.min(0)+uv.max(0))/2 @ axes.T
-                faces.append((origin[2],centre,axes,length,[]))
-            assert len(faces)==3, path
-            roofs.extend(faces)
+            roofs.extend(bore_roofs(mesh))
+        bearings = [(*centre,*axes[:,1],length/2-.5,7,top+3.5)
+                    for top,centre,axes,length,_ in roofs]
+        check_pin_fill(folder/f'plate_{plate}.gcode',bearings)
         start = min(r[0] for r in roofs)-.1
         end = max(r[0] for r in roofs)+.3
         for z,kind,x,y,u,v in h2s.extrusions(folder/f'plate_{plate}.gcode',start,end):
@@ -284,6 +312,21 @@ def verify_fork_roofs(folder, plates, centre):
             continue
         cx = centre[0]-(44 if panel == 'FIT0600' else 15.25)
         plate = plates[panel]
+        gcode = folder/f'plate_{plate}.gcode'
+        bearings = [(cx+dx,cy,1,0,7.75,14,24) for cy in rows for dx in (-16.5,16.5)]
+        check_pin_fill(gcode,bearings)
+        # Check each of the four cradle bore bridges as well as the two
+        # central arches. Cross the opening perpendicular to the pin axis.
+        bores = {(px,py):[] for px,py,*_ in bearings}
+        for _,kind,x,y,u,v in h2s.extrusions(gcode,12.4,12.6):
+            if kind!='Bridge':
+                continue
+            for (px,py),lines in bores.items():
+                if abs(x-px)<8.25 and min(y,v)<py<max(y,v):
+                    assert abs(x-u)<.1 and abs(v-y)<9, (plate,x,y,u,v)
+                    lines.append(x)
+        for centre_xy,lines in bores.items():
+            assert len(lines)>25 and np.ptp(lines)>13, (plate,centre_xy,lines)
         paths = {cy:[] for cy in rows}
         for _,kind,x,y,u,v in h2s.extrusions(folder/f'plate_{plate}.gcode',20.76,20.76):
             if kind!='Bridge' or not min(x,u)<cx<max(x,u):
@@ -361,8 +404,30 @@ def check_solar(folder,printer='h2s'):
         verify_lip_paths(folder,plates,(cx,cy))
 
 
-def reinforce_feet(project, models, printer='h2s'):
-    """Solidify both sides of the four joints without filling the entire case."""
+def fork_pad(mesh, role):
+    """One band through the pin and all three finger roots, in print axes."""
+    # The centre of the middle bore gives the datum even on a diagonal mini plate.
+    centres = np.array([xy for _,xy,*_ in bore_roofs(mesh)])
+    origin = mesh.bounds.mean(0)
+    centre = centres.mean(0) - origin[:2]
+    sign = 1 if role.endswith(('-antenna','-short')) else -1
+    depth = mesh.extents[2]
+    if role.startswith('Side-'):
+        # The sideways elbow levels out at the post. Follow the entire swept
+        # profile to the outer face rather than rotating a narrow band.
+        angle = int(role.split('-')[1])
+        profile = np.array(joint.finger_profile(angle,90,sign))
+        span = min(np.ptp(profile[:,1])+4,mesh.extents[1]-49)
+        centre[1] = sign*(mesh.extents[1]-span)/2
+        tilt = 0
+    else:
+        span = joint.DEPTH+8
+        tilt = -sign*int(role.split('-')[2])
+    return [*centre,0], [2*joint.END+6,span,depth+1], tilt
+
+
+def reinforce_joints(project, models, printer='h2s'):
+    """Solidify the case sockets, feet and pinned joints without filling the spans."""
     from uuid import uuid4
     core = '{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}'
     prod = '{http://schemas.microsoft.com/3dmanufacturing/production/2015/06}'
@@ -379,7 +444,8 @@ def reinforce_feet(project, models, printer='h2s'):
         for (file,mesh),item in zip(models,doc.findall('.//{*}item'),strict=True):
             role = file.stem.split('-',2)[2]
             shell = role in ('B14','B16')
-            if not shell and not role.startswith(('Side-', 'Rear-exit-')):
+            panel = role in plan.PANELS
+            if not shell and not panel and not role.startswith(('Side-', 'Rear-exit-')):
                 continue
             sign = 1 if role.endswith(('-antenna','-short')) else -1
             oid = item.get('objectid')
@@ -399,7 +465,18 @@ def reinforce_feet(project, models, printer='h2s'):
             local = (mesh.vertices-mesh.bounds.mean(axis=0)) @ rotation[:3,:3]
             width, height, depth = np.ptp(local,axis=0)
             offset = (local.min(axis=0)+local.max(axis=0))/2
-            if shell:
+            # Use solid skins locally. Retain the two perimeters around the
+            # bores so the bridge strands can reach the opposite shoulder.
+            # 350 layers cover the 67.5 mm sideways fork and the fine cradle
+            # layers. A 100-layer skin leaves a sparse core in the elbow.
+            solid = dict(wall_loops='2',top_shell_layers='350')
+            if panel:
+                # One strip per rail across both lugs. Include the arch,
+                # 7 mm into the rail, and 6 mm of runout past each outer lug.
+                mid = -44 if role == 'FIT0600' else -15.25
+                zones = [([mid,side*68,12-depth/2], [2*cradle.HALF+12,28,25],
+                          'Solid lugs',solid) for side in (-1,1)]
+            elif shell:
                 # The bridge tracks shift the centre of the shell bounds to X -15.
                 # Span the full heel, both retaining lips and the adjacent wall.
                 # End the extra walls at Z51. Above the slot, two walls
@@ -417,9 +494,16 @@ def reinforce_feet(project, models, printer='h2s'):
                 zones = [(offset + [(x-width/2)*sign, (24-height/2)*sign, 9.5-depth/2],
                           [22,50,20], 'Solid foot', dict(top_shell_layers='100'))
                          for x in (10,86)]
-            for pad,size,name,fill in zones:
-                centre = pivot + rotation[:3,:3] @ pad
-                cube = tm.creation.box(extents=size, transform=rotation)
+            zones = [(rotation[:3,:3] @ pad,size,name,fill,rotation)
+                     for pad,size,name,fill in zones]
+            if not (panel or shell):
+                # The fork centre is already in the turned print axes.
+                pad,size,tilt = fork_pad(mesh,role)
+                axes = tm.transformations.rotation_matrix(np.deg2rad(turn+tilt),[0,0,1])
+                zones.append((pad,size,'Solid fork',solid,axes))
+            for pad,size,name,fill,axes in zones:
+                centre = pivot + pad
+                cube = tm.creation.box(extents=size, transform=axes)
                 vol = ET.SubElement(resources,core+'object',id=str(uid),type='model')
                 vol.set(prod+'UUID',str(uuid4()))
                 geo = ET.SubElement(vol,core+'mesh')
@@ -440,7 +524,8 @@ def reinforce_feet(project, models, printer='h2s'):
                     ET.SubElement(part,'metadata',key=key,value=value)
                 uid+=1
             edits[entry]=data
-        assert len(edits)==2+(len(plan.MINI_UPRIGHTS) if printer=='mini' else 2*len(plan.UPRIGHTS))
+        uprights = len(plan.MINI_UPRIGHTS) if printer=='mini' else 2*len(plan.UPRIGHTS)
+        assert len(edits)==2+uprights+len(set(plan.PANELS) & plan.PROJECTS[printer].keys())
         edits.update({'3D/3dmodel.model':doc,'Metadata/model_settings.config':config})
         for key in src.namelist():
             dst.writestr(key,ET.tostring(edits[key],encoding='utf-8',xml_declaration=True)
