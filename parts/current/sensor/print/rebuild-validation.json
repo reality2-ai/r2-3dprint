@@ -439,6 +439,7 @@
     }
   },
   "home_mount": {
+    "revised_after_full_rebuild": "Keeper bore, front rib and higher straps added later on 26 December. This block is from that later home-mount build; the other sections are unchanged.",
     "single_watertight_body": true,
     "print_dimensions_mm": [
       46.039,
@@ -448,33 +449,34 @@
     "b14_b16_insertion_samples_each": 57,
     "insertion_travel_mm": 56,
     "seated_capture_and_top_stop": true,
+    "keeper_bore_open_and_stops_lift": true,
     "nominal_100mm_round_and_square_posts": true,
     "strap_front_and_saddle_clearance": true,
     "fits_a1_mini_with_8mm_brim": true,
     "printers": {
       "h2s": {
         "file": "Home-pole-mount-H2S.3mf",
-        "grams": 63.3,
-        "minutes": 208,
+        "grams": 65.0,
+        "minutes": 211,
         "no_supports_or_plate_warnings": true,
-        "project_sha256": "e47fccb85040e69c6b6b3d800dc37c69252a65005089958a6516bad5618f2b71"
+        "project_sha256": "a95c8c312895f0f43e6dca4deddfca56d32070f3ab24cbeeecbcf6edf42c487d"
       },
       "a1": {
         "file": "Home-pole-mount-A1.3mf",
-        "grams": 78.9,
-        "minutes": 221,
+        "grams": 81.0,
+        "minutes": 225,
         "no_supports_or_plate_warnings": true,
-        "project_sha256": "4275d6ca11fa8bef6239f1460334ec75789124959adbfe89e4f47c53f5b506b7"
+        "project_sha256": "649b2ddee6338627f88939096b67a488df970ad3c34dc8fdb236043b6fb3fe13"
       },
       "mini": {
         "file": "Home-pole-mount-A1-mini.3mf",
-        "grams": 78.9,
-        "minutes": 215,
+        "grams": 81.0,
+        "minutes": 220,
         "no_supports_or_plate_warnings": true,
-        "project_sha256": "e723e15290e89f81c55eb44ace1137446f9e5fdaf8b345ad5baf6c27e1a1a974"
+        "project_sha256": "db90fc90e2ef2afc356deb12448b2ddaa3fbd0b131cf399e3d50e5862d807990"
       }
     },
-    "stl_sha256": "85efa64be61c4017e26f3bec5f50967528c34547dca902fb944bedc9aa9bc4e5",
+    "stl_sha256": "7162130c120bcca4ef68e9d9ff660565cd89fef5e0e238314a9115d46d62b9d5",
     "limits": "CAD and slicing only; printed fit, strap grip, strength and outdoor loading untested."
   },
   "rak_and_bracket_projects": [
@@ -567,7 +569,7 @@
     "parts/current/sensor/view/MarikoNode-73.html": "264dff598b810dee1a0146e45f3ea5bef59569867670291952e5762f4acde0f6",
     "parts/current/sensor/view/MarikoNode-73-bridge.html": "4f0b8d6021af2ac8c4314e6f45f22c16c3a6239f7b9b2ec4a7b02777cddc59cd",
     "parts/current/sensor/keyed/Keyed.html": "75820d41cdcc7ef5737d4cad02d79f2c28a7d30bf3f8f8d737a1e81281cb1eb5",
-    "sensor/home-mount/preview.png": "92db2e1a6aa828670383d3d3c9afe4c40cb1536dd5e56e2e35a60fc11c7b492b"
+    "sensor/home-mount/preview.png": "6182f98e6b46fd9c31a5ea1771145f4c20c9d98ce090b7bb14e51728a7f0174f"
   },
   "bridge_view_checks": "All 9 clipped positions passed; fitted vertices, materials and prescribed panel bow verified.",
   "online_viewers": {

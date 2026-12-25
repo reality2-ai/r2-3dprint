@@ -12,7 +12,8 @@ The bridge mount is separate. See [bridge hardware](#bridge-hardware) for the pr
 
 For home use, the [one-piece pole mount](home-mount/) has two integral sliders
 for the rear tracks and strap slots for an approximately 100 mm pole or post.
-It replaces the M10 mounting hardware and lifts off for servicing.
+It replaces the M10 mounting hardware and lifts off for servicing. An optional
+6 mm keeper through the case eyes stops it lifting in a gust.
 
 [Compare the printed surfaces in section](images/surface-details.png) at the case floor, battery stops and solar cradle. The [upright close-ups](tree-solar/upright-details.png) show the antenna clearance and post curves.
 

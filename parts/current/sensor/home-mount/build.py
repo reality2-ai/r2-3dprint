@@ -24,6 +24,18 @@ from printer_profiles import BEDS, petg_settings
 from bracket_overview import render, COLOURS
 
 
+# Match strap_z, pin_x and lock_z in mount.scad and ../src/mount.scad.
+STRAPS = (21, 43)
+PIN_X, PIN_Z = -82, 6
+
+
+def keeper(dx=0, dz=0, diameter=6):
+    """The 6 mm keeper pin or M6 bolt through both case eyes, along Y."""
+    pin = tm.creation.cylinder(radius=diameter/2, height=150, sections=96)
+    pin.apply_transform(tm.transformations.rotation_matrix(np.pi/2, [1, 0, 0]))
+    return pin.apply_translation([PIN_X+dx, 0, PIN_Z+dz])
+
+
 def fitted(mesh):
     return mesh.copy().apply_translation([-80, 0, -3])
 
@@ -44,15 +56,27 @@ def check(mesh):
         for delta in ([0, 0, -.25], [0, .8, 0], [0, -.8, 0], [1, 0, 0]):
             overlap = geometry.overlap(mount, case.copy().apply_translation(delta))
             assert overlap > .1, (board, delta, overlap)
+    # Optional keeper. Seated, the pin runs freely through both case eyes and
+    # the mount, across the 0.8 mm fore-aft play of the slider heads. With the
+    # pin fitted, the flat roof of the bore stops the pin and box lifting.
+    for board, case in cases.items():
+        geometry.clear(case, keeper(), board+' eyes and keeper')
+    for dx in (-.8, 0, .8):
+        geometry.clear(mount, keeper(dx), f'seated keeper at {dx:+.1f} mm')
+    geometry.clear(mount, keeper(dz=.7), 'keeper lift play')
+    assert geometry.overlap(mount, keeper(dz=1.2)) > .1, 'keeper must stop lift'
+    # An oversize 7.5 mm gauge confirms the bore is open across the full width.
+    assert geometry.overlap(mount, keeper(diameter=7.5, dz=-.6)) < .001
     pole = tm.creation.cylinder(radius=50, height=160, sections=192)
     pole.apply_translation([-80-50/np.cos(np.pi/6), 0, 25])
     square = geometry.box([100, 100, 160], [-80-38*np.tan(np.pi/6)-50, 0, 25])
     for name, post in [('round', pole), ('square', square)]:
         geometry.clear(mount, post, name+' post and saddle')
+        geometry.clear(keeper(-.8), post, name+' post and keeper')
         for board, case in cases.items():
             geometry.clear(case, post, board+' and '+name+' post')
     # The straps cross the front face between the slots, away from both rails.
-    for z in (11, 40):
+    for z in STRAPS:
         strap = geometry.box([2.5, 36, 10], [-73.5, 0, z-2])
         geometry.clear(mount, strap, 'front strap span')
         for case in cases.values():
@@ -63,13 +87,16 @@ def check(mesh):
             tm.creation.cylinder(radius=50, height=12, sections=192)])
         ring.apply_translation([-80-50/np.cos(np.pi/6), 0, z-2])
         geometry.clear(mount, ring, 'round pole strap and saddle reliefs')
+        geometry.clear(keeper(), ring, 'round pole strap and keeper')
         square_ring = tm.boolean.difference([
             geometry.box([105,105,10], [-80-38*np.tan(np.pi/6)-50,0,z-2]),
             geometry.box([100,100,12], [-80-38*np.tan(np.pi/6)-50,0,z-2])])
         geometry.clear(mount, square_ring, 'square post strap and saddle reliefs')
+        geometry.clear(keeper(), square_ring, 'square post strap and keeper')
     return dict(single_watertight_body=True, print_dimensions_mm=mesh.extents.round(3).tolist(),
                 b14_b16_insertion_samples_each=len(samples), insertion_travel_mm=56,
-                seated_capture_and_top_stop=True, nominal_100mm_round_and_square_posts=True,
+                seated_capture_and_top_stop=True, keeper_bore_open_and_stops_lift=True,
+                nominal_100mm_round_and_square_posts=True,
                 strap_front_and_saddle_clearance=True, fits_a1_mini_with_8mm_brim=True), cases, pole
 
 
@@ -77,24 +104,26 @@ def preview(mesh, cases, pole):
     # The existing engineering renderer expects Y up.
     def upright(m):
         return m.copy().apply_transform([[1,0,0,0],[0,0,1,0],[0,-1,0,0],[0,0,0,1]])
-    COLOURS.update(mount=(47,140,136), pole=(175,159,128))
+    COLOURS.update(mount=(47,140,136), pole=(175,159,128), keeper=(214,150,40))
     from PIL import Image, ImageDraw, ImageFont
     from io import BytesIO
-    sheet = Image.new('RGB', (1600, 940), 'white')
+    sheet = Image.new('RGB', (2400, 940), 'white')
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 25)
     small = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 20)
     mount = fitted(mesh)
     views = [([(upright(mount), 'mount')], 38, 'One piece / two integral sliders'),
-             ([(upright(mount), 'mount'), (upright(pole), 'pole'),
-               (upright(cases['B16']), 'shell')], 38, 'On a 100 mm pole / case shown transparent')]
+             ([(upright(mount), 'mount'), (upright(pole), 'pole'), (upright(keeper()), 'keeper'),
+               (upright(cases['B16']), 'shell')], 38, 'On a 100 mm pole / optional 6 mm keeper in orange'),
+             ([(upright(mount), 'mount'), (upright(keeper()), 'keeper')], 215,
+              'From the pole side / keeper bore through both ribs')]
     for i, (items, yaw, label) in enumerate(views):
         picture = Image.open(BytesIO(base64.b64decode(render(items, yaw, 22, (780, 730)))))
         sheet.paste(picture, (10+i*800, 90))
         draw.text((30+i*800, 48), label, fill='#193d40', font=font)
     draw.text((30, 850), '75 mm slider centres  |  98 mm wide  |  58 mm high  |  two strap levels',
               fill='#193d40', font=font)
-    draw.text((30, 897), 'Lower box onto sliders; lift to remove. CAD fit checked; physical fit and retention pending.',
+    draw.text((30, 897), 'Lower box onto sliders; a 6 mm pin through the case eyes stops lift. CAD fit checked; physical fit pending.',
               fill='#435456', font=small)
     sheet.save(OUT/'preview.png')
 

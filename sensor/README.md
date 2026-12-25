@@ -17,6 +17,8 @@ plates and ten separate RAK/bracket plates passed their slice checks.
 **Home pole mount** · [One-piece slide-on mount](home-mount/) for an approximately
 100 mm pole or post. Two straps secure the mount; its sliders replace the M10
 bolt heads. Separate H2S, A1 and A1 mini projects and an STL are available.
+The mount was revised after the full rebuild: it now has a bore for an optional
+6 mm keeper that stops the box lifting, and both straps sit higher.
 
 For all three printers, start with **1** for B14 or **2** for B16. Add **3** for the lid and **4** for clips and two long mounting pins. Both panel stops are built into the cradle. On the mini add **5** for the B14 holder or **6** for B16. The larger printers include the holder with the case.
 

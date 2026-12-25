@@ -36,7 +36,8 @@ Open them locally after pulling. Hosted copies are published separately.
 
 For a simple home installation, use the [one-piece pole mount](sensor/home-mount/).
 It straps to an approximately 100 mm pole or post and has two printed sliders
-for the box's existing rear tracks. No M10 bolts are needed.
+for the box's existing rear tracks. No M10 bolts are needed. An optional
+M6 × 150 mm bolt through the case eyes stops the box lifting off.
 
 The RAK holder replaces the printed case. Use the gauge to check one bolt head. For a **bench bracket**, try the threads first, then print the complete kit. Each kit includes both clamp plates. Use the [steel drawing](parts/current/sensor/fabrication/MarikoNode-73-bracket.pdf) for fabrication.
 
