@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-26",
+  "entrance_stop_height_mm": 3.5,
+  "entrance_stop_outer_height_mm": 3.0,
+  "prescribed_bow_mm": 4.6,
+  "cad": "Both cradles passed motion.slide_checks, including bowed insertion at +/-0.5 mm lateral play, straight-pull capture, eyelets, channel seats and pin-head clearance.",
+  "bench": "User reported easy insertion of the previous entrance lips; revised lips are not physically tested.",
+  "printers": {
+    "h2s": {
+      "file": "MarikoNode-H2S.3mf",
+      "project_sha256": "caf0e78de3c646ed65e13a58432a1cd349580ddf402b6c5abb659a7e97c58e53",
+      "plates": {
+        "P105": {
+          "plate": 11,
+          "grams": 113.1,
+          "minutes": 310,
+          "no_supports_or_plate_warnings": true,
+          "solid_joints_and_short_bridges": true,
+          "fine_layer_paths": true,
+          "gcode_sha256": "453be85622b636883093fa311138402a3de18cc284eaaf14e730ad023b1284ea",
+          "crest_toolpath_z_mm": {
+            "-1": 27.48,
+            "1": 27.48
+          }
+        },
+        "FIT0600": {
+          "plate": 12,
+          "grams": 127.0,
+          "minutes": 352,
+          "no_supports_or_plate_warnings": true,
+          "solid_joints_and_short_bridges": true,
+          "fine_layer_paths": true,
+          "gcode_sha256": "f0f9fe0e0f17aedbb36dbeaa9329190779c3f8ed62ac17e3bb91217068b5489e",
+          "crest_toolpath_z_mm": {
+            "-1": 29.56,
+            "1": 29.56
+          }
+        }
+      }
+    },
+    "a1": {
+      "file": "MarikoNode-A1.3mf",
+      "project_sha256": "f6f71bfe93b35925290491ba503eae069b6c10409ff1881cf22a2f59186d87a5",
+      "plates": {
+        "P105": {
+          "plate": 11,
+          "grams": 161.0,
+          "minutes": 436,
+          "no_supports_or_plate_warnings": true,
+          "solid_joints_and_short_bridges": true,
+          "fine_layer_paths": true,
+          "gcode_sha256": "f7de43840af62ddb445e3b1b049b4d0d99327dcaa7103e3745d7a896d1e88748",
+          "crest_toolpath_z_mm": {
+            "-1": 27.48,
+            "1": 27.48
+          }
+        }
+      }
+    }
+  },
+  "geometry_comparison_to": "72fcf82",
+  "geometry": {
+    "P105": {
+      "added_mm3": 229.2000732421875,
+      "removed_mm3": 0.0,
+      "unchanged_external_bounds": true,
+      "changes_confined_to_stops_and_df_eyelet_relief": true
+    },
+    "FIT0600": {
+      "added_mm3": 229.2000732421875,
+      "removed_mm3": 130.96404017246277,
+      "unchanged_external_bounds": true,
+      "changes_confined_to_stops_and_df_eyelet_relief": true
+    }
+  },
+  "unchanged_other_printable_objects": {
+    "H2S": 38,
+    "A1": 38
+  },
+  "a1_mini_unchanged": true,
+  "limits": "CAD and slicing only. Revised physical retention, panel flex, fatigue and wind resistance remain untested.",
+  "pack_pairs_verified": 42,
+  "project_guide_viewer_consistency": "passed",
+  "bridge_preview": "All 9 clipped poses and prescribed bow transforms passed."
+}

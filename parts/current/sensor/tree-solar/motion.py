@@ -62,7 +62,7 @@ def check_drop(df,frame,stops):
                     b.filled(frame,section(a,bound,60,63,-5,4),'curved hook root')
         for x in (-98,81):
             b.filled(frame,section(max(-103.99,x-6.9),x+6.9,49.01,54.1,-16.99,4.49),'intact side rail')
-    for bow in (.5,1,1.5,2,2.5,cradle.BOW):
+    for bow in (.5,1,1.5,2,2.5,3.2,4,cradle.BOW):
         check_path(sheet,parts,frame,stops,width,thick,seat,bow)
 
 
@@ -123,7 +123,9 @@ def slide_checks(base):
         # First uplift contact on the centred rigid model. FIT0600 is
         # stopped by the eyelets before the thin sheet reaches the lip.
         part = cradle.panel(df)['Eye-85.5_67.5' if df else 'PV']
-        lower,upper = (.60,.66) if df else (1.00,1.05)
+        # The local FIT0600 eyelet relief changes the nominal first contact
+        # from about 0.63 to 0.69 mm; the retaining tip itself is unchanged.
+        lower,upper = (.68,.72) if df else (1.00,1.05)
         b.clear(move(part,0,0,lower),frame,'free vertical travel')
         assert b.overlap(move(part,0,0,upper),frame) > .0005, 'upper lip'
         sheet = base['Sheet' if df else 'P105']

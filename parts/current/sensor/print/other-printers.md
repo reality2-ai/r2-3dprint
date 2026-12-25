@@ -23,6 +23,13 @@ Folder 04 includes the reinforced antenna brace and the tapered-slot solar pins.
 
 ## Settings to enter in your slicer
 
+**Taller entrance lips, 26 December 2026** — Both cradle meshes now have
+3.5 mm entrance stops, tapering to 3 mm towards the rails: 1 mm higher than
+the previous version. Reprint only the matching cradle in folder 11 or 12.
+The FIT0600 includes local eyelet clearance for the increased insertion bow.
+Keep the existing uprights and pins. The nominal bowed insertion path passes
+CAD checks; physical fit and retention of these taller lips remain untested.
+
 Both formats carry geometry only. These are starting points from the Bambu projects. Check your printer and filament profile for temperatures and cooling. Preview the first layer, narrow bridges and moving joints before printing.
 
 - **General** — 0.4 mm nozzle, 0.20 mm layers, textured PEI, automatic supports off. H2S ASA uses two walls, five top and three bottom layers, 15% grid. A1 PETG uses four walls, five top and bottom layers, 25% gyroid. Start with 5 mm outer brims and 0.15 mm separation where space allows.

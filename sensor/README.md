@@ -18,6 +18,10 @@ For all three printers, start with **1** for B14 or **2** for B16. Add **3** for
 
 **Upgrading an existing case** · Plate **4** has the [reinforced long pins and antenna brace](../parts/current/sensor/tree-solar/reinforcement.png). For the rounded foot joints, print the upright pair for your angle and direction. The revised [A3 trial sleeve](../parts/current/sensor/a3.md) is on **13** for H2S, **12** for A1 or **18** for A1 mini.
 
+**Taller panel entrance lips** · Reprint only cradle **11** for P105 or **12**
+for FIT0600 (H2S). The two stops are now 1 mm higher, reaching 3.5 mm above the
+seat. Keep the existing uprights and pins. [Fit checks and assembly](../parts/current/sensor/tree-solar/)
+
 **Battery holder repairs** require the matching base and top. The [solid legs](../parts/current/battery-holder/#solid-legs-and-recessed-catches) clip into recesses in the new base. For just the holder on the H2S, open the [B12/B14 two-cell](../parts/current/sensor/print/h2s/plates/B14-two-cell-holder.3mf) or [B16 three-cell](../parts/current/sensor/print/h2s/plates/B16-three-cell-holder.3mf) project.
 
 For the rounded pull tabs alone, reprint the upright pair for your angle. The [new tabs](../parts/current/sensor/tree-solar/rounded-joints.png) fit the previous sockets. For reinforcement on both sides of the joint, also print the matching case. Leave **Solid foot**, **Solid socket** and **Socket roof** enabled in the project.

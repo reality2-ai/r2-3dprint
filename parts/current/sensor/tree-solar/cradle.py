@@ -7,11 +7,13 @@ import joint
 # Keep at least 2.5 mm of solid roof between the fork crown and the
 # panel channel. FIT0600 eyelets run 2.5 mm below the sheet on entry.
 DROP = (15, 13.4)
-STOP_HEIGHT = 2.5
+STOP_HEIGHT = 3.5
 STOP_INNER, STOP_OUTER = 28, 40
 STOP_TAPER = .5
 STOP_FACE = -94.45
-BOW = 3.2
+# Prescribed insertion path for clearance checks and the viewer only.
+# This is not a permissible flex specification for either physical panel.
+BOW = 4.6
 HALF = 24.75
 # Thicken the continuous rails towards the open centre. Preserve the outside
 # fork cheeks, the bed plane and the height of the panel seats.
@@ -71,6 +73,13 @@ def rail_profile(df):
     radius = (wall-lip)/(np.sin(angles[0])-np.sin(angles[-1]))
     run = radius*(np.sin(angles[0])-np.sin(angles))
     rise = radius*(np.cos(angles)-np.cos(angles[0]))
+    if df:
+        # The taller entrance stops require more bow. Relieve only the
+        # first 3 mm of the eyelet-side roof by up to 0.3 mm; smoothly
+        # return to the original arc before the retaining tip. This clears
+        # the tilted eyelet at the full 0.5 mm lateral travel allowance.
+        t = np.minimum(run/3,1)
+        rise += .3*(1-3*t*t+2*t*t*t)
     assert np.max(.08*np.diff(run)/np.diff(rise)) < .28
     assert roof-upper-rise[-1] >= 4
     points = [(81,roof),(lip,roof)]

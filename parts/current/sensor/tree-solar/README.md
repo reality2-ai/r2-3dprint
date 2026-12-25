@@ -20,14 +20,30 @@ On H2S open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle,
 | 8 | Sideways 25° pair | 113.3 g | 5 h 5 min |
 | 9 | Outward 45°, rear exit | 115.6 g | 5 h 7 min |
 | 10 | Sideways 45° pair with wider roots | 130.8 g | 5 h 51 min |
-| 11 | Voltaic P105 drop-in cradle | 113.0 g | 5 h 9 min |
-| 12 | DFRobot FIT0600 drop-in cradle | 126.9 g | 5 h 51 min |
+| 11 | Voltaic P105 drop-in cradle | 113.1 g | 5 h 10 min |
+| 12 | DFRobot FIT0600 drop-in cradle | 127.0 g | 5 h 52 min |
 
 <!-- End plate guide -->
 
 For a complete build, print the [shell and lid](../../../../) first. Choose one cradle and one upright pair from the table. Print the clips plate once for either panel. It includes the lid clips, the cable guide, the antenna clip and both long pins.
 
-The P105 sits 15 mm closer to the pins than the previous full-length rails. The FIT0600 sits 13.4 mm closer to allow its eyelets to pass over the arch. The two entrance stops have a 56 mm opening for the lead and junction. Each is 12 mm wide and 9.55 mm deep. The crest tapers from 2.5 mm above the seat at the inner edge to 2 mm towards the rail. A rounded shoulder joins it to a flat shelf that spans the full 12 mm depth of the crossbar and meets the channel floor. Both crossbars leave the side rails intact. The change is confined to the cradle. Reuse the two long pins and both uprights. The far end stays closed. Test slide fit, flex between the supports and spring return before loading the panel.
+The P105 sits 15 mm closer to the pins than the previous full-length rails. The FIT0600 sits 13.4 mm closer to allow its eyelets to pass over the arch. The two entrance stops have a 56 mm opening for the lead and junction. Each is 12 mm wide and 9.55 mm deep. The crest tapers from 3.5 mm above the seat at the inner edge to 3 mm towards the rail. A rounded shoulder joins it to a flat shelf that spans the full 12 mm depth of the crossbar and meets the channel floor. Both crossbars leave the side rails intact. Reuse the two long pins and both uprights. The far end stays closed. Test slide fit, flex between the supports and spring return before loading the panel.
+
+**26 December: taller entrance lips.** Following the reported easy insertion
+with the 2.5 mm stops, both lips are now 1 mm higher. Reprint only the matching
+cradle: plate **11** for P105 on H2S or A1, or **12** for FIT0600 on H2S.
+The FIT0600 also has up to 0.3 mm of local roof relief beside each eyelet,
+blending back into the original curve within 3 mm. The retaining tips,
+panel seats, fork joints and exterior dimensions are unchanged.
+
+The nominal insertion check now uses a 4.6 mm central bow, with about 0.21 mm
+clearance over the P105 stops and 0.25 mm for FIT0600 at the stated lateral
+allowance. This prescribed shape is a CAD clearance check, not a permitted
+bend or a measured spring force for the real panel. The revised lips still
+need a physical insertion and retention trial. Stop if the panel resists
+gentle bending. [Verification record](entrance-lips-validation.json)
+
+![Added height in orange on the P105 and FIT0600 entrance lips](entrance-lips.png)
 
 ![P105 rear corner viewed from the bridge end. The continuous shelf replaces the slot and step.](entrance-shelf.png)
 
@@ -39,11 +55,11 @@ The P105 sits 15 mm closer to the pins than the previous full-length rails. The 
 
 Open the 3MF as a project and keep the modifiers. **Solid fork** covers all three fingers of each upright and continues into their roots. **Solid lugs** covers both lugs on each rail, the arched pocket and 7 mm of the rail. These regions use two walls and 350 top layers to make the joint solid even through the deep 45° sideways fork. The long spans retain their normal infill. Check that the bridge lines cross the short dimension of each hole and the arch.
 
-**Verification, 25 December 2026.** The source projects used for the saved slices
-match the current H2S, A1 and A1 mini projects byte for byte. All 26 affected plates passed the solid
+**Earlier pin-joint verification, 25 December 2026 (`8d6df62`).** The source projects used for the saved slices
+matched that revision's H2S, A1 and A1 mini projects byte for byte. All 26 affected plates passed the solid
 joint and bridge-direction checks, with no plate warnings or support toolpaths.
-The cradle fine-layer paths also passed. Printable meshes are unchanged from
-`662a81e`; this update adds local slicer reinforcement. The
+The cradle fine-layer paths also passed. Printable meshes at that revision were unchanged from
+`662a81e`; the update added local slicer reinforcement. The
 [verification record](pin-fill-validation.json) identifies the projects and
 checked slices by SHA-256. Guides, parts packs and viewer plate selections agree.
 Physical fit, retention, strength, fatigue and wind resistance remain bench tests.
@@ -115,7 +131,7 @@ Select [Rail fit](Tree-solar.html#rail) to inspect the joint under the retaining
 
 Check the printed cradle for bowing, lifted corners or sagging lips. Slide the panel through both grooves together and check clearance around the eyelets and cable outlet. Stop if an edge catches, scrapes or needs force. Check that both fixed stops engage and the flat panel resists a straight pull.
 
-The underside follows a circular arc from 45° at the wall to 16° from horizontal at the tip. The tip is approximately 4.97 mm thick for the P105 and 4.07 mm for the FIT0600. The overlap stays at 5.3 and 5.2 mm respectively. In the centred rigid model the 3.6 mm P105 first contacts the lip after about 1.02 mm of lift. The assumed FIT0600 eyelet envelope contacts it after about 0.63 mm. These figures depend on actual panel dimensions. They do not establish wind capacity.
+The underside follows a circular arc from 45° at the wall to 16° from horizontal at the tip, with local eyelet relief on the FIT0600. The tip is approximately 4.97 mm thick for the P105 and 4.07 mm for the FIT0600. The overlap stays at 5.3 and 5.2 mm respectively. In the centred rigid model the 3.6 mm P105 first contacts the lip after about 1.02 mm of lift. The assumed FIT0600 eyelet envelope contacts it after about 0.69 mm. These figures depend on actual panel dimensions. They do not establish wind capacity.
 
 ## Assemble away from the bridge
 
@@ -162,4 +178,4 @@ Run the relevant commands from this directory with the sensor Python environment
 
 The print build uses the Bambu Studio Flatpak. The viewers need Three.js and esbuild from `../scripts/preview` on `NODE_PATH` with its `.bin` directory on `PATH`. The main viewer also uses OpenSCAD, plus `rsvg-convert` and `pdfunite` to build the four-sheet [steel bracket drawing](../fabrication/MarikoNode-73-bracket.pdf) from the SVGs in `fabrication/`. For menu-only changes, run `sh ../scripts/preview/pack.sh --viewer-only` to reuse the existing CAD exports. See the [case rebuild notes](../keyed/#verification-and-rebuild) for the other exports.
 
-The model checks nominal geometry and imposed deflections. A 2.5 mm central bow still meets the stops. A 3.2 mm bow clears them by about 0.2 mm in the nominal model, including 0.5 mm lateral movement. Check the actual laminate, eyelets and outlet before assembly. These calculations do not determine spring force, allowable panel flex, ASA warping, interlayer strength or fatigue.
+The model checks nominal geometry and imposed deflections. A 4 mm central bow still meets the taller stops. A 4.6 mm bow clears them by at least 0.2 mm in the nominal model, including 0.5 mm lateral movement. Check the actual laminate, eyelets and outlet before assembly. These calculations do not determine spring force, allowable panel flex, ASA warping, interlayer strength or fatigue.

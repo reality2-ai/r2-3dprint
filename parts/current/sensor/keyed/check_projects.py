@@ -77,7 +77,7 @@ def check_geometry(archive, doc, labels):
         bed = min(z for x,y,z in vertices)
         # Both stops taper 0.5 mm over 12 mm, with a 56 mm centre opening.
         back = min(x for x,y,z in vertices)
-        top = 28.6 if part == 'FIT0600.stl' else 26.5
+        top = 29.6 if part == 'FIT0600.stl' else 27.5
         # Coordinates from the rear of the frame and the bed. Check both
         # rails, including the extra forward hook on the FIT0600.
         df = part=='FIT0600.stl'

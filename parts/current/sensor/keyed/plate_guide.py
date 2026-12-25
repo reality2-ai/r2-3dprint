@@ -78,8 +78,8 @@ ESTIMATES = {
     'side25': ('Sideways 25° pair', '113.3 g', '5 h 5 min'),
     'rear45': ('Outward 45°, rear exit', '115.6 g', '5 h 7 min'),
     'side45': ('Sideways 45° pair with wider roots', '130.8 g', '5 h 51 min'),
-    'P105': ('Voltaic P105 drop-in cradle', '113.0 g', '5 h 9 min'),
-    'FIT0600': ('DFRobot FIT0600 drop-in cradle', '126.9 g', '5 h 51 min'),
+    'P105': ('Voltaic P105 drop-in cradle', '113.1 g', '5 h 10 min'),
+    'FIT0600': ('DFRobot FIT0600 drop-in cradle', '127.0 g', '5 h 52 min'),
     'pod': ('[B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs', '27.8 g', '1 h 41 min'),
     'tree': ('Optional flush front tree, print separately and glue in', '0.9 g', '24 min'),
 }

@@ -171,7 +171,7 @@ console.log(count,'parts,',triangles,'triangles. All fitted vertices and positio
           const across=turn ? -turn*(xyz.getZ(i)-flat[3*i+2]) : xyz.getX(i)-flat[3*i];
           rise=Math.max(rise,1000*((xyz.getY(i)-flat[3*i+1])*Math.cos(pitch)+across*Math.sin(pitch)));
         }
-        assert(Math.abs(rise-3.2)<.01, name+' rise '+rise);
+        assert(Math.abs(rise-4.6)<.01, name+' rise '+rise);
         bowPanel(g,0);
         assert.deepEqual(xyz.array,flat);
       }
