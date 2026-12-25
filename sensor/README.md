@@ -10,6 +10,10 @@ Open **one project** in Bambu Studio. Choose **Open as project** to retain the n
 
 [Choose plates by angle and panel](../#h2s-and-full-size-a1--five-plates-for-a-clipped-case) · [A1 mini plate guide](../#a1-mini--current-parts) · [Assembly and CAD](../parts/current/sensor/)
 
+**Full rebuild, 26 December 2026** · All 46 main-project plates, three home-mount
+plates and ten separate RAK/bracket plates passed their slice checks.
+[Verification record](../parts/current/sensor/print/rebuild-validation.json)
+
 **Home pole mount** · [One-piece slide-on mount](home-mount/) for an approximately
 100 mm pole or post. Two straps secure the mount; its sliders replace the M10
 bolt heads. Separate H2S, A1 and A1 mini projects and an STL are available.

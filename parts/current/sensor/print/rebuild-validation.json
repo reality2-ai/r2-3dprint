@@ -1,0 +1,597 @@
+{
+  "date": "2026-12-26",
+  "scope": "Full current MarikoNode printer projects, home pole mount, separate RAK and bracket projects, and offline viewers. Working studies and archived designs excluded.",
+  "sensor_projects": {
+    "h2s": {
+      "project": "sensor/MarikoNode-H2S.3mf",
+      "sha256": "e3121719020c6b625c61a3cd8ca4a4acca9e2538912f0fbf31503ee5d892465b",
+      "slice_return_code": 0,
+      "plates": [
+        {
+          "key": "B14",
+          "label": "B14 case + 2 cells",
+          "plate": 1,
+          "grams": 247.5,
+          "minutes": 665,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "B16",
+          "label": "B16 case + 3 cells",
+          "plate": 2,
+          "grams": 251.8,
+          "minutes": 682,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "white",
+          "label": "White - outline lid",
+          "plate": 3,
+          "grams": 50.7,
+          "minutes": 150,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "clips",
+          "label": "White - reinforced clips + pins",
+          "plate": 4,
+          "grams": 26.9,
+          "minutes": 109,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear15",
+          "label": "Rear-exit 15 deg",
+          "plate": 5,
+          "grams": 89.5,
+          "minutes": 247,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side15",
+          "label": "Side 15 deg",
+          "plate": 6,
+          "grams": 99.2,
+          "minutes": 274,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear25",
+          "label": "Rear-exit 25 deg",
+          "plate": 7,
+          "grams": 97.5,
+          "minutes": 264,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side25",
+          "label": "Side 25 deg",
+          "plate": 8,
+          "grams": 113.3,
+          "minutes": 305,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear45",
+          "label": "Rear-exit 45 deg",
+          "plate": 9,
+          "grams": 115.6,
+          "minutes": 307,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side45",
+          "label": "Side 45 deg",
+          "plate": 10,
+          "grams": 130.8,
+          "minutes": 351,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "P105",
+          "label": "P105 drop-in cradle",
+          "plate": 11,
+          "grams": 113.1,
+          "minutes": 309,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "FIT0600",
+          "label": "FIT0600 drop-in cradle",
+          "plate": 12,
+          "grams": 127.0,
+          "minutes": 352,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "pod",
+          "label": "B16 A3 slide-in - bench fit",
+          "plate": 13,
+          "grams": 27.8,
+          "minutes": 101,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "tree",
+          "label": "Optional - front tree",
+          "plate": 14,
+          "grams": 0.9,
+          "minutes": 24,
+          "warnings": "",
+          "support_paths": false
+        }
+      ]
+    },
+    "a1": {
+      "project": "sensor/MarikoNode-A1.3mf",
+      "sha256": "639b2045e89265fadbbd393f01c4498c43834c7cdf873b8299aefedacccd3e9e",
+      "slice_return_code": 0,
+      "plates": [
+        {
+          "key": "B14",
+          "label": "B14 case + 2 cells",
+          "plate": 1,
+          "grams": 342.4,
+          "minutes": 827,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "B16",
+          "label": "B16 case + 3 cells",
+          "plate": 2,
+          "grams": 348.0,
+          "minutes": 846,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "white",
+          "label": "White - outline lid",
+          "plate": 3,
+          "grams": 75.3,
+          "minutes": 181,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "clips",
+          "label": "White - reinforced clips + pins",
+          "plate": 4,
+          "grams": 33.5,
+          "minutes": 108,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear15",
+          "label": "Rear-exit 15 deg",
+          "plate": 5,
+          "grams": 114.9,
+          "minutes": 286,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side15",
+          "label": "Side 15 deg",
+          "plate": 6,
+          "grams": 127.5,
+          "minutes": 318,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear25",
+          "label": "Rear-exit 25 deg",
+          "plate": 7,
+          "grams": 127.8,
+          "minutes": 315,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side25",
+          "label": "Side 25 deg",
+          "plate": 8,
+          "grams": 146.9,
+          "minutes": 361,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear45",
+          "label": "Rear-exit 45 deg",
+          "plate": 9,
+          "grams": 156.3,
+          "minutes": 382,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side45",
+          "label": "Side 45 deg",
+          "plate": 10,
+          "grams": 171.1,
+          "minutes": 425,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "P105",
+          "label": "P105 drop-in cradle",
+          "plate": 11,
+          "grams": 161.0,
+          "minutes": 436,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "pod",
+          "label": "B16 A3 slide-in - bench fit",
+          "plate": 12,
+          "grams": 46.0,
+          "minutes": 128,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "tree",
+          "label": "Optional - front tree",
+          "plate": 13,
+          "grams": 1.2,
+          "minutes": 12,
+          "warnings": "",
+          "support_paths": false
+        }
+      ]
+    },
+    "mini": {
+      "project": "sensor/MarikoNode-A1-mini.3mf",
+      "sha256": "6e90330669926fe629d0c071d81d54acb924949f2943e5b89b0bef597c251777",
+      "slice_return_code": 0,
+      "plates": [
+        {
+          "key": "B14",
+          "label": "B14 case",
+          "plate": 1,
+          "grams": 319.5,
+          "minutes": 757,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "B16",
+          "label": "B16 case",
+          "plate": 2,
+          "grams": 316.9,
+          "minutes": 759,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "white",
+          "label": "White - outline lid",
+          "plate": 3,
+          "grams": 74.7,
+          "minutes": 178,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "clips",
+          "label": "White - reinforced clips + pins",
+          "plate": 4,
+          "grams": 33.5,
+          "minutes": 106,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "holder14",
+          "label": "B14 holder + seal pins",
+          "plate": 5,
+          "grams": 21.6,
+          "minutes": 66,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "holder16",
+          "label": "B16 holder + seal pins",
+          "plate": 6,
+          "grams": 29.8,
+          "minutes": 83,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear15-antenna",
+          "label": "Rear-exit 15 deg - antenna",
+          "plate": 7,
+          "grams": 57.5,
+          "minutes": 146,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear15-USB",
+          "label": "Rear-exit 15 deg - USB",
+          "plate": 8,
+          "grams": 57.5,
+          "minutes": 146,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side15-short",
+          "label": "Side 15 deg - short",
+          "plate": 9,
+          "grams": 58.1,
+          "minutes": 147,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side15-tall",
+          "label": "Side 15 deg - tall",
+          "plate": 10,
+          "grams": 69.5,
+          "minutes": 177,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear25-antenna",
+          "label": "Rear-exit 25 deg - antenna",
+          "plate": 11,
+          "grams": 63.9,
+          "minutes": 161,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear25-USB",
+          "label": "Rear-exit 25 deg - USB",
+          "plate": 12,
+          "grams": 63.9,
+          "minutes": 161,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side25-short",
+          "label": "Side 25 deg - short",
+          "plate": 13,
+          "grams": 64.8,
+          "minutes": 161,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side25-tall",
+          "label": "Side 25 deg - tall",
+          "plate": 14,
+          "grams": 82.3,
+          "minutes": 206,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear45-antenna",
+          "label": "Rear-exit 45 deg - antenna",
+          "plate": 15,
+          "grams": 78.2,
+          "minutes": 196,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "rear45-USB",
+          "label": "Rear-exit 45 deg - USB",
+          "plate": 16,
+          "grams": 78.2,
+          "minutes": 194,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "side45-short",
+          "label": "Side 45 deg - short",
+          "plate": 17,
+          "grams": 67.2,
+          "minutes": 173,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "pod",
+          "label": "B16 A3 slide-in - bench fit",
+          "plate": 18,
+          "grams": 45.5,
+          "minutes": 124,
+          "warnings": "",
+          "support_paths": false
+        },
+        {
+          "key": "tree",
+          "label": "Optional - front tree",
+          "plate": 19,
+          "grams": 1.2,
+          "minutes": 12,
+          "warnings": "",
+          "support_paths": false
+        }
+      ]
+    }
+  },
+  "home_mount": {
+    "single_watertight_body": true,
+    "print_dimensions_mm": [
+      46.039,
+      98.0,
+      58.0
+    ],
+    "b14_b16_insertion_samples_each": 57,
+    "insertion_travel_mm": 56,
+    "seated_capture_and_top_stop": true,
+    "nominal_100mm_round_and_square_posts": true,
+    "strap_front_and_saddle_clearance": true,
+    "fits_a1_mini_with_8mm_brim": true,
+    "printers": {
+      "h2s": {
+        "file": "Home-pole-mount-H2S.3mf",
+        "grams": 63.3,
+        "minutes": 208,
+        "no_supports_or_plate_warnings": true,
+        "project_sha256": "e47fccb85040e69c6b6b3d800dc37c69252a65005089958a6516bad5618f2b71"
+      },
+      "a1": {
+        "file": "Home-pole-mount-A1.3mf",
+        "grams": 78.9,
+        "minutes": 221,
+        "no_supports_or_plate_warnings": true,
+        "project_sha256": "4275d6ca11fa8bef6239f1460334ec75789124959adbfe89e4f47c53f5b506b7"
+      },
+      "mini": {
+        "file": "Home-pole-mount-A1-mini.3mf",
+        "grams": 78.9,
+        "minutes": 215,
+        "no_supports_or_plate_warnings": true,
+        "project_sha256": "e723e15290e89f81c55eb44ace1137446f9e5fdaf8b345ad5baf6c27e1a1a974"
+      }
+    },
+    "stl_sha256": "85efa64be61c4017e26f3bec5f50967528c34547dca902fb944bedc9aa9bc4e5",
+    "limits": "CAD and slicing only; printed fit, strap grip, strength and outdoor loading untested."
+  },
+  "rak_and_bracket_projects": [
+    {
+      "file": "parts/current/sensor/print/rak-cage.3mf",
+      "sha256": "501f7a4ed49d2c2821a20f185b50b212a72f5591206147a8d8a598c62df0ac23",
+      "grams": 248.4,
+      "minutes": 552,
+      "slice_and_mesh_checks": "passed"
+    },
+    {
+      "file": "parts/current/sensor/print/compact-track-test.3mf",
+      "sha256": "dc9545b18689725b4edce687bef8c33ff63cc0b8b8309d1737cf643f26992e6d",
+      "grams": 23.3,
+      "minutes": 82,
+      "slice_and_mesh_checks": "passed"
+    },
+    {
+      "file": "parts/current/sensor/print/bracket-fit/kit.3mf",
+      "sha256": "8e78b6fbb312c5e95ea071545d9258048bcd3ea041358562e2308766de471666",
+      "grams": 106.2,
+      "minutes": 356,
+      "slice_and_mesh_checks": "passed"
+    },
+    {
+      "file": "parts/current/sensor/print/a1/rak-cage.3mf",
+      "sha256": "cf1da2234f1963f4ef1493ae16353cecfd18cea997520a1c6000ea37fb102beb",
+      "grams": 248.4,
+      "minutes": 558,
+      "slice_and_mesh_checks": "passed"
+    },
+    {
+      "file": "parts/current/sensor/print/a1/compact-track-test.3mf",
+      "sha256": "45ceaeb081f90e2c0604fea99761cca7fb091da6baf46217c4d7dd51420cf01a",
+      "grams": 23.3,
+      "minutes": 84,
+      "slice_and_mesh_checks": "passed"
+    },
+    {
+      "file": "parts/current/sensor/print/bracket-fit/a1/bracket-16.3mf",
+      "sha256": "3c10e96bc8d51b122d56fd8d3678bdff2743938ef54128f3185168728bb34015",
+      "grams": 101.6,
+      "minutes": 342,
+      "slice_and_mesh_checks": "passed"
+    },
+    {
+      "file": "parts/current/sensor/print/bracket-fit/a1/thread-trial.3mf",
+      "sha256": "ffb03fb93f37f50701f35ca07386f36825083740766037dff75767f5df040b15",
+      "grams": 11.2,
+      "minutes": 83,
+      "slice_and_mesh_checks": "passed"
+    },
+    {
+      "file": "parts/current/sensor/print/h2s/rak-cage.3mf",
+      "sha256": "421a256e556b5e181367e0c0af84f4e158c4425f9faa797ca827525215b729f9",
+      "grams": 242.1,
+      "minutes": 649,
+      "slice_and_mesh_checks": "passed"
+    },
+    {
+      "file": "parts/current/sensor/print/h2s/compact-track-test.3mf",
+      "sha256": "93cc7df31d3749a5f9075ce72b5110e45d8fce1350ae87237e053cf0dffcff65",
+      "grams": 21.3,
+      "minutes": 93,
+      "slice_and_mesh_checks": "passed"
+    },
+    {
+      "file": "parts/current/sensor/print/bracket-fit/h2s/bracket-16.3mf",
+      "sha256": "b0586a288318f2b5c7e84a84b5481370fb1d71a613fe0f668bb63c95fd685af0",
+      "grams": 92.4,
+      "minutes": 429,
+      "slice_and_mesh_checks": "passed"
+    }
+  ],
+  "sliced_plate_count": 59,
+  "sensor_toolpath_checks": "Passed for every plate: sockets, track roofs, brims, lips, joins, warning lettering, A3 breakaway webs and pin joints as applicable.",
+  "limits": "CAD and slicing do not establish physical fit, retention, strength, fatigue, weather or wind resistance.",
+  "parts_packs": {
+    "MarikoNode-STLs.zip": {
+      "sha256": "dc1aad6653e240477e3f33c427d3818555aea2964f722b541009790912951b39",
+      "verified_mesh_pairs": 42
+    },
+    "MarikoNode-3MFs.zip": {
+      "sha256": "4f1a945905ab308425aa9ce30cf36ace04c12212a2642eae217a02fdcd195a67",
+      "verified_mesh_pairs": 42
+    }
+  },
+  "offline_views": {
+    "parts/current/sensor/tree-solar/Tree-solar.html": "c98890c76204db7160df7f9a248c96caf377cfc65f637dba311774d7000e6e54",
+    "parts/current/sensor/view/MarikoNode-73.html": "264dff598b810dee1a0146e45f3ea5bef59569867670291952e5762f4acde0f6",
+    "parts/current/sensor/view/MarikoNode-73-bridge.html": "4f0b8d6021af2ac8c4314e6f45f22c16c3a6239f7b9b2ec4a7b02777cddc59cd",
+    "parts/current/sensor/keyed/Keyed.html": "75820d41cdcc7ef5737d4cad02d79f2c28a7d30bf3f8f8d737a1e81281cb1eb5",
+    "sensor/home-mount/preview.png": "92db2e1a6aa828670383d3d3c9afe4c40cb1536dd5e56e2e35a60fc11c7b492b"
+  },
+  "bridge_view_checks": "All 9 clipped positions passed; fitted vertices, materials and prescribed panel bow verified.",
+  "online_viewers": {
+    "model": {
+      "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
+      "html_sha256": "264dff598b810dee1a0146e45f3ea5bef59569867670291952e5762f4acde0f6",
+      "gzip_sha256": "1f6fcf471c9eb2b485eaf8d6f146a126c30f807eec8a928cd437e7833b211967",
+      "http_success": true,
+      "served_bytes_match_build": true
+    },
+    "solar": {
+      "url": "https://dev.mariko.org.nz/sensor/model/vOere7ld853j3WZUlCp3bg/",
+      "html_sha256": "c98890c76204db7160df7f9a248c96caf377cfc65f637dba311774d7000e6e54",
+      "gzip_sha256": "52c4af37dc237eefdd1dfe591e788e7c3d688e0cef13b78d0288dec429b3493f",
+      "http_success": true,
+      "served_bytes_match_build": true
+    },
+    "bridge": {
+      "url": "https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/",
+      "html_sha256": "4f0b8d6021af2ac8c4314e6f45f22c16c3a6239f7b9b2ec4a7b02777cddc59cd",
+      "gzip_sha256": "0f6db273135a199fdcf2a1477ea5f66118b201f5ecfe15405acc34c2d3d6f025",
+      "http_success": true,
+      "served_bytes_match_build": true
+    }
+  },
+  "project_guide_viewer_consistency": "passed"
+}

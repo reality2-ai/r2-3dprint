@@ -22,6 +22,12 @@ Choose **one file** for your printer. For Bambu Studio, open the matching 3MF. C
 
 ## Preview in 3D
 
+The rebuilt offline copies are included in this repository:
+[solar and plate selector](parts/current/sensor/tree-solar/Tree-solar.html),
+[full inspection](parts/current/sensor/view/MarikoNode-73.html), and
+[bridge and Studio](parts/current/sensor/view/MarikoNode-73-bridge.html).
+Open them locally after pulling. Hosted copies are published separately.
+
 - [Full 3D inspection](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/) — Explore the B14 and B16 cases, RAK holder and printed bracket. Open the [fabrication drawings](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Drawing) for the steel bracket and locking bar.
 - [Solar mount and H2S plate selector](https://dev.mariko.org.nz/sensor/model/vOere7ld853j3WZUlCp3bg/) — Choose a panel, tilt and direction to see which plates to print.
 - [B16 on the bridge](https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/) — See the installed sensor or switch to Studio for a closer look.

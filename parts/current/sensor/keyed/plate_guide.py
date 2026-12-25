@@ -69,7 +69,7 @@ Keep the saved layout. The shell has only 1.5 mm at each end, so leave its brim 
 # Recorded slice estimates follow the parts, even if plates are reordered.
 ESTIMATES = {
     'B14': ('B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners', '247.5 g', '11 h 5 min'),
-    'B16': ('B16 shell, three-cell holder and two tube joiners', '251.8 g', '11 h 23 min'),
+    'B16': ('B16 shell, three-cell holder and two tube joiners', '251.8 g', '11 h 22 min'),
     'white': ('White outline lid', '50.7 g', '2 h 30 min'),
     'clips': ('Eight lid clips, antenna brace, cable guide and two long pins', '26.9 g', '1 h 49 min'),
     'rear15': ('Outward 15°, rear exit', '89.5 g', '4 h 7 min'),
@@ -78,7 +78,7 @@ ESTIMATES = {
     'side25': ('Sideways 25° pair', '113.3 g', '5 h 5 min'),
     'rear45': ('Outward 45°, rear exit', '115.6 g', '5 h 7 min'),
     'side45': ('Sideways 45° pair with wider roots', '130.8 g', '5 h 51 min'),
-    'P105': ('Voltaic P105 drop-in cradle', '113.1 g', '5 h 10 min'),
+    'P105': ('Voltaic P105 drop-in cradle', '113.1 g', '5 h 9 min'),
     'FIT0600': ('DFRobot FIT0600 drop-in cradle', '127.0 g', '5 h 52 min'),
     'pod': ('[B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs', '27.8 g', '1 h 41 min'),
     'tree': ('Optional flush front tree, print separately and glue in', '0.9 g', '24 min'),

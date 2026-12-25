@@ -22,6 +22,8 @@ def build(target):
         str(esbuild) if esbuild.exists() else shutil.which('esbuild') or 'esbuild',
         'showcase.js', '--bundle', '--minify', '--legal-comments=inline',
     ], cwd=HERE, text=True)
+    # Keep the embedded shader source free of trailing whitespace in Git.
+    bundle = '\n'.join(line.rstrip(' \t') for line in bundle.split('\n'))
     # Only the tree from the real brand artwork. The inlay itself is in the GLB.
     logo = ElementTree.parse(SENSOR.parent / 'mariko-sticker.svg').find('.//*[@id="tree"]')
     assets = {p.stem: 'data:image/jpeg;base64,' + encoded(p)
@@ -41,5 +43,6 @@ def build(target):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output', type=Path)
+    parser.add_argument('output', type=Path, nargs='?',
+                        default=SENSOR/'view/MarikoNode-73-bridge.html')
     build(parser.parse_args().output)

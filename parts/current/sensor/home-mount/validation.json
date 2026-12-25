@@ -17,23 +17,23 @@
       "grams": 63.3,
       "minutes": 208,
       "no_supports_or_plate_warnings": true,
-      "project_sha256": "2539079d860255eea976fb3ade18516cfba36a12584c017e29b768185e542814"
+      "project_sha256": "e47fccb85040e69c6b6b3d800dc37c69252a65005089958a6516bad5618f2b71"
     },
     "a1": {
       "file": "Home-pole-mount-A1.3mf",
       "grams": 78.9,
       "minutes": 221,
       "no_supports_or_plate_warnings": true,
-      "project_sha256": "29c44264b7c469c3a645b3bb9ec8e2e0ecbe42dbd18e010cc5ff297e8523a4e8"
+      "project_sha256": "4275d6ca11fa8bef6239f1460334ec75789124959adbfe89e4f47c53f5b506b7"
     },
     "mini": {
       "file": "Home-pole-mount-A1-mini.3mf",
       "grams": 78.9,
       "minutes": 215,
       "no_supports_or_plate_warnings": true,
-      "project_sha256": "987b52e84d53a8bec79e1df17f9bed7894735659b0494421eb940bdd8953c095"
+      "project_sha256": "e723e15290e89f81c55eb44ace1137446f9e5fdaf8b345ad5baf6c27e1a1a974"
     }
   },
-  "stl_sha256": "7b8c6d90dc17f43bd645d1798e5947b56bf1d3a5934a17b86f75df5c58b29034",
+  "stl_sha256": "85efa64be61c4017e26f3bec5f50967528c34547dca902fb944bedc9aa9bc4e5",
   "limits": "CAD and slicing only; printed fit, strap grip, strength and outdoor loading untested."
 }

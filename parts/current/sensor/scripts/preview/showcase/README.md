@@ -1,5 +1,7 @@
 # MarikoNode 73 presentation viewer
 
+[Open the rebuilt offline bridge and Studio viewer](../../../view/MarikoNode-73-bridge.html).
+
 This viewer uses **one** copy of the full B16 [MarikoNode 73 GLB](../../../view/MarikoNode-73.glb). Studio and On bridge use the same parts at the same coordinates. The Solar demonstration hides disconnected leads. The P105 bows over two fixed stops and slides towards the bridge. Exploded separates the two assemblies for clarity. Vibration hides the main case to show the [A3 slide-in RJ45 trial](../../../a3.md). The bridge, scenery, weathered red single-cab ute and anchor hardware are illustrative.
 
 The clipped case uses the [current H2S solar mount](../../../tree-solar/). The shell, lid, front tree, antenna brace, eight clips and four board screws come from the [shared B16 assembly](../../../keyed/Keyed-B16.glb). The branching uprights, one-piece cradle and two pins come from the print project's CAD. The separate keyed viewer retains the A1 mini split mount. Shared links to earlier cases now open the clipped model.
@@ -26,10 +28,11 @@ From the `parts/current` directory, using the sensor CAD Python environment with
 cd sensor/scripts/preview
 npm ci
 cd showcase
-python3 build.py ~/Downloads/MarikoNode-73.html
-node check.mjs ~/Downloads/MarikoNode-73.html
+python3 build.py
+node check.mjs ../../../view/MarikoNode-73-bridge.html
 ```
 
-The HTML includes the mesh, scripts, brand artwork and textures. It works offline in a browser with WebGL 2. Upload the HTML to a private review directory as `index.html`. Replace the precompressed copy too if one is served. The two scenes are `#bridge` and `#assembly`. Studio also accepts `#solar`, `#radar`, `#vibration` and `#exploded`. Older bridge links open on the sensor. The page has no download controls. Software rendering and reduced-motion preferences skip animated transitions.
+The default output is the tracked `view/MarikoNode-73-bridge.html`; pass an output
+path to build another copy. The HTML includes the mesh, scripts, brand artwork and textures. It works offline in a browser with WebGL 2. Upload the HTML to a private review directory as `index.html`. Replace the precompressed copy too if one is served. The two scenes are `#bridge` and `#assembly`. Studio also accepts `#solar`, `#radar`, `#vibration` and `#exploded`. Older bridge links open on the sensor. The page has no download controls. Software rendering and reduced-motion preferences skip animated transitions.
 
 The field finish uses procedural grime and surface roughness. Bridge placement uses the outer face and anchor coordinates of the fitted steel plate. The landscape is illustrative. The scene uses two CC0 assets from Poly Haven, [Lakeside](https://polyhaven.com/a/lakeside) by Greg Zaal (tonemapped panorama) and [Concrete](https://polyhaven.com/a/concrete) by Rob Tuytel (1K diffuse and OpenGL normal maps). The tree comes from the repository’s Mariko sticker artwork.

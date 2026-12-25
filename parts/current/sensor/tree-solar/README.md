@@ -6,6 +6,9 @@ The one-piece cradle carries the panel edges and joins both uprights. Use two id
 
 ## Print
 
+The [26 December full-rebuild record](../print/rebuild-validation.json) identifies
+the latest printer projects, checked plates, offline viewers and verified hosted copies.
+
 For the full-size A1 use PETG and the P105 only. Plate numbers 1–11 match. The table gives H2S estimates.
 
 On H2S open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle, Standard 0.20 mm, ASA, textured PEI and the supplied brim. Retain the flat orientations and the included height ranges. Keep the 8 mm outer brim. Use 0.16 mm layers from Z12.6 to Z23 mm on the flared supports for both cradles. For the curved lips use 0.08 mm layers from Z27 to Z32.6 mm for P105 and Z28.6 to Z34.2 mm for FIT0600. Check these bands in the layer height preview if changing the project or slicer. The two long pins are on the separate reinforced clips plate. The project was sliced with supports off in Bambu Studio 2.9.2.
@@ -20,7 +23,7 @@ On H2S open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle,
 | 8 | Sideways 25° pair | 113.3 g | 5 h 5 min |
 | 9 | Outward 45°, rear exit | 115.6 g | 5 h 7 min |
 | 10 | Sideways 45° pair with wider roots | 130.8 g | 5 h 51 min |
-| 11 | Voltaic P105 drop-in cradle | 113.1 g | 5 h 10 min |
+| 11 | Voltaic P105 drop-in cradle | 113.1 g | 5 h 9 min |
 | 12 | DFRobot FIT0600 drop-in cradle | 127.0 g | 5 h 52 min |
 
 <!-- End plate guide -->
@@ -174,6 +177,7 @@ Run the relevant commands from this directory with the sensor Python environment
 | Grouped STLs for other slicers | `python3 ../keyed/stl_pack.py` after rebuilding projects |
 | Bracket overview from the assembly GLBs | `python3 ../scripts/preview/bracket_overview.py` with Pillow, then rerun `sh ../scripts/preview/pack.sh --viewer-only` |
 | H2S solar viewer and its copy in the main viewer | `python3 preview.py` then `sh ../scripts/preview/pack.sh` |
+| Offline bridge and Studio viewer | `python3 ../scripts/preview/showcase/build.py` then `node ../scripts/preview/showcase/check.mjs ../view/MarikoNode-73-bridge.html` |
 | Saved projects, guide tables and viewer plate numbers | `python3 ../keyed/check_projects.py` |
 
 The print build uses the Bambu Studio Flatpak. The viewers need Three.js and esbuild from `../scripts/preview` on `NODE_PATH` with its `.bin` directory on `PATH`. The main viewer also uses OpenSCAD, plus `rsvg-convert` and `pdfunite` to build the four-sheet [steel bracket drawing](../fabrication/MarikoNode-73-bracket.pdf) from the SVGs in `fabrication/`. For menu-only changes, run `sh ../scripts/preview/pack.sh --viewer-only` to reuse the existing CAD exports. See the [case rebuild notes](../keyed/#verification-and-rebuild) for the other exports.
