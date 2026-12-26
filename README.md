@@ -7,14 +7,14 @@ Choose a device. Each folder contains full Bambu Studio projects for H2S, A1 and
 
 ## MarikoNode sensor · choose your printer
 
-Choose **one file** for your printer. For Bambu Studio, open the matching 3MF. Choose **Open as project** to keep plate names, print settings and orientation. All three projects use a 0.4 mm nozzle, 0.20 mm standard layers, textured PEI and supports off. Review and slice only the plates you need.
+Choose the sensor project for your printer. The optional **printed slide-in timber bracket** has a separate plate in the same row. For Bambu Studio, open the matching 3MF and choose **Open as project** to keep plate names, print settings and orientation. All three printers use a 0.4 mm nozzle, 0.20 mm standard layers, textured PEI and supports off. Review and slice only the plates you need.
 
-| Printer | Open this file | Material | Panel choices |
-|---|---|---|---|
-| **H2S** | [MarikoNode-H2S.3mf](sensor/MarikoNode-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
-| **A1 (full size)** | [MarikoNode-A1.3mf](sensor/MarikoNode-A1.3mf) | PETG | Voltaic P105, one-piece cradle |
-| **A1 mini** | [MarikoNode-A1-mini.3mf](sensor/MarikoNode-A1-mini.3mf) | PETG | Current parts that fit, cradle on a larger printer |
-| **Other printers** | [STL](sensor/MarikoNode-STLs.zip) or [3MF](sensor/MarikoNode-3MFs.zip) | [Slicer settings and parts guide](parts/current/sensor/print/other-printers.md) | Both panel sizes |
+| Printer | Sensor plates | Printed timber bracket | Material | Panel choices |
+|---|---|---|---|---|
+| **H2S** | [MarikoNode-H2S.3mf](sensor/MarikoNode-H2S.3mf) | [H2S bracket plate](sensor/home-mount/Home-pole-mount-H2S.3mf) | ASA | Voltaic P105 or DFRobot FIT0600 |
+| **A1 (full size)** | [MarikoNode-A1.3mf](sensor/MarikoNode-A1.3mf) | [A1 bracket plate](sensor/home-mount/Home-pole-mount-A1.3mf) | PETG | Voltaic P105, one-piece cradle |
+| **A1 mini** | [MarikoNode-A1-mini.3mf](sensor/MarikoNode-A1-mini.3mf) | [A1 mini bracket plate](sensor/home-mount/Home-pole-mount-A1-mini.3mf) | PETG | Current parts that fit, cradle on a larger printer |
+| **Other printers** | [STL](sensor/MarikoNode-STLs.zip) or [3MF](sensor/MarikoNode-3MFs.zip) | [Bracket STL](sensor/home-mount/Home-pole-mount.stl) · [Settings](sensor/home-mount/) | [Slicer settings and parts guide](parts/current/sensor/print/other-printers.md) | Both panel sizes |
 
 **Other slicers** · Extract the ZIP and start with its README. The numbered folders follow the H2S plate names. For a B16 with a P105 tilted 25° outwards, choose **02, 03, 04, 07, 11**. Print the quantity at the start of each filename. Keep the supplied orientations and enter the settings manually.
 

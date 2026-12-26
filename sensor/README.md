@@ -1,12 +1,12 @@
 # MarikoNode sensor · B14 and B16
 
-Open **one project** in Bambu Studio. Choose **Open as project** to retain the named plates, reinforcement and brims. Use a 0.4 mm nozzle and textured PEI.
+Open the sensor project for your printer in Bambu Studio. The **printed slide-in timber bracket** has a separate plate beside it in the table. Choose **Open as project** to retain the named plates, reinforcement and brims. Use a 0.4 mm nozzle and textured PEI.
 
-| Printer | File | Material | Solar mount |
-|---|---|---|---|
-| H2S | [MarikoNode-H2S.3mf](MarikoNode-H2S.3mf) | ASA | P105 or FIT0600 |
-| A1 | [MarikoNode-A1.3mf](MarikoNode-A1.3mf) | PETG | P105 |
-| A1 mini | [MarikoNode-A1-mini.3mf](MarikoNode-A1-mini.3mf) | PETG | Print the cradle and tall 45° sideways upright on a larger bed |
+| Printer | Sensor plates | Printed timber bracket | Material | Solar mount |
+|---|---|---|---|---|
+| H2S | [MarikoNode-H2S.3mf](MarikoNode-H2S.3mf) | [H2S bracket plate](home-mount/Home-pole-mount-H2S.3mf) | ASA | P105 or FIT0600 |
+| A1 | [MarikoNode-A1.3mf](MarikoNode-A1.3mf) | [A1 bracket plate](home-mount/Home-pole-mount-A1.3mf) | PETG | P105 |
+| A1 mini | [MarikoNode-A1-mini.3mf](MarikoNode-A1-mini.3mf) | [A1 mini bracket plate](home-mount/Home-pole-mount-A1-mini.3mf) | PETG | Print the cradle and tall 45° sideways upright on a larger bed |
 
 [Choose plates by angle and panel](../#h2s-and-full-size-a1--five-plates-for-a-clipped-case) · [A1 mini plate guide](../#a1-mini--current-parts) · [Assembly and CAD](../parts/current/sensor/)
 
