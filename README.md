@@ -7,12 +7,23 @@ Choose a device. Each folder contains full Bambu Studio projects for H2S, A1 and
 
 ## Explore in 3D
 
-Click either screenshot to open the live, interactive viewer. Drag to rotate and scroll to zoom.
+Click any screenshot to open the live, interactive viewer. Drag to rotate and scroll to zoom.
 
 | [Engineering viewer](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/) | [On the bridge and Studio](https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/) |
 |---|---|
 | [![Engineering viewer showing the B16 sensor, solar mount and steel bracket](images/viewers/engineering.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/) | [![Bridge viewer showing the installed B16 sensor and Voltaic panel beside the bridge railing](images/viewers/bridge.png)](https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/) |
 | Inspect B14 and B16 assemblies, the Heltec router, RAK holder and printed timber bracket. | Explore the installed sensor, change the panel tilt, or switch to Studio for assembly and removal demonstrations. |
+
+| [Heltec router](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router) | [Printed slide-in timber mount](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#PrintBracket) |
+|---|---|
+| [![Heltec router with a screen window, recessed outline logo and blue lid clips](images/viewers/router.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router) | [![Cream printed timber bracket with a flat back, screw holes and two slide-in rails](images/viewers/printed-bracket.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#PrintBracket) |
+| Windowed lid with the shared sensor clips. [Router print projects](router-heltec/). | Flat back for an upright timber support. [Mount print projects](sensor/home-mount/). |
+| [![Router underside showing four felt feet clear of the ventilation slots](images/viewers/router-underside.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#RouterBelow) | [![Printed mount screwed to upright timber, with a translucent sensor case revealing the fitted sliders](images/viewers/printed-bracket-installed.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#PrintFitted) |
+| Four adhesive felt feet provide a gap below the vents; these are separate accessories. | The translucent case shows how its rear tracks slide onto the bracket. |
+
+**Main steel bracket** · [Inspect in 3D](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Mount) · [Download the fabrication drawing (PDF)](parts/current/sensor/fabrication/MarikoNode-73-bracket.pdf)
+
+[![Main steel bracket with its clamp plates, studs, locking bar and B16 sensor pod](images/viewers/steel-bracket.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Mount)
 
 **Jump to a model** · [Heltec router](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router) · [Router underside and felt feet](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#RouterBelow) · [Printed slide-in timber bracket](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#PrintBracket) · [Steel fabrication drawings](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Drawing)
 
