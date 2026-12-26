@@ -16,12 +16,12 @@ def crop(mesh,x1,x2,y1,y2,z1,z2):
     return tm.boolean.intersection([mesh,box])
 
 def fixture(tmp):
-    case=read('B16')
+    case=read('B16',legacy=True)
     sockets=[crop(case,x-5.25,x+5.25,76.4,89,25,62) for x in [-38,38]]
     base=b.box([94,22,2],[0,81,24])
     sample=tm.boolean.union([base,*sockets])
     # Preserve the case roof and the blind slide stops in the coupon.
-    other=read('B14')
+    other=read('B14',legacy=True)
     for x,part in zip([-38,38],sockets):
         b.filled(other,part,'both receiver patterns')
     sample=move(support(sample,[1]),0,0,-23)
@@ -74,7 +74,7 @@ def build(tmp,full=False,standard=True,mount_only=False):
         # One complete lock, cut at its real station. The two keys are
         # interchangeable. The narrow fork gap identifies the stiffer one.
         from check import parts, rot, RISE
-        p=parts('B16')
+        p=parts('B16',legacy=True)
         jaw=crop(move(p['Shoe0'],0,0,-RISE),12,32,79,100,76,97)
         edge=crop(move(p['Carrier'],0,0,-RISE),12,32,78.5,89,81,95)
         move(rot(jaw,-90,0),0,0,99).export(tmp/'guide.stl')
@@ -101,7 +101,7 @@ def build(tmp,full=False,standard=True,mount_only=False):
         for board in ['B14','B16']:
             name='Keyed-'+board+'-shell-H2S'
             hp.CASES[name]=(board,'lid-outline')
-            support(read(board),[-1,1]).export(tmp/(board+'.stl'))
+            support(read(board,legacy=True),[-1,1]).export(tmp/(board+'.stl'))
             plate(name,[(tmp/board,*hp.BASE,0),(QUICK/'stl/lid',*hp.LID,0),
                   *[(QUICK/'clip-test/ribbed',105+43*i,y,0) for i in range(4) for y in [34,286]]])
 

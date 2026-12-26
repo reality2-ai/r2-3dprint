@@ -15,7 +15,7 @@ def parked_lead(angle, heading):
 
 
 def verify(board):
-    p = parts(board)
+    p = parts(board,legacy=True)
     fixed = {k:m for k,m in p.items() if not k.startswith('Clip') and k != 'Lid'}
     fixed.update(v.holder(board))
     fixed.update({f'port{i}': m for i, m in enumerate(fittings(board))})
@@ -49,7 +49,7 @@ def verify(board):
         for h in (-90,0,90):
             cable = parked_lead(a,h)
             b.clear(swept,cable,'lid vs loose lead')
-            for k,m in parts(board,a,h).items():
+            for k,m in parts(board,a,h,legacy=True).items():
                 if k.startswith(('Frame','Rail','Riser','Keeper','Shoe','Key','Carrier')):
                     b.clear(swept,m,'withdrawal vs '+k)
                     b.clear(cable,m,f'lead vs {k} {a} {h}')

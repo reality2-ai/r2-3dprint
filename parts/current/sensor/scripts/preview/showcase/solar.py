@@ -24,7 +24,14 @@ def fitted_scenes(base=SENSOR/"view/MarikoNode-73.glb"):
     names.update({f'BoardScrew{i}':f'Board_Screw{i}' for i in range(4)})
     names.update({f'Clip{i}{j}':f'Lid_Clip{i}{j}' for i in range(2) for j in range(4)})
     for key,name in names.items():
-        fitted.add_geometry(fixed.geometry[key],geom_name=name,node_name=name)
+        mesh=fixed.geometry[key]
+        if key=='Case':
+            # The split-mount GLB remains historical. Fit the current socket
+            # shell to the current solar assembly instead of reusing that case.
+            current=rot(parts('B16')['Case'],-90,0).apply_scale(.001)
+            current.visual=mesh.visual.copy()
+            mesh=current
+        fitted.add_geometry(mesh,geom_name=name,node_name=name)
 
     assembly = parts('B16')
     top = {k:m for k,m in base_items(assembly) if k in ('Frame','Pin0','Pin1')}

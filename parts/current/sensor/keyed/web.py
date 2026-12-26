@@ -12,12 +12,12 @@ from preview import model
 
 
 def with_brace(*args):
-    return dict(parts(*args), AntennaBrace=fitted())
+    return dict(parts(*args,legacy=True), AntennaBrace=fitted())
 
 
 def cutaway(board):
     scene=tm.Scene()
-    for name,mesh,colour in section(board,parts(board)['Shoe0']):
+    for name,mesh,colour in section(board,parts(board,legacy=True)['Shoe0']):
         assert mesh.is_volume
         mesh=rot(mesh,-90,0).apply_scale(.001)
         mesh.visual=tm.visual.TextureVisuals(material=tm.visual.material.PBRMaterial(

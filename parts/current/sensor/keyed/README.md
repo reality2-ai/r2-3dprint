@@ -18,8 +18,8 @@ Print **five plates**. Choose a shell, the white lid, the reinforced clips, one 
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 247.5 g | 11 h 5 min |
-| 2 | B16 shell, three-cell holder and two tube joiners | 251.8 g | 11 h 22 min |
+| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 259.5 g | 11 h 26 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 264.1 g | 11 h 42 min |
 | 3 | White outline lid | 50.7 g | 2 h 30 min |
 | 4 | Eight lid clips, antenna brace, cable guide and two long pins | 26.9 g | 1 h 49 min |
 | 13 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 27.8 g | 1 h 41 min |
@@ -29,7 +29,7 @@ Print **five plates**. Choose a shell, the white lid, the reinforced clips, one 
 
 **B16 sensor socket** — The B16 shell has a recessed warning above the 8P8C socket. It reads **SENSOR ONLY / NO ETHERNET / NO PoE**. Keep this connection separate from network and PoE equipment. The [lettering](../src/sensor_warning.scad) uses 0.64 mm strokes cut 0.60 mm into the 3 mm wall and prints in the shell colour. Check the warning is legible after printing. B14 has a solid wall here.
 
-Remove the four thin breakaway webs at the shell's side sockets before fitting the feet. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
+The current shell uses stopped dovetail sockets without breakaway webs. Reprint the case and upright pair together; earlier spring-catch feet do not fit. Secure both uprights with the cradle and upper pins before relying on retention. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
 Keep the two white plates in their saved layouts. The lid prints face down on plate 3. All eight lid clips have separate brims at the rear of plate 4, away from the door. Plate 4 also carries the antenna brace, optional cable guide and two long pins. All 12 parts have five walls where space allows and solid interiors.
 
@@ -131,6 +131,12 @@ The [key model](key_check.py) compares in-plane deflection using the printed cro
 The pinch calculation fixes the head and pushes the shoulders inwards. Actual thumb force also depends on the ramps and friction. The second test applies the earlier study’s comparison load to one side of the key while restraining the opposite side at the guide and shelf. Results use 0.08 mm mesh spacing. The revised Standard results changed by less than 3% between 0.12 and 0.08 mm. The calculation estimates stiffness only. It cannot give a failure load or establish that the two-wall shell and carrier retain the same strength as the heavier set.
 
 ## Verification and rebuild
+
+`shell.sh` builds the current dovetail cases. The split-mount checks and
+viewer use the saved [pre-dovetail shells](../../../archive/sensor/keyed/pre-dovetail/).
+For the current upright-to-case interface, run the
+[tree-solar checks](../tree-solar/#rebuild); the older spring-catch checks do
+not validate the new joint.
 
 The rigid CAD tests check seated clearances, opposite stops, tipping around three assumed pivot heights, travel with the lower lugs retracted, estimated tab and key tip motion, and nominal riser and cable clearance at 15°, 25° and 45°. The key and tab motion is approximate. These checks cannot predict print shrinkage, usable hand force, wear, sealing, fatigue or wind resistance. Keep the trial on the bench until physically verified.
 

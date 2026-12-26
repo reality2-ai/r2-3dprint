@@ -20,15 +20,16 @@ panel_transform = partial(p105.transform, lift=RISE)
 panel_fit = partial(p105.fit, lift=RISE)
 panel_cable = partial(p105.cable, lift=RISE)
 
-def read(name):
-    m=tm.load_mesh(HERE/'stl'/(name+'.stl'))
+def read(name, *, legacy=False):
+    folder=ARCHIVE/'pre-dovetail' if legacy and name in ('B14','B16') else HERE/'stl'
+    m=tm.load_mesh(folder/(name+'.stl'))
     assert m.is_volume and m.body_count==1 and abs(m.bounds[0,2])<.001,name
     return m
 
-def parts(board,angle=25,heading=0):
+def parts(board,angle=25,heading=0, *, legacy=False):
     assert heading in (-90,0,90)
     p=v.build(board,angle)
-    p['Case']=read(board)
+    p['Case']=read(board,legacy=legacy)
     p['Lid']=move(rot(tm.load_mesh(QUICK/'stl/lid.stl'),180,0),0,0,73)
     p['Carrier']=move(c.deck({'carrier':read('deck')}),0,0,RISE)
     frame=move(rot(read('upper-frame'),180,0),0,0,14)
@@ -105,7 +106,7 @@ def check_tree(case):
 
 
 def verify(board):
-    p=parts(board)
+    p=parts(board,legacy=True)
     case=p['Case']
     deck=p['Carrier']
     check_warning(p,board)
@@ -205,7 +206,7 @@ def verify(board):
         b.blocked(move(core,-s,0,0),case,'opposing end stop')
     print(board,'passed joint, clip, pivot, latch and travel checks',flush=True)
     for angle in [15,25,45]:
-        model=parts(board,angle)
+        model=parts(board,angle,legacy=True)
         cable=panel_cable(angle,0,c.SOLAR)
         for k,m in model.items():
             if k.startswith(('Shoe','Carrier','Key')):

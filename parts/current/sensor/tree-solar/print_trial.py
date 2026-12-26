@@ -5,6 +5,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from study import b, tm, np, rot, joint, cradle, crop, model, parts, place, panel_transform
 import h2s
 import plate_plan as plan
+from dovetail import CENTRES
+FOOT_OFFSETS=(7,7+CENTRES[1]-CENTRES[0])
 
 # Rotating within the bed keeps the 45 degree outward pair below
 # 160 mm in both directions without changing the printing face.
@@ -144,24 +146,17 @@ def verify_lip_paths(tmp, plates, centre):
 
 
 def check_socket_roofs(gcode, centre):
-    """The first pass over each socket must reach the 0.55 mm sacrificial web."""
+    """Check bridging across the 3.1 mm head pocket, between wall and slope."""
     cx,cy = centre[0]+15,centre[1]
-    crossed = set()
-    for z,kind,x,y,u,v in h2s.extrusions(gcode,51.2,51.2):
-        if kind not in ('Overhang wall','Bridge'):
-            continue
-        sign = 1 if y>cy else -1
-        if not 85<abs(y-cy)<88.5 or abs(v-y)>.05:
-            continue
-        left,right = sorted(((x-cx)*sign,(u-cx)*sign))
-        for entry in (-32.75,43.25):
-            if kind=='Overhang wall' and left<entry-6 and entry-2<right<entry:
-                # Studio splits off supported end segments. Leave no more
-                # than one half-bead to the inner edge of the web.
-                assert right>=entry-.85, (gcode,entry,sign,right)
-            if left<entry-6 and entry-.85<=right<=entry:
-                crossed.add((entry,sign))
-    assert len(crossed)==4, (gcode,crossed)
+    found=set()
+    for z,kind,x,y,u,v in h2s.extrusions(gcode,54.6,55.8):
+        if kind not in ('Bridge','Overhang wall'):continue
+        for side in (-1,1):
+            for station in CENTRES:
+                mx,my=((x+u)/2-cx)*side,((y+v)/2-cy)*side
+                if kind=='Bridge' and abs(u-x)<.1 and abs(v-y)>1 and abs(mx-station)<6 and 81.7<my<85.1:
+                    found.add((side,station))
+    assert len(found)==4,(gcode,found)
 
 
 def check_solid_joints(gcode, shells=None, uprights=()):
@@ -169,8 +164,8 @@ def check_solid_joints(gcode, shells=None, uprights=()):
     slides = []
     if shells is not None:
         cx,cy = shells
-        zones = [(cx+15+sx*38,cy+sy*81.5,1,0) for sx in (-1,1) for sy in (-1,1)]
-        half_x,half_y,lo,hi = 5.25,7,6,62
+        zones = [(cx+15+side*x,cy+side*81.5,1,0) for x in CENTRES for side in (-1,1)]
+        half_x,half_y,lo,hi = 10.4,7,6,62
     else:
         zones = []
         for path in uprights:
@@ -181,14 +176,14 @@ def check_solid_joints(gcode, shells=None, uprights=()):
             flat = tm.load_mesh(path).vertices[:,:2] @ rotation
             sign = 1 if role.endswith(('-antenna','-short')) else -1
             corner = flat.min(0) if sign==1 else flat.max(0)
-            for x in (10,86):
+            for x in FOOT_OFFSETS:
                 u,v = rotation @ (corner + sign*np.array([x,24]))
                 zones.append((u,v,c,s))
                 # Centre of the key relative to the foot modifier. Both
                 # local bed axes reverse on the second upright.
-                a0,b0 = rotation @ (corner + sign*np.array([x+5,42.5-29.41]))
+                a0,b0 = rotation @ (corner + sign*np.array([x,42-28.72]))
                 slides.append((a0,b0,c,s,{}))
-        half_x,half_y,lo,hi = 10.5,24,0,18.4
+        half_x,half_y,lo,hi = 10.5,24,0,17
     assert len(zones) in (2,4)
     seen = set()
     for z,kind,x,y,u,v in h2s.extrusions(gcode,lo,hi):
@@ -214,15 +209,12 @@ def check_solid_joints(gcode, shells=None, uprights=()):
                 assert kind!='Sparse infill', (gcode,i,z,px,py)
                 seen.add(i)
     assert len(seen)==len(zones), (gcode,seen)
-    # Measure both ends in the sliced outer contours. Allow the short
-    # square return, then 45° growth and a retreat over the rounded tip.
+    # The broad head reaches both shoulders throughout its 2.8 mm depth.
     for cx,cy,_,_,rows in slides:
-        assert len(rows)==23 and min(rows)==14 and max(rows)==18.4, (gcode,cx,cy,rows)
-        for side in (-1,1):
-            edge = np.array([max(side*h for h in rows[z]) for z in sorted(rows)])
-            assert .65 < edge[2]-edge[1] < .95, (gcode,edge)
-            assert np.diff(edge[2:]).max()<.22, (gcode,edge)
-            assert 12.2 < max(edge) < 12.5 and max(edge)-edge[-1]>.15, (gcode,edge)
+        head={z:values for z,values in rows.items() if 14.4<=z<=16.8}
+        assert len(head)>=12,(gcode,cx,cy,head)
+        for z,values in head.items():
+            assert min(values)<-12.5 and max(values)>12.5,(gcode,z,values)
 
 
 def bore_roofs(mesh):
@@ -236,7 +228,8 @@ def bore_roofs(mesh):
         points = mesh.triangles[ids,:,:2].reshape(-1,2)
         # Use the narrowest projection normal to any triangle edge.
         # A triangulation diagonal is never narrower than the short side.
-        edges = np.diff(mesh.triangles[ids,:,:2],axis=1).reshape(-1,2)
+        triangles = mesh.triangles[ids,:,:2]
+        edges = (np.roll(triangles,-1,axis=1)-triangles).reshape(-1,2)
         edges /= np.linalg.norm(edges,axis=1)[:,None]
         normals = edges[:,::-1]*[-1,1]
         i = np.argmin(np.ptp(points @ normals.T,axis=0))
@@ -457,7 +450,7 @@ def reinforce_joints(project, models, printer='h2s'):
             resources = data.find(core+'resources')
             pivot = np.fromstring(source.get('transform'),sep=' ')[-3:]
             # The second upright prints mirrored in XY. Datum in the original
-            # upright is X0, Z29.41 at the foot and Y99 against the bed.
+            # upright is X0, Z28.72 at the foot and Y99 against the bed.
             # Undo a diagonal bed turn to locate the latch pads, then turn
             # the modifier boxes and their centres about the same bed origin.
             turn = MINI_TURNS.get(role,0) if printer == 'mini' else 0
@@ -480,20 +473,21 @@ def reinforce_joints(project, models, printer='h2s'):
                 # The bridge tracks shift the centre of the shell bounds to X -15.
                 # Span the full heel, both retaining lips and the adjacent wall.
                 # End the extra walls at Z51. Above the slot, two walls
-                # reach the breakaway web and the centre can bridge across.
+                # and Y-directed bridges span the short head pocket.
                 zones = []
-                for x in (-23,53):
-                    for y in (-81.5,81.5):
-                        zones.append(([x,y,28-depth/2], [14,16,46], 'Solid socket',
-                                      dict(wall_loops='16')))
-                        zones.append(([x,y,60.5-depth/2], [14,16,19], 'Socket roof',
-                                      dict(wall_loops='2',top_shell_layers='100')))
+                for station in CENTRES:
+                    for side in (-1,1):
+                        x,y=15+side*station,side*81.5
+                        zones.append(([x,y,28-depth/2], [24,16,46], 'Solid socket',
+                                      dict(wall_loops='16',top_shell_layers='350')))
+                        zones.append(([x,y,60.5-depth/2], [24,16,19], 'Socket roof',
+                                      dict(wall_loops='2',top_shell_layers='100',bridge_angle='90')))
             else:
-                # One continuous zone per foot from the spring through the
-                # dovetail, including the return 18.34 mm above the print bed.
+                # One continuous zone per foot through the solid post and
+                # dovetail, including its head 17 mm above the print bed.
                 zones = [(offset + [(x-width/2)*sign, (24-height/2)*sign, 9.5-depth/2],
                           [22,50,20], 'Solid foot', dict(top_shell_layers='100'))
-                         for x in (10,86)]
+                         for x in FOOT_OFFSETS]
             zones = [(rotation[:3,:3] @ pad,size,name,fill,rotation)
                      for pad,size,name,fill in zones]
             if not (panel or shell):

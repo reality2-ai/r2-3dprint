@@ -1,5 +1,5 @@
 """Drop-in panel joint. Millimetres in panel coordinates, X along the pins."""
-from limbs import CS, web, window_trim
+from limbs import CS, web, window_trim, face
 from check import tm, np, b, rot, move
 
 PITCH = 70.5
@@ -73,6 +73,81 @@ def finger_profile(angle,direction,side,lo=-DEPTH,hi=0):
     return inner+[(99,(z-99*s)/c) for z in (hi,lo)]
 
 
+def blend_back(solid,side,angle,direction,pose):
+    # The rear 10 mm is the riser/finger junction, outside the cradle's
+    # bearing cheeks and pin axis. Round its unified section rather than
+    # overlapping rounded branch terminals with the three finger pads.
+    flat=rot(solid,90,0)
+    section=b.md.Manifold(b.md.Mesh(flat.vertices.astype('float32'),
+                                  flat.faces.astype('uint32'))).slice(side*94).mirror((0,1))
+    # A 0.02 mm overlap absorbs the float32 section/mesh rounding at the join.
+    rounded=section.offset(4.52,quality=96).offset(-4.5,quality=96)
+    # Ease the outer shoulders more broadly than the gaps between fingers.
+    # Restrict this blend to the outer half of each end finger.
+    band=CS.square([200,600]).translate((31,-300))
+    band=(band+band.mirror((1,0))).rotate(0 if direction else -angle).translate((0,pose[2,3]))
+    outer=section.offset(12.02,quality=128).offset(-12,quality=128)
+    rounded += outer ^ band
+    # Remove sub-layer hairpins where two offset arcs become tangent.
+    rounded=rounded.offset(-.12).offset(.12,quality=48).simplify(.005)
+    # Fill the incidental branch gaps. Deliberate windows are cut after the
+    # fillets and brace relief, so smoothing cannot close them again.
+    for loop in rounded.to_polygons():
+        area=.5*np.sum(loop[:,0]*np.roll(loop[:,1],-1)-loop[:,1]*np.roll(loop[:,0],-1))
+        if area < 0:rounded += CS([loop[::-1]])
+    upper=CS.square([400,400]).translate((-200,90))
+    back=face(rounded ^ upper,10.02)
+    if side<0:back.apply_transform(np.diag([1,-1,1,1]))
+    # Add the root fillets without trimming any finger or brace material.
+    return tm.boolean.union([solid,back])
+
+
+def window_sections(section):
+    """Matched round-ended slots: 14 mm spine, at least 10 mm edge stock."""
+    safe=section.offset(-10.05,quality=96)
+    for radius in (6,5,4,3):
+        seats=[]
+        for sign in (-1,1):
+            band=CS.square([24,300]).translate((-31 if sign<0 else 7,90))
+            centres=(safe ^ band).offset(-radius,quality=96)
+            candidates=[]
+            for x in np.arange(14,28.01,.5)*sign:
+                strip=CS.square([.001,400]).translate((x-.0005,0))
+                for loop in (centres ^ strip).to_polygons():
+                    lo,hi=loop[:,1].min()+.02,loop[:,1].max()-.02
+                    if hi>=lo:candidates.append((hi-lo,x,(lo+hi)/2))
+            if not candidates:break
+            seats.append(max(candidates))
+        if len(seats)!=2:continue
+        # Equal widths and lengths on each riser. Short outward forks use
+        # smaller slots; low sideways forks stay solid if neither pair fits.
+        length=2*np.floor(min(36,*(seat[0] for seat in seats))/2)
+        windows=[]
+        for _,x,z in seats:
+            window=CS.circle(radius,96).translate((x,z-length/2))
+            window+=CS.circle(radius,96).translate((x,z+length/2))
+            if length>0:window+=CS.square([2*radius,length]).translate((x-radius,z-length/2))
+            assert (window-safe).area()<.001
+            windows.append(window)
+        return windows
+    return []
+
+
+def interior_windows(solid,side):
+    flat=rot(solid,90,0)
+    mesh=b.md.Manifold(b.md.Mesh(flat.vertices.astype('float32'),flat.faces.astype('uint32')))
+    # The brace relief grows towards the outer face. Use the common stock
+    # through the full web so its shallow arch keeps the same 10 mm margin.
+    section=mesh.slice(side*94).mirror((0,1))
+    for y in (89.01,98.99):section ^= mesh.slice(side*y).mirror((0,1))
+    windows=window_sections(section)
+    if not windows:return solid
+    cut=face(windows[0]+windows[1],10.04)
+    cut.apply_translation((0,.02,0))
+    if side<0:cut.apply_transform(np.diag([1,-1,1,1]))
+    return tm.boolean.difference([solid,cut])
+
+
 def holder(foot,angle,direction,side,pose):
     prof = finger_profile(angle,direction,side)
     def finger(x0,x1):
@@ -104,5 +179,7 @@ def holder(foot,angle,direction,side,pose):
             # and the full lug bearing are further inboard and above it.
             pad = tm.boolean.difference([pad,b.box([100,300,100],[0,0,36])])
         members.append(pad)
-    solid = tm.boolean.union(members)
-    return tm.boolean.difference([solid,window_trim(side),bore(side,angle if direction else 0).apply_transform(pose)])
+    solid = blend_back(tm.boolean.union(members),side,angle,direction,pose)
+    solid = tm.boolean.difference([solid,window_trim(side)])
+    solid = interior_windows(solid,side)
+    return tm.boolean.difference([solid,bore(side,angle if direction else 0).apply_transform(pose)])

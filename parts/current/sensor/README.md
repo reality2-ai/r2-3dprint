@@ -16,7 +16,7 @@ with 4 mm wood screws.
 It replaces the M10 mounting hardware and lifts off for servicing. An optional
 6 mm keeper through the case eyes stops it lifting in a gust.
 
-[Compare the printed surfaces in section](images/surface-details.png) at the case floor, battery stops and solar cradle. The [upright close-ups](tree-solar/upright-details.png) show the antenna clearance and post curves.
+[Compare the printed surfaces in section](images/surface-details.png) at the case floor, battery stops and solar cradle. The [current upright view](tree-solar/dovetail-uprights.png) shows the solid posts and new dovetail sockets. Reprint the case and uprights together; keep the existing cradle and upper pins.
 
 ## Bridge hardware
 

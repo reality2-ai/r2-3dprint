@@ -6,8 +6,13 @@ The one-piece cradle carries the panel edges and joins both uprights. Use two id
 
 ## Print
 
-The [26 December full-rebuild record](../print/rebuild-validation.json) identifies
-the latest printer projects, checked plates, offline viewers and verified hosted copies.
+An optional [M6 metal-bolt substitute](bolt-option.md) has passed CAD clearance
+checks for the upper cradle pins. It uses the same printed parts and still
+needs a physical fit and load trial.
+
+The [dovetail rebuild record](dovetail-rebuild-validation.json) identifies the current
+geometry, exports and verified hosted viewers. The [earlier full-rebuild record](../print/rebuild-validation.json)
+refers to the preceding spring-catch design and hosted copies.
 
 For the full-size A1 use PETG and the P105 only. Plate numbers 1–11 match. The table gives H2S estimates.
 
@@ -17,12 +22,12 @@ On H2S open **MarikoNode-H2S.3mf** as a Bambu Studio project. Use 0.4 mm nozzle,
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 5 | Outward 15°, rear exit | 89.5 g | 4 h 7 min |
-| 6 | Sideways 15° pair | 99.2 g | 4 h 34 min |
-| 7 | Outward 25°, rear exit | 97.5 g | 4 h 24 min |
-| 8 | Sideways 25° pair | 113.3 g | 5 h 5 min |
-| 9 | Outward 45°, rear exit | 115.6 g | 5 h 7 min |
-| 10 | Sideways 45° pair with wider roots | 130.8 g | 5 h 51 min |
+| 5 | Outward 15°, rear exit | 93.4 g | 4 h 8 min |
+| 6 | Sideways 15° pair | 102.3 g | 4 h 33 min |
+| 7 | Outward 25°, rear exit | 103.4 g | 4 h 30 min |
+| 8 | Sideways 25° pair | 117.6 g | 5 h 6 min |
+| 9 | Outward 45°, rear exit | 125.2 g | 5 h 18 min |
+| 10 | Sideways 45° pair | 134.6 g | 5 h 51 min |
 | 11 | Voltaic P105 drop-in cradle | 113.1 g | 5 h 9 min |
 | 12 | DFRobot FIT0600 drop-in cradle | 127.0 g | 5 h 52 min |
 
@@ -50,74 +55,73 @@ gentle bending. [Verification record](entrance-lips-validation.json)
 
 ![P105 rear corner viewed from the bridge end. The continuous shelf replaces the slot and step.](entrance-shelf.png)
 
-## Reinforced mount
+## Dovetail case mounts
 
-**For the upper joint upgrade, reprint the upright pair and the matching cradle.** Keep the same case, clips and two long pins. The H2S and A1 projects have the new settings on the upright and cradle plates. The A1 mini project includes them on every upright that fits. Plate numbers and part shapes are unchanged.
+**Reprint the B14 or B16 case and your upright pair together.** The new feet
+and sockets do not interchange with the earlier spring-catch version. Keep
+the lid, lid clips, cradle, two upper pins, antenna brace and cable guide.
+Plate keys and numbers are unchanged. The A1 mini exclusions still apply.
 
-![H2S slices before and after local reinforcement of the three upright fingers and two mating lugs](pin-fill.png)
+Each upright now has two solid 14 mm tapered dovetails, replacing the 7.82 mm
+keys and their release springs. Sockets sit at X −44 and +46.3 mm on one end (mirrored on the other) and stay within
+the original 177 mm case width. Their shoulders carry outward and vertical
+loads. Flat cheeks continue the drafted case side faces into the socket
+backs, filling the recess around each case corner. The attachment web
+stays within the socket width, with no wider pedestal. The open-end socket
+is 2.3 mm farther out so its outer face meets the case side plane. The
+web clears the actual rounded board cavity, filling the former triangular
+void behind each outer corner. The cheeks stop behind the
+dovetail head so the entry path is unchanged. The slight taper takes up
+play near the seated position.
 
-Open the 3MF as a project and keep the modifiers. **Solid fork** covers all three fingers of each upright and continues into their roots. **Solid lugs** covers both lugs on each rail, the arched pocket and 7 mm of the rail. These regions use two walls and 350 top layers to make the joint solid even through the deep 45° sideways fork. The long spans retain their normal infill. Check that the bridge lines cross the short dimension of each hole and the arch.
+The two sides slide in from opposite directions. **Each upright can slide
+back out until the cradle and both upper pins or bolts are fitted.** The
+complete assembly links the two uprights so their opposed stops prevent
+withdrawal. No separate catches, wedges or bolts are used at the case sockets.
+Support the uprights during assembly and removal. Do not hammer a tight fit.
 
-**Earlier pin-joint verification, 25 December 2026 (`8d6df62`).** The source projects used for the saved slices
-matched that revision's H2S, A1 and A1 mini projects byte for byte. All 26 affected plates passed the solid
-joint and bridge-direction checks, with no plate warnings or support toolpaths.
-The cradle fine-layer paths also passed. Printable meshes at that revision were unchanged from
-`662a81e`; the update added local slicer reinforcement. The
-[verification record](pin-fill-validation.json) identifies the projects and
-checked slices by SHA-256. Guides, parts packs and viewer plate selections agree.
-Physical fit, retention, strength, fatigue and wind resistance remain bench tests.
+This is an untested physical fit. Broader engagement and solid posts are
+intended to improve rigidity. The socket ends are trimmed to the drafted case side planes and the
+lower posts stay within X ±53.3 mm. The added cheeks follow the actual drafted
+side planes of the case, with no lateral overhang.
+The CAD and slicing checks do not establish a
+wind rating. Test seating, rocking, reverse pull and repeated assembly on the
+bench before outdoor use. See the [dovetail verification](dovetail-validation.json).
 
-The loose clips and pins still use five walls where space allows and solid interiors. Extra walls fill the lower section of each case socket and solid layers span the roof. The two **Solid foot** modifiers on each upright cover the slides and springs. Test each latch by hand after cooling. Check that both tips return without cracking.
+Open the 3MF **as a project** and retain its modifiers. Each socket and foot
+has local solid reinforcement. The feet print on their broad outer faces. Socket bases use 16 walls and
+350 top layers locally, including the new flat corner webs.
+Each socket has a flat cap and a single 45° underside; the upright legs
+use one continuous outer curve from each foot to the rounded end-finger
+tangent, including the short sideways variants. Both
+inner leg joins use matching smooth arches. The interior windows are now
+deliberate pairs of equal-sized, round-ended slots, cut after the outer
+fillets so smoothing cannot swallow them. Each pair keeps at least 10 mm
+of material to the outer boundary and brace opening, and at least a 14 mm
+centre rib. The slot width and length adapt to the available web; both
+slots on a riser match. The outward 25° and 45° risers and tall sideways
+risers have windows. The outward 15° and short sideways risers stay solid
+because a pair would eat into that margin. These dimensions are CAD
+constraints, not a load rating. The rear riser-to-finger
+joins are rounded as a single section; the inboard bearing cheeks, pin holes
+and finger spacing remain unchanged. The internal socket roof closes
+over a short head pocket without separate
+breakaway webs. Inspect the bridges and all mating faces after printing.
 
-**Joint update.** On plate 4 the two long pins now have 2.8 mm arms through the forward lug, tapering to 2.5 mm at the release end. Clear the brim from the entire slot. The tips should close together with finger pressure and both should spring back after seating. The same plate includes the reinforced antenna brace. Each upright has a 0.65 mm radius above each key where it meets the post. The case, pin bores and both panel cradles still fit the same interfaces. Reprint just the affected items and the upright pair for your angle.
+The upper **Solid fork** and **Solid lugs** regions remain unchanged: two
+walls and 350 top layers fill the fingers and lugs locally. Keep the supplied
+bridge orientations. The loose clips and upper pins still have five walls
+and solid interiors. Clear the pin slots and check both tips spring back.
 
-![Added material in orange behind the antenna jaw, through the pin arms, at the upper slide root and at the pod slot ends.](reinforcement.png)
-
-The six upright pairs share the same slide and clip interfaces. The inner shoulder now runs flat across the release spring, without the pointed end of the former deck brace. Both 45° sideways posts have a continuous reinforcing curve. The small steps inside the opening locate the antenna brace or cable guide. Leave those steps intact.
-
-![Before and after the upright changes at the spring and the wider 45° post](upright-details.png)
-
-Existing uprights still fit. To update just the uprights, choose the plate for your angle or the two matching A1 mini plates. The comparison below shows the earlier removal of the decorative scrolls.
-
-![The 25° outward upright before and after removing the two decorative scrolls](uprights.png)
-
-The free end of each release extends 2.6 mm farther down. Slip a fingertip under its curved lip and lift it away from the case to free the square catch. Release both catches on the same upright before sliding it. Unscrew the antenna whips first and leave their panel fittings installed.
-
-![Before and after. The B16 antenna recesses, strut ends, clip opening and cradle saddles have rounded outer faces.](rounded-joints.png)
-
-On the antenna side, the narrow release tab widens smoothly over 6 mm into the spring. Its locking face stays square. Each post ends in a rounded foot that curves back 0.9 mm at the print face. The opening for the antenna brace or cable guide has a 2.4 mm arch on the visible face and retains the 34 × 5 mm seat behind it.
-
-**Case slides.** The 7.82 mm insert now meets the post on one flat face. The 0.5 mm radius on each tip removes the sharp point while preserving the 45° ramp, the square 0.74 mm retaining shoulder and the flat back. A 0.9 mm radius left too little contact in the 1° tipping check. The smaller round passed that CAD check. No change to the case or cradle is needed.
-
-![Slide sections showing the rounded tips inside the existing socket and the flat face across the join](slide-fit.png)
-
-Print the upright pair on the broad outer faces as supplied, with supports off. Inspect the first ledge under each flare for loose strands after cooling. Slide each upright in separately. Check both catches engage, the feet resist rocking and the releases work without forcing them. Slicing and clearance checks cannot establish retention under load.
-
-Both cradles have 5 mm radii on the exposed tops of the panel clips and smaller 2 mm radii at the inside ends. The pin holes stay in place. Reprint just the upright pair for the new feet and arch. Choose the matching cradle for the rounded panel clips.
-
-The new uprights still fit existing cases. Reprint the case as well to get solid sockets. For other slicers, follow the [local reinforcement settings](../print/other-printers.md). Check the mating faces, spring return and pull resistance on a bench before use. The earlier load study does not rate these prints for wind.
-
-![Cross-sections comparing the earlier and reinforced uprights and cable guide. Orange marks the added plastic. The narrow gap next to the upright catch stays open.](reinforced-joints.png)
-
-**Uprights** · The curved shoulder above each outer catch now runs through the full 10 mm post depth. This fills the 2.8 mm recess for the former lid spring and the narrow slot that remained on the 45° sideways pair. The catch still needs its separate flex slot. Print only the pair for your angle, then check that both catches spring back and the raised lid slides out.
-
-**Optional cable guide** · Each central hook now joins its bearing pad. Print just the guide on plate **4** or use the [single H2S print](../keyed/upgrades/Cable-clip-H2S.3mf). Check that squeezing both hooks releases the guide before fitting the cables.
-
-**Cradle** · For the drop-in stops and thicker panel hooks, choose plate **11** for the P105 or **12** for the FIT0600 (H2S only). Keep the same uprights and long pins.
-
-Each hook now spans the full 12 mm rail, up from 7 mm. The ends blend into the rail over 8 mm. The outer hooks have curved gussets, and the forward braces reach 6 mm farther down at 45°. The rear braces leave the pin heads room to slide through. The centre hook keeps straight sides beside the three fingers. The grooves, eyelet clearance and overall width are unchanged.
-
-![Previous and revised hook joints on the FIT0600 and P105. The top row shows the forward brace, the middle shows the full-width seat and the bottom shows the rear brace.](hook-roots.png)
-
-[Inspect the fitted case](../view/MarikoNode-73.html) · [Review the load study](loads.md)
-
-Both cradles use the two long transverse pins. Check for full engagement at all four case sockets before fitting the panel.
+The [earlier spring-catch notes](../../../archive/sensor/tree-solar-pre-dovetail.md)
+are historical and do not describe the new case interface. The
+[earlier load study](loads.md) does not rate this revised assembly.
 
 ## Check the upright joint
 
 The arched joint is standard on the P105 and FIT0600 cradles. Open [the roof section](Tree-solar.html#joint) to see how the middle finger sits under the cradle. Two 45° slopes reduce the flat span from 16.5 to 3.7 mm. The nominal gap between each slope and the curved shoulder is about 0.27 mm. The roof clears the top of the middle finger, so check for rocking as well as pin fit.
 
-Print the chosen cradle with the lugs down and supports off. After cooling, check the roof for droop and loose strands. The middle finger should seat fully and the pin should slide through all five holes until both tips spring out. The smoother upright shoulders retain the original socket and pin dimensions.
+Print the chosen cradle with the lugs down and supports off. After cooling, check the roof for droop and loose strands. The middle finger should seat fully and the pin should slide through all five holes until both tips spring out. The upper fork and pin dimensions are unchanged.
 
 The H2S slice check covers three pin bores on each of the 12 uprights. In the supplied orientations, the roofs bridge across the short dimension. These are the nominal flat widths in the CAD.
 
@@ -139,9 +143,9 @@ The underside follows a circular arc from 45° at the wall to 16° from horizont
 ## Assemble away from the bridge
 
 1. Check both long pins for clear slots, spring return and sound layers. Remove brims.
-2. Leave the antenna sockets in place and unscrew the whips before sliding the uprights onto the case. Check that the four feet and their release catches seat fully. Then attach the whips and fit the antenna clip. For a side slope, the short holder goes on the downhill end. Swap ends and turn both through 180° to reverse it. The outward pair has dedicated antenna and USB sides.
+2. Leave the antenna sockets in place, unscrew the whips and remove the two end-wall lid clips before sliding the uprights onto the case. Refit those clips after seating the uprights. Slide each upright about 14.5 mm to its stopped seat. Hold it in place: it is not independently locked. Then attach the whips and fit the antenna clip. For a side slope, the short holder goes on the downhill end. Swap ends and turn both through 180° to reverse it. The outward pair has dedicated antenna and USB sides.
 3. Feed the panel cable through the opening, keeping the P105 junction below the sheet or the FIT0600 outlet above it. Keep both edges in the grooves. Bow the centre gently upwards across the width and slide from the bridge end towards the tree logo. Let the sheet settle flat behind both entrance stops. To remove it, disconnect the lead and reverse the same movement. Never force a binding panel or ferrule.
-4. Approach vertically until the cradle is about 25 mm from its seat, measured perpendicular to the panel. Move the last 25 mm perpendicular to its face until the lugs nest in the upright fingers. A long diagonal approach can catch the tall antenna on a side slope. Fit the two long pins from the bridge end, with their broad flat faces parallel to the panel. Check both tips on each pin. Squeeze the tips for removal. Fit the antenna brace and move the loose cable aside for lid service.
+4. Approach vertically until the cradle is about 25 mm from its seat, measured perpendicular to the panel. Move the last 25 mm perpendicular to its face until the lugs nest in the upright fingers. A long diagonal approach can catch the tall antenna on a side slope. Fit the two long pins from the bridge end, with their broad flat faces parallel to the panel. Check both tips on each pin and confirm neither upright can slide out. Support both uprights before squeezing the pin tips for removal. Fit the antenna brace and move the loose cable aside for lid service.
 5. Keep this assembly on the bench. Test retention, bending and wear under load before considering an outdoor installation. Secure the panel and cradle independently to the steel mount for field use, subject to the bridge owner's engineering review.
 
 ## Lid access and height
@@ -171,7 +175,7 @@ Run the relevant commands from this directory with the sensor Python environment
 
 | Change | Command |
 |---|---|
-| Seated fit or insertion and release | `python3 study.py` or `python3 motion.py` |
+| Seated fit, insertion and capture | `python3 study.py`, `python3 motion.py` and `python3 dovetail_check.py` |
 | Plate order or names in [plate_plan.py](../keyed/plate_plan.py) | `python3 ../keyed/plate_guide.py --write` refreshes the marked tables |
 | Printer layouts or printable geometry | `python3 ../keyed/all_plates.py --slice-check` builds all three sensor projects. Add `--printer h2s`, `--printer a1` or `--printer mini` to build just one |
 | Grouped STLs for other slicers | `python3 ../keyed/stl_pack.py` after rebuilding projects |

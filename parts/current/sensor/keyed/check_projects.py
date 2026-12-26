@@ -145,7 +145,8 @@ def plates(name, printer, material, labels):
             if attr(obj,'name').split('-',2)[2] in ('B14.stl','B16.stl'):
                 assert Counter((attr(m,'name'),attr(m,'wall_loops')) for m in mods)=={
                     ('Solid socket','16'):4, ('Socket roof','2'):4}
-                assert all(attr(m,'top_shell_layers')=='100' for m in mods if attr(m,'name')=='Socket roof')
+                assert all(attr(m,'top_shell_layers')=='100' and attr(m,'bridge_angle')=='90' for m in mods if attr(m,'name')=='Socket roof')
+                assert all(attr(m,'top_shell_layers')=='350' for m in mods if attr(m,'name')=='Solid socket')
             elif role in plan.UPRIGHTS or role in plan.MINI_UPRIGHTS:
                 assert Counter(attr(m,'name') for m in mods)=={'Solid foot':2,'Solid fork':1}
                 assert all(attr(m,'top_shell_layers')=='100' for m in mods if attr(m,'name')=='Solid foot')

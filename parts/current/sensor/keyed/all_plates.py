@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 import plate_plan as plan
-from plates import support, check_forks
+from plates import check_forks
 from check import HERE, QUICK, b, read, tm
 from inlay import check_lugs
 from antenna_clip import check_slice as check_antenna_paths
@@ -108,7 +108,7 @@ def add_solar(groups, tmp, printer):
 
 def layout(tmp, printer='h2s'):
     for board in ('B14','B16'):
-        support(read(board), [-1, 1]).export(tmp/(board+'.stl'))
+        read(board).export(tmp/(board+'.stl'))
     args = (tmp, HERE/'stl', HERE.parent/'integral/stl')
     mini = printer == 'mini'
     groups = mini_groups(*args) if mini else cradle_groups(*args, printer)
@@ -122,7 +122,7 @@ def layout(tmp, printer='h2s'):
         spacing = dict(margin=1,clearance=5) if mini else {}
         if role in plan.UPRIGHTS or role in plan.PANELS or role in plan.MINI_UPRIGHTS:
             # The A1 has 8.75 mm per end beyond the 238.5 mm P105 cradle.
-            spacing = dict(clearance=16, margin=8.5)
+            spacing = dict(clearance=11, margin=5.5) if mini else dict(clearance=16, margin=8.5)
         if role == 'clips':
             spacing = dict(clearance=11, margin=10) if mini else dict(clearance=22, margin=12)
         # Unique names also distinguish otherwise identical gasket joiners.

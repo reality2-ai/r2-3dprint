@@ -7,7 +7,7 @@ from service_check import parked_lead
 from check import HERE, PARENT, parts, tm, b, v, rot, np, p105
 
 def bundle():
-    p=parts('B16')
+    p=parts('B16',legacy=True)
     scene=tm.Scene()
     def add(key,mesh):
         assert mesh.is_volume and mesh.volume>0

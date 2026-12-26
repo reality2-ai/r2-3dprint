@@ -81,7 +81,7 @@ def check():
     assert np.isclose(np.ptp(jaw), 4)  # Both cradles stay at 20 layers.
     # The common crossbar behind the Wi-Fi grip must stay full depth.
     b.filled(clip,b.box([1,2.5,5.58],[c.WIFI_X,106.13,83]),'jaw backing')
-    mount_check(clip,parts('B16')['Shoe0'],snug=True)
+    mount_check(clip,parts('B16',legacy=True)['Shoe0'],snug=True)
     # A hard 14 mm cylinder must seat, but cannot pass the relaxed mouth.
     for x in (20, c.WIFI_X):
         gauge = b.cylinder(14,80,87,x,c.WHIP_Y)
@@ -101,7 +101,7 @@ def check():
             b.clear(spread,gauge,'whip swing')
     low = move(clip,0,0,-.2)
     for board in ('B14','B16'):
-        p = parts(board)
+        p = parts(board,legacy=True)
         for name,m in [*p.items(),*enumerate(fittings(board))]:
             for brace in (clip,low,move(clip,0,0,.2)):
                 b.clear(brace,m,'installed '+str(name))
@@ -125,7 +125,7 @@ def check():
     panels=[p105.rim(),p105.junction(),*rails(),b.box([280,150,2],[47,0,23.5])]
     for angle in (15,25,45):
         for heading in (-90,0,90):
-            for name,m in parts('B16',angle,heading).items():
+            for name,m in parts('B16',angle,heading,legacy=True).items():
                 if name.startswith(('Riser','Rail','Frame','Carrier','Keeper')):
                     b.clear(m,path,'solar hardware vs brace')
             for m in panels:

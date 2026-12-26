@@ -5,7 +5,7 @@ from check import b, c, move, np, parts, p105, tm, v, rot
 
 def local_parts(angle,heading=0):
     inv=np.linalg.inv(panel_transform(angle,heading))
-    return {k:m.apply_transform(inv) for k,m in parts('B16',angle,heading).items()
+    return {k:m.apply_transform(inv) for k,m in parts('B16',angle,heading,legacy=True).items()
             if k.startswith(('Rail','Frame','Riser','Keeper'))}
 
 def check_upper(angle,heading=0):

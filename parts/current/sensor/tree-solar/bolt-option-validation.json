@@ -1,0 +1,118 @@
+{
+  "status": "CAD envelope check only; physical fit and load tests pending",
+  "bolt": "M6 x 90, partial thread, nominal 18 mm thread",
+  "bolts": 2,
+  "washers": 4,
+  "locknuts": 2,
+  "washer": "ISO 7089 M6, 6.4 mm ID x 12 mm OD x 1.6 mm nominal; checked at 1.8 mm thick",
+  "locknut": "DIN 985 M6, 10 mm across flats, 6 mm overall height",
+  "head_envelope_height_mm": 4.15,
+  "fork_span_mm": 74,
+  "minimum_existing_bore_height_mm": 7.7,
+  "threaded_end_projection_beyond_nut_mm": 6.4,
+  "plain_shank_at_all_four_shear_interfaces": true,
+  "limitation": "Thread/runout reaches the outer portion of the far fork. M6 is looser than the printed pin. Do not close finger gaps by tightening. Supplier dimensions, wrench access, fit, retention and wind strength need bench checks.",
+  "checked_configurations": [
+    {
+      "board": "B14",
+      "angle": 15,
+      "heading": 0
+    },
+    {
+      "board": "B14",
+      "angle": 15,
+      "heading": 90
+    },
+    {
+      "board": "B14",
+      "angle": 15,
+      "heading": -90
+    },
+    {
+      "board": "B14",
+      "angle": 25,
+      "heading": 0
+    },
+    {
+      "board": "B14",
+      "angle": 25,
+      "heading": 90
+    },
+    {
+      "board": "B14",
+      "angle": 25,
+      "heading": -90
+    },
+    {
+      "board": "B14",
+      "angle": 45,
+      "heading": 0
+    },
+    {
+      "board": "B14",
+      "angle": 45,
+      "heading": 90
+    },
+    {
+      "board": "B14",
+      "angle": 45,
+      "heading": -90
+    },
+    {
+      "board": "B16",
+      "angle": 15,
+      "heading": 0
+    },
+    {
+      "board": "B16",
+      "angle": 15,
+      "heading": 90
+    },
+    {
+      "board": "B16",
+      "angle": 15,
+      "heading": -90
+    },
+    {
+      "board": "B16",
+      "angle": 25,
+      "heading": 0
+    },
+    {
+      "board": "B16",
+      "angle": 25,
+      "heading": 90
+    },
+    {
+      "board": "B16",
+      "angle": 25,
+      "heading": -90
+    },
+    {
+      "board": "B16",
+      "angle": 45,
+      "heading": 0
+    },
+    {
+      "board": "B16",
+      "angle": 45,
+      "heading": 90
+    },
+    {
+      "board": "B16",
+      "angle": 45,
+      "heading": -90
+    }
+  ],
+  "sources": [
+    "https://eshop.wuerth.de/Hexagon-bolt-with-shank-ISO-4014-steel-109-plain-SCR-HEX-ISO4014-109-WS10-M6X90/00526%20%2090.sku/en/US/EUR/",
+    "https://www.westfieldfasteners.co.uk/ZnFlk-300HV-Washer-M6.html",
+    "https://www.challenge-europe.co.uk/wp-content/uploads/2020/09/SELF-LOCKING-NUTS.pdf"
+  ],
+  "source_sha256": {
+    "bolt_option.py": "3a015a8aae4ff02896fc835512cd8889e840a9d1f02a02555c0c6d9ac2421880",
+    "joint.py": "0a23163f06c82fb124c02bbf24b014703794f9f0e102cc7e4ea585caafb24fc4",
+    "cradle.py": "27ea12c5ed862923217c28ddc86198baf425e7314c337f36ec769f0ae2b941c6",
+    "limbs.py": "970e83f0ecdbd81e72beeb7bcdf8552ef58c4388da470634b299d29dd11b7a7b"
+  }
+}

@@ -7,7 +7,7 @@ from upper_check import check_upper
 def check_pair(angle, heading):
     check_upper(angle, heading)
     for board in ('B14','B16'):
-        p=parts(board,angle,heading)
+        p=parts(board,angle,heading,legacy=True)
         deck=p['Carrier']
         stationary={k:m for k,m in p.items() if not k.startswith(('Riser','Frame','Keeper','Rail'))}
         stationary.update({f'port {i}':m for i,m in enumerate(fittings(board))})

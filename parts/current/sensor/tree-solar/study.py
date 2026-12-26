@@ -96,6 +96,31 @@ def model(p):
                 yield angle, -90, [rot(h, 180) for h in reversed(holders)]
 
 
+def check_windows(holder,side,expected):
+    """Check the actual through holes, including the rolled brace face."""
+    flat=rot(holder,90,0)
+    solid=b.md.Manifold(b.md.Mesh(flat.vertices.astype('float32'),flat.faces.astype('uint32')))
+    for y in (89.01,94,98.99):
+        section=solid.slice(side*y).mirror((0,1))
+        filled=section
+        holes=[]
+        for loop in section.to_polygons():
+            area=.5*np.sum(loop[:,0]*np.roll(loop[:,1],-1)-loop[:,1]*np.roll(loop[:,0],-1))
+            if area<0:
+                hole=b.md.CrossSection([loop[::-1]])
+                holes.append(hole)
+                filled+=hole
+        assert len(holes)==expected,('window count',side,y,len(holes),expected)
+        if not holes:continue
+        holes.sort(key=lambda h:h.bounds()[0])
+        bounds=np.array([h.bounds() for h in holes])
+        np.testing.assert_allclose(bounds[0,2:]-bounds[0,:2],bounds[1,2:]-bounds[1,:2],atol=.01)
+        assert abs(holes[0].area()-holes[1].area())<.02
+        assert bounds[1,0]-bounds[0,2]>=13.99
+        for hole in holes:
+            assert (hole.offset(9.99,quality=96)-filled).area()<.01,('window edge stock',side,y)
+
+
 def check():
     boards = {board: parts(board) for board in ['B16','B14']}
     p = boards['B16']
@@ -131,8 +156,10 @@ def check():
         mount_check(fitted(),pair[0],snug=True)
         mount_check(rot(guide,180),rot(pair[1],180))
         for i,holder in enumerate(pair):
-            # The full 10 mm post must continue through the former lid
-            # spring pocket. Keep the neighbouring catch slot open.
+            # The outward 15° and low sideways forks have no spare web.
+            expected=2 if (a>=25 if not d else (i==1 if d>0 else i==0)) else 0
+            check_windows(holder,1 if i==0 else -1,expected)
+            # Each solid 10 mm post continues into the broad dovetail.
             foot = rot(holder,180*i)
             # STL loses vertex identities. Coincident edges must still make
             # one closed part, with no doubled-back fins along the rim.
@@ -142,32 +169,13 @@ def check():
             fins = (welded.face_adjacency_angles > np.radians(145)) & (
                 np.linalg.norm(edges[:,1]-edges[:,0],axis=1) > .1)
             assert not fins.any(), (a,d,i,edges[fins][:3])
-            b.clear(foot,cradle.block(19,23.7,89.1,98.9,70,75.9),'old deck spur')
-            b.clear(foot,cradle.block(32.56,32.99,95.7,98.9,58.1,75.9),'free inner catch')
-            b.filled(foot,cradle.block(24.2,32.5,95.7,98.9,75,77),'inner catch root')
-            # Check the visible toe and the shoulder at the socket separately.
-            # The 7.82 mm key and post share the same plane at the joint.
-            for x in (-38,38):
-                b.filled(foot,b.box([2,5,2],[x,92,31]),'rounded post end')
-                b.clear(foot,b.box([2,.5,.35],[x,98.7,29.7]),'rolled print edge')
-                b.filled(foot,b.box([1,.5,.3],[x,98.7,30.5]),'toe at print face')
-                b.filled(foot,b.box([7.8,3,15],[x+1.16,86.9,42.5]),'slide width')
-                b.filled(foot,cradle.block(x+5.01,x+5.069,81,89.55,34.2,50.8),'full key')
-                b.clear(foot,cradle.block(x+5.071,x+5.11,81,89.55,34.2,50.8),'flush key')
-                # Material above the former square corner, with at least
-                # 0.13 mm still clear at the top of the socket mouth.
-                b.filled(foot,cradle.block(x-2.74,x+5.06,88.85,89,50.84,51.05),'key fillet')
-                b.clear(foot,cradle.block(x-2.74,x+5.06,85,88.5,50.87,51),'key mouth')
-                if a==45 and d:
-                    b.filled(foot,b.box([.1,7,1],[x+5.15,95,41]),'wide post reinforcement')
-            # A continuous flare behind the stop, clear of the whip below.
-            b.filled(foot,cradle.block(26.2,27.7,86.4,98.9,57.2,57.9),'catch flare')
-            b.clear(foot,cradle.block(24,27.6,86.4,98.9,50,52),'antenna relief')
+            from dovetail import CENTRES
+            for x in CENTRES:
+                b.filled(foot,b.box([13.8,9.8,18],[x,94,42]),'solid dovetail post')
+                b.filled(foot,b.box([13.8,2.5,24],[x,83.4,42]),'broad dovetail head')
             b.clear(foot,b.box([8,.5,1.5],[0,98.7,86.8]),'brace entrance arch')
             b.filled(foot,b.box([8,4,1],[0,91.5,86.55]),'brace ceiling')
             b.clear(foot,cradle.block(-21,21,89,99,60,67),'clear space below brace')
-            b.filled(foot,cradle.block(-39.99,-33.1,89.01,98.99,62.51,74.49),'solid upright root')
-            b.clear(foot,cradle.block(-43.42,-43.05,95.65,98.95,58.1,75.8),'free outer catch')
         b.clear(*pair, 'holders')
         # Clearance beyond the actual raised lid, for both cradles and
         # the conservative outlet envelope on the longer panel.
@@ -193,7 +201,13 @@ def check():
                 for k,m in items.items():
                     b.clear(h,m,f'holder {i} vs {board} {k}')
                 for step in (-1,1):
-                    b.blocked(move(h,step,0,0),items['Case'],'foot slide')
+                    side = 1 if h.vertices[:,1].mean()>0 else -1
+                    if step == -side:
+                        b.blocked(move(h,step,0,0),items['Case'],'dovetail closed stop')
+                    else:
+                        b.clear(move(h,step,0,0),items['Case'],'independent foot can withdraw')
+                        for frame in ('Frame','DFFrame'):
+                            b.blocked(move(h,step,0,0),top[frame],'cradle blocks reverse slide')
                     b.blocked(move(h,0,step*.6,0),items['Case'],'foot splay')
                     for axis in np.eye(3):
                         offset = panel_transform(a,d)[:3,:3] @ (axis*step)

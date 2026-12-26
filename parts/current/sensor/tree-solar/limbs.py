@@ -1,5 +1,6 @@
 """Branch contours in the flat print face. The three bearing fingers stay solid."""
 from check import b, tm, np, rot, move
+from dovetail import CENTRES
 
 CS = b.md.CrossSection
 
@@ -28,7 +29,7 @@ def curve(points):
     return list(np.stack([u**3,3*t*u*u,3*u*t*t,t**3],axis=1)@points)
 
 def shoulders():
-    # Single boundary from each spring root into the crown. Keep the
+    # Single boundary from each solid post into the crown. Keep the
     # antenna clip stops 32 mm apart and the 34 mm opening above them.
     left=curve([(-43,76),(-43,87),(-36,90),(-36,96)])
     right=curve([(46,76),(46,86),(36,89),(36,96)])
@@ -37,66 +38,23 @@ def shoulders():
                (17,86),(17,81),(16,81),*ledge,(21,76)]])
 
 
-def flat_seat(pads):
-    # Continue the plane of each slide onto the wide 45° post before
-    # flaring out. Keep the full haunch above the key and on the bed side.
-    # The cut retreats into the part as the print grows from Y99 to Y89.
-    wide = face(pads,10)
-    relief = CS([[(0,88),(8,88),(8,91),(5,91),
-                  *curve([(5,91),(2,91),(1,89.6),(0,89.6)])[1:]]])
-    raw = relief.extrude(24).to_mesh()
-    cut = tm.Trimesh(raw.vert_properties[:,:3],raw.tri_verts)
-    # Taper out the relief above Z51 instead of cutting a ledge.
-    ramp = face(CS([[(0,30),(8,30),(8,59),(0,51)]]),12)
-    cut = tm.boolean.intersection([move(cut,0,0,33),ramp])
-    for x in (-38,38):
-        wide = tm.boolean.difference([wide,move(cut,x+5.07,0,0)])
-    return wide
+def legs():
+    # Solid posts replace the spring slots. Each broad foot carries its load
+    # into the unchanged crown and brace window, within the original Y99 face.
+    left_outer=curve([(-51,56),(-51,68),(-43,66),(-43,76)])
+    left=CS([[(-51,32),(-37,32),(-37,56),
+              *curve([(-37,56),(-37,68),(-25,76),(-16,76)])[1:],
+              (-16,78),(-42,78),(-43,76),*left_outer[::-1][1:]]])
+    inner,outer=CENTRES[1]-7,CENTRES[1]+7
+    right_outer=curve([(outer,56),(outer,66),(46,66),(46,76)])
+    right=CS([[(inner,32),(outer,32),*right_outer,(45,78),(16,78),
+               (16,76),*curve([(16,76),(25,76),(inner,68),(inner,56)])[1:]]])
+    return left+right
 
-
-def slide_fillet(x):
-    # Ease the upper re-entrant corner where the key meets the post.
-    # The socket ends at Y88.5, Z51. Retain 0.14 mm there and the
-    # full square retaining land farther in. Print from large Y to small.
-    radius = .65
-    arc = [(89-radius+radius*np.sin(a),50.84+radius*(1-np.cos(a)))
-           for a in np.linspace(0,np.pi/2,17)]
-    section = CS([[(88.35,50.5),(89.15,50.5),(89.15,51.49),*arc[::-1]]])
-    raw = section.extrude(7.82).to_mesh()
-    part = tm.Trimesh(raw.vert_properties[:,:3],raw.tri_verts)
-    return part.apply_transform([[0,0,1,x-2.75],[1,0,0,0],[0,1,0,0],[0,0,0,1]])
-
-
-def roots(foot, wide=False):
-    # Reuse only the tested slide toes, keys and flexible catches. The
-    # former deck had a diagonal brace ending in a spike beside the spring.
-    lower = b.box([120,40,42],[0,94,21])
-    keys = b.box([100,12,30],[0,83,45])
-    catches = [b.box([10,30,36],[-48.25,94,58]),
-               b.box([8.9,30,37],[28.3,94,58.5])]
-    foot = tm.boolean.intersection([foot,tm.boolean.union([lower,keys,*catches])])
-    wing=curve([(-51.85,80),(-51.85,88),(-36,89),(-36,96)])
-    anchor=CS([[(-51.85,76),(-34,76),(-34,96),*wing[::-1]]])
-    # A single profile per post avoids the ridge where the previous
-    # 45° reinforcing pads crossed the thinner curved haunches.
-    if wide:
-        inside=curve([(-33.6,36),(-33.15,42),(-28,43),(-28,54)])
-        inside+=curve([(-28,54),(-28,66),(-21.4,66),(-19,74)])[1:]
-        outside=curve([(42.4,36),(42.88,42),(46,43),(46,53)])
-    else:
-        inside=curve([(-32.93,52),(-32.93,65),(-22,64),(-19,74)])
-        outside=curve([(43.07,52),(43.07,62),(46,66),(46,76)])
-    inside+=curve([(-19,74),(-18.55,75.5),(-18,76),(-16,76)])[1:]
-    # Both posts overlap the shoulder internally above Z76. Keep the
-    # spring slots open and the keys flush along their full width.
-    if not wide:
-        inside.insert(0,(-32.93,41))
-        outside.insert(0,(43.07,41))
-    left=CS([[(-43,41),*inside,(-16,77),(-42,77),(-42,76),(-43,76)]])
-    right=CS([[(33,41),*outside,(46,76),(45,76),(45,77),(33,77)]])
-    posts=flat_seat(left+right) if wide else face(left+right,10)
-    return tm.boolean.union([foot,posts,face(anchor,3.4),
-                             slide_fillet(-38),slide_fillet(38)])
+def roots(foot=None, wide=False):
+    from dovetail import feet
+    # The legs and upper web are blended as one outline in web().
+    return feet()
 
 
 def window_trim(side):
@@ -169,18 +127,49 @@ def web(side, angle, direction, pose, prof):
         root=root.offset(-.12).offset(.12, quality=24)
     root ^= CS.square([140,250]).translate((-70,76))
     root -= CS.square([34,10]).translate((-17,76))
-    shoulder=shoulders()
+    shoulder=shoulders()+legs()
     if side<0:
         shoulder=shoulder.mirror((1,0))
     rim=root+shoulder
-    smooth=rim.offset(4, quality=96).offset(-4).simplify(.018)
-    for x in (-55,23):
-        band=CS.square([32,28]).translate((x,77))
-        rim=(rim-band)+(smooth ^ band)
+    # One cubic boundary per side, from the straight post to the round
+    # branch terminal. Replacing the whole edge removes the old sequence
+    # of shoulder/leg bulges; both ends have a vertical tangent.
+    edges=[]
+    limits=(CENTRES[0]-7,CENTRES[1]+7) if side>0 else (-CENTRES[1]-7,-CENTRES[0]+7)
+    for sign,start in zip((-1,1),limits):
+        if direction:
+            end=seat(sign*37)
+        else:
+            # Meet the true outer tangent of the rounded end finger.
+            # The old circular branch tip left a collar beside this joint.
+            x0=sign*32
+            z0=min(outer)+5 if sign<0 else max(outer)-5
+            end=np.array([x0*ca+z0*sa+sign*5,ht-x0*sa+z0*ca])
+        dz=end[1]-56
+        edge=np.array(curve([(start,56),(start,56+.42*dz),
+                             (end[0],end[1]-.30*dz),tuple(end)]))
+        width=np.linspace(14,12,len(edge))
+        inside=edge.copy();inside[:,0]-=sign*width
+        strip=np.concatenate([edge,inside[::-1]])
+        rim += CS([strip if sign>0 else strip[::-1]])
+        edges.append(edge)
+    left,right=edges
+    # Keep the bound above the tangent too: the old shoulder otherwise
+    # poked back out just above the end of the new curve on the short pair.
+    envelope=CS([[*left,(left[-1,0],500),(right[-1,0],500),
+                  *right[::-1],(limits[1],0),(limits[0],0)][::-1]])
+    rim ^= envelope
+    # Small enclosed triangles at branch junctions add no useful clearance.
+    # Close them before extrusion, leaving the large open arches intact.
+    for loop in rim.to_polygons():
+        area=.5*np.sum(loop[:,0]*np.roll(loop[:,1],-1)-loop[:,1]*np.roll(loop[:,0],-1))
+        if -160 < area < 0:
+            rim += CS([loop[::-1]])
     # Keep the mating edge exactly planar after simplifying the curved rim.
     loops=rim.simplify(.018).to_polygons()
     for loop in loops:
-        loop[loop[:,1] < 76.02,1]=76
+        # Full legs now share this contour; preserve their flat bottom.
+        loop[loop[:,1] < 32.02,1]=32
     data=CS(loops).extrude(10).to_mesh()
     raw=tm.Trimesh(data.vert_properties[:,:3],data.tri_verts)
     raw=move(rot(raw,90,0),0,94*side+5,0)

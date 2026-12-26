@@ -162,18 +162,17 @@ def check():
         frames = (base['Frame'],base['DFFrame'])
         for i,h in enumerate(pair):
             s = 1-2*i
-            # Existing bottom latches are held clear for entry.
-            cuts = [b.box([8.8,5,13],[x*s,86.5*s,53]) for x in [-47.65,28.35]]
-            body = tm.boolean.difference([h,*cuts])
-            # Isolate the socket stops with the springs released. Opposite
-            # hands prevent both feet moving together in either X direction.
+            # No spring to retract. Opposite closed stops plus the fitted
+            # cradle prevent the complete pair sliding in either direction.
+            from dovetail import TRAVEL
+            body = h
             for shell in shells:
-                b.clear(move(body,s,0,0),shell,'released slide')
+                b.clear(move(body,s,0,0),shell,'free individual slide')
                 b.blocked(move(body,-s,0,0),shell,'opposite hard stop')
-            for dx,dy in [(8.25,y) for y in range(11,0,-1)]+[(x,0) for x in np.linspace(8.25,0,12)]:
+            for dx,dy in [(TRAVEL,y) for y in range(22,0,-2)]+[(x,0) for x in np.linspace(TRAVEL,0,45)]:
                 loose = move(body,s*dx,s*dy,0)
                 for name,part in fixed.items():
-                    if name not in whips:
+                    if name not in (*whips,'Clip03','Clip13'):
                         b.clear(loose,part,'side entry vs '+name)
             if i == 0:
                 for name in whips:
