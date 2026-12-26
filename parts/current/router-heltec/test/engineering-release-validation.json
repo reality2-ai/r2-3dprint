@@ -34,8 +34,8 @@
   "hosted": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
-      "html_sha256": "719a91546edff73b32063e38cfe768a05c71eb321c0b2df8922006ceffc81314",
-      "gzip_sha256": "7c212f571e94532e49c91d2022453a59c030cf34eb5dd8b79cdb5aa75c97f310",
+      "html_sha256": "8da3e192292c2229d4cd8509111d0d04c309e49dc21cbb9feaf3544eff1f084c",
+      "gzip_sha256": "6fd24d50eec7ec6da7a9253e358a92922b190ffc216ae422b9dbca4a8f6d6dc5",
       "http_success": true,
       "served_bytes_match_build": true
     }
@@ -94,5 +94,20 @@
       ],
       "page_errors": []
     }
+  },
+  "printed_bracket_finish_review": {
+    "checks": [
+      "Timber mount: Bracket only",
+      "Timber mount: With box",
+      "Timber mount: Slide off",
+      "Timber mount: Rear & holes"
+    ],
+    "page_errors": [],
+    "shared_asa_srgb": "#f3f1eb",
+    "parts": [
+      "HomeMount",
+      "HomeBox_Body_Shell",
+      "HomeBox_Lid_Cover"
+    ]
   }
 }

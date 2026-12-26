@@ -13,8 +13,8 @@ const clamp = {color:0x8e9aa6, metalness:.87, roughness:.31}
 
 function finishFor(name){
   // Full inspection groups the same hardware by removable assembly.
-  const n=name.replace(/^(Mount|Pod(?=_(Pod_|Hood_|Gasket_|Lugs_|CapFix_))|Link|Wiring16|Battery1[46]|Board1[46]|TestBack|TestBolts)_/,'')
-  if(/^(Body_Shell|B1[46]Case|Lid|Lid_Cover|Body_Holder|Box_Unify|Box_Lid|Pod_Sleeve|Hood_Cap|Battery_?(base|frame)|Frame|DFFrame|A\d+D\d+H[01]|Solar_(Support[01]|P105Adapter)|Rail(PV|DF)(Channel|Previous)|Test(Cut)?(Fork|Lugs))$/.test(n))return white
+  const n=name.replace(/^(Mount|HomeBox|Pod(?=_(Pod_|Hood_|Gasket_|Lugs_|CapFix_))|Link|Wiring16|Battery1[46]|Board1[46]|TestBack|TestBolts)_/,'')
+  if(/^(HomeMount|Body_Shell|B1[46]Case|Lid|Lid_Cover|Body_Holder|Box_Unify|Box_Lid|Pod_Sleeve|Hood_Cap|Battery_?(base|frame)|Frame|DFFrame|A\d+D\d+H[01]|Solar_(Support[01]|P105Adapter)|Rail(PV|DF)(Channel|Previous)|Test(Cut)?(Fork|Lugs))$/.test(n))return white
   if(/^(Front_Tree|Tree|Brace|Clip\d+|Lid_Clip\d+|Pin[01]|Test(Cut)?Pin|Solar_(AntennaBrace|CradlePin[01]))$/.test(n))return accent
   if(/^(A\d+D\d+(Lead|Parked)|DFLead|Solar_LeadAway|Jumper_Cable|Lead_(PV|GND|Jacket)|Tail_Main|(LoRa|WiFi)_Tail|BatteryUSBWire\d+|RadarWire_.*|Cap_Tether)$/.test(n))return cable
   // B16Port13 is the panel socket seal in the compact inspection mesh.

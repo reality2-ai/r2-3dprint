@@ -23,15 +23,15 @@
   "hosted": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
-      "html_sha256": "719a91546edff73b32063e38cfe768a05c71eb321c0b2df8922006ceffc81314",
-      "gzip_sha256": "7c212f571e94532e49c91d2022453a59c030cf34eb5dd8b79cdb5aa75c97f310",
+      "html_sha256": "8da3e192292c2229d4cd8509111d0d04c309e49dc21cbb9feaf3544eff1f084c",
+      "gzip_sha256": "6fd24d50eec7ec6da7a9253e358a92922b190ffc216ae422b9dbca4a8f6d6dc5",
       "http_success": true,
       "served_bytes_match_build": true
     },
     "bridge": {
       "url": "https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/",
-      "html_sha256": "9af5d8795775c1cf3b2b26da5b335db2a6c42540a1379bb59627326d014ea3fe",
-      "gzip_sha256": "b94548f55a85ee53f0149194c12d9bfba2b58a38c2cd44d09accb821be20fa39",
+      "html_sha256": "69b4202d2951525bec090ebbf71698a87b4e1fdee10c927f77cab2b551329f21",
+      "gzip_sha256": "e95cd5b8beb0c7b4456296344e4301761cf10175430cf4f8ad71906d45c6ef4d",
       "http_success": true,
       "served_bytes_match_build": true
     }
@@ -40,5 +40,6 @@
   "panel_weathering_strength": 0.25,
   "white_asa_srgb": "#f3f1eb",
   "visual_changes": "Gull streak rotates downhill around its fixed splash origin for all solar tilts. Cream ASA and subtle panel weathering retained.",
-  "runoff_checked_against_mesh_gravity": 9
+  "runoff_checked_against_mesh_gravity": 9,
+  "printed_bracket_shared_asa": true
 }
