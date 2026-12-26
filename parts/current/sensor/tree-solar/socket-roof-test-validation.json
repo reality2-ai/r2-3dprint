@@ -1,0 +1,18 @@
+{
+  "printer": "H2S, 0.4 mm nozzle, ASA",
+  "height_mm": 37,
+  "grams": 6.2,
+  "minutes": 58,
+  "checks": [
+    "one watertight body",
+    "same 0.20 mm layer phase as the case",
+    "mouth web present in every sampled layer",
+    "no slice warnings or generated supports"
+  ],
+  "instructions": "Print, snip the thin front membrane in the middle and remove both halves. Pare remaining edges flush without prying against the socket roof. Check roof finish and upright fit before printing the case.",
+  "physical_trial": "Pending",
+  "artifacts": {
+    "MarikoNode-Socket-roof-test-H2S.3mf": "881303b7666ed357fdb759c5ba5ea41e935c4237789cb7f56adbd51c1d6c27dc",
+    "MarikoNode-Socket-roof-test.stl": "9f98ca051e227d1e7f52ef8e0b1a7d5ae87709a523b44f27688258878dd4d3f7"
+  }
+}

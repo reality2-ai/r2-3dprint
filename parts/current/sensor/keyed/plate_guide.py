@@ -68,8 +68,8 @@ Keep the saved layout. The shell has only 1.5 mm at each end, so leave its brim 
 
 # Recorded slice estimates follow the parts, even if plates are reordered.
 ESTIMATES = {
-    'B14': ('B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners', '258.6 g', '11 h 12 min'),
-    'B16': ('B16 shell, three-cell holder and two tube joiners', '263.2 g', '11 h 29 min'),
+    'B14': ('B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners', '211.6 g', '9 h 49 min'),
+    'B16': ('B16 shell, three-cell holder and two tube joiners', '216.4 g', '10 h 4 min'),
     'white': ('White outline lid', '50.7 g', '2 h 30 min'),
     'clips': ('Eight lid clips, antenna brace, cable guide and two long pins', '26.9 g', '1 h 49 min'),
     'rear15': ('Outward 15°, rear exit', '93.4 g', '4 h 8 min'),

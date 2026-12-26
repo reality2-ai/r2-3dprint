@@ -108,7 +108,7 @@ def add_solar(groups, tmp, printer):
 
 def layout(tmp, printer='h2s'):
     for board in ('B14','B16'):
-        read(board).export(tmp/(board+'.stl'))
+        solar.supported_case(read(board)).export(tmp/(board+'.stl'))
     args = (tmp, HERE/'stl', HERE.parent/'integral/stl')
     mini = printer == 'mini'
     groups = mini_groups(*args) if mini else cradle_groups(*args, printer)
@@ -144,7 +144,7 @@ def overrides(file, printer='h2s'):
     if int(file.stem.split('-',1)[0]) == plan.numbers(plan.PROJECTS[printer])['clips']:
         return REINFORCED_CLIP.copy()
     if file.stem.endswith(('-B14','-B16')):
-        return dict(top_shell_layers='90', bridge_angle='0', bridge_speed=bridge_speed)
+        return dict(top_shell_layers='8', bridge_angle='0', bridge_speed=bridge_speed)
     if file.stem.endswith('-lid'):
         return dict(bridge_angle='17', bridge_speed=bridge_speed)
     if file.stem.endswith('-front-inlay'):

@@ -18,6 +18,26 @@ PINS = {'mini': ((57,18), (57,48)),
 CRADLE = {'h2s': (170,146), 'a1': (128,128)}
 
 
+def socket_webs():
+    """Print-only sacrificial banks under the unsupported socket lip."""
+    # Restore the earlier receiver's 0.55 mm break-away support. The new
+    # tapered lip starts progressively along X, so support its whole edge.
+    # Leave both ends free of the side walls to make removal easier.
+    return tm.boolean.union([
+        b.box([13.9,.55,28], [side*(station+.05),side*88.225,42])
+        for side in (-1,1) for station in CENTRES])
+
+
+def supported_case(case):
+    """Assembly CAD stays clean; printer exports include removable webs."""
+    result = tm.boolean.union([case,socket_webs()])
+    assert result.is_volume and result.body_count==1
+    np.testing.assert_allclose(result.bounds,case.bounds,atol=.0001)
+    added=tm.boolean.difference([result,case])
+    assert added.is_volume and added.body_count==4
+    return result
+
+
 def sample(holder):
     # Viewer cutaway only. Section of the tall sideways 25° holder. Trim back the plain ends and
     # tie the three fingers together with a short flat foot outside the lugs.
@@ -158,6 +178,23 @@ def check_socket_roofs(gcode, centre):
                 if kind=='Bridge' and abs(u-x)<.1 and abs(v-y)>1 and abs(mx-station)<6 and 81.7<my<85.1:
                     found.add((side,station))
     assert len(found)==4,(gcode,found)
+    check_socket_web_paths(gcode,centre)
+
+
+def check_socket_web_paths(gcode, centre):
+    """Every web is actually extruded up to the first roof layers."""
+    cx,cy = centre[0]+15,centre[1]
+    rows={(side,station):set() for side in (-1,1) for station in CENTRES}
+    for z,kind,x,y,u,v in h2s.extrusions(gcode,34,51):
+        if abs(u-x)<10:continue
+        for side,station in rows:
+            a,b=((x-cx)*side-station,(u-cx)*side-station)
+            c,d=((y-cy)*side,(v-cy)*side)
+            if min(a,b)<-5 and max(a,b)>5 and min(c,d)>87.94 and max(c,d)<88.51:
+                rows[side,station].add(z)
+    expected={round(34+.2*i,2) for i in range(86)}
+    for key,layers in rows.items():
+        assert expected<=layers,(gcode,'missing break-away web',key,sorted(expected-layers))
 
 
 def check_socket_wall_paths(gcode, centre):
@@ -496,6 +533,11 @@ def reinforce_joints(project, models, printer='h2s'):
                 zones = []
                 overrides = {m.get('key'):m.get('value') for m in settings[oid].findall('metadata')}
                 walls = overrides.get('wall_loops',process['wall_loops'])
+                # Retain the former 90-layer reinforcement at the two
+                # mounting tracks, without making the entire rim solid.
+                for side in (-1,1):
+                    zones.append(([-45.5,side*37.5,35-depth/2], [18,36,70],
+                                  'Track reinforcement',dict(top_shell_layers='90')))
                 for station in CENTRES:
                     for side in (-1,1):
                         x,y=15+side*station,side*81.5

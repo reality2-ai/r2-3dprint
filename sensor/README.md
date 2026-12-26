@@ -30,7 +30,15 @@ seat. Keep the existing uprights and pins. [Fit checks and assembly](../parts/cu
 
 **Battery holder repairs** require the matching base and top. The [solid legs](../parts/current/battery-holder/#solid-legs-and-recessed-catches) clip into recesses in the new base. For just the holder on the H2S, open the [B12/B14 two-cell](../parts/current/sensor/print/h2s/plates/B14-two-cell-holder.3mf) or [B16 three-cell](../parts/current/sensor/print/h2s/plates/B16-three-cell-holder.3mf) project.
 
-The new feet do not fit earlier spring-catch sockets. Each upright can slide out until the cradle and both upper pins or bolts are fitted. Leave **Solid foot**, **Solid socket** and **Socket roof** enabled. Fit and wind strength remain untested. [Assembly sequence](../parts/current/sensor/tree-solar/#assemble-away-from-the-bridge).
+The new feet do not fit earlier spring-catch sockets. Each upright can slide out until the cradle and both upper pins or bolts are fitted. Leave **Solid foot**, **Solid socket**, **Socket roof** and **Track reinforcement** enabled. Fit and wind strength remain untested. [Assembly sequence](../parts/current/sensor/tree-solar/#assemble-away-from-the-bridge).
+
+**Socket roof print fix** · Each case socket now includes a thin break-away
+membrane. Snip its middle, remove both halves and pare the edges flush before
+inserting the uprights. The main case uses eight top layers instead of 90,
+with reinforcement retained locally. Try the small
+[H2S ASA test project](MarikoNode-Socket-roof-test-H2S.3mf) or
+[test STL](MarikoNode-Socket-roof-test.stl) first. Existing dovetail uprights
+are unchanged and can be reused.
 
 For other slicers, download [individual STL parts](MarikoNode-STLs.zip) or [individual standard 3MF parts](MarikoNode-3MFs.zip). Both contain the same full-scale models, quantities and [settings guide](../parts/current/sensor/print/other-printers.md). Their folders follow the H2S numbering. They include the RAK holder and printed bench bracket.
 

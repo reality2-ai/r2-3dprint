@@ -60,6 +60,8 @@ def plates(files, tmp):
 
 
 def extras(files):
+    add(files,'Extras - socket roof test','socket roof test',
+        tm.load_mesh(ROOT/'MarikoNode-Socket-roof-test.stl'))
     for name, source in [('RAK cage', 'rak-cage'), ('track gauge', 'fit-tests/track-test')]:
         add(files, 'Extras - RAK and track test', name, tm.load_mesh(b.STL/(source+'.stl')))
     for folder, counts in {

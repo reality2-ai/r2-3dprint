@@ -95,6 +95,10 @@ bench before outdoor use. See the [dovetail verification](dovetail-validation.js
 
 Open the 3MF **as a project** and retain its modifiers. Each socket and foot
 has local solid reinforcement. The feet print on their broad outer faces.
+The main case now uses eight top layers (1.6 mm), replacing the former
+90-layer setting across the entire shell. **Track reinforcement** retains
+90 top layers locally at the two mounting tracks; the socket modifiers
+retain their solid fill. The main roof and rim have a solid skin over infill.
 Socket bases use the case's wall count (two on H2S, four on A1 and A1 mini)
 and 350 top layers locally, including the new flat corner webs. Matching
 the case's wall count lets the outside perimeters continue across the reinforcement
@@ -114,9 +118,22 @@ risers have windows. The outward 15° and short sideways risers stay solid
 because a pair would eat into that margin. These dimensions are CAD
 constraints, not a load rating. The rear riser-to-finger
 joins are rounded as a single section; the inboard bearing cheeks, pin holes
-and finger spacing remain unchanged. The internal socket roof closes
-over a short head pocket without separate
-breakaway webs. Inspect the bridges and all mating faces after printing.
+and finger spacing remain unchanged.
+
+**Remove the socket print webs before assembly.** The printer projects and
+parts packs include one 0.55 mm sacrificial membrane across each of the four
+socket mouths. This restores the earlier break-away-support approach, with
+continuous support for the new tapered lip. The earlier unsupported lip
+was reported to sag and curl despite passing the bridge-direction check.
+Automatic slicer supports remain off. Snip each membrane in the middle,
+remove both halves and pare the edges flush. Do not lever against the roof.
+The assembly viewers show the sockets after this cleanup; the dovetail and
+existing upright geometry are unchanged.
+
+Try the [small H2S ASA socket test](../../../../sensor/MarikoNode-Socket-roof-test-H2S.3mf)
+or its [STL](../../../../sensor/MarikoNode-Socket-roof-test.stl) before another
+complete case. Check roof finish, web removal and upright fit. The revised
+print method still needs that physical trial.
 
 The upper **Solid fork** and **Solid lugs** regions remain unchanged: two
 walls and 350 top layers fill the fingers and lugs locally. Keep the supplied
@@ -188,6 +205,7 @@ Run the relevant commands from this directory with the sensor Python environment
 | Seated fit, insertion and capture | `python3 study.py`, `python3 motion.py` and `python3 dovetail_check.py` |
 | Plate order or names in [plate_plan.py](../keyed/plate_plan.py) | `python3 ../keyed/plate_guide.py --write` refreshes the marked tables |
 | Printer layouts or printable geometry | `python3 ../keyed/all_plates.py --slice-check` builds all three sensor projects. Add `--printer h2s`, `--printer a1` or `--printer mini` to build just one |
+| Socket roof print trial | `python3 socket_roof_test.py --work /tmp/mariko-socket-test` rebuilds the small H2S project and STL |
 | Grouped STLs for other slicers | `python3 ../keyed/stl_pack.py` after rebuilding projects |
 | Bracket overview from the assembly GLBs | `python3 ../scripts/preview/bracket_overview.py` with Pillow, then rerun `sh ../scripts/preview/pack.sh --viewer-only` |
 | H2S solar viewer and its copy in the main viewer | `python3 preview.py` then `sh ../scripts/preview/pack.sh` |

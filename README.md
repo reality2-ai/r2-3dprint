@@ -20,6 +20,12 @@ Choose **one file** for your printer. For Bambu Studio, open the matching 3MF. C
 
 **Just the antenna clip** · [H2S ASA](parts/current/sensor/keyed/upgrades/Antenna-clip-H2S.3mf) · [A1 mini PETG](parts/current/sensor/keyed/upgrades/Antenna-clip-A1-mini.3mf) · [Individual STL](parts/current/sensor/keyed/stl/antenna-clip.stl). All three case projects include the updated 37 mm brace on plate 4.
 
+**Socket roof trial** · The case exports now include break-away membranes
+under the solar socket lips. Remove them before fitting the uprights. Try the
+[small H2S ASA test](sensor/MarikoNode-Socket-roof-test-H2S.3mf) first.
+The case also uses less solid fill around the top, with local reinforcement
+retained at the sockets and mounting tracks.
+
 ## Preview in 3D
 
 The rebuilt offline copies are included in this repository:

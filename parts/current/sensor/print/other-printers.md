@@ -33,7 +33,7 @@ CAD checks; physical fit and retention of these taller lips remain untested.
 Both formats carry geometry only. These are starting points from the Bambu projects. Check your printer and filament profile for temperatures and cooling. Preview the first layer, narrow bridges and moving joints before printing.
 
 - **General** — 0.4 mm nozzle, 0.20 mm layers, textured PEI, automatic supports off. H2S ASA uses two walls, five top and three bottom layers, 15% grid. A1 PETG uses four walls, five top and bottom layers, 25% gyroid. Start with 5 mm outer brims and 0.15 mm separation where space allows.
-- **Shell** — Base down. Use 90 top layers to fill the track roofs and 30 mm/s bridges across the narrow span. At each socket use a 24 × 16 mm modifier footprint at (X,Y) = (−29,+81.5), (+61.3,+81.5), (+59,−81.5) and (−31.3,−81.5) relative to the centre of the shell’s bounding box on the bed. The bridge tracks shift this datum 15 mm from the case centre. Use 16 wall loops and 350 top layers (local solid fill) from Z5 to Z51. From Z51 to Z70 use two walls and 100 top layers and set the local bridge angle to 90° to span the 3.1 mm head pocket along Y. Check the bridge direction and solid fill in preview. The dovetail sockets have no breakaway webs.
+- **Shell** — Base down. Use eight top layers (1.6 mm) and 30 mm/s bridges. Keep 90 top layers only in two 18 × 36 × 70 mm track modifiers centred at (X,Y,Z) = (−45.5,±37.5,35), relative to the centre of the shell's XY bounding box and the print bed. At each socket use a 24 × 16 mm modifier footprint at (X,Y) = (−29,+81.5), (+61.3,+81.5), (+59,−81.5) and (−31.3,−81.5) in that same datum. The bridge tracks shift this datum 15 mm from the case centre. From Z5 to Z51 match the shell's wall count and use 350 top layers (local solid fill). From Z51 to Z70 use two walls and 100 top layers, with bridge angle 90° to span the 3.1 mm head pocket along Y. Check solid fill and bridge direction in preview. Each socket mesh includes a 0.55 mm break-away membrane: snip its middle, remove both halves and pare the edges flush before fitting the uprights. Leave automatic supports off.
 - **Lid** — Outline down. Use 30 mm/s bridges. The reference bridge angle is 17° in Bambu Studio. Check that lines cross the grooves in your slicer.
 - **Reinforced clips and pins** — Five walls, solid through the part (60 top layers at 0.20 mm), 10 mm outer brim, 0.05 mm separation. Leave at least 22 mm between parts. Trim around arms, pin slots and tips.
 - **Uprights and cradle** — Two walls. Check that bridges cross the short dimension of each arched pocket. The projects reinforce both upright feet with solid fill. Use two 22 × 50 × 20 mm solid modifier boxes per upright (100 top layers at 0.20 mm). For the antenna or short piece, measure centres from the lower-left of its XY bounds at (7, 24) and (97.3, 24) mm. For USB or tall, measure left and down from the upper-right. Centre both at Z9.5. Rotate the modifiers with the part. Check the sliced preview has no sparse infill in either dovetail, post root or case socket. Modifiers are slicer settings, never separate printed parts.
@@ -45,6 +45,11 @@ Both formats carry geometry only. These are starting points from the Bambu proje
 - **Front tree** — Variable line width (Arachne), five walls, six top and bottom layers, no brim.
 
 ## Separate builds
+
+**Socket roof test** is a short section of the actual socket, including its
+break-away mouth membrane. For the H2S ASA trial use two walls, solid fill,
+0.20 mm layers, 30 mm/s bridges along Y and a 5 mm brim. Keep its supplied
+orientation. Check roof finish, web removal and upright fit before a full case.
 
 **RAK and track test** contains the alternative RAK cage and a single track gauge. Use the gauge to check the M10 head seats flat under the retaining lip. Both use the Revision E stud spacing of 75 × 30 mm.
 
