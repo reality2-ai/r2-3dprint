@@ -2,6 +2,7 @@ import * as T from 'three';
 
 // Unit downhill direction in panel-local coordinates; updated with each tilt.
 export const runoff={value:new T.Vector2(1,0)};
+export const birdPoop={value:1};
 
 // Each tilt is a different mesh in world coordinates. Recover distances from
 // the panel centre in mm so the mark crosses the cell seams on the clear skin.
@@ -30,7 +31,7 @@ export const splash = `
   vec2 offset=vPanelMM+vec2(74.,34.);
   vec2 mark=vec2(dot(offset,uRunoff),dot(offset,vec2(-uRunoff.y,uRunoff.x)));
   float aa=max(.085,.45*length(fwidth(mark)));
-  if(uField>0. && w.y>.6 && max(abs(mark.x),abs(mark.y))<28.){
+  if(uField>0. && uBirdPoop>0. && w.y>.6 && max(abs(mark.x),abs(mark.y))<28.){
     vec2 noise=vec2(texture2D(uGrime,mark/12.).r,texture2D(uGrime,mark/12.+.37).r)-.5;
     float grit=texture2D(uGrime,mark/3.5).r-.5;
     vec2 p=mark+2.7*noise+.85*grit;

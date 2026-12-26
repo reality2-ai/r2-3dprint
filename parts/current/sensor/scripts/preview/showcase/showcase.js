@@ -7,6 +7,7 @@ import { setting } from './setting.js';
 import { shading } from './shading.js';
 import { colourSelector } from './palette.js';
 import { field } from './surface.js';
+import { birdPoop } from './gull.js';
 
 const el=q=>document.querySelector(q);
 const canvas=el('canvas'),state=el('#state');
@@ -55,19 +56,27 @@ async function init(){
   const showColours=colourSelector(parts,schedule);
   const setSolar=solarSettings(parts,await load(assets.tilt));
   const tilt=el('.tilt');
+  const tiltButtons=tilt.querySelectorAll('[data-direction],[data-angle]');
+  const poop=el('#poop');
+  function setPoop(enabled){
+    birdPoop.value=enabled?1:0;
+    poop.setAttribute('aria-checked',String(enabled));
+    poop.querySelector('span').textContent=enabled?'On':'Off';
+  }
   let direction='away',angle=25;
   const antennaSide=()=>new URLSearchParams(location.hash.split('?')[1]).get('side')==='antenna';
   function tiltSuffix(id){
     const params=new URLSearchParams();
     if(id==='bridge'&&antennaSide())params.set('side','antenna');
     if(direction!=='away'||angle!==25)params.set('tilt',direction+'-'+angle);
+    if(!birdPoop.value)params.set('poop','off');
     return params.size?'?'+params:'';
   }
   function setTilt(nextDirection,nextAngle){
     direction=nextDirection;
     angle=nextAngle;
     setSolar(direction,angle);
-    for(const b of tilt.querySelectorAll('button')){
+    for(const b of tiltButtons){
       b.setAttribute('aria-pressed',b.dataset.direction===direction||Number(b.dataset.angle)===angle);
     }
   }
@@ -98,6 +107,7 @@ async function init(){
     canvas.dataset.drawn=view;
     canvas.dataset.tilt=direction+angle;
     canvas.dataset.detail=String(detail);
+    canvas.dataset.poop=String(!!birdPoop.value);
     canvas.dataset.ready=String(!moving&&!interacting);
     fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
     gl.flush();
@@ -161,6 +171,7 @@ async function init(){
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
     for(const id of ['studio','bridge'])el('#'+id).setAttribute('aria-pressed',(id==='bridge')===bridge);
     tilt.hidden=!bridge && !['assembly','solar'].includes(view);
+    el('#poopControl').hidden=!bridge;
     if(bridge){el('main').append(tilt);return}
     action.before(tilt);
     const [eyebrow,title,desc]=views[view];
@@ -210,6 +221,7 @@ async function init(){
       if(seq!==token)return;
     }
     const params=new URLSearchParams(location.hash.split('?')[1]);
+    setPoop(params.get('poop')!=='off');
     const option=params.get('tilt');
     const setting=option?.match(/^(left|away|right)-(15|25|35|45)$/);
     // Retain the chosen direction on old links to the steep option.
@@ -225,11 +237,17 @@ async function init(){
     state.hidden=true;
     document.body.dataset.view=view;
   }
-  for(const b of tilt.querySelectorAll('button'))b.onclick=()=>{
+  for(const b of tiltButtons)b.onclick=()=>{
     setTilt(b.dataset.direction||direction,Number(b.dataset.angle)||angle);
     const id=bridge?'bridge':view;
     history.replaceState(null,'','#'+id+'-clipped'+tiltSuffix(id));
     arrange(false,true);
+  };
+  poop.onclick=()=>{
+    setPoop(!birdPoop.value);
+    const id=bridge?'bridge':view;
+    history.replaceState(null,'','#'+id+'-clipped'+tiltSuffix(id));
+    schedule();
   };
   action.onclick=()=>{detail=!detail;showText();arrange(!reduced.matches&&view==='solar')};
   function route(id){

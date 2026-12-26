@@ -7,7 +7,7 @@
   "triangles": 410008,
   "fitted_vertices_unchanged": true,
   "embedded_cad_and_scenic_assets_unchanged": true,
-  "previous_bridge_html_sha256": "a9b12b472a69202bbed81980264269b8feb9b8b62d8456bf31f2f179dee3da5b",
+  "previous_bridge_html_sha256": "69b4202d2951525bec090ebbf71698a87b4e1fdee10c927f77cab2b551329f21",
   "browser_checks": {
     "views": [
       "bridge away 25",
@@ -30,8 +30,8 @@
     },
     "bridge": {
       "url": "https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/",
-      "html_sha256": "69b4202d2951525bec090ebbf71698a87b4e1fdee10c927f77cab2b551329f21",
-      "gzip_sha256": "e95cd5b8beb0c7b4456296344e4301761cf10175430cf4f8ad71906d45c6ef4d",
+      "html_sha256": "a3ab236df363cb0373d4321c2727e938ab53b5910cc527e7ceb4a3e98a585d0e",
+      "gzip_sha256": "c6994ca2ca51cef30f1cce62932be1556b415e94bae6729e0fd7d68f00ad6660",
       "http_success": true,
       "served_bytes_match_build": true
     }
@@ -39,7 +39,20 @@
   "print_files_unchanged": true,
   "panel_weathering_strength": 0.25,
   "white_asa_srgb": "#f3f1eb",
-  "visual_changes": "Gull streak rotates downhill around its fixed splash origin for all solar tilts. Cream ASA and subtle panel weathering retained.",
+  "visual_changes": "Bridge-only Bird poop switch, on by default, with off state retained in links and scene changes. The downhill streak, cream ASA and subtle panel weathering are retained.",
   "runoff_checked_against_mesh_gravity": 9,
-  "printed_bracket_shared_asa": true
+  "printed_bracket_shared_asa": true,
+  "poop_switch_checks": {
+    "checks": [
+      "On by default",
+      "Click hides dropping and updates link",
+      "Off retained across tilt changes",
+      "Studio hides switch and return preserves choice",
+      "Keyboard toggles back on",
+      "Off link restored after reload",
+      "390 px mobile controls fit",
+      "Mobile tap toggles on"
+    ],
+    "page_errors": []
+  }
 }

@@ -14,6 +14,8 @@ Choose a swatch to change the front tree, lid clips, antenna brace, both solar p
 
 **On bridge** is the default scene. The camera opens on the B16 mounted on the outside face of the kerb. Drag to orbit around the sensor, zoom out to 3 m for a wider view, or reset to return to the close-up. The orbit limits adapt to the viewport to keep both ends of the bridge out of shot. **Studio** provides the assembly, solar, radar, vibration and exploded controls.
 
+**Bird poop** switches the panel dropping on or off in the bridge scene. It starts on; the link remembers an off selection as `?poop=off` in the scene hash, alongside any tilt choice. The selection survives switching to Studio and back. Panel texture and general weathering are unchanged.
+
 **Solar tilt** appears on the bridge and in the Studio assembly and Solar views. Left slopes towards the service ports, Right towards the antennas, and Away towards the river. Choose 15°, 25° or 45°. Swap the sideways pair for left or right. Outward tilt allows rear lid exit only. Take the unit off the bridge before withdrawing the panel.
 
 Open `#bridge-clipped?side=antenna` to start on the antenna side and see the blue brace on the upright. The usual bridge link still opens on the connector side.

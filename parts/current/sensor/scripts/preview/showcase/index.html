@@ -20,7 +20,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;st
 .brand small{font-size:11px;letter-spacing:2.3px;display:block;font-weight:600;color:#516864}
 .switch,nav,.tools,.action{background:rgba(255,255,255,.94);box-shadow:0 3px 15px #1734330d,0 1px 3px #183a3612;border:1px solid #193d3614}
 nav,.switch,.tools{border-radius:16px;padding:4px;gap:2px}
-button[aria-pressed=true],.action{background:var(--green);color:white}
+button[aria-pressed=true],button[aria-checked=true],.action{background:var(--green);color:white}
 nav{margin:auto}.switch button{padding:11px 17px}
 .action{margin-top:18px;padding:14px 18px}.action:hover{background:#12423c}
 .tools{right:3.2vw;top:50%;transform:translateY(-50%);flex-direction:column}
@@ -122,6 +122,9 @@ __PALETTE__
 </div>
 <div class="switch" role="group" aria-label="Solar panel tilt">
 <button data-angle="15">15°</button><button data-angle="25">25°</button><button data-angle="45">45°</button>
+</div>
+<div class="switch" id="poopControl" hidden>
+<button id="poop" role="switch" aria-label="Bird poop" aria-checked="true">Bird poop: <span aria-hidden="true">On</span></button>
 </div>
 </div>
 <div class="tools">
