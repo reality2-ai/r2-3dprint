@@ -215,12 +215,12 @@ function voltaicFinish(assembly,reflections){
     const bump=new T.CanvasTexture(tile);bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.anisotropy=8
     for(const p of assembly.children){
         if(['PVBoard','PVSkin','RailPVPanel'].includes(p.name)){
-            p.material=new T.MeshStandardMaterial({color:0x414447,flatShading:true,roughness:.58,metalness:0,envMap:reflections,envMapIntensity:.45})
+            p.material=new T.MeshStandardMaterial({color:0x292c2f,flatShading:true,roughness:.38,metalness:0,envMap:reflections,envMapIntensity:.65})
             if(p.name!=='PVBoard'){
                 const pos=p.geometry.attributes.position,uv=new Float32Array(pos.count*2)
                 for(let i=0;i<pos.count;i++){uv[2*i]=pos.getX(i)/2;uv[2*i+1]=pos.getY(i)/(2*Math.sqrt(3))}
                 p.geometry.setAttribute('uv',new T.BufferAttribute(uv,2))
-                p.material.bumpMap=bump;p.material.bumpScale=.16
+                p.material.bumpMap=bump;p.material.bumpScale=.3
             }
         }
         if(p.name==='PVCable'||/^A\d+D\d+(Lead|Parked)$/.test(p.name))p.material.color.setHex(0xa94f1f)

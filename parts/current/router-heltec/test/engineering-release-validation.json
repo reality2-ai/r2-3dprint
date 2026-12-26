@@ -34,8 +34,8 @@
   "hosted": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
-      "html_sha256": "045d4cf1a3dcb81bf422673fc92681014ec069e9a9345d18589524283f4ea175",
-      "gzip_sha256": "35575660b7dd5616410d3c0ac57836fa0d2290270ec543ca3fef73f0a6af3163",
+      "html_sha256": "208034485d9551e63152d1d082bfecf794263e0736123414dfc6fa19ad5f4143",
+      "gzip_sha256": "94e61d5850911f677b1a4afb46972541fb425a5b72da2ddf27c640e7a1efff0b",
       "http_success": true,
       "served_bytes_match_build": true
     }
@@ -53,5 +53,13 @@
     "router-heltec/MarikoRouter-3MFs.zip": "745edc1940da0b15a7c0c9a8c0b74745e11b2093416775ca56dfe59e68bf26af",
     "router-heltec/MarikoRouter-STLs.zip": "0b65bf34cbb95d01d4b8bd173c69caed569d1d46b61240654f4e89dca6e5f4cc"
   },
-  "physical_tests": "Pending: actual power/USB plug fit, clip insertion and release, grip, fatigue and heat resistance. CAD clearance and slicing do not establish these."
+  "physical_tests": "Pending: actual power/USB plug fit, clip insertion and release, grip, fatigue and heat resistance. CAD clearance and slicing do not establish these.",
+  "panel_finish_review": {
+    "views": [
+      "normal fitted assembly",
+      "zoomed panel loading view"
+    ],
+    "page_errors": [],
+    "finish": "Darker grey, stronger specular highlights and clearer rounded dimples at the existing 2 mm pitch; visual materials only."
+  }
 }
