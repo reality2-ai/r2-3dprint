@@ -597,8 +597,8 @@
   "hosted_viewers": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
-      "html_sha256": "d634c1a688498d3f0755cbf6f940e075b0965348880742ad27de6e578685cd4f",
-      "gzip_sha256": "5c42d012528e70fcf110aceb49dd013768808be1391397747e1d56e117a5ca52",
+      "html_sha256": "575b3d10109c48c3a98c769c116c844c5c6b409dc078b2188356c27c6a8e77da",
+      "gzip_sha256": "1112c641d01cd1af841c5553fa9422da090c0e0bedde9b9144b27f703bce6046",
       "http_success": true,
       "served_bytes_match_build": true
     },
@@ -627,11 +627,13 @@
     "parts/current/sensor/keyed/stl/B14.stl": "03d60dc7ad755865a16875e345bf2fb1a9ecb68303d6e3d751ca749dce4ccba2",
     "parts/current/sensor/keyed/stl/B16.stl": "ce491f1467ed913945764aeb71c2a39dbdc5f36867dce09548a0469f01030e0b",
     "parts/current/sensor/tree-solar/Tree-solar.html": "cce8f0617361b95b3a44ee44b7f9fee64f8bf874e8f96e9a316c8694cec3889b",
-    "parts/current/sensor/view/MarikoNode-73.html": "d634c1a688498d3f0755cbf6f940e075b0965348880742ad27de6e578685cd4f",
+    "parts/current/sensor/view/MarikoNode-73.html": "575b3d10109c48c3a98c769c116c844c5c6b409dc078b2188356c27c6a8e77da",
     "parts/current/sensor/view/MarikoNode-73-bridge.html": "b6571f8dec1611ff125f5b70b086047202c93f588eee74005609d8169f2ce15d",
     "parts/current/sensor/view/MarikoNode-73.glb": "a5366119c5fcceb6da1619a5b254bbe8fda4846d5d83c3cb9273d983910d7eca",
     "parts/current/sensor/tree-solar/dovetail-mounted.png": "be9db794826303d8e7a31a919e6c7a8dff17b410b739d77366d3f2290994dc67",
-    "parts/current/sensor/tree-solar/dovetail-uprights.png": "777d9d613d81f0bab1cde5509bcc48492acd9d583755d54e70e8ccd5e5789790"
+    "parts/current/sensor/tree-solar/dovetail-uprights.png": "777d9d613d81f0bab1cde5509bcc48492acd9d583755d54e70e8ccd5e5789790",
+    "parts/current/sensor/fabrication/overview.svg": "2f148c11aa08cbb5ca2a640cca7f5e187e61cf4eb1ce0710bc78502ef85c721f",
+    "parts/current/sensor/fabrication/MarikoNode-73-bracket.pdf": "a5a6dc882d12a876b18e59e0aba667e051d81c886bc595d8125a66c8a33520f3"
   },
   "toolpath_update": {
     "source_screenshot": "Razer Pictures/Screenshots/Screenshot_2026-12-26_14-13-33.png",
@@ -644,6 +646,25 @@
       "all_plates.check for all 46 plates",
       "check_projects.py"
     ],
-    "geometry_and_viewers": "No geometry change; preceding CAD, pack and viewer validation remains applicable. STL/standard 3MF packs and online viewers unchanged."
+    "geometry_and_viewers": "No geometry change; STL/standard 3MF packs remain unchanged. All three viewers and bracket drawings were subsequently regenerated and checked; see visualisation_refresh."
+  },
+  "visualisation_refresh": {
+    "completed_utc": "2026-12-26T02:00:59.295743+00:00",
+    "source_commit": "db21e04e2134d2af7f07ed9c42e951d14fa033ba",
+    "rebuilt": [
+      "tree-solar/preview.py",
+      "scripts/preview/bracket_overview.py",
+      "fitted_scenes() main GLB",
+      "scripts/preview/pack.sh --viewer-only",
+      "scripts/preview/showcase/build.py"
+    ],
+    "checks": [
+      "36 solar case/panel/tilt selections and all six views",
+      "Main viewer: three tabs, embedded drawings, browser rendering and no page errors",
+      "Bridge: 146 parts and 410008 triangles; fitted vertices, positions and all nine clipped positions checked",
+      "check_projects.py: projects, guides and viewer plate selections agree",
+      "All three hosted viewers match local builds over HTTPS, both plain and gzip"
+    ],
+    "geometry": "Unchanged from the verified db21e04 design and printer projects; no new physical validation."
   }
 }
