@@ -5,14 +5,14 @@
   "projects": {
     "h2s": {
       "project": "sensor/MarikoNode-H2S.3mf",
-      "sha256": "4691bdc7930b4b0cc40f28220284979a5ca144cc45811f61accb78cd6329a769",
+      "sha256": "7317327d778190ad5546ee130db9ee8821c802d870d553d629c2961a146a741c",
       "plates": [
         {
           "key": "B14",
           "label": "B14 case + 2 cells",
           "plate": 1,
           "grams": 259.5,
-          "minutes": 686,
+          "minutes": 685,
           "warnings": "",
           "support_paths": false
         },
@@ -21,7 +21,7 @@
           "label": "B16 case + 3 cells",
           "plate": 2,
           "grams": 264.1,
-          "minutes": 702,
+          "minutes": 703,
           "warnings": "",
           "support_paths": false
         },
@@ -136,12 +136,8 @@
       ],
       "verification_reuse": {
         "resliced_plates": [
-          5,
-          6,
-          7,
-          8,
-          9,
-          10
+          1,
+          2
         ],
         "unchanged_models_verified": [
           "01-02-battery-2-protected-two-part-usb-base.stl",
@@ -165,23 +161,31 @@
           "04-10-cable-clip.stl",
           "04-11-pin.stl",
           "04-12-pin.stl",
+          "05-01-Rear-exit-15-antenna.stl",
+          "05-02-Rear-exit-15-USB.stl",
+          "06-01-Side-15-short.stl",
+          "06-02-Side-15-tall.stl",
+          "07-01-Rear-exit-25-antenna.stl",
+          "07-02-Rear-exit-25-USB.stl",
+          "08-01-Side-25-short.stl",
+          "08-02-Side-25-tall.stl",
+          "09-01-Rear-exit-45-antenna.stl",
+          "09-02-Rear-exit-45-USB.stl",
+          "10-01-Side-45-short.stl",
+          "10-02-Side-45-tall.stl",
           "11-01-P105.stl",
           "12-01-FIT0600.stl",
           "13-01-a3-shell.stl",
           "13-02-a3-floor.stl",
           "14-01-front-inlay.stl"
         ],
-        "baseline": "dovetail-case-first",
-        "final_case_slices_reused": [
-          1,
-          2
-        ],
-        "case_cache": "dovetail-checked-cases-h2s"
+        "baseline": "dovetail-clean-h2s",
+        "reason": "Case/socket plane alignment and final union cleanup; all other part geometry unchanged"
       }
     },
     "a1": {
       "project": "sensor/MarikoNode-A1.3mf",
-      "sha256": "c98ed006c8bca860a9e3f1fc988f3a81bf959208e5a120f493682c3d92d5be98",
+      "sha256": "7b7cce7ea72046712bca6e816f78beb9fea9e9cfd712837e8ccfc3cc176132ef",
       "plates": [
         {
           "key": "B14",
@@ -303,12 +307,8 @@
       ],
       "verification_reuse": {
         "resliced_plates": [
-          5,
-          6,
-          7,
-          8,
-          9,
-          10
+          1,
+          2
         ],
         "unchanged_models_verified": [
           "01-02-battery-2-protected-two-part-usb-base.stl",
@@ -332,22 +332,30 @@
           "04-10-cable-clip.stl",
           "04-11-pin.stl",
           "04-12-pin.stl",
+          "05-01-Rear-exit-15-antenna.stl",
+          "05-02-Rear-exit-15-USB.stl",
+          "06-01-Side-15-short.stl",
+          "06-02-Side-15-tall.stl",
+          "07-01-Rear-exit-25-antenna.stl",
+          "07-02-Rear-exit-25-USB.stl",
+          "08-01-Side-25-short.stl",
+          "08-02-Side-25-tall.stl",
+          "09-01-Rear-exit-45-antenna.stl",
+          "09-02-Rear-exit-45-USB.stl",
+          "10-01-Side-45-short.stl",
+          "10-02-Side-45-tall.stl",
           "11-01-P105.stl",
           "12-01-a3-shell.stl",
           "12-02-a3-floor.stl",
           "13-01-front-inlay.stl"
         ],
-        "baseline": "dovetail-a1",
-        "final_case_slices_reused": [
-          1,
-          2
-        ],
-        "case_cache": "dovetail-checked-cases-a1"
+        "baseline": "dovetail-clean-a1",
+        "reason": "Case/socket plane alignment and final union cleanup; all other part geometry unchanged"
       }
     },
     "mini": {
       "project": "sensor/MarikoNode-A1-mini.3mf",
-      "sha256": "a3d64edc624b2a35b8b152e7696ff87bc495b7a406ac6341b783d80ab26f832c",
+      "sha256": "a604d81bd7a7dfa7a046cff7800c72b31e2a417df8a986e363181c1661ff9e97",
       "plates": [
         {
           "key": "B14",
@@ -523,17 +531,8 @@
       ],
       "verification_reuse": {
         "resliced_plates": [
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17
+          1,
+          2
         ],
         "unchanged_models_verified": [
           "03-01-lid.stl",
@@ -557,16 +556,23 @@
           "06-02-battery-3-protected-two-part-frame.stl",
           "06-03-gasket-joiner.stl",
           "06-04-gasket-joiner.stl",
+          "07-01-Rear-exit-15-antenna.stl",
+          "08-01-Rear-exit-15-USB.stl",
+          "09-01-Side-15-short.stl",
+          "10-01-Side-15-tall.stl",
+          "11-01-Rear-exit-25-antenna.stl",
+          "12-01-Rear-exit-25-USB.stl",
+          "13-01-Side-25-short.stl",
+          "14-01-Side-25-tall.stl",
+          "15-01-Rear-exit-45-antenna.stl",
+          "16-01-Rear-exit-45-USB.stl",
+          "17-01-Side-45-short.stl",
           "18-01-a3-shell.stl",
           "18-02-a3-floor.stl",
           "19-01-front-inlay.stl"
         ],
-        "baseline": "dovetail-mini",
-        "final_case_slices_reused": [
-          1,
-          2
-        ],
-        "case_cache": "dovetail-checked-cases-mini"
+        "baseline": "dovetail-clean-mini",
+        "reason": "Case/socket plane alignment and final union cleanup; all other part geometry unchanged"
       }
     }
   },
@@ -581,44 +587,44 @@
     "check_view.cjs",
     "showcase/check.mjs"
   ],
-  "checks": "46 plates verified without warnings or support toolpaths; case and upright plates resliced after the final shape cleanup, other plate geometry compared against the prior full slice; matched interior slots, 10 mm edge stock and 14 mm centre ribs checked; socket bridges and local solid fill checked; upper pin roof, cradle lip and existing accessory checks retained",
+  "checks": "46 plates verified without warnings or support toolpaths; case plates resliced after socket seam cleanup, all other plate geometry compared against the preceding verified build; coplanar case/socket sides and completed mesh union checked; matched interior slots, 10 mm edge stock and 14 mm centre ribs checked; socket bridges and local solid fill checked; upper pin roof, cradle lip and existing accessory checks retained",
   "hosted_viewers": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
-      "html_sha256": "35c6d9e1ffeadfa1823fa36273d8c0995df4b6e3917b604e4c87e429408373fc",
-      "gzip_sha256": "c683fae2aa20634e735b60db0fccd7c1baf5e6cb6580dca376d4ca2b7a9cf910",
+      "html_sha256": "d634c1a688498d3f0755cbf6f940e075b0965348880742ad27de6e578685cd4f",
+      "gzip_sha256": "5c42d012528e70fcf110aceb49dd013768808be1391397747e1d56e117a5ca52",
       "http_success": true,
       "served_bytes_match_build": true
     },
     "solar": {
       "url": "https://dev.mariko.org.nz/sensor/model/vOere7ld853j3WZUlCp3bg/",
-      "html_sha256": "1b60b6d93b38cb8fe3e0bfdebc02334031286d752e738f1ae71cf76d124bbce0",
-      "gzip_sha256": "476f25dafd296a9a7caa340a30a2ddd89439952e65f116f77304bdbc79a7b4cf",
+      "html_sha256": "cce8f0617361b95b3a44ee44b7f9fee64f8bf874e8f96e9a316c8694cec3889b",
+      "gzip_sha256": "1c8928043f7ce1eb87a48fa773f3025355541e5685fb68c9879e072d18e799a7",
       "http_success": true,
       "served_bytes_match_build": true
     },
     "bridge": {
       "url": "https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/",
-      "html_sha256": "c2192ae467eba5728888f14c8e2bb8cb7ce4f1d6e895147fdbdc6d2d55e8a42b",
-      "gzip_sha256": "96e5212efd9f4ff9788211ef60b69df7c436c2cc5f0a4cacb143ee9127e7a41a",
+      "html_sha256": "b6571f8dec1611ff125f5b70b086047202c93f588eee74005609d8169f2ce15d",
+      "gzip_sha256": "40f04f4100d6fcfe399b5800b6188d685b88c003661ee4e33f84ae24e13f592d",
       "http_success": true,
       "served_bytes_match_build": true
     }
   },
   "physical_tests": "Fit, assembly force, rocking, retention, creep, fatigue and wind loading remain untested",
   "artifacts": {
-    "sensor/MarikoNode-H2S.3mf": "4691bdc7930b4b0cc40f28220284979a5ca144cc45811f61accb78cd6329a769",
-    "sensor/MarikoNode-A1.3mf": "c98ed006c8bca860a9e3f1fc988f3a81bf959208e5a120f493682c3d92d5be98",
-    "sensor/MarikoNode-A1-mini.3mf": "a3d64edc624b2a35b8b152e7696ff87bc495b7a406ac6341b783d80ab26f832c",
-    "sensor/MarikoNode-STLs.zip": "d3bd2e4ed9c000d885bff81b833c68cef15af1a05ad6bd0dcc396fa666924e78",
-    "sensor/MarikoNode-3MFs.zip": "46cb0f4e9c025565ba604a19937adc4888d23ca4fb83add6003ece7e38de3d8d",
-    "parts/current/sensor/keyed/stl/B14.stl": "eceed9691d95df6dfd13621c67c5ba29db74117a78501d78073d75b14b6c305e",
-    "parts/current/sensor/keyed/stl/B16.stl": "a7151d5681c2c37312d12938fe566787c425d7b2bf3d5710fddd8174b4386389",
-    "parts/current/sensor/tree-solar/Tree-solar.html": "1b60b6d93b38cb8fe3e0bfdebc02334031286d752e738f1ae71cf76d124bbce0",
-    "parts/current/sensor/view/MarikoNode-73.html": "35c6d9e1ffeadfa1823fa36273d8c0995df4b6e3917b604e4c87e429408373fc",
-    "parts/current/sensor/view/MarikoNode-73-bridge.html": "c2192ae467eba5728888f14c8e2bb8cb7ce4f1d6e895147fdbdc6d2d55e8a42b",
-    "parts/current/sensor/view/MarikoNode-73.glb": "e7b5a5c7542b1f2c3d182e2b0d5dee4a9371ae12064ae5cad83e48a98b4a7d50",
-    "parts/current/sensor/tree-solar/dovetail-mounted.png": "0f66e550ee468e9e4872f20cd807534652319f5fe1a9e917a3f55ab3994eca29",
-    "parts/current/sensor/tree-solar/dovetail-uprights.png": "49c2976c060ed441b772ccdc44c5f18ededbe2cdad5e6c7fba20de3d40740d59"
+    "sensor/MarikoNode-H2S.3mf": "7317327d778190ad5546ee130db9ee8821c802d870d553d629c2961a146a741c",
+    "sensor/MarikoNode-A1.3mf": "7b7cce7ea72046712bca6e816f78beb9fea9e9cfd712837e8ccfc3cc176132ef",
+    "sensor/MarikoNode-A1-mini.3mf": "a604d81bd7a7dfa7a046cff7800c72b31e2a417df8a986e363181c1661ff9e97",
+    "sensor/MarikoNode-STLs.zip": "9d6565fdbb7fb4092b6ef8fc4a61791ff5fdcea0c5e2fd55b23bbe4eadc4b190",
+    "sensor/MarikoNode-3MFs.zip": "eb9af5ac35db92a5735c41799e2a79c33bc383b8e46728199ffbc9abe54ad5b7",
+    "parts/current/sensor/keyed/stl/B14.stl": "03d60dc7ad755865a16875e345bf2fb1a9ecb68303d6e3d751ca749dce4ccba2",
+    "parts/current/sensor/keyed/stl/B16.stl": "ce491f1467ed913945764aeb71c2a39dbdc5f36867dce09548a0469f01030e0b",
+    "parts/current/sensor/tree-solar/Tree-solar.html": "cce8f0617361b95b3a44ee44b7f9fee64f8bf874e8f96e9a316c8694cec3889b",
+    "parts/current/sensor/view/MarikoNode-73.html": "d634c1a688498d3f0755cbf6f940e075b0965348880742ad27de6e578685cd4f",
+    "parts/current/sensor/view/MarikoNode-73-bridge.html": "b6571f8dec1611ff125f5b70b086047202c93f588eee74005609d8169f2ce15d",
+    "parts/current/sensor/view/MarikoNode-73.glb": "a5366119c5fcceb6da1619a5b254bbe8fda4846d5d83c3cb9273d983910d7eca",
+    "parts/current/sensor/tree-solar/dovetail-mounted.png": "be9db794826303d8e7a31a919e6c7a8dff17b410b739d77366d3f2290994dc67",
+    "parts/current/sensor/tree-solar/dovetail-uprights.png": "777d9d613d81f0bab1cde5509bcc48492acd9d583755d54e70e8ccd5e5789790"
   }
 }

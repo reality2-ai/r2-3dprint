@@ -22,12 +22,21 @@ folder,board=Path(sys.argv[1]),sys.argv[2]
 # Fuse the coplanar drafted cheeks in Manifold. CGAL's STL quantisation
 # otherwise leaves microscopic cracks where the two flat planes coincide.
 import numpy as np
+import manifold3d as md
 blank=tm.load_mesh(folder/(board+'-blank.stl'))
 cheeks=tm.load_mesh(Path('../tree-solar/socket-cheeks.stl'))
 other=cheeks.copy().apply_transform(np.diag([-1,-1,1,1]))
 solid=tm.boolean.union([blank,cheeks,other])
 mesh=tm.boolean.difference([solid,tm.load_mesh(folder/'tree-pocket.stl')])
 assert mesh.is_volume and mesh.body_count==1
+# Clean the completed union as well as the original CGAL blank. The socket
+# and case faces now share a plane; remove residual near-coplanar slivers
+# introduced by STL precision at their intersections (0.0001 mm tolerance).
+raw=md.Mesh64(np.ascontiguousarray(mesh.vertices),np.ascontiguousarray(mesh.faces,dtype=np.uint64))
+clean=md.Manifold(raw).simplify(.0001).to_mesh64()
+result=tm.Trimesh(clean.vert_properties[:,:3],clean.tri_verts)
+assert result.is_volume and result.body_count==1 and abs(result.volume-mesh.volume)<.05
+mesh=result
 mesh.export(Path('stl')/(board+'.stl'))
 PY
 done

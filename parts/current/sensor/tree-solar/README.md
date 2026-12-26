@@ -74,6 +74,12 @@ void behind each outer corner. The cheeks stop behind the
 dovetail head so the entry path is unchanged. The slight taper takes up
 play near the seated position.
 
+The exported socket faces use the actual drafted wall plane, including
+the OpenSCAD hull's 0.02 mm end offset. The final case union is cleaned at
+0.0001 mm tolerance to remove near-coplanar slivers that otherwise appear
+as hairline steps in the slicer. The four outside joins are checked against
+that common plane; the dovetail fitting dimensions are unchanged.
+
 The two sides slide in from opposite directions. **Each upright can slide
 back out until the cradle and both upper pins or bolts are fitted.** The
 complete assembly links the two uprights so their opposed stops prevent

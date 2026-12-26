@@ -13,6 +13,13 @@ NECK=9.5
 TRAVEL=14.5
 BOTTOM=28.72
 
+def side_plane(z):
+    # drawn_wall() hulls the bed bevel at Z1.2 to the start of the top
+    # 0.02 mm extrusion at Z69.78. Match that actual plane, not the nominal
+    # draft through Z69.8: the latter left hairline steps at the socket joins.
+    slope=np.tan(np.radians(.75))*(69.8-1.2)/(69.78-1.2)
+    return 54-(69.78-z)*slope
+
 def yz(profile,x0,x1):
     raw=b.md.CrossSection([profile]).extrude(x1-x0).to_mesh()
     return tm.Trimesh(raw.vert_properties[:,:3],raw.tri_verts).apply_transform(
@@ -36,7 +43,7 @@ def socket_bodies():
     # Clip the widened pair to the same drafted planes as the case sides.
     # The closed stop remains at least 2 mm thick at the working dovetail.
     bodies=tm.boolean.union([move(blank(8 if x>0 else 7.2),x,0,0) for x in CENTRES])
-    wedge=tm.convex.convex_hull(np.array([[sign*(54-(69.8-z)*np.tan(np.radians(.75))),y,z]
+    wedge=tm.convex.convex_hull(np.array([[sign*side_plane(z),y,z]
         for z in (0,64) for y in (60,100) for sign in (-1,1)]))
     return tm.boolean.intersection([bodies,wedge])
 
@@ -50,14 +57,13 @@ def feet():
 def corner_bridge():
     # Continue the case side planes into each socket, without a wider
     # pedestal. The inner edge follows that socket's actual body footprint.
-    def plane(z):return 54-(69.8-z)*np.tan(np.radians(.75))
     pieces=[]
     for centre in CENTRES:
         sign=1 if centre>0 else -1
         inner_x=centre-10.5 if sign>0 else -(centre+7.2)
         raw=yz([(67,1.2),(68,1.2),(81.6,14.8),(81.6,62),(67,62)],inner_x,54)
         wedge=tm.convex.convex_hull(np.array([[x,y,z] for z in (0,64)
-            for y in (60,90) for x in (inner_x,plane(z))]))
+            for y in (60,90) for x in (inner_x,side_plane(z))]))
         raw=tm.boolean.intersection([raw,wedge])
         # Clear the actual rounded PCB space, not a rectangular approximation.
         # The rectangle left a triangular vertical void behind the old corner.

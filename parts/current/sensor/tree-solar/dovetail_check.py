@@ -9,6 +9,19 @@ def verify():
     records=[]
     for board in ('B14','B16'):
         p=s.parts(board);shell=p['Case']
+        # The continuous outside face must be genuinely coplanar. A nominal
+        # draft approximation previously left 0.0002 mm steps and thin faces.
+        vertices=shell.vertices
+        error=abs(abs(vertices[:,0])-d.side_plane(vertices[:,2]))
+        join=(abs(vertices[:,1])>=67)&(abs(vertices[:,1])<=88.51)
+        join &= (vertices[:,2]>=2)&(vertices[:,2]<=62.001)&(error<.001)
+        assert join.sum()>20
+        assert error[join].max()<.00005,(board,'socket side seam',error[join].max())
+        triangles=shell.triangles
+        near=(abs(abs(triangles[:,:,0])-d.side_plane(triangles[:,:,2]))<.001).all(1)
+        near &= (abs(triangles[:,:,1])>=67).all(1)&(abs(triangles[:,:,1])<=88.51).all(1)
+        near &= (triangles[:,:,2]>=2).all(1)&(triangles[:,:,2]<=62.001).all(1)
+        assert not (near & (abs(shell.face_normals[:,0])<.99)).any(),(board,'thin face along socket join')
         cheeks=s.tm.boolean.union([d.corner_bridge(),s.rot(d.corner_bridge(),180)])
         for name,fixture in s.fixtures(board,p).items():
             if name!='Case':s.b.clear(cheeks,fixture,'flat cheek versus '+board+' '+name)
@@ -41,7 +54,7 @@ def verify():
         assert s.tm.boolean.difference([b,a]).volume<.02
         assert shell.extents[1]<=177.001
         cheek=d.corner_bridge()
-        plane=54-(69.8-cheek.vertices[:,2])*s.np.tan(s.np.radians(.75))
+        plane=d.side_plane(cheek.vertices[:,2])
         assert s.np.all(abs(cheek.vertices[:,0])<=plane+.0001)
         assert cheek.bounds[1,1]<=81.601
         # The transition must not flare sideways beyond the holder body.
@@ -75,7 +88,7 @@ def verify():
         engagement_mm=d.ENGAGEMENT,previous_engagement_mm=7.82,centres_mm=d.CENTRES,
         taper_mm_per_mm=d.TAPER,assembly_travel_mm=d.TRAVEL,
         case_width_mm=177,requires_matching_case_and_uprights=True,
-        checks=['protected shell interior and rim unchanged','B16 warning and tree fit','lower posts and sockets inside the main case side planes','flat drafted side cheeks stay behind the dovetail head','case attachment no wider than the socket body','no vertical triangular voids behind the case corners',
+        checks=['protected shell interior and rim unchanged','B16 warning and tree fit','lower posts and sockets inside the main case side planes','socket side joins coplanar within 0.00005 mm with no steep sliver faces','flat drafted side cheeks stay behind the dovetail head','case attachment no wider than the socket body','no vertical triangular voids behind the case corners',
                 'linked pair translations +/-0.6 mm and rotations +/-1 degree on all axes',
                 'unlinked upright can slide out; both cradles block independent withdrawal'],
         configurations=records,

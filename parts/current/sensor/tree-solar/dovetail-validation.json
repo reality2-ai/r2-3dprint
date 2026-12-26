@@ -14,6 +14,7 @@
     "protected shell interior and rim unchanged",
     "B16 warning and tree fit",
     "lower posts and sockets inside the main case side planes",
+    "socket side joins coplanar within 0.00005 mm with no steep sliver faces",
     "flat drafted side cheeks stay behind the dovetail head",
     "case attachment no wider than the socket body",
     "no vertical triangular voids behind the case corners",
@@ -114,11 +115,11 @@
   ],
   "limitation": "Rigid CAD interference is not a physical fit, structural or wind rating. Secure the cradle and both upper pins before relying on retention.",
   "source_sha256": {
-    "dovetail.py": "378bd538455a6c410e2303929751e069b4002c19f4c9e2ef487d1599e7ff7705",
+    "dovetail.py": "c84104cc603bedcae1e9cde197878782c477321a482faeb26581ef8dd920a84d",
     "limbs.py": "970e83f0ecdbd81e72beeb7bcdf8552ef58c4388da470634b299d29dd11b7a7b",
     "joint.py": "0a23163f06c82fb124c02bbf24b014703794f9f0e102cc7e4ea585caafb24fc4",
     "study.py": "9f89b9e957fae1e4e6fc1778922a5aa1f5c165f30ff412bf5746140df387becb",
     "motion.py": "d227fc039784c255a6c9f425dbac0b52fd713fb7157f1cefae09526e313d2526",
-    "dovetail_check.py": "1e3556d6a9abd86a03b20be34334163538bef6a1401eb4ed840a7fc4050319fc"
+    "dovetail_check.py": "cd90f70702a77fef64f40a327b87d4877ff339676396b5400a7924732605ebb5"
   }
 }
