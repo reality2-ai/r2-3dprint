@@ -222,6 +222,8 @@ def main():
         if part == 'heltec-cradle':
             report['cradle_print_overhangs'] = check_cradle_overhangs(output)
         print(f"{part}: watertight, one connected solid", flush=True)
+    from check_lid_guides import main as check_lid_guides
+    check_lid_guides()
     scenes = [("interference", "hardware_envelope_overlap_mm3"),
                        ("holder-interference", "holder_overlap_mm3"),
                        ("antenna-clearance-interference", "antenna_bulkhead_overlap_mm3"),

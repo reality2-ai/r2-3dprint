@@ -17,7 +17,7 @@ Click any screenshot to open the live, interactive viewer. Drag to rotate and sc
 | [Heltec router](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router) | [Printed slide-in timber mount](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#PrintBracket) |
 |---|---|
 | [![Heltec router with a screen window, recessed outline logo and blue lid clips](images/viewers/router.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router) | [![Cream printed timber bracket with a flat back, screw holes and two slide-in rails](images/viewers/printed-bracket.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#PrintBracket) |
-| Windowed lid with the shared sensor clips. [Router print projects](router-heltec/). | Flat back for an upright timber support. [Mount print projects](sensor/home-mount/). |
+| Windowed lid with the shared sensor clips. [Inspect the base](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#RouterBase) · [Router print projects](router-heltec/). | Flat back for an upright timber support. [Mount print projects](sensor/home-mount/). |
 | [![Router underside showing four felt feet clear of the ventilation slots](images/viewers/router-underside.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#RouterBelow) | [![Printed mount screwed to upright timber, with a translucent sensor case revealing the fitted sliders](images/viewers/printed-bracket-installed.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#PrintFitted) |
 | Four adhesive felt feet provide a gap below the vents; these are separate accessories. | The translucent case shows how its rear tracks slide onto the bracket. |
 

@@ -4,8 +4,8 @@
     {
       "plate": 1,
       "label": "Base",
-      "minutes": 219,
-      "grams": 100.9,
+      "minutes": 200,
+      "grams": 96.2,
       "catch_roofs": [
         {
           "centre_mm": [
@@ -29,7 +29,7 @@
             144.0
           ],
           "mouth_spans": 6,
-          "roof_bridges": 14
+          "roof_bridges": 15
         },
         {
           "centre_mm": [
@@ -37,7 +37,7 @@
             144.0
           ],
           "mouth_spans": 6,
-          "roof_bridges": 14
+          "roof_bridges": 15
         }
       ]
     },

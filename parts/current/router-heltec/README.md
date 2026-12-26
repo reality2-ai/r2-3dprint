@@ -6,7 +6,11 @@ A separate variant of the [original router](../../archive/router/), using a Rasp
 Heltec WiFi LoRa 32 V4R8 with its factory screen cover, and a GPS accessory.
 The main shell measures **140 × 144 mm**, with the main lid surface at **34.8 mm**. The USB-C roof reaches **36.2 mm**; the four shared sensor clips reach **37.2 mm**. Catch pads and clips project beyond the shell footprint.
 
-**Reprint the base, your chosen windowed lid and four lid clips.** The lid lifts vertically off the display after removing the clips. Two clips sit at the front and two at the rear, clear of the rear antenna holes. All four mounting pads are 1 mm shorter at the bottom. The power opening retains its width and bottom edge, with the top lowered 1 mm to Z16.4, leaving a 14 × 9 mm opening. Four blind sockets locate the lid on printed pegs. Existing internal screws, holders, covers and the 1.2 mm tree insert remain usable.
+**When upgrading from a screw-fastened lid, reprint the base, your chosen windowed lid and four lid clips.** The lid lifts vertically off the display after removing the clips. Two clips sit at the front and two at the rear, clear of the rear antenna holes. All four mounting pads are 1 mm shorter at the bottom. The power opening retains its width and bottom edge, with the top lowered 1 mm to Z16.4, leaving a 14 × 9 mm opening. Four blind sockets locate the lid on printed pegs. Existing internal screws, holders, covers and the 1.2 mm tree insert remain usable.
+
+**Lid-post cleanup** · The six full-height lid screw posts are removed. Four small rim supports with 45° undersides retain the existing locating pegs; the internal Pi, Heltec and GPS mounting posts remain. If you already have the clipped version, **reprint only the base (plate 1)** and reuse its lid, clips and internal parts. The locator positions and lid height are unchanged.
+
+![Base with the obsolete lid screw posts removed and short supports beneath the rim locators](images/lid-guides.png)
 
 The single-colour lid keeps the display window and carries the same **0.8 mm wide, 0.4 mm deep outline tree** as the sensor lid (plate 6). Plate 2 takes the optional separate tree in its deeper 1.6 mm recess. Both lids are 2.8 mm thick. The obsolete no-window DFR1195 conversion remains archived.
 
@@ -299,6 +303,8 @@ single-colour lid alone. The [outline report](test/outline-lid-validation.json)
 compares the two lids. To check both lid meshes run `python3 scripts/check_lids.py`.
 It samples the USB pocket depth, roof thickness, tree backing and screen area
 directly from the meshes.
+
+The [rim-locator check](test/lid-guide-validation.json) verifies clear space at the retired post positions, unchanged peg heights and 45° exposed support undersides.
 
 The full build checks for connected, watertight geometry and tests clearance
 around the hardware, holders, antennas, display and cables. It checks closed-lid

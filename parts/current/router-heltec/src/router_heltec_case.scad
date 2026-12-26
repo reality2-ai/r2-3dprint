@@ -113,6 +113,7 @@ clip_depth = 4.8; // full-height fingers must stop before the Pi PCB at Y=5
 clip_root_radius = 1.2; // inward fillet spreads the root into the face
 clip_root_embed = 0.4; // root continues into the face, without changing its underside
 
+// Historical positions retained only for lid/legacy-interface checks, not posts.
 lid_screws = [[6,6],[98,4],[134,ethernet_step_y+6],[134,138],[6,138],[6,76]];
 
 // Shared sensor clip, installed with its upper bearing face 0.05 mm above the lid.
@@ -149,10 +150,6 @@ module installed_lid_clips(explode=0) {
     color("#0963c4") lid_catch_frame() translate([explode,0,0]) lid_clip();
 }
 
-// Fill the pockets behind round bosses, joining each to its adjacent wall(s).
-// The cable-bay front screw moves with the recess; print the matching new lid.
-lid_boss_corners = [[0,0],[main_w,0],[outer_w,ethernet_step_y],
-                    [outer_w,outer_d],[0,outer_d]];
 pi_holes = [for(x=[3.5,61.5],y=[3.5,52.5]) [pi_xy[0]+x,pi_xy[1]+y]];
 function heltec_point(p) = [heltec_origin[0]-p[0],heltec_origin[1]-p[1]];
 cradle_case_holes = [for(p=cradle_mounts) heltec_point(p)];
@@ -187,7 +184,7 @@ module port_cuts() {
     // Ethernet: open above and below socket for boot and latch access.
     // Socket at x~97; case wall at x106 leaves 9 mm for plug insertion.
     // Ethernet and USB now form one opening, matching the user's hand-cut base.
-    // Reach the socket face so the corner boss cannot obstruct a wide boot.
+    // Reach the socket face to keep the full boot insertion path clear.
     prism(97,pi_xy[1]+10.5-ethernet_width/2,side_opening_bottom,
           main_w-97+2,ethernet_width,side_opening_height);
     prism(main_w-wall-1,usb_opening_y[0]-eps,usb_xy[1]-usb_size[1]/2,
@@ -203,10 +200,10 @@ module port_cuts() {
     translate([antenna_x,outer_d+1,antenna_z]) rotate([90,0,0])
         cylinder(d=antenna_hole,h=antenna_panel+2,$fn=antenna_fn);
     // Vertical vents have short 3 mm bridges; continuous material at top/bottom.
-    // Two left banks leave the mid-side screw boss at Y=76 intact.
+    // Retain the established two left vent banks and their central wall strip.
     for(bank=[[14,62],[86,128]])
         for(y=[bank[0]:6:bank[1]]) prism(-1,y,17,wall+2,3,10);
-    // Keep clear of the front cable-bay corner and both right screw bosses.
+    // Retain the right vent positions, clear of the front cable-bay corner.
     for(y=[ethernet_step_y+12:6:125]) prism(outer_w-wall-1,y,17,wall+2,3,10);
 }
 module wifi_antenna_cut() {
@@ -322,26 +319,29 @@ module installed_covers(pull=0,usb=true,which="all") {
                 [0,1,0,sd_xy[1]],[0,0,0,1]]) sd_cover();
     if(usb && (which=="all" || which=="usb")) installed_usb_cover(pull);
 }
-module lid_bosses() {
-    translate([0,0,floor_h-eps]) linear_extrude(base_h-floor_h+eps)
-        intersection() {
-            outline(); // retain the outside corner radii
-            union() for(i=[0:len(lid_screws)-1]) {
-                p=lid_screws[i];
-                r=p==[98,4]?3:4;
-                hull() {
-                    translate(p) circle(r=r);
-                    if(i<len(lid_boss_corners)) {
-                        c=lid_boss_corners[i];
-                        translate([min(p[0],c[0]),min(p[1],c[1])])
-                            square([abs(p[0]-c[0]),abs(p[1]-c[1])]);
-                    } else {
-                        // Mid-side boss: full-width attachment to the left wall.
-                        translate([0,p[1]-r]) square([p[0],2*r]);
+module lid_guide_supports() {
+    // Four short rim shelves replace the six old floor-to-lid screw posts.
+    // Keep the existing 3 mm locating pegs and lid sockets. Each shelf grows
+    // from the front/rear wall at 45 degrees, with a 1 mm cap below the peg.
+    intersection() {
+        linear_extrude(base_h) outline();
+        for(p=lid_guides) {
+            rear=p.y>outer_d/2;
+            depth=rear?outer_d-p.y:p.y;
+            reach=depth+3;
+            start=base_h-1-(reach-wall);
+            translate([p.x,rear?outer_d:0,0]) scale([1,rear?-1:1,1])
+                intersection() {
+                    linear_extrude(base_h) hull() {
+                        translate([0,depth]) circle(r=3);
+                        translate([-3,0]) square([6,depth]);
                     }
+                    rotate([90,0,90]) linear_extrude(6,center=true)
+                        polygon([[0,start],[wall,start],[reach,base_h-1],
+                                 [reach,base_h],[0,base_h]]);
                 }
-            }
         }
+    }
 }
 module antenna_pad(x) {
     // Keep the flat washer/nut seat and full panel thickness. Build the
@@ -369,7 +369,7 @@ module base() {
                 cylinder(d=8,h=cradle_z-floor_h+eps);
             for(p=gps_case_holes) translate([p[0],p[1],floor_h-eps])
                 cylinder(d=8,h=gps_z-floor_h+eps);
-            lid_bosses();
+            lid_guide_supports();
             lid_catch_frame() lid_catch_pad();
             for(p=lid_guides) translate([p.x,p.y,base_h-.2]) cylinder(d=3,h=1.2);
             // Antenna pad is separated from electronics, with room for washer/nut.

@@ -1,11 +1,11 @@
-"""Refresh affected lid views and the optional clip study, using the local CAD image."""
+"""Refresh enclosure views and the optional clip study, using the local CAD image."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 import subprocess
 root=Path(__file__).resolve().parents[4]
 folder=root/'parts/current/router-heltec'
-scenes=[(folder/'test'/f'{n}.scad',folder/'images'/f'{n}.png',[]) for n in ('assembly','closed','flashing','logo-inlay','ports','rear','screen-section')]
+scenes=[(folder/'test'/f'{n}.scad',folder/'images'/f'{n}.png',[]) for n in ('assembly','closed','flashing','logo-inlay','ports','rear','screen-section','service','antenna-bores','antenna-ramps','lid-guides')]
 scenes += [(folder/'src'/f'{n}_lid.scad', folder/'images'/f'lid-{n}.png',['--viewall','--autocenter','--camera=0,0,0,35,0,25,500']) for n in ('outline',)]
 scenes += [(folder/'src/router_heltec_case.scad',folder/'images/clipped-outline.png',['--viewall','--autocenter','--camera=0,0,0,55,0,25,500','-D','part="closed"','-D','logo_outline=true'])]
 study=root/'parts/working/router-clipped-lid'

@@ -73,7 +73,7 @@
           33.0
         ]
       ],
-      "triangles": 7000
+      "triangles": 6972
     },
     "Lid": {
       "bounds_mm": [
@@ -183,7 +183,7 @@
   },
   "shared_sensor_clip": true,
   "stl_sha256": {
-    "router-heltec-base.stl": "f1543f2c4ce11e4317012c5d962ca153a46e382af6378c0603a3732ae7b83aea",
+    "router-heltec-base.stl": "83e37d97291c28e5de609cfff29c4e8d7247c2e7178b5728a5d1c32b2ffc3844",
     "router-heltec-gps-holder.stl": "94f68f520ffa5fff7b1a5386f91c868b941681a0bf92d10f6ed215f9bb686b56",
     "router-heltec-gps-keeper.stl": "d9e945907b2e1c5b0c1ef9e29a53b71d22e397653062c3fbbf4200ceb3444b8a",
     "router-heltec-hdmi-cover.stl": "9f0252eacd24e4cf1be0beb581ce618890842415106421e85e883d6ed388ec35",

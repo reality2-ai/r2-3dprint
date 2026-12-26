@@ -23,8 +23,8 @@
   "hosted": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
-      "html_sha256": "8da3e192292c2229d4cd8509111d0d04c309e49dc21cbb9feaf3544eff1f084c",
-      "gzip_sha256": "6fd24d50eec7ec6da7a9253e358a92922b190ffc216ae422b9dbca4a8f6d6dc5",
+      "html_sha256": "2af79f1ce50fd41efbb27078542ca25ee80e5a68ca37a60b31264fbaa8ceed8b",
+      "gzip_sha256": "bd33b7e13232bdfcf9f32e56aaf4e57d3aeb622fd8c33ee5900ae8dea83bfc55",
       "http_success": true,
       "served_bytes_match_build": true
     },
@@ -36,7 +36,6 @@
       "served_bytes_match_build": true
     }
   },
-  "print_files_unchanged": true,
   "panel_weathering_strength": 0.25,
   "white_asa_srgb": "#f3f1eb",
   "visual_changes": "Bridge-only Bird poop switch, on by default, with off state retained in links and scene changes. The downhill streak, cream ASA and subtle panel weathering are retained.",
@@ -54,5 +53,7 @@
       "Mobile tap toggles on"
     ],
     "page_errors": []
-  }
+  },
+  "sensor_print_files_unchanged": true,
+  "engineering_release_report": "../../../../router-heltec/test/engineering-release-validation.json"
 }

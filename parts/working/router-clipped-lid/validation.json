@@ -2,7 +2,7 @@
   "status": "digital geometry checks; physical fit, strength and fatigue unverified",
   "parts": {
     "base": {
-      "triangles": 7000,
+      "triangles": 6972,
       "components": 1,
       "manifold": true,
       "bounds_mm": [
@@ -19,7 +19,7 @@
           33.0
         ]
       ],
-      "volume_mm3": 91624.65
+      "volume_mm3": 84642.92
     },
     "lid": {
       "triangles": 19664,

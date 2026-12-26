@@ -15,7 +15,7 @@ const defaultView = {access:4,solar:3,rail:5,exploded:1,shoes:2,inside:6,battery
     board:8,mount:9,bracket:9,pod:10,slidepod:10,podopen:10,sensors:11,antenna:12,empty:13,lid:14,keeper:15,lugs:15,splitpin:15,padlock:15,drawing:9,drawingfit:9}
 const initial = defaultView[start.replace(/^(Clipped)?(B14|B16)?/i,'').toLowerCase()] ?? 0
 const rakTabs={RAK:'Assembled',RAKSolar:'Solar lid',RAKBelow:'Underneath',RAKCage:'Holder only',RAKParts:'Exploded',RAKLift:'Lift off',RAKKeeper:'Locking bar'};
-const routerTabs={Router:'Outline lid',RouterInlay:'Recessed tree',RouterBelow:'Underneath',RouterInside:'Inside',RouterOpen:'Lid lifted',RouterLid:'Lid only',RouterClip:'Shared clip'};
+const routerTabs={Router:'Outline lid',RouterInlay:'Recessed tree',RouterBelow:'Underneath',RouterInside:'Inside',RouterBase:'Bare base',RouterOpen:'Lid lifted',RouterLid:'Lid only',RouterClip:'Shared clip'};
 let fullPlate=true;
 const kitTabs={PrintBracket:'Bracket only',PrintFitted:'With box',PrintLift:'Slide off',PrintRear:'Rear & holes'};
 const kitPair=['PrintBolt','PrintThread'];
@@ -69,7 +69,7 @@ let view = tab ? start : ''
 const details = ['Inside','Battery','Board','Mount','A3 pod','Sensors','Antenna','Case','Lid','Locking bar']
 const directions = {
     PrintBracket:[.65,-1,.5],PrintFitted:[.7,-1,.5],PrintLift:[.7,-1,.5],PrintRear:[-1,-.25,.15],
-    Router:[.6,-1,.62],RouterInlay:[.6,-1,.62],RouterBelow:[.4,-.5,-1],RouterInside:[.2,-.45,1],RouterOpen:[.6,-1,.6],RouterLid:[.3,-.8,1.2],RouterClip:[1,-1,.4],
+    Router:[.6,-1,.62],RouterInlay:[.6,-1,.62],RouterBelow:[.4,-.5,-1],RouterInside:[.2,-.45,1],RouterBase:[.2,-.45,1],RouterOpen:[.6,-1,.6],RouterLid:[.3,-.8,1.2],RouterClip:[1,-1,.4],
     RAKSolar:[.001,-.01,1],RAKBelow:[.4,-.2,-1],RAKLift:[-.7,-1,.27],
     PrintExploded:[.85,-1,.63],PrintJam:[-1,-.3,.4],PrintSeat:[0,-1,0],
     PrintPlate:[-.6,-1,.42],PrintThread:[.12,-1,.2],
@@ -84,6 +84,7 @@ const notes = {
     RouterBelow:'Four stick-on felt feet leave an air gap beneath the floor vents. Illustrative pads: 8 mm diameter × 2 mm thick; keep the vents clear.',
     RouterInlay:'The 1.6 mm pocket seats the existing 1.2 mm tree 0.4 mm below the rim. Lid backing remains 1.2 mm.',
     RouterInside:'Pi, Heltec and GPS holders retain their internal screws. Component shapes and cable paths are fit envelopes.',
+    RouterBase:'The six old lid screw posts are removed. Four rim pegs locate the clipped lid; the remaining floor posts mount the electronics. Reprint base plate 1 only for this update.',
     RouterOpen:'Remove all four clips and lift the lid vertically off the display. Printed pegs locate the lid.',
     RouterLid:'Windowed single-colour lid. Four blind sockets locate it; the underside pocket clears the USB-C plug.',
     RouterClip:'Exactly the sensor box’s ribbed clip, used four times. Print on its supplied side. Try the small fit sample first.',
@@ -239,6 +240,7 @@ function poseRouter(group){
         if(p.name==='Lid_Cover')p.visible=view!=='RouterInlay'
         if(p.name==='Tree')p.visible=view==='RouterInlay'
         if(view==='RouterInside' && /^(Lid|Tree|Clip)/.test(p.name))p.visible=false
+        if(view==='RouterBase')p.visible=p.name==='Body_Shell'
         if(view==='RouterLid')p.visible=p.name==='Lid_Cover'
         if(view==='RouterClip')p.visible=p.name==='Clip0'
         if(view==='RouterOpen'){

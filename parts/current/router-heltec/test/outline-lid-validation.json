@@ -25,6 +25,6 @@
   "same_bounds_as_logo_lid": true,
   "added_material_mm3": 3686.41,
   "design": "0.8 mm wide by 0.4 mm deep outline, same screen aperture, blind locating sockets and USB-C relief",
-  "source_sha256": "7e571cc1834b819eadf0164f9c3309ff6b6db4a09181e7075207625c4d27e5c0",
+  "source_sha256": "020d9ca74e3eafe4e816059f9f026d94523026b9a6cf36d15e4d796cb24397bf",
   "stl_sha256": "f3de7d93d5a23c6fbac2067c0dba678f2ed9ad2479b92fea21b86ab059347322"
 }
