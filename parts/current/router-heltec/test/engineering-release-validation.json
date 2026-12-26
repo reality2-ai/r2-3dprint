@@ -34,18 +34,16 @@
   "hosted": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
-      "html_sha256": "208034485d9551e63152d1d082bfecf794263e0736123414dfc6fa19ad5f4143",
-      "gzip_sha256": "94e61d5850911f677b1a4afb46972541fb425a5b72da2ddf27c640e7a1efff0b",
+      "html_sha256": "61445bebe67c5ce226aa13705800c5068972a6fcff367d81f61e2da578a9a974",
+      "gzip_sha256": "4824aa1e4dec03b9d5cdbf4ca55426f38a158dca1ba527e4de9eb92ca6763281",
       "http_success": true,
       "served_bytes_match_build": true
     }
   },
   "unchanged_assets": {
-    "parts/current/sensor/view/MarikoNode-73-bridge.html": "b6571f8dec1611ff125f5b70b086047202c93f588eee74005609d8169f2ce15d",
     "parts/current/sensor/view/MarikoNode-73.glb": "a5366119c5fcceb6da1619a5b254bbe8fda4846d5d83c3cb9273d983910d7eca",
     "parts/current/sensor/tree-solar/Tree-solar.html": "c4a3f26c0c2fea48f3afa8f2c6305b851c3300cd4a71447b262aff575e268024"
   },
-  "remote_bridge_unchanged": true,
   "artifact_sha256": {
     "router-heltec/MarikoRouter-A1-mini.3mf": "4166488286dbd1d2f956d3c9e0f01770a51b7917b35a1feda916c7f2bd181e6c",
     "router-heltec/MarikoRouter-A1.3mf": "76e4bf2d711efe7643d41e9479df11c0e3ab9f476bf0e406978485aee2e9f417",
@@ -61,5 +59,6 @@
     ],
     "page_errors": [],
     "finish": "Darker grey, stronger specular highlights and clearer rounded dimples at the existing 2 mm pitch; visual materials only."
-  }
+  },
+  "bridge_finish_report": "../../sensor/scripts/preview/showcase/finish-validation.json"
 }

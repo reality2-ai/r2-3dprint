@@ -6,7 +6,9 @@ This viewer uses **one** copy of the full B16 [MarikoNode 73 GLB](../../../view/
 
 The clipped case uses the [current H2S solar mount](../../../tree-solar/). The shell comes from the current B16 print mesh, including its dovetail sockets. The lid, front tree, antenna brace, eight clips and four board screws come from the [shared B16 assembly](../../../keyed/Keyed-B16.glb). The branching uprights, one-piece cradle and two pins come from the print project's CAD. The separate keyed viewer retains the A1 mini split mount. Shared links to earlier cases now open the clipped model.
 
-[Shared finishes](finishes.js) give Full 3D Inspection, Studio and On bridge white housings and supports, blue clips and front tree, charcoal grey cables, dark rubber seals and steel fittings. The printed bracket preview uses the metal finish to show the intended hardware. The bridge scene adds road splash near the base, streaks below the lid and a seagull dropping on the solar panel. These changes only affect rendering.
+[Shared finishes](finishes.js) give Full 3D Inspection, Studio and On bridge white housings and supports, blue clips and front tree, charcoal grey cables, dark rubber seals and steel fittings. The steel bridge bracket uses the metal finish. The separate printed timber mount appears in Full 3D Inspection. The bridge scene adds road splash near the base, streaks below the lid and a seagull dropping on the solar panel. These changes only affect rendering.
+
+The Voltaic panel shares its [dark-grey dimpled finish](voltaic.js) with Full 3D Inspection: rounded depressions on a 2 mm hexagonal pitch, stronger specular highlights and a dark-orange panel lead. Its opaque laminate hides the older blue cell grid. Panel-local texture coordinates keep the dimples and field marks aligned through all nine tilts and the bow-and-slide demonstration. Other cables retain their charcoal finish. [Finish and publication checks](finish-validation.json).
 
 Choose a swatch to change the front tree, lid clips, antenna brace, both solar pins together. Blue is the default. The other options are grey, black, brown and green. On the website the selection is saved in the address, for example `?colour=green#bridge-clipped?tilt=left-25`. The swatches hide in views without these parts.
 
@@ -31,6 +33,8 @@ cd showcase
 python3 build.py
 node check.mjs ../../../view/MarikoNode-73-bridge.html
 ```
+
+For material or interface changes only, `python3 build.py --viewer-only` reuses the existing embedded CAD, all nine tilt meshes and scenic textures verbatim. Run the same `check.mjs` command afterwards.
 
 The default output is the tracked `view/MarikoNode-73-bridge.html`; pass an output
 path to build another copy. The HTML includes the mesh, scripts, brand artwork and textures. It works offline in a browser with WebGL 2. Upload the HTML to a private review directory as `index.html`. Replace the precompressed copy too if one is served. The two scenes are `#bridge` and `#assembly`. Studio also accepts `#solar`, `#radar`, `#vibration` and `#exploded`. Older bridge links open on the sensor. The page has no download controls. Software rendering and reduced-motion preferences skip animated transitions.

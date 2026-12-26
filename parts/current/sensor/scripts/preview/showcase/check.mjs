@@ -43,7 +43,8 @@ model.traverse(part=>{
   const after=part.geometry.index?part.geometry.toNonIndexed():part.geometry;
   assert.deepEqual(after.attributes.position.array,vertices,name);
   for(const view of ['assembly','installation']){
-    assert.deepEqual(pose(name,view,false).toArray(),[0,0,0],name);
+    if(name==='Solar_P105Cells')assert.equal(pose(name,view,false),null);
+    else assert.deepEqual(pose(name,view,false).toArray(),[0,0,0],name);
   }
   for(const detail of [true,false])for(const view of ['solar','vibration','radar','exploded']){
     const shift=pose(name,view,detail);
@@ -57,7 +58,7 @@ for(const [reference,others] of [
   ['Entry_Washer',['MainPort_Seal','Gasket_Pod','Gasket_Closed','Radar_FaceSeal']],
   ['Body_Shell',['Pod_Sleeve','Hood_Cap','Lid_Cover','Solar_Support0','Solar_P105Adapter']],
   ['Front_Tree',['Lid_Clip00','Solar_AntennaBrace','Solar_CradlePin0']],
-  ['Solar_LeadAway',['Jumper_Cable','Lead_Jacket','LoRa_Tail','WiFi_Tail','RadarWire_J6_1']]
+  ['Jumper_Cable',['Lead_Jacket','LoRa_Tail','WiFi_Tail','RadarWire_J6_1']]
 ]){
   for(const name of others)assert(material(reference).color.equals(material(name).color),name);
 }
@@ -79,6 +80,13 @@ for(const name of ['GlandWasher','B16Port13','Pod_Gasket_Pod','TestBack_Gasket_P
 assert(material('Body_Shell').color.r>.85);
 assert(material('Front_Tree').color.b>.45 && material('Front_Tree').color.r<.05);
 assert.equal(material('Jumper_Cable').color.getHex(),0x393d41);
+assert.equal(material('Solar_LeadAway').color.getHex(),0xa94f1f);
+for(const name of ['Solar_P105Board','Solar_P105Skin']){
+  assert.equal(material(name).color.getHex(),0x292c2f);
+  assert.equal(material(name).metalness,0);
+  assert.equal(material(name).transparent,false);
+}
+assert(material('Solar_P105Skin').bumpMap);
 assert(material('Jumper_MainPortGrip').color.b < material('Jumper_Cable').color.b);
 for(const name of ['Bracket_Plate','Bracket_Strip0','Bracket_Nut00','Bracket_M10x40','Pin_Retainer'])
   assert(material(name).metalness>.8,name);
@@ -159,6 +167,13 @@ console.log(count,'parts,',triangles,'triangles. All fitted vertices and positio
           // The field mark must stay in the same place on the panel for every tilt.
           const uv=g.attributes.panelMM;
           assert.equal(uv.count,xyz.count);
+          if(name==='Skin'){
+            const texture=g.attributes.uv;
+            for(let i=0;i<uv.count;i++){
+              assert(Math.abs(texture.getX(i)-uv.getX(i)/2)<.0001);
+              assert(Math.abs(texture.getY(i)-uv.getY(i)/(2*Math.sqrt(3)))<.0001);
+            }
+          }
           if(!panelReference.has(name))panelReference.set(name,uv.array.slice());
           const ref=panelReference.get(name);
           assert.equal(uv.array.length,ref.length);

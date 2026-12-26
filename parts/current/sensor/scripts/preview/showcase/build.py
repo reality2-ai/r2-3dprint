@@ -15,8 +15,7 @@ def encoded(path):
     return base64.b64encode(path.read_bytes()).decode('ascii')
 
 
-def build(target):
-    from solar import fitted_scenes
+def build(target,viewer_only=False):
     esbuild = HERE.parent / 'node_modules/.bin/esbuild'
     bundle = subprocess.check_output([
         str(esbuild) if esbuild.exists() else shutil.which('esbuild') or 'esbuild',
@@ -26,11 +25,17 @@ def build(target):
     bundle = '\n'.join(line.rstrip(' \t') for line in bundle.split('\n'))
     # Only the tree from the real brand artwork. The inlay itself is in the GLB.
     logo = ElementTree.parse(SENSOR.parent / 'mariko-sticker.svg').find('.//*[@id="tree"]')
-    assets = {p.stem: 'data:image/jpeg;base64,' + encoded(p)
-              for p in sorted((HERE / 'assets').glob('*.jpg'))}
-    clipped, tilt = fitted_scenes()
-    assets['model'] = base64.b64encode(clipped).decode('ascii')
-    assets['tilt'] = base64.b64encode(tilt).decode('ascii')
+    if viewer_only:
+        # Keep the already-verified fitted meshes and all nine tilt poses verbatim.
+        previous=target.read_text()
+        assets=json.loads(previous.split('const assets=',1)[1].split(';</script>',1)[0])
+    else:
+        from solar import fitted_scenes
+        assets = {p.stem: 'data:image/jpeg;base64,' + encoded(p)
+                  for p in sorted((HERE / 'assets').glob('*.jpg'))}
+        clipped, tilt = fitted_scenes()
+        assets['model'] = base64.b64encode(clipped).decode('ascii')
+        assets['tilt'] = base64.b64encode(tilt).decode('ascii')
     page = (HERE / 'index.html').read_text()
     page = page.replace('__PALETTE__', (HERE / 'palette.css').read_text())
     page = page.replace('__TREE__', logo.attrib['d']).replace('__DATA__', json.dumps(assets))
@@ -45,4 +50,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, nargs='?',
                         default=SENSOR/'view/MarikoNode-73-bridge.html')
-    build(parser.parse_args().output)
+    parser.add_argument('--viewer-only',action='store_true',help='reuse embedded CAD and textures; rebuild presentation only')
+    args=parser.parse_args()
+    build(args.output,args.viewer_only)

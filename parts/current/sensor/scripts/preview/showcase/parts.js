@@ -2,6 +2,7 @@ import * as T from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import { applyFinish, shadePodRecesses } from './finishes.js';
+import { voltaicMaterial,voltaicUV,voltaicCable } from './voltaic.js';
 import { panelCoordinates } from './gull.js';
 import { weather } from './surface.js';
 function smooth(part){
@@ -16,15 +17,14 @@ function smooth(part){
 }
 
 export function finish(part){
-  const n=part.name,m=part.material=part.material.clone();
-  m.color.convertSRGBToLinear();
+  const n=part.name,panel=/^Solar_P105(Board|Skin)$/.test(n);
+  const m=part.material=panel?voltaicMaterial(n.endsWith('Skin')):part.material.clone();
+  if(!panel)m.color.convertSRGBToLinear();
   m.flatShading=false;
   const surface=applyFinish(n,m);
   const cell=n==='Solar_P105Cells';
-  if(cell){
-    m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;
-    m.metalness=.33;m.roughness=.21;m.color.set(0x153450);
-  }else if(/^Radar_(Housing|Lens|Nut)$/.test(n)){
+  if(n==='Solar_LeadAway')m.color.setHex(voltaicCable);
+  if(/^Radar_(Housing|Lens|Nut)$/.test(n)){
     // Black moulded exterior, with a smoother finish on the dome.
     m.color.set(0x151618);
     m.roughness=n==='Radar_Lens'?.36:.57;
@@ -68,6 +68,7 @@ export function solarSettings(parts,alternates){
         part.geometry=value.geometry;
       }else part.geometry=value;
       if(/^Solar_P105(Cells|Skin)$/.test(part.name))panelCoordinates(part.geometry,direction,angle);
+      if(part.name==='Solar_P105Skin')voltaicUV(part.geometry,part.geometry.attributes.panelMM);
     }
   };
 }
@@ -77,6 +78,7 @@ const panel=/^Solar_P105(Board|Cells|Skin|Junction)/;
 const solarDisconnect=/^(Lead_|Solar_Lead)/;
 
 export function pose(name,view,detail,direction='away',angle=25){
+  if(name==='Solar_P105Cells')return null; // opaque dimpled laminate covers the cell grid
   const turn=direction==='left'?-1:direction==='right'?1:0;
   const pitch=T.MathUtils.degToRad(angle);
   const v=new T.Vector3();

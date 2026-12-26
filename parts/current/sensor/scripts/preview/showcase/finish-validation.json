@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "shared_finish": "voltaic.js",
+  "panel_pitch_mm": 2,
+  "tilt_positions_checked": 9,
+  "fitted_meshes": 146,
+  "triangles": 410008,
+  "fitted_vertices_unchanged": true,
+  "embedded_cad_and_scenic_assets_unchanged": true,
+  "previous_bridge_html_sha256": "b6571f8dec1611ff125f5b70b086047202c93f588eee74005609d8169f2ce15d",
+  "browser_checks": {
+    "views": [
+      "bridge",
+      "studio solar",
+      "left 45",
+      "right 15",
+      "panel removal"
+    ],
+    "page_errors": []
+  },
+  "engineering_viewer_checked": true,
+  "hosted": {
+    "model": {
+      "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
+      "html_sha256": "61445bebe67c5ce226aa13705800c5068972a6fcff367d81f61e2da578a9a974",
+      "gzip_sha256": "4824aa1e4dec03b9d5cdbf4ca55426f38a158dca1ba527e4de9eb92ca6763281",
+      "http_success": true,
+      "served_bytes_match_build": true
+    },
+    "bridge": {
+      "url": "https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/",
+      "html_sha256": "625c7162379ecac5770afe7f10880aeb97adc21a7d79c13996bb6d77eee601e3",
+      "gzip_sha256": "3dbc30034161a1e5de1957b76bc82953b947f784179d247f22dba7c1fdff5efb",
+      "http_success": true,
+      "served_bytes_match_build": true
+    }
+  },
+  "print_files_unchanged": true
+}

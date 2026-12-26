@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {colourSelector} from './showcase/palette.js'
 import {applyFinish,shadePodRecesses,isAccent} from './showcase/finishes.js'
+import {voltaicMaterial,voltaicUV,voltaicCable} from './showcase/voltaic.js'
 import {mountTree} from '../../tree-solar/view.js'
 
 const el = s => document.querySelector(s)
@@ -204,26 +205,13 @@ function poseHome(group){
 // User-observed Voltaic surface: dark grey, rounded dimples on a 2 mm hexagonal pitch.
 // These are material details for the engineering viewer, not print geometry.
 function voltaicFinish(assembly,reflections){
-    const tile=document.createElement('canvas');tile.width=128;tile.height=222
-    const ctx=tile.getContext('2d');ctx.fillStyle='#dddddd';ctx.fillRect(0,0,128,222)
-    for(let row=-1;row<4;row++)for(let col=-1;col<3;col++){
-        const x=col*128+(row%2?64:0),y=row*111
-        const g=ctx.createRadialGradient(x,y,0,x,y,50)
-        g.addColorStop(0,'#555');g.addColorStop(.5,'#777');g.addColorStop(1,'#ddd')
-        ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,50,0,Math.PI*2);ctx.fill()
-    }
-    const bump=new T.CanvasTexture(tile);bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.anisotropy=8
     for(const p of assembly.children){
         if(['PVBoard','PVSkin','RailPVPanel'].includes(p.name)){
-            p.material=new T.MeshStandardMaterial({color:0x292c2f,flatShading:true,roughness:.38,metalness:0,envMap:reflections,envMapIntensity:.65})
-            if(p.name!=='PVBoard'){
-                const pos=p.geometry.attributes.position,uv=new Float32Array(pos.count*2)
-                for(let i=0;i<pos.count;i++){uv[2*i]=pos.getX(i)/2;uv[2*i+1]=pos.getY(i)/(2*Math.sqrt(3))}
-                p.geometry.setAttribute('uv',new T.BufferAttribute(uv,2))
-                p.material.bumpMap=bump;p.material.bumpScale=.3
-            }
+            const textured=p.name!=='PVBoard'
+            p.material=voltaicMaterial(textured,{flatShading:true,envMap:reflections})
+            if(textured)voltaicUV(p.geometry,p.geometry.attributes.position)
         }
-        if(p.name==='PVCable'||/^A\d+D\d+(Lead|Parked)$/.test(p.name))p.material.color.setHex(0xa94f1f)
+        if(p.name==='PVCable'||/^A\d+D\d+(Lead|Parked)$/.test(p.name))p.material.color.setHex(voltaicCable)
     }
 }
 
