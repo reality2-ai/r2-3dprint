@@ -24,6 +24,8 @@ Both lids retain the screen window and are 2.8 mm thick, with a 28 × 16 × 3 mm
 
 The matching new base and lid use **four exact sensor-box clips** instead of top screws. Two sit at the front and two at the rear. All four mounting pads are 1 mm shorter at their lower ends; the power opening is 14 × 9 mm, with its top 1 mm lower to clear the front pad. Reprint the base and your chosen lid; reuse existing internal holders, covers and tree. Print the clips on their supplied sides and the tree facing up. Start with the [small clip fit coupon](../parts/working/router-clipped-lid/); physical fit and grip remain untested.
 
+Stick four small adhesive felt feet to the underside near the corners, leaving the floor ventilation slots uncovered. The engineering viewer’s **Underneath** view shows illustrative 8 mm diameter × 2 mm pads; use the dimensions of your actual pads. These are separate accessories, not printed parts.
+
 [Individual STL parts](MarikoRouter-STLs.zip) · [Individual standard 3MF parts](MarikoRouter-3MFs.zip) · [Other slicer settings](../parts/current/router-heltec/printing.md) · [Assembly, hardware and CAD](../parts/current/router-heltec/)
 
 ![Single-colour outline lid](../parts/current/router-heltec/images/lid-outline.png)

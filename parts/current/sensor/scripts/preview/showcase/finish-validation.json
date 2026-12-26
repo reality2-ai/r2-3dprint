@@ -7,14 +7,12 @@
   "triangles": 410008,
   "fitted_vertices_unchanged": true,
   "embedded_cad_and_scenic_assets_unchanged": true,
-  "previous_bridge_html_sha256": "b6571f8dec1611ff125f5b70b086047202c93f588eee74005609d8169f2ce15d",
+  "previous_bridge_html_sha256": "625c7162379ecac5770afe7f10880aeb97adc21a7d79c13996bb6d77eee601e3",
   "browser_checks": {
     "views": [
       "bridge",
-      "studio solar",
-      "left 45",
-      "right 15",
-      "panel removal"
+      "bridge close-up",
+      "studio"
     ],
     "page_errors": []
   },
@@ -22,18 +20,21 @@
   "hosted": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
-      "html_sha256": "61445bebe67c5ce226aa13705800c5068972a6fcff367d81f61e2da578a9a974",
-      "gzip_sha256": "4824aa1e4dec03b9d5cdbf4ca55426f38a158dca1ba527e4de9eb92ca6763281",
+      "html_sha256": "719a91546edff73b32063e38cfe768a05c71eb321c0b2df8922006ceffc81314",
+      "gzip_sha256": "7c212f571e94532e49c91d2022453a59c030cf34eb5dd8b79cdb5aa75c97f310",
       "http_success": true,
       "served_bytes_match_build": true
     },
     "bridge": {
       "url": "https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/",
-      "html_sha256": "625c7162379ecac5770afe7f10880aeb97adc21a7d79c13996bb6d77eee601e3",
-      "gzip_sha256": "3dbc30034161a1e5de1957b76bc82953b947f784179d247f22dba7c1fdff5efb",
+      "html_sha256": "a9b12b472a69202bbed81980264269b8feb9b8b62d8456bf31f2f179dee3da5b",
+      "gzip_sha256": "94fbf198a89c08c51f132ec58cf8f5076535192746a2c2f2f153501a60a31825",
       "http_success": true,
       "served_bytes_match_build": true
     }
   },
-  "print_files_unchanged": true
+  "print_files_unchanged": true,
+  "panel_weathering_strength": 0.25,
+  "white_asa_srgb": "#f3f1eb",
+  "visual_changes": "Subtle cream ASA in engineering and bridge/Studio; panel water staining reduced to one quarter strength on bridge only."
 }

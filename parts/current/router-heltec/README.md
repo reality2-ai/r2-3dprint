@@ -16,6 +16,8 @@ The latest Pi mounting positions, port access, recessed Mariko tree and reinforc
 cover clip design are retained. HDMI and USB covers fit the aligned openings
 described below.
 
+Stick four small adhesive felt feet to the underside near the corners, leaving the floor ventilation slots uncovered. The engineering viewer’s **Underneath** view shows illustrative 8 mm diameter × 2 mm pads; use the dimensions of your actual pads. These are separate accessories, not printed parts.
+
 **Digital prototype: a physical fit and temperature test is still required.**
 The original `router/` design is unchanged.
 

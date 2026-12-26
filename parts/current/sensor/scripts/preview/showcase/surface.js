@@ -42,6 +42,8 @@ export function weather(m,kind){
       '#include <begin_vertex>\nvCAD=position*1000.;vSide=normal;'+(panel?'vPanelMM=panelMM;':''));
     shader.fragmentShader=vars+'uniform float uField; uniform sampler2D uGrime;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
+      // The dark laminate needs only a light water stain; retain the enclosure's weathering.
+      float weatherAmount=uField*${panel?'.25':'1.'};
       vec3 w=normalize(vSide);
       float top=max(w.y,0.);
       vec2 coord=abs(w.y)>.66?vCAD.xz:vec2(abs(w.x)>abs(w.z)?vCAD.z:vCAD.x,vCAD.y);
@@ -54,7 +56,7 @@ export function weather(m,kind){
       float dust=(.014+.12*top)*smoothstep(.34,.79,coarse*.58+dirt.r*.42);
       // Small, isolated flecks and darker wash lines on vertical surfaces.
       float grit=smoothstep(.71,.92,texture2D(uGrime,coord/37.).r);
-      float patina=uField*(dust+.125*tracks+(.24+.36*top)*flecks+grit*(.19+.14*top));
+      float patina=weatherAmount*(dust+.125*tracks+(.24+.36*top)*flecks+grit*(.19+.14*top));
       ${kind==='pv'?`
         float u=abs(fract(vCAD.z/1.08)-.5);
         float finger=1.-smoothstep(.015,.015+fwidth(vCAD.z),u);
@@ -78,7 +80,7 @@ export function weather(m,kind){
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.125,.072),
                              uField*min(soil,.68)*(1.-abs(w.y)));
       `:''}
-      diffuseColor.rgb*=1.+.08*grain+uField*(.28*(coarse-.5)+.23*grain-.31*tracks);
+      diffuseColor.rgb*=1.+.08*grain+weatherAmount*(.28*(coarse-.5)+.23*grain-.31*tracks);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.37,.31,.205),patina);
       ${panel?splash:''}
     `)
@@ -86,7 +88,7 @@ export function weather(m,kind){
       ${panel?'metalnessFactor*=1.-deposit;':''}
     `)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor=clamp(roughnessFactor+.07*grain+uField*(.19*dirt.r+.17*tracks),.09,1.);
+      roughnessFactor=clamp(roughnessFactor+.07*grain+weatherAmount*(.19*dirt.r+.17*tracks),.09,1.);
       ${panel?'roughnessFactor=mix(roughnessFactor,.82,deposit);':''}
     `);
   };

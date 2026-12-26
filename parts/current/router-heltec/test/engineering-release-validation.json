@@ -34,8 +34,8 @@
   "hosted": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
-      "html_sha256": "61445bebe67c5ce226aa13705800c5068972a6fcff367d81f61e2da578a9a974",
-      "gzip_sha256": "4824aa1e4dec03b9d5cdbf4ca55426f38a158dca1ba527e4de9eb92ca6763281",
+      "html_sha256": "719a91546edff73b32063e38cfe768a05c71eb321c0b2df8922006ceffc81314",
+      "gzip_sha256": "7c212f571e94532e49c91d2022453a59c030cf34eb5dd8b79cdb5aa75c97f310",
       "http_success": true,
       "served_bytes_match_build": true
     }
@@ -60,5 +60,39 @@
     "page_errors": [],
     "finish": "Darker grey, stronger specular highlights and clearer rounded dimples at the existing 2 mm pitch; visual materials only."
   },
-  "bridge_finish_report": "../../sensor/scripts/preview/showcase/finish-validation.json"
+  "bridge_finish_report": "../../sensor/scripts/preview/showcase/finish-validation.json",
+  "white_asa_srgb": "#f3f1eb",
+  "felt_feet": {
+    "centres_mm": [
+      [
+        10,
+        10
+      ],
+      [
+        96,
+        10
+      ],
+      [
+        10,
+        134
+      ],
+      [
+        130,
+        134
+      ]
+    ],
+    "diameter_mm": 8,
+    "thickness_mm": 2,
+    "contact_samples_on_base": 1280,
+    "feet_separate_from_print": true,
+    "browser_checks": {
+      "views": [
+        "RouterBelow",
+        "Router",
+        "RouterLid",
+        "RouterClip"
+      ],
+      "page_errors": []
+    }
+  }
 }

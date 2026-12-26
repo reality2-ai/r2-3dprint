@@ -1,6 +1,7 @@
 // Shared visual finishes for inspection and presentation. Match component
 // names, never the original GLB colour (several unrelated parts share it).
-const white = {color:0xf5f6f6, metalness:0, roughness:.58, surface:'asa'}
+// Printed white ASA has a subtle cream tint in both viewer lighting setups.
+const white = {color:0xf3f1eb, metalness:0, roughness:.58, surface:'asa'}
 export const accents = {Blue:0x0963c4, Grey:0x777f85, Black:0x202326, Brown:0x874c2c, Green:0x20784a}
 const accent = {color:accents.Blue, metalness:0, roughness:.49, surface:'asa'}
 const cable = {color:0x393d41, metalness:0, roughness:.52}
