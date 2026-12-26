@@ -21,6 +21,13 @@ Click any screenshot to open the live, interactive viewer. Drag to rotate and sc
 | [![Router underside showing four felt feet clear of the ventilation slots](images/viewers/router-underside.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#RouterBelow) | [![Printed mount screwed to upright timber, with a translucent sensor case revealing the fitted sliders](images/viewers/printed-bracket-installed.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#PrintFitted) |
 | Four adhesive felt feet provide a gap below the vents; these are separate accessories. | The translucent case shows how its rear tracks slide onto the bracket. |
 
+**Router lid choices** · Choose one lid. Both have the screen window and fit the same clipped base. Plate numbers apply to all three [router printer projects](router-heltec/).
+
+| [Single-colour outline](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router) | [Contrasting tree insert](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#RouterInlay) |
+|---|---|
+| [![Router lid with an engraved tree outline](images/viewers/router-lid-outline.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router) | [![Router lid with a recessed blue tree insert](images/viewers/router-lid-inlay.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#RouterInlay) |
+| **Plate 6** · The outline is engraved into the lid; no separate logo part. | **Plates 2 + 5** · Print the recessed lid and tree separately, using an accent colour for the tree. No AMS required. |
+
 **Main steel bracket** · [Inspect in 3D](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Mount) · [Download the fabrication drawing (PDF)](parts/current/sensor/fabrication/MarikoNode-73-bracket.pdf)
 
 [![Main steel bracket with its clamp plates, studs, locking bar and B16 sensor pod](images/viewers/steel-bracket.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Mount)
