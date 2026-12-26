@@ -76,8 +76,7 @@ play near the seated position.
 
 The exported socket faces use the actual drafted wall plane, including
 the OpenSCAD hull's 0.02 mm end offset. The final case union is cleaned at
-0.0001 mm tolerance to remove near-coplanar slivers that otherwise appear
-as hairline steps in the slicer. The four outside joins are checked against
+0.0001 mm tolerance to remove near-coplanar slivers. The four outside joins are checked against
 that common plane; the dovetail fitting dimensions are unchanged.
 
 The two sides slide in from opposite directions. **Each upright can slide
@@ -95,8 +94,13 @@ wind rating. Test seating, rocking, reverse pull and repeated assembly on the
 bench before outdoor use. See the [dovetail verification](dovetail-validation.json).
 
 Open the 3MF **as a project** and retain its modifiers. Each socket and foot
-has local solid reinforcement. The feet print on their broad outer faces. Socket bases use 16 walls and
-350 top layers locally, including the new flat corner webs.
+has local solid reinforcement. The feet print on their broad outer faces.
+Socket bases use the case's wall count (two on H2S, four on A1 and A1 mini)
+and 350 top layers locally, including the new flat corner webs. Matching
+the case's wall count lets the outside perimeters continue across the reinforcement
+boundaries. The former 16-wall regions added visible vertical start/stop seams
+on those otherwise flat sides. The sockets still have solid interiors; their
+roof bridge settings are unchanged.
 Each socket has a flat cap and a single 45° underside; the upright legs
 use one continuous outer curve from each foot to the rounded end-finger
 tangent, including the short sideways variants. Both

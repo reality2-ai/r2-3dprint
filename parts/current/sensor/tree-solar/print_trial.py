@@ -1,6 +1,7 @@
 """Curved-rail parts, layer ranges and toolpath checks for the H2S and A1 projects."""
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
+import json
 
 from study import b, tm, np, rot, joint, cradle, crop, model, parts, place, panel_transform
 import h2s
@@ -157,6 +158,21 @@ def check_socket_roofs(gcode, centre):
                 if kind=='Bridge' and abs(u-x)<.1 and abs(v-y)>1 and abs(mx-station)<6 and 81.7<my<85.1:
                     found.add((side,station))
     assert len(found)==4,(gcode,found)
+
+
+def check_socket_wall_paths(gcode, centre):
+    """Outside walls cross the socket modifier edges without a restart."""
+    cx,cy = centre[0]+15,centre[1]
+    levels = {z:set() for z in (20,40,50)}
+    for z,kind,x,y,u,v in h2s.extrusions(gcode,20,50):
+        if z not in levels or kind!='Outer wall':continue
+        x,u,y,v = x-cx,u-cx,y-cy,v-cy
+        if not 51<abs((x+u)/2)<54:continue
+        for sign in (-1,1):
+            if min(y,v)<sign*73.5<max(y,v):
+                levels[z].add((1 if x>0 else -1,sign))
+    for z,crossings in levels.items():
+        assert len(crossings)==4,(gcode,'socket wall interruption',z,crossings)
 
 
 def check_solid_joints(gcode, shells=None, uprights=()):
@@ -428,6 +444,7 @@ def reinforce_joints(project, models, printer='h2s'):
     ET.register_namespace('p',prod[1:-1])
     temp = project.with_suffix('.tmp')
     with ZipFile(project) as src, ZipFile(temp,'w',ZIP_DEFLATED) as dst:
+        process = json.loads(src.read('Metadata/project_settings.config'))
         doc = ET.fromstring(src.read('3D/3dmodel.model'))
         config = ET.fromstring(src.read('Metadata/model_settings.config'))
         settings = {obj.get('id'):obj for obj in config.findall('object')}
@@ -472,14 +489,18 @@ def reinforce_joints(project, models, printer='h2s'):
             elif shell:
                 # The bridge tracks shift the centre of the shell bounds to X -15.
                 # Span the full heel, both retaining lips and the adjacent wall.
-                # End the extra walls at Z51. Above the slot, two walls
-                # and Y-directed bridges span the short head pocket.
+                # Match the case's perimeters so Studio can carry them
+                # across modifier edges without extra starts on the flat side.
+                # Solid skins fill the socket; above Z51 Y-directed bridges
+                # span the short head pocket.
                 zones = []
+                overrides = {m.get('key'):m.get('value') for m in settings[oid].findall('metadata')}
+                walls = overrides.get('wall_loops',process['wall_loops'])
                 for station in CENTRES:
                     for side in (-1,1):
                         x,y=15+side*station,side*81.5
                         zones.append(([x,y,28-depth/2], [24,16,46], 'Solid socket',
-                                      dict(wall_loops='16',top_shell_layers='350')))
+                                      dict(wall_loops=walls,top_shell_layers='350')))
                         zones.append(([x,y,60.5-depth/2], [24,16,19], 'Socket roof',
                                       dict(wall_loops='2',top_shell_layers='100',bridge_angle='90')))
             else:

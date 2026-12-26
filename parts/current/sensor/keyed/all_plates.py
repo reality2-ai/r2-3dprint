@@ -260,6 +260,7 @@ def check(tmp,plates,printer):
             h2s.check_stop_paths(gcode,base)
             solar.check_solid_joints(gcode,shells=base)
             solar.check_socket_roofs(gcode,base)
+            solar.check_socket_wall_paths(gcode,base)
         if any(f == 'case/gasket-joiner' for f,*_ in hp.PLATES[key]):
             hp.check_joiners(gcode,key)
             hp.check_usb_pocket(gcode,key)

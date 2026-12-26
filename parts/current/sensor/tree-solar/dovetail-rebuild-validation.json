@@ -5,14 +5,14 @@
   "projects": {
     "h2s": {
       "project": "sensor/MarikoNode-H2S.3mf",
-      "sha256": "7317327d778190ad5546ee130db9ee8821c802d870d553d629c2961a146a741c",
+      "sha256": "d2b4179cd3664c7f1bd4dbb404d9e1e8f73f4ea663368886ab09de4f24811f37",
       "plates": [
         {
           "key": "B14",
           "label": "B14 case + 2 cells",
           "plate": 1,
-          "grams": 259.5,
-          "minutes": 685,
+          "grams": 258.6,
+          "minutes": 672,
           "warnings": "",
           "support_paths": false
         },
@@ -20,8 +20,8 @@
           "key": "B16",
           "label": "B16 case + 3 cells",
           "plate": 2,
-          "grams": 264.1,
-          "minutes": 703,
+          "grams": 263.2,
+          "minutes": 689,
           "warnings": "",
           "support_paths": false
         },
@@ -140,10 +140,12 @@
           2
         ],
         "unchanged_models_verified": [
+          "01-01-B14.stl",
           "01-02-battery-2-protected-two-part-usb-base.stl",
           "01-03-battery-2-protected-two-part-frame.stl",
           "01-04-gasket-joiner.stl",
           "01-05-gasket-joiner.stl",
+          "02-01-B16.stl",
           "02-02-battery-3-protected-two-part-base.stl",
           "02-03-battery-3-protected-two-part-frame.stl",
           "02-04-gasket-joiner.stl",
@@ -179,20 +181,20 @@
           "13-02-a3-floor.stl",
           "14-01-front-inlay.stl"
         ],
-        "baseline": "dovetail-clean-h2s",
-        "reason": "Case/socket plane alignment and final union cleanup; all other part geometry unchanged"
+        "baseline": "dovetail-seam-h2s",
+        "reason": "Socket reinforcement wall count matches surrounding case; no geometry or other plate settings changed"
       }
     },
     "a1": {
       "project": "sensor/MarikoNode-A1.3mf",
-      "sha256": "7b7cce7ea72046712bca6e816f78beb9fea9e9cfd712837e8ccfc3cc176132ef",
+      "sha256": "3f56f79315921b21dd4bb54ec60f40dfcfedc923f45b927612f52a2483051c2d",
       "plates": [
         {
           "key": "B14",
           "label": "B14 case + 2 cells",
           "plate": 1,
-          "grams": 357.4,
-          "minutes": 865,
+          "grams": 356.8,
+          "minutes": 838,
           "warnings": "",
           "support_paths": false
         },
@@ -200,8 +202,8 @@
           "key": "B16",
           "label": "B16 case + 3 cells",
           "plate": 2,
-          "grams": 363.2,
-          "minutes": 885,
+          "grams": 362.5,
+          "minutes": 859,
           "warnings": "",
           "support_paths": false
         },
@@ -311,10 +313,12 @@
           2
         ],
         "unchanged_models_verified": [
+          "01-01-B14.stl",
           "01-02-battery-2-protected-two-part-usb-base.stl",
           "01-03-battery-2-protected-two-part-frame.stl",
           "01-04-gasket-joiner.stl",
           "01-05-gasket-joiner.stl",
+          "02-01-B16.stl",
           "02-02-battery-3-protected-two-part-base.stl",
           "02-03-battery-3-protected-two-part-frame.stl",
           "02-04-gasket-joiner.stl",
@@ -349,20 +353,20 @@
           "12-02-a3-floor.stl",
           "13-01-front-inlay.stl"
         ],
-        "baseline": "dovetail-clean-a1",
-        "reason": "Case/socket plane alignment and final union cleanup; all other part geometry unchanged"
+        "baseline": "dovetail-seam-a1",
+        "reason": "Socket reinforcement wall count matches surrounding case; no geometry or other plate settings changed"
       }
     },
     "mini": {
       "project": "sensor/MarikoNode-A1-mini.3mf",
-      "sha256": "a604d81bd7a7dfa7a046cff7800c72b31e2a417df8a986e363181c1661ff9e97",
+      "sha256": "5ea98cb35dc9f3295ea5fa67e0daa4a435f41fe82d2196c212a82031d8338081",
       "plates": [
         {
           "key": "B14",
           "label": "B14 case",
           "plate": 1,
-          "grams": 334.5,
-          "minutes": 796,
+          "grams": 333.9,
+          "minutes": 770,
           "warnings": "",
           "support_paths": false
         },
@@ -370,8 +374,8 @@
           "key": "B16",
           "label": "B16 case",
           "plate": 2,
-          "grams": 332.1,
-          "minutes": 798,
+          "grams": 331.4,
+          "minutes": 772,
           "warnings": "",
           "support_paths": false
         },
@@ -535,6 +539,8 @@
           2
         ],
         "unchanged_models_verified": [
+          "01-01-B14.stl",
+          "02-01-B16.stl",
           "03-01-lid.stl",
           "04-01-ribbed.stl",
           "04-02-ribbed.stl",
@@ -571,8 +577,8 @@
           "18-02-a3-floor.stl",
           "19-01-front-inlay.stl"
         ],
-        "baseline": "dovetail-clean-mini",
-        "reason": "Case/socket plane alignment and final union cleanup; all other part geometry unchanged"
+        "baseline": "dovetail-seam-mini",
+        "reason": "Socket reinforcement wall count matches surrounding case; no geometry or other plate settings changed"
       }
     }
   },
@@ -587,7 +593,7 @@
     "check_view.cjs",
     "showcase/check.mjs"
   ],
-  "checks": "46 plates verified without warnings or support toolpaths; case plates resliced after socket seam cleanup, all other plate geometry compared against the preceding verified build; coplanar case/socket sides and completed mesh union checked; matched interior slots, 10 mm edge stock and 14 mm centre ribs checked; socket bridges and local solid fill checked; upper pin roof, cradle lip and existing accessory checks retained",
+  "checks": "46 plates verified without warnings or support toolpaths; all six case plates resliced after matching socket modifier wall counts to the surrounding case (H2S: 2; A1 and mini: 4). Outside walls cross all four modifier boundaries continuously at Z20, Z40 and Z50; the previous H2S slice fails this regression check. Socket solid fill and roof bridges checked. All printable geometry is unchanged and was compared with the preceding verified build. Existing geometry, viewer, pin, cradle and accessory checks retained.",
   "hosted_viewers": {
     "model": {
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
@@ -613,9 +619,9 @@
   },
   "physical_tests": "Fit, assembly force, rocking, retention, creep, fatigue and wind loading remain untested",
   "artifacts": {
-    "sensor/MarikoNode-H2S.3mf": "7317327d778190ad5546ee130db9ee8821c802d870d553d629c2961a146a741c",
-    "sensor/MarikoNode-A1.3mf": "7b7cce7ea72046712bca6e816f78beb9fea9e9cfd712837e8ccfc3cc176132ef",
-    "sensor/MarikoNode-A1-mini.3mf": "a604d81bd7a7dfa7a046cff7800c72b31e2a417df8a986e363181c1661ff9e97",
+    "sensor/MarikoNode-H2S.3mf": "d2b4179cd3664c7f1bd4dbb404d9e1e8f73f4ea663368886ab09de4f24811f37",
+    "sensor/MarikoNode-A1.3mf": "3f56f79315921b21dd4bb54ec60f40dfcfedc923f45b927612f52a2483051c2d",
+    "sensor/MarikoNode-A1-mini.3mf": "5ea98cb35dc9f3295ea5fa67e0daa4a435f41fe82d2196c212a82031d8338081",
     "sensor/MarikoNode-STLs.zip": "9d6565fdbb7fb4092b6ef8fc4a61791ff5fdcea0c5e2fd55b23bbe4eadc4b190",
     "sensor/MarikoNode-3MFs.zip": "eb9af5ac35db92a5735c41799e2a79c33bc383b8e46728199ffbc9abe54ad5b7",
     "parts/current/sensor/keyed/stl/B14.stl": "03d60dc7ad755865a16875e345bf2fb1a9ecb68303d6e3d751ca749dce4ccba2",
@@ -626,5 +632,18 @@
     "parts/current/sensor/view/MarikoNode-73.glb": "a5366119c5fcceb6da1619a5b254bbe8fda4846d5d83c3cb9273d983910d7eca",
     "parts/current/sensor/tree-solar/dovetail-mounted.png": "be9db794826303d8e7a31a919e6c7a8dff17b410b739d77366d3f2290994dc67",
     "parts/current/sensor/tree-solar/dovetail-uprights.png": "777d9d613d81f0bab1cde5509bcc48492acd9d583755d54e70e8ccd5e5789790"
+  },
+  "toolpath_update": {
+    "source_screenshot": "Razer Pictures/Screenshots/Screenshot_2026-12-26_14-13-33.png",
+    "diagnosis": "Different wall counts in the socket modifiers split otherwise coplanar outer perimeters, adding vertical start/stop lines. This is separate from the preceding CAD sliver cleanup.",
+    "changed_settings": "Solid socket wall_loops inherits effective case wall_loops instead of 16; 350 top layers and roof bridge settings retained.",
+    "new_checks": [
+      "check_socket_wall_paths on both cases for all three printers",
+      "check_solid_joints",
+      "check_socket_roofs",
+      "all_plates.check for all 46 plates",
+      "check_projects.py"
+    ],
+    "geometry_and_viewers": "No geometry change; preceding CAD, pack and viewer validation remains applicable. STL/standard 3MF packs and online viewers unchanged."
   }
 }

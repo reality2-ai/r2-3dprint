@@ -18,8 +18,8 @@ Print **five plates**. Choose a shell, the white lid, the reinforced clips, one 
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 259.5 g | 11 h 25 min |
-| 2 | B16 shell, three-cell holder and two tube joiners | 264.1 g | 11 h 43 min |
+| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 258.6 g | 11 h 12 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 263.2 g | 11 h 29 min |
 | 3 | White outline lid | 50.7 g | 2 h 30 min |
 | 4 | Eight lid clips, antenna brace, cable guide and two long pins | 26.9 g | 1 h 49 min |
 | 13 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 27.8 g | 1 h 41 min |

@@ -143,8 +143,9 @@ def plates(name, printer, material, labels):
                 assert attr(obj,'brim_type') == 'outer_only' and attr(obj,'brim_width') == '8'
             mods = obj.findall("part[@subtype='modifier_part']")
             if attr(obj,'name').split('-',2)[2] in ('B14.stl','B16.stl'):
+                overrides = {m.get('key'):m.get('value') for m in obj.findall('metadata')}
                 assert Counter((attr(m,'name'),attr(m,'wall_loops')) for m in mods)=={
-                    ('Solid socket','16'):4, ('Socket roof','2'):4}
+                    ('Solid socket',overrides.get('wall_loops',cfg['wall_loops'])):4, ('Socket roof','2'):4}
                 assert all(attr(m,'top_shell_layers')=='100' and attr(m,'bridge_angle')=='90' for m in mods if attr(m,'name')=='Socket roof')
                 assert all(attr(m,'top_shell_layers')=='350' for m in mods if attr(m,'name')=='Solid socket')
             elif role in plan.UPRIGHTS or role in plan.MINI_UPRIGHTS:
