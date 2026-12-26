@@ -5,6 +5,23 @@ Choose a device. Each folder contains full Bambu Studio projects for H2S, A1 and
 - [MarikoNode sensor](sensor/) · B14 or B16, solar mount and accessories
 - [Heltec router](router-heltec/) · Raspberry Pi 3, Heltec V4R8 and GPS
 
+## Explore in 3D
+
+Click either screenshot to open the live, interactive viewer. Drag to rotate and scroll to zoom.
+
+| [Engineering viewer](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/) | [On the bridge and Studio](https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/) |
+|---|---|
+| [![Engineering viewer showing the B16 sensor, solar mount and steel bracket](images/viewers/engineering.png)](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/) | [![Bridge viewer showing the installed B16 sensor and Voltaic panel beside the bridge railing](images/viewers/bridge.png)](https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/) |
+| Inspect B14 and B16 assemblies, the Heltec router, RAK holder and printed timber bracket. | Explore the installed sensor, change the panel tilt, or switch to Studio for assembly and removal demonstrations. |
+
+**Jump to a model** · [Heltec router](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router) · [Router underside and felt feet](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#RouterBelow) · [Printed slide-in timber bracket](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#PrintBracket) · [Steel fabrication drawings](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Drawing)
+
+The [solar mount and H2S plate selector](https://dev.mariko.org.nz/sensor/model/vOere7ld853j3WZUlCp3bg/) shows which plates to print for your panel, tilt and direction.
+
+**Offline copies** · [Engineering viewer](parts/current/sensor/view/MarikoNode-73.html) · [Bridge and Studio](parts/current/sensor/view/MarikoNode-73-bridge.html) · [Solar and plate selector](parts/current/sensor/tree-solar/Tree-solar.html). Open the HTML files locally after pulling the repository.
+
+Sensor geometry follows the [verified dovetail rebuild](parts/current/sensor/tree-solar/dovetail-rebuild-validation.json). The [engineering release checks](parts/current/router-heltec/test/engineering-release-validation.json) cover the router, timber mount and finishes; the [bridge finish checks](parts/current/sensor/scripts/preview/showcase/finish-validation.json) cover its current rendering. Hosting is updated separately from Git.
+
 ## MarikoNode sensor · choose your printer
 
 Choose the sensor project for your printer. The optional **printed slide-in timber bracket** has a separate plate in the same row. For Bambu Studio, open the matching 3MF and choose **Open as project** to keep plate names, print settings and orientation. All three printers use a 0.4 mm nozzle, 0.20 mm standard layers, textured PEI and supports off. Review and slice only the plates you need.
@@ -25,20 +42,6 @@ under the solar socket lips. Remove them before fitting the uprights. Try the
 [small H2S ASA test](sensor/MarikoNode-Socket-roof-test-H2S.3mf) first.
 The case also uses less solid fill around the top, with local reinforcement
 retained at the sockets and mounting tracks.
-
-## Preview in 3D
-
-The rebuilt offline copies are included in this repository:
-[solar and plate selector](parts/current/sensor/tree-solar/Tree-solar.html),
-[full inspection](parts/current/sensor/view/MarikoNode-73.html), and
-[bridge and Studio](parts/current/sensor/view/MarikoNode-73-bridge.html).
-Open them locally after pulling. Sensor geometry follows the
-[verified dovetail rebuild](parts/current/sensor/tree-solar/dovetail-rebuild-validation.json).
-The [engineering release checks](parts/current/router-heltec/test/engineering-release-validation.json) cover the added router, current timber mount and panel finish. Hosting is updated separately from Git.
-
-- [Full 3D inspection](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/) — Explore the B14 and B16 cases, RAK holder, current slide-in timber bracket and [clipped Heltec router](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router). Open the [fabrication drawings](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Drawing) for the steel bracket and locking bar.
-- [Solar mount and H2S plate selector](https://dev.mariko.org.nz/sensor/model/vOere7ld853j3WZUlCp3bg/) — Choose a panel, tilt and direction to see which plates to print.
-- [B16 on the bridge](https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/) — See the installed sensor or switch to Studio for a closer look.
 
 ## Separate RAK and bracket projects
 
