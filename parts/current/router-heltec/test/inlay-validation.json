@@ -29,27 +29,27 @@
     0.069486,
     0.067783,
     0.067067,
-    0.06702,
-    0.067183
+    0.067015,
+    0.06718
   ],
-  "grip_contact_mm3": 0.408039,
+  "grip_contact_mm3": 0.408032,
   "fit": {
     "edge_clearance_mm": 0.05,
     "local_edge_grip_mm": 0.04,
     "lead_in_mm": 0.2,
-    "seat_depth_mm": 1.2,
-    "proud_height_mm": 0,
-    "thickness_mm": 1.2,
+    "seat_depth_mm": 1.6,
+    "proud_height_mm": -0.4,
+    "thickness_mm": 1.2000000000000002,
     "logo_width_mm": 80,
-    "lid_material_below_recess_mm": 1.2
+    "lid_material_below_recess_mm": 1.1999999999999997
   },
   "limits": [
     "Shared original SVG tree profile and dimensions come directly from the matching lid source",
     "Contact volumes show geometric interference, not measured friction or retention force",
-    "Print at 0.2 mm layer height including the first layer: six seated layers, flush at the top",
+    "Print at 0.2 mm layer height including the first layer: six layers, face 0.4 mm below the lid surface",
     "Fit depends on printer/material and first-layer expansion; tune edge_grip before forcing thin branches",
     "A tiny spot of glue can retain the inlay if needed; fit of the enlarged design requires a print trial",
-    "Requires the matching 80 mm logo lid with 1.2 mm recess; incompatible with the old 40 mm recess",
-    "No undercut or snap catch is added; the grip patches end 0.4 mm below the lid surface"
+    "Requires the matching 80 mm logo lid with 1.6 mm recess; incompatible with the old 40 mm recess",
+    "No undercut or snap catch is added; the grip patches end 0.8 mm below the lid surface"
   ]
 }

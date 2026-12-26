@@ -2,13 +2,15 @@
 """Export printable parts, validate their meshes and check envelope collisions.
 
 Requires OpenSCAD on PATH, or OPENSCAD=/path/to/openscad.
-Uses Python's standard library. All outputs are relative to this project.
+Mesh inspection uses the standard library; optional trimesh/manifold3d speed lid booleans.
+All outputs are relative to this project.
 """
 import collections
 from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 import os
+import shutil
 from pathlib import Path
 import struct
 import subprocess
@@ -67,8 +69,20 @@ def inspect(path):
 
 def render(output, part, export_format=None):
     options = ["--export-format",export_format] if export_format else []
-    result = subprocess.run([SCAD, *options, "-o", str(output), "-D", f'part="{part}"',
-                             str(ROOT / "src/router_heltec_case.scad")], capture_output=True, text=True)
+    source = ROOT / "src/router_heltec_case.scad"
+    printable={"base","lid","hdmi-cover","sd-cover","usb-cover","heltec-cradle","gps-holder","gps-keeper"}
+    with tempfile.TemporaryDirectory() as folder:
+        if part not in printable and part not in ('port-alignment','antenna-bore-check'):
+            # Probe the actual exported case/lid meshes while retaining native
+            # CAD hardware, cable paths and interface tests.
+            # Precision aperture probes retain native CAD to avoid ASCII-STL rounding.
+            wrapper=Path(folder)/'checked.scad'
+            wrapper.write_text(f'include <{source}>\n'
+                f'module base() {{ import("{ROOT}/stl/router-heltec-base.stl"); }}\n'
+                f'module lid(window=display_window) {{ import("{ROOT}/stl/router-heltec-lid.stl"); }}\n')
+            source=wrapper
+        result = subprocess.run([SCAD, *options, "-o", str(output), "-D", f'part="{part}"',
+                                 str(source)], capture_output=True, text=True)
     log = result.stdout + result.stderr
     if "ERROR:" in log or (result.returncode and "Current top level object is empty" not in log):
         raise RuntimeError(log)
@@ -107,7 +121,7 @@ def check_port_alignment():
     # The side opening must be continuous after removing the divider, and
     # extend 2 mm towards the corner without changing the aligned heights.
     for name, b, axis, span, old_z in [
-        ("power", power, 0, [13.6,27.6], [7.4,17.4]),
+        ("power", power, 0, [13.6,27.6], [7.4,16.4]),
         ("hdmi", hdmi, 0, [30.6,53.4], [8,20]),
         ("ethernet-usb", combined, 1, [6.25,42.25], [6.4,28.4]),
     ]:
@@ -195,9 +209,15 @@ def connected_contact_volumes(faces):
 def main():
     (ROOT / "stl").mkdir(exist_ok=True)
     report = {"status": "digital prototype; physical fit not verified", "parts": {}}
-    for part in ["base", "lid", "hdmi-cover", "sd-cover", "usb-cover", "heltec-cradle", "gps-holder", "gps-keeper"]:
+    for part in ["base", "lid", "hdmi-cover", "sd-cover", "usb-cover", "heltec-cradle", "gps-holder", "gps-keeper", "lid-clip"]:
         output = ROOT / f"stl/router-heltec-{part}.stl"
-        render(output, part)
+        if part=="lid-clip":
+            shutil.copyfile(ROOT.parent/"sensor/quick-release/clip-test/ribbed.stl",output)
+        elif part=="lid":
+            from fast_lids import export
+            export(output=output)
+        else:
+            render(output, part)
         report["parts"][part] = inspect(output)
         if part == 'heltec-cradle':
             report['cradle_print_overhangs'] = check_cradle_overhangs(output)
@@ -229,7 +249,7 @@ def main():
     # Independent OpenSCAD processes, each with its own temporary output.
     # Preserve every assertion and deterministic report order while avoiding
     # serial waits for the detailed vector-logo Boolean operations.
-    with ThreadPoolExecutor(max_workers=3) as executor:
+    with ThreadPoolExecutor(max_workers=8) as executor:
         report.update(executor.map(check_clearance,scenes))
     with tempfile.TemporaryDirectory() as temp:
         output = Path(temp) / "spring-contact.stl"
@@ -314,7 +334,7 @@ def main():
     for name in ("outline", "installed_covers", "cover_finger", "service_cover"):
         current=module_text(source,name)
         assert current == module_text(old_source, name), f"Changed Pi interface: {name}"
-    for name in ("wall", "floor_h", "base_h", "lid_h", "main_w", "cable_bay",
+    for name in ("wall", "floor_h", "base_h", "main_w", "cable_bay",
                  "outer_w", "outer_d", "ethernet_step_y", "corner_r", "pcb_z",
                  "pcb_t", "pi_xy", "pi_holes", "sd_xy", "sd_size", "lid_screws"):
         definition = lambda text: next(line.split(";", 1)[0] for line in text.splitlines()
@@ -326,7 +346,7 @@ def main():
                         "User confirmed screen cover 33 x 18.6 mm and PCB underside-to-top height 7.1 mm",
                         "User measured GPS PCB 18 x 16 mm, total stack 7 mm and 38 mm extension from Heltec end",
                         "Screen position on PCB, support-pad clearance, cable bend and SMA thread fit require physical checks",
-                        "User measured USB-C thickness about 6.5 mm; plug length/width and centring remain provisional; 2.0 mm pocket leaves 1.2 mm roof and 0.95 mm nominal clearance",
+                        "User measured USB-C thickness about 6.5 mm; plug length/width and centring remain provisional; 3.0 mm pocket leaves 1.2 mm roof and 1.95 mm nominal clearance",
                         "GPS antenna points upward; internal component stack is a simplified maximum envelope",
                         "Holder seating and retention are geometric checks, not a prediction of spring force",
                         "PETG cradle has 0.2 mm nominal PCB-edge preload per side, 2.0 mm arms and 45-degree hook undersides; physical grip requires a new trial",

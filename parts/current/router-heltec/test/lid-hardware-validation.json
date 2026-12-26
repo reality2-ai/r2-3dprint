@@ -1,0 +1,7 @@
+{
+  "status": "CAD clearance only; physical fit and bridge sag require a print trial",
+  "lid_hardware_overlap_mm3": {
+    "router-heltec-lid": 0,
+    "router-heltec-lid-outline": 0
+  }
+}

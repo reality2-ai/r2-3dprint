@@ -1,0 +1,88 @@
+{
+  "printer": "A1",
+  "plates": [
+    {
+      "plate": 1,
+      "label": "Base",
+      "minutes": 269,
+      "grams": 100.9,
+      "catch_roofs": [
+        {
+          "centre_mm": [
+            15.0,
+            0.0
+          ],
+          "mouth_spans": 6,
+          "roof_bridges": 15
+        },
+        {
+          "centre_mm": [
+            91.0,
+            0.0
+          ],
+          "mouth_spans": 6,
+          "roof_bridges": 13
+        },
+        {
+          "centre_mm": [
+            12.5,
+            144.0
+          ],
+          "mouth_spans": 6,
+          "roof_bridges": 14
+        },
+        {
+          "centre_mm": [
+            127.5,
+            144.0
+          ],
+          "mouth_spans": 6,
+          "roof_bridges": 14
+        }
+      ]
+    },
+    {
+      "plate": 2,
+      "label": "Display lid - tree",
+      "minutes": 136,
+      "grams": 49.4
+    },
+    {
+      "plate": 3,
+      "label": "Port covers",
+      "minutes": 19,
+      "grams": 2.4
+    },
+    {
+      "plate": 4,
+      "label": "Heltec and GPS",
+      "minutes": 51,
+      "grams": 9.3
+    },
+    {
+      "plate": 5,
+      "label": "Contrasting tree",
+      "minutes": 22,
+      "grams": 3.7
+    },
+    {
+      "plate": 6,
+      "label": "Alternative - outline tree",
+      "minutes": 145,
+      "grams": 52.3
+    },
+    {
+      "plate": 7,
+      "label": "Shared sensor lid clips",
+      "minutes": 34,
+      "grams": 6.8
+    }
+  ],
+  "checks": [
+    "exported meshes match project",
+    "all plates sliced without warnings or generated supports",
+    "both lids bridge the 16 mm USB pocket",
+    "all four catch roofs span between their side cheeks"
+  ],
+  "physical_fit": "pending"
+}

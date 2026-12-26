@@ -6,12 +6,12 @@ part = "preview"; // [preview, inlay, grip-contact, unexpected-contact]
 edge_clearance = 0.05; // per side, away from the six grip spots
 edge_grip = 0.04; // local interference per side; tune after a print trial
 lead_in = 0.2; // first layer has clearance before the three grip layers
-proud_height = 0; // existing 1.2 mm insert now seats flush
+proud_height = -0.4; // retain the existing 1.2 mm insert, recessed below the new rim
 contact_radius = 0.7; // width of each local grip patch along the edge
 $fn = 48;
 
 spec = lid_logo_spec();
-seat_depth = spec[1]; // 1.2 mm inside the matching enlarged recess
+seat_depth = spec[1]; // 1.6 mm pocket; insert remains 1.2 mm thick
 grip_top = min(seat_depth,0.8); // preserve the original 0.6 mm grip band
 inlay_height = seat_depth+proud_height;
 logo_scale = spec[0]/40;
@@ -47,6 +47,7 @@ module grip_allowance() {
 module inlay_preview() {
     color("#d8ddd9") base();
     color("#aebdb4") installed_covers();
+    installed_lid_clips();
     hardware();
     installed_holders();
     cable_envelopes();
@@ -58,7 +59,7 @@ module inlay_preview() {
 assert(edge_clearance>=0 && edge_clearance<=0.15,"Keep the thin branches connected");
 assert(edge_grip>=0 && edge_grip<=0.12,"Use a small local interference; do not force the logo");
 assert(lead_in>0 && lead_in<grip_top,"Lead-in must leave a seated gripping band");
-assert(proud_height>=0,"Raised face height must be nonnegative");
+assert(inlay_height>=grip_top,"Insert must contain its complete gripping band");
 if(part=="parameters") echo(INLAY_PARAMETERS=[spec,edge_clearance,edge_grip,lead_in,contact_points,contact_radius,proud_height]);
 else if(part=="inlay") logo_inlay();
 else if(part=="grip-contact") grip_contact();

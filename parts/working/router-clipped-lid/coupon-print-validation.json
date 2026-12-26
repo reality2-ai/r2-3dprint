@@ -1,0 +1,12 @@
+{
+  "printer": "H2S, PETG, 0.4 mm nozzle, 0.2 mm layers",
+  "grams": 4.8,
+  "minutes": 29,
+  "checks": [
+    "three correct meshes on the bed",
+    "no slice warnings",
+    "no generated supports",
+    "pocket roof bridges between both side walls"
+  ],
+  "physical_fit": "pending"
+}

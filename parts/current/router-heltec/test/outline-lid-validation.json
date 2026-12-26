@@ -2,7 +2,7 @@
   "status": "digital geometry checked; physical fit requires a print trial",
   "parts": {
     "lid-outline": {
-      "triangles": 55980,
+      "triangles": 55294,
       "components": 1,
       "manifold": true,
       "bounds_mm": [
@@ -16,13 +16,15 @@
         ],
         [
           0.0,
-          3.2
+          4.2
         ]
       ],
-      "volume_mm3": 42459.13
+      "volume_mm3": 49604.62
     }
   },
   "same_bounds_as_logo_lid": true,
-  "added_material_mm3": 2650.57,
-  "design": "0.8 mm wide by 0.4 mm deep outline, same screen aperture, screw holes and USB-C relief"
+  "added_material_mm3": 3686.41,
+  "design": "0.8 mm wide by 0.4 mm deep outline, same screen aperture, blind locating sockets and USB-C relief",
+  "source_sha256": "7e571cc1834b819eadf0164f9c3309ff6b6db4a09181e7075207625c4d27e5c0",
+  "stl_sha256": "f3de7d93d5a23c6fbac2067c0dba678f2ed9ad2479b92fea21b86ab059347322"
 }

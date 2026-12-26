@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MarikoNode · Full 3D Inspection</title>
+<title>Mariko · Full 3D Inspection</title>
 <style>
 __STYLE__
 body{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
@@ -72,14 +72,17 @@ nav{width:100%}nav button{padding:10px 5px}
 #retainer{margin-top:0}#tools{width:100%}body>header>strong{display:none}#cases{flex:1}}
 @media(max-width:430px){#tools button{font-size:11px;padding:9px 4px}}
 @media(max-width:365px){#tools{flex-wrap:wrap}#drawing{width:100%}}
+#routerViews{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+#routerViews button{padding:9px 4px}
+@media(max-width:600px){#tools{flex-wrap:wrap}#cases{width:100%}#cases button{flex:1;padding:8px 3px}#drawing{margin-left:auto}}
 __PALETTE__
 #accents{position:absolute;top:18px;right:20px}
 @media(max-width:720px),(max-height:685px){
  #accents{position:static;align-self:center;margin:0 0 6px}
 }
 </style>
-<header><strong>MarikoNode<span>Full 3D Inspection</span></strong>
-<div id="tools"><nav aria-label="Model" id="cases"><button>Main</button><button>RAK Holder</button><button>Printed Bracket</button></nav>
+<header><strong>Mariko<span>Full 3D Inspection</span></strong>
+<div id="tools"><nav aria-label="Model" id="cases"><button>Main</button><button>RAK Holder</button><button>Printed Bracket</button><button>Router</button></nav>
 <button id="drawing" aria-haspopup="dialog" aria-controls="sheets">Bracket drawing</button></div></header>
 <dialog id="sheets" aria-labelledby="sheetTitle">
 <header><strong id="sheetTitle">Steel bracket</strong>
@@ -104,8 +107,9 @@ __PALETTE__
 </section>
 <template id="details">
 <section id="other" hidden>
+<section id="router" hidden><h2>Heltec router</h2><div id="routerViews"></div><p>Four clips shared with the sensor box. Physical fit trial pending.</p></section>
 <section id="printed">
-<h2>Backplate</h2><div id="style"><button>H2S · one piece</button><button>A1 mini</button></div>
+<h2>Slide-in timber mount</h2><div id="style" hidden><button>H2S · one piece</button><button>A1 mini</button></div>
 <h2>Assembly</h2><div id="kit"></div>
 <label id="travelNut" hidden>Turns <output id="count"></output><input type="range" id="turns" step=".05"></label>
 </section>

@@ -4,16 +4,13 @@
 
 A separate variant of the [original router](../../archive/router/), using a Raspberry Pi 3,
 Heltec WiFi LoRa 32 V4R8 with its factory screen cover, and a GPS accessory.
-The case measures **140 × 144 × 34.4 mm** at the main lid surface. A rounded
-rise over the internal USB-C plug brings the maximum to **35.2 mm**, excluding
-cover flanges and connectors.
+The main shell measures **140 × 144 mm**, with the main lid surface at **34.8 mm**. The USB-C roof reaches **36.2 mm**; the four shared sensor clips reach **37.2 mm**. Catch pads and clips project beyond the shell footprint.
 
-**If you have the raised-screen version with the 80 mm tree, reprint only the lid.**
-Choose the [recessed display lid](stl/router-heltec-lid.stl) for a separate tree or the
-[single-colour outline lid](stl/router-heltec-lid-outline.stl). The existing 1.2 mm
-[tree insert](stl/router-heltec-logo-inlay.stl), base and cradle still fit in CAD.
-Print flat with the USB pocket facing the bed and the tree facing up.
-Check the plug with the lid resting freely before tightening the screws.
+**Reprint the base, your chosen windowed lid and four lid clips.** The lid lifts vertically off the display after removing the clips. Two clips sit at the front and two at the rear, clear of the rear antenna holes. All four mounting pads are 1 mm shorter at the bottom. The power opening retains its width and bottom edge, with the top lowered 1 mm to Z16.4, leaving a 14 × 9 mm opening. Four blind sockets locate the lid on printed pegs. Existing internal screws, holders, covers and the 1.2 mm tree insert remain usable.
+
+The single-colour lid keeps the display window and carries the same **0.8 mm wide, 0.4 mm deep outline tree** as the sensor lid (plate 6). Plate 2 takes the optional separate tree in its deeper 1.6 mm recess. Both lids are 2.8 mm thick. The obsolete no-window DFR1195 conversion remains archived.
+
+The [small clip fit coupon](../../working/router-clipped-lid/) reproduces the production catch and uses the **unchanged sensor-box ribbed clip**, also supplied four times on plate 7. Test insertion, release and grip before printing the full case. The internal screws remain; there are no lid screws. Check the USB plug with the lid resting freely before fitting the clips.
 
 The latest Pi mounting positions, port access, recessed Mariko tree and reinforced
 cover clip design are retained. HDMI and USB covers fit the aligned openings
@@ -63,16 +60,16 @@ not clamp the display or rely on the glass for retention.
 
 The screen opening is **33.6 × 19.2 mm**. Using the user-measured **approximately
 6.5 mm-thick USB-C plug**, the cradle now raises the board **0.9 mm** and puts the
-screen cover top **0.3 mm below the lid surface**. The underside USB-C pocket is
-**24 × 14 × 2.0 mm**, up from 22 × 13.2 × 1.35 mm. The local rise leaves
-a **1.2 mm roof** above the plug. It does not change the screw seats, display
-opening or cradle height. Both replacement lids have the relief.
+screen cover top **0.7 mm below the new lid surface**. The underside USB-C pocket is
+**28 × 16 × 3.0 mm**. The local rise is 1.4 mm and leaves
+a **1.2 mm roof** above the plug. It does not change the display
+opening or cradle height. Both display lids have the relief.
 
 With the modelled 20 × 12 × 6.5 mm plug centred on its connector, the roof
-clears it by **0.95 mm**. This allows 1 mm at each side and an extra 3 mm
+clears it by **1.95 mm**. This allows 2 mm at each side and an extra 7 mm
 past the plug body for the cable exit. Check the actual strain relief and
 bridge sag. At 0.20 mm layers, Preview should show the first bridge at
-Z2.2 mm spanning the short direction of the pocket. Remove loose strands
+Z3.2 mm spanning the short direction of the pocket. Remove loose strands
 before installing the lid.
 
 ![Cutaway through the raised screen and USB-C pocket](images/screen-section.png)
@@ -131,9 +128,7 @@ and Ethernet insertion with the cover installed.
 The other USB stack stays internal: upper socket for the Heltec cable, lower
 socket free. Pi 3 has onboard Wi-Fi; the inherited nano-dongle envelope is
 still checked. HDMI remains 22.8 × 12.6 mm, with its bottom aligned to power
-at Z=7.4 mm and the 3 mm divider between them retained. Power and SD access
-are unchanged. Reprint the **base and USB cover** for this revision; the HDMI
-and SD covers, either lid, logo inlay and internal holders can be reused.
+at Z=7.4 mm and the 3 mm divider between them retained. SD access is unchanged. The power opening is now 14 × 9 mm to clear the shortened front clip pad. When upgrading from the divided USB opening, also print the new USB cover. The current clip closure needs its matching base and lid; covers, logo inlay and internal holders can otherwise be reused.
 A cover fitted to the hand-trimmed base may need adjustment because its exact
 cutback was estimated at 1–2 mm; the exported pair uses 2 mm.
 
@@ -142,13 +137,14 @@ cutback was estimated at 1–2 mm; the exported pair uses 2 mm.
 ## Optional contrasting logo inlay
 
 The [80 mm tree](stl/router-heltec-logo-inlay.stl) is **1.2 mm thick**.
-The matching recess is now **1.2 mm deep**, so the existing insert sits flush.
-The previous 0.8 mm recess left 0.4 mm of the tree above the surface.
-The new pocket leaves **1.2 mm of solid backing**. Its centre remains
+The matching recess is **1.6 mm deep**, matching the sensor front's pocket depth.
+The existing 1.2 mm insert sits **0.4 mm below the rim**. Unlike the sensor front,
+this pocket has no raised seating stops; the insert rests on its floor.
+The main lid is 2.8 mm thick, preserving **1.2 mm of solid backing**. Its centre remains
 X=53, Y=47.5 mm, clear of the USB pocket, screen, screws and outer edges.
 If upgrading from the 40 mm tree, print both the 80 mm insert and its lid.
 
-![Flush 80 mm tree and raised USB-C roof](images/logo-inlay.png)
+![Recessed 80 mm tree and raised USB-C roof](images/logo-inlay.png)
 
 The inlay remains one connected piece. Both it and the matching lid use the
 original `tree` path from the supplied [mariko-sticker.svg](../mariko-sticker.svg).
@@ -164,12 +160,12 @@ The preview colours are illustrative; print it in your preferred
 contrasting filament. Most edges retain **0.05 mm clearance per side**. Six small
 grip spots retain **0.04 mm local interference** for a light press-fit. The first
 0.2 mm has clearance to help it enter; the next 0.6 mm provides the grip. The grip
-patches end 0.4 mm below the lid surface. This is a
+patches end 0.8 mm below the lid surface. This is a
 friction fit with no undercut or snap catch; CAD interference does not guarantee
 holding force with a particular printer or material.
 
-Print **0.2 mm layers, including the first layer**: all six layers sit inside
-the recess. Keep the flat seating face on the bed, with
+Print **0.2 mm layers, including the first layer**: all six layers sit below
+the rim of the recess. Keep the flat seating face on the bed, with
 no supports. Keep the original orientation; do not mirror it. Release the part
 carefully and seat it by pressing the broad root and circular leaf ends rather
 than bending the branches.
@@ -179,11 +175,11 @@ If the insert is too tight, lower `edge_grip` in
 If it is loose, try 0.06 mm. Regenerate the insert with
 `python3 scripts/build_inlay.py` from this directory. A tiny spot of superglue
 under a broad area remains an optional fallback; keep the film thin so it does
-not prevent full seating. `proud_height` controls how far the face stands above
+not prevent full seating. `proud_height` is -0.4 mm to recess the existing insert below
 the lid; recess depth and tree size come from the main enclosure source.
 
 The [inlay validation report](test/inlay-validation.json) checks the mesh,
-the flush seating depth, clearance of the main outline, and small
+the recessed seating depth, clearance of the main outline, and small
 intentional contact at each grip spot. It also checks there is no interference
 elsewhere with the actual lid. The main build checks the 3 mm layout margin.
 
@@ -193,10 +189,11 @@ elsewhere with the actual lid. The main build checks the 3 mm layout margin.
 
 - [Editable CAD](src/router_heltec_case.scad)
 - [Base](stl/router-heltec-base.stl), [logo lid](stl/router-heltec-lid.stl) and [outline lid](stl/router-heltec-lid-outline.stl)
-- [Editable outline lid](src/outline_lid.scad): same screen opening, screw holes and underside USB-C relief, with a 0.8 mm wide, 0.4 mm deep engraved tree
+- [Editable outline lid](src/outline_lid.scad): same screen opening, blind locating sockets and underside USB-C relief, with a 0.8 mm wide, 0.4 mm deep engraved tree
 - [Heltec cradle](stl/router-heltec-heltec-cradle.stl)
 - [GPS holder](stl/router-heltec-gps-holder.stl) and [retaining bridge](stl/router-heltec-gps-keeper.stl)
 - [HDMI](stl/router-heltec-hdmi-cover.stl), [SD](stl/router-heltec-sd-cover.stl) and [USB](stl/router-heltec-usb-cover.stl) covers
+- Four [shared sensor lid clips](stl/router-heltec-lid-clip.stl)
 - Optional [logo inlay](stl/router-heltec-logo-inlay.stl)
 - [Validation report](test/validation.json) and [dimension provenance](references/dimensions.json)
 
@@ -209,8 +206,7 @@ support ledges; inspect its 45° ramps in the slicer with your chosen material a
 layer settings. Print fit and grip still need checking on the actual board.
 
 Only when upgrading from the older low-screen cradle, **reprint the Heltec cradle
-and either the logo lid or outline lid**. Reuse the base, port covers, GPS holder
-and logo inlay. If upgrading from the older divided USB/Ethernet opening, also
+and either the logo lid or outline lid**. Reuse the port covers, GPS holder and logo inlay; this clipped revision needs the new base. If upgrading from the older divided USB/Ethernet opening, also
 use the matching revised base and three-sided USB cover; that earlier cover
 is incompatible with the joined opening. The SD cover remains geometrically
 identical to the original `router/` cover.
@@ -244,8 +240,7 @@ preview around the narrow support walls and spring roots.
    USB-A housing and a 20 × 12 × 6.5 mm USB-C housing. Only the USB-C thickness
    is user-measured; other cable dimensions and moulding centring remain
    provisional. Check the actual cable before tightening the lid.
-7. Check the screen cover fits the lid opening freely. Close with six
-   M3 × 10 mm screws. Install the port covers as needed. Add feet for floor airflow.
+7. Check the screen cover fits the lid opening freely. Seat it on the four locating pegs and fit the four shared sensor clips. Install the port covers as needed. Add feet for floor airflow.
 
 The Heltec is rotated 180 degrees in the case; adjust display orientation in the
 application if needed. Thermal performance, GPS reception and Wi-Fi/LoRa antenna
@@ -278,14 +273,14 @@ Rebuild all exports after changing parameters. Plug dimensions can affect both t
 The Bambu Studio projects and the portable parts packs live in
 [router-heltec](../../../router-heltec/). After exporting the CAD, run
 `python3 scripts/projects.py` here in the sensor Python environment with
-Bambu Studio Flatpak and `lib3mf` 2.5 installed. It slices all six plates per
+Bambu Studio Flatpak and `lib3mf` 2.5 installed. It slices all seven plates per
 printer and regenerates both archives. Use `--printer mini`, `--printer a1` or
 `--printer h2s` for one printer or `--packs-only` for just the archives.
 
-With OpenSCAD available:
+With OpenSCAD and Python available. Installing trimesh and manifold3d speeds up the detailed lid engraving; without them the same CAD exports through native OpenSCAD:
 
 ```sh
-cd router-heltec
+cd parts/current/router-heltec
 python3 scripts/build.py
 ```
 
@@ -297,9 +292,9 @@ docker run --rm --init --user "$(id -u):$(id -g)" \
   r2-3dprint-tools:local python3 scripts/build.py
 ```
 
-The build exports ten parts. Run `python3 scripts/build_outline_lid.py` for the
+The build exports eleven unique parts. Run `python3 scripts/build_outline_lid.py` for the
 single-colour lid alone. The [outline report](test/outline-lid-validation.json)
-compares the two lids. To check both meshes run `python3 scripts/check_lids.py`.
+compares the two lids. To check both lid meshes run `python3 scripts/check_lids.py`.
 It samples the USB pocket depth, roof thickness, tree backing and screen area
 directly from the meshes.
 

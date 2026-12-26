@@ -1,0 +1,146 @@
+{
+  "status": "digital geometry checks; physical fit, strength and fatigue unverified",
+  "parts": {
+    "base": {
+      "triangles": 7000,
+      "components": 1,
+      "manifold": true,
+      "bounds_mm": [
+        [
+          0.0,
+          140.0
+        ],
+        [
+          -2.0,
+          146.0
+        ],
+        [
+          0.0,
+          33.0
+        ]
+      ],
+      "volume_mm3": 91624.65
+    },
+    "lid": {
+      "triangles": 19664,
+      "components": 1,
+      "manifold": true,
+      "bounds_mm": [
+        [
+          0.0,
+          140.0
+        ],
+        [
+          0.0,
+          144.0
+        ],
+        [
+          0.0,
+          4.2
+        ]
+      ],
+      "volume_mm3": 45918.21
+    },
+    "clip": {
+      "triangles": 112,
+      "components": 1,
+      "manifold": true,
+      "bounds_mm": [
+        [
+          -7.2,
+          7.6
+        ],
+        [
+          -7.725,
+          8.075
+        ],
+        [
+          0.0,
+          12.0
+        ]
+      ],
+      "volume_mm3": 1328.03
+    },
+    "base-coupon": {
+      "triangles": 84,
+      "components": 1,
+      "manifold": true,
+      "bounds_mm": [
+        [
+          -7.8,
+          3.4
+        ],
+        [
+          -10.0,
+          10.0
+        ],
+        [
+          0.0,
+          18.0
+        ]
+      ],
+      "volume_mm3": 2364.52
+    },
+    "lid-coupon": {
+      "triangles": 12,
+      "components": 1,
+      "manifold": true,
+      "bounds_mm": [
+        [
+          -8.0,
+          0.0
+        ],
+        [
+          -10.0,
+          10.0
+        ],
+        [
+          0.0,
+          2.8
+        ]
+      ],
+      "volume_mm3": 448.0
+    }
+  },
+  "base_lid_overlap_mm3": 0,
+  "clips": [
+    {
+      "centre": [
+        15,
+        0
+      ],
+      "seated_overlap_mm3": 0,
+      "lid_lift_0_3_mm_engagement_mm3": 11.100567629677244,
+      "outward_pull_0_5_mm_engagement_mm3": 1.1339230797238997
+    },
+    {
+      "centre": [
+        91,
+        0
+      ],
+      "seated_overlap_mm3": 0,
+      "lid_lift_0_3_mm_engagement_mm3": 11.100567629677244,
+      "outward_pull_0_5_mm_engagement_mm3": 1.1339488283192622
+    },
+    {
+      "centre": [
+        12.5,
+        144
+      ],
+      "seated_overlap_mm3": 0,
+      "lid_lift_0_3_mm_engagement_mm3": 11.100567629677244,
+      "outward_pull_0_5_mm_engagement_mm3": 1.1340093375183642
+    },
+    {
+      "centre": [
+        127.5,
+        144
+      ],
+      "seated_overlap_mm3": 0,
+      "lid_lift_0_3_mm_engagement_mm3": 11.100567629677244,
+      "outward_pull_0_5_mm_engagement_mm3": 1.1340093375183642
+    }
+  ],
+  "power_opening_insertion_overlap_mm3": 0,
+  "hardware_overlap_mm3": 0
+}

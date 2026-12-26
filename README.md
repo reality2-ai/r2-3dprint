@@ -32,11 +32,11 @@ The rebuilt offline copies are included in this repository:
 [solar and plate selector](parts/current/sensor/tree-solar/Tree-solar.html),
 [full inspection](parts/current/sensor/view/MarikoNode-73.html), and
 [bridge and Studio](parts/current/sensor/view/MarikoNode-73-bridge.html).
-Open them locally after pulling. The hosted links below match the
+Open them locally after pulling. Sensor geometry follows the
 [verified dovetail rebuild](parts/current/sensor/tree-solar/dovetail-rebuild-validation.json).
-Hosting is updated separately from Git.
+The [engineering release checks](parts/current/router-heltec/test/engineering-release-validation.json) cover the added router, current timber mount and panel finish. Hosting is updated separately from Git.
 
-- [Full 3D inspection](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/) — Explore the B14 and B16 cases, RAK holder and printed bracket. Open the [fabrication drawings](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Drawing) for the steel bracket and locking bar.
+- [Full 3D inspection](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/) — Explore the B14 and B16 cases, RAK holder, current slide-in timber bracket and [clipped Heltec router](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Router). Open the [fabrication drawings](https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/#Drawing) for the steel bracket and locking bar.
 - [Solar mount and H2S plate selector](https://dev.mariko.org.nz/sensor/model/vOere7ld853j3WZUlCp3bg/) — Choose a panel, tilt and direction to see which plates to print.
 - [B16 on the bridge](https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/) — See the installed sensor or switch to Studio for a closer look.
 

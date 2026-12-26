@@ -48,10 +48,42 @@ def extras():
     return scene.export(file_type='glb', include_normals=False)
 
 
+def home_mount():
+    """Current flat timber mount and a ghosted B16, using their checked meshes."""
+    scene=tm.Scene()
+    repo=SENSOR.parents[2]
+    def add_mm(name,mesh,colour,metal=0):
+        mesh.visual=tm.visual.TextureVisuals(material=tm.visual.material.PBRMaterial(
+            baseColorFactor=colour,roughnessFactor=.65,metallicFactor=metal))
+        mesh.apply_transform(tm.transformations.rotation_matrix(-pi/2,[1,0,0]))
+        mesh.apply_scale(.001)
+        scene.add_geometry(mesh,node_name=name,geom_name=name)
+    mount=tm.load(repo/'sensor/home-mount/Home-pole-mount.stl').apply_translation([-91,0,-3])
+    add_mm('HomeMount',mount,[245,246,246,255])
+    timber=tm.creation.box([25,100,170]).apply_translation([-103.5,0,45])
+    add_mm('HomeTimber',timber,[151,115,75,255])
+    pin=tm.creation.cylinder(radius=3,height=150,sections=64)
+    pin.apply_transform(tm.transformations.rotation_matrix(pi/2,[1,0,0]))
+    add_mm('HomeKeeper',pin.apply_translation([-82,0,6]),[200,210,216,255],.55)
+    for i,(y,z) in enumerate(( (y,z) for y in (-20,20) for z in (18,43) )):
+        pieces=[]
+        for radius,length,x in ((2,30,-101),(4,3,-84.5)):
+            m=tm.creation.cylinder(radius=radius,height=length,sections=48)
+            m.apply_transform(tm.transformations.rotation_matrix(pi/2,[0,1,0]))
+            pieces.append(m.apply_translation([x,y,z]))
+        add_mm('HomeScrew'+str(i),tm.util.concatenate(pieces),[190,200,205,255],.5)
+    for key,mesh in tm.load(OUT/'MarikoNode-73.glb').geometry.items():
+        if key in ('Body_Shell','Lid_Cover','Front_Tree') or key.startswith('Lid_Clip'):
+            scene.add_geometry(mesh,node_name='HomeBox_'+key,geom_name='HomeBox_'+key)
+    return scene.export(file_type='glb',include_normals=False)
+
+
 def drawings(page):
     # Keep the offline page self-contained, including the two steel cut files.
     folder = SENSOR/'fabrication'
-    pdf = drawing_pdf(folder)
+    pdf = folder/'MarikoNode-73-bracket.pdf'
+    if os.environ.get('VIEWER_ONLY')!='1' or not pdf.exists():
+        pdf = drawing_pdf(folder)
     package = BytesIO()
     with ZipFile(package, 'w') as bundle:
         for path in [pdf, *(folder/name for name in CUT_FILES)]:
@@ -65,8 +97,10 @@ def drawings(page):
 
 def build():
     models = {key: b64encode((OUT/f'MarikoNode-73-{key}.glb').read_bytes()).decode()
-              for key in ['rak', 'bracket-full', 'bracket-fit', 'bracket-seat']}
+              for key in ['rak']}
     models['extras'] = b64encode(extras()).decode()
+    models['home'] = b64encode(home_mount()).decode()
+    models['router'] = b64encode((SENSOR.parent/'router-heltec/view/MarikoRouter.glb').read_bytes()).decode()
     tree = (SENSOR/'tree-solar/Tree-solar.html').read_text()
     css = tree.split('<style>',1)[1].split('</style>',1)[0]
     controls = tree.split('<aside>',1)[1].split('</aside>',1)[0]

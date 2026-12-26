@@ -9,7 +9,8 @@ $fn = 48;
 wall = 2.4;
 floor_h = 2.4;
 base_h = 32;
-lid_h = 2.4;
+lid_h = 2.8; // preserve 1.2 mm backing below the deeper tree pocket
+mounting_lid_h = 2.4; // established display/cradle datum; independent of decorative lid thickness
 main_w = 106; // room behind the recess for a nano Wi-Fi dongle
 cable_bay = 34; // overall width remains 140 mm
 outer_w = main_w + cable_bay;
@@ -28,15 +29,16 @@ usb_c_plug_height = 6.5; // user measured moulded plug thickness, approximately
 usb_c_plug_width = 12;
 usb_c_plug_length = 20;
 usb_c_axis_above_pcb = 1.2;
-usb_c_clearance = 0.95; // allow for a proud moulding and some bridge sag
+usb_c_clearance = 0.95; // original mounting-height datum
+usb_extra_headroom = 1.0; // physical plug trial tilted the display: raise only its roof
 usb_pocket_roof = 1.2; // six 0.2 mm layers
-usb_roof_rise = 0.8; // local only, preserve the display and screw seating planes
-usb_pocket_l = usb_c_plug_length+4; // 1 mm at socket, 3 mm for strain relief
-usb_pocket_w = usb_c_plug_width+2;
+usb_roof_rise = max(0,3.2+usb_extra_headroom-lid_h); // local only, preserve the display and screw seating planes
+usb_pocket_l = usb_c_plug_length+8; // 1 mm at socket, 7 mm for housing/cable exit
+usb_pocket_w = usb_c_plug_width+4; // 2 mm each side of the provisional housing
 heltec_size = [51.689,25.4,1.6];
 heltec_origin = [97,117.4]; // USB end; board rotates 180 degrees in XY
-heltec_top = min(base_h+lid_h-screen_recess_target-(screen_stack-heltec_size[2]),
-    base_h+lid_h+usb_roof_rise-usb_pocket_roof-usb_c_clearance-usb_c_axis_above_pcb-usb_c_plug_height/2);
+heltec_top = min(base_h+mounting_lid_h-screen_recess_target-(screen_stack-heltec_size[2]),
+    base_h+3.2-usb_pocket_roof-usb_c_clearance-usb_c_axis_above_pcb-usb_c_plug_height/2);
 heltec_bottom = heltec_top-heltec_size[2];
 cradle_z = floor_h+3;
 cradle_plate = 1.8;
@@ -71,7 +73,7 @@ display_window = true;
 lid_logo = true;
 logo_outline = false; // single-colour engraved alternative
 logo_width = 80; // double the original tree's width and branch sizes
-logo_depth = 1.2; // flush with existing insert, 1.2 mm solid backing
+logo_depth = 1.6; // same pocket depth as sensor front; existing insert sits 0.4 mm below rim
 logo_xy = [main_w/2,47.5]; // balance clearance to the front edge and display
 logo_margin = 3; // minimum separation from lid edges, screen and screw holes
 // Cover position from the dimensional drawing; verify along-board offset.
@@ -81,6 +83,7 @@ screen_xy = [heltec_origin[0]-screen_local[0]-screen_cover[0]/2,
 screen_size = screen_cover+[2*screen_clearance,2*screen_clearance];
 eps = 0.02;
 front_opening_bottom = pcb_z-1; // power and HDMI share Z=7.4
+power_opening_height = 9; // top lowered 1 mm, to Z16.4, clear of shortened clip pad
 hdmi_top = 20; // retain all existing HDMI plug clearance
 hdmi_xy = [pi_xy[0]+32,(front_opening_bottom+hdmi_top)/2]; // X,Z
 hdmi_size = [22.8,hdmi_top-front_opening_bottom]; // 22 mm plug envelope + 0.4 mm per side
@@ -111,6 +114,41 @@ clip_root_radius = 1.2; // inward fillet spreads the root into the face
 clip_root_embed = 0.4; // root continues into the face, without changing its underside
 
 lid_screws = [[6,6],[98,4],[134,ethernet_step_y+6],[134,138],[6,138],[6,76]];
+
+// Shared sensor clip, installed with its upper bearing face 0.05 mm above the lid.
+lid_clip_z = base_h+lid_h+0.05-73.05;
+lid_catch_positions = [[15,0,-90],[91,0,-90],[12.5,144,90],[127.5,144,90]];
+lid_guides = [[6,6],[98,4],[134,138],[6,138]];
+function router_closure_spec() = [lid_clip_z,lid_catch_positions,lid_guides,lid_screws,base_h,lid_h];
+module lid_catch_frame() {
+    for(p=lid_catch_positions) translate([p.x,p.y,0]) rotate([0,0,p.z]) children();
+}
+module lid_catch_strip(w,points) {
+    rotate([90,0,0]) linear_extrude(w,center=true) polygon(points);
+}
+module lid_catch_pad() {
+    // Lower ends shortened by 1 mm; unchanged locking pocket and 2.4 mm cheeks.
+    // 45-degree growth into/out of the wall keeps the pad printable.
+    lid_catch_strip(17.3,[[-2.4,15.6],[0,15.6],[2,17.6],
+        [2,base_h],[-6.8,base_h],[-6.8,20]]);
+}
+module lid_catch_pocket() {
+    // Same 12.5 mm pocket section as the sensor box, not a resized copy.
+    translate([0,0,lid_clip_z]) lid_catch_strip(12.5,
+        [[-5.2,58.8],[3,58.8],[3,62.15],[-.9,62.15],[-1.35,62.6],[-5.2,62.6]]);
+}
+module lid_clip_print() {
+    import("../../sensor/quick-release/clip-test/ribbed.stl");
+}
+module lid_clip() {
+    // Invert the sensor clip's supplied bed transform, then place at the lid.
+    translate([0,0,lid_clip_z]) rotate([-90,0,0])
+        translate([0,-67.675,-6]) lid_clip_print();
+}
+module installed_lid_clips(explode=0) {
+    color("#0963c4") lid_catch_frame() translate([explode,0,0]) lid_clip();
+}
+
 // Fill the pockets behind round bosses, joining each to its adjacent wall(s).
 // The cable-bay front screw moves with the recess; print the matching new lid.
 lid_boss_corners = [[0,0],[main_w,0],[outer_w,ethernet_step_y],
@@ -155,7 +193,7 @@ module port_cuts() {
     prism(main_w-wall-1,usb_opening_y[0]-eps,usb_xy[1]-usb_size[1]/2,
           wall+4,usb_size[0]+eps,usb_size[1]);
     // Micro-USB power: generous moulded-plug opening, directly at Pi edge.
-    prism(pi_xy[0]+10.6-7,-1,front_opening_bottom,14,wall+2,10);
+    prism(pi_xy[0]+10.6-7,-1,front_opening_bottom,14,wall+6,power_opening_height);
     // Full-size HDMI and microSD service openings, each with a removable cap.
     prism(hdmi_xy[0]-hdmi_size[0]/2,-1,hdmi_xy[1]-hdmi_size[1]/2,
           hdmi_size[0],wall+2,hdmi_size[1]);
@@ -332,6 +370,8 @@ module base() {
             for(p=gps_case_holes) translate([p[0],p[1],floor_h-eps])
                 cylinder(d=8,h=gps_z-floor_h+eps);
             lid_bosses();
+            lid_catch_frame() lid_catch_pad();
+            for(p=lid_guides) translate([p.x,p.y,base_h-.2]) cylinder(d=3,h=1.2);
             // Antenna pad is separated from electronics, with room for washer/nut.
             antenna_pad(antenna_x);
             antenna_pad(wifi_antenna_x);
@@ -341,8 +381,7 @@ module base() {
         for(p=pi_holes) translate([p[0],p[1],pcb_z-5]) cylinder(d=board_pilot,h=6);
         for(p=cradle_case_holes) translate([p[0],p[1],floor_h-0.8]) cylinder(d=board_pilot,h=5);
         for(p=gps_case_holes) translate([p[0],p[1],gps_z-6]) cylinder(d=board_pilot,h=7);
-        for(p=lid_screws) translate([p[0],p[1],base_h-12])
-            cylinder(d=lid_pilot,h=13);
+        lid_catch_frame() lid_catch_pocket();
         // Floor air inlets, clear of standoffs; add feet for airflow.
         for(x=[28:6:76]) prism(x,23,-1,3,23,floor_h+2);
         difference() {
@@ -357,6 +396,16 @@ module base() {
 function lid_logo_spec() = [logo_width,logo_depth,logo_xy,lid_h,base_h];
 function lid_logo_grip_points() = vector_logo_grip_points(logo_width);
 module lid_logo_profile() { mariko_logo_vector(logo_width); }
+module lid_engraving(outlined=logo_outline) {
+        // Match the single-colour sensor lid. Both sides of the line stay flush.
+        if(outlined) translate([logo_xy[0],logo_xy[1],lid_h-0.4])
+            linear_extrude(0.4+eps) difference() {
+                offset(r=0.4) lid_logo_profile();
+                offset(r=-0.4) lid_logo_profile();
+            }
+        else if(lid_logo) translate([logo_xy[0],logo_xy[1],lid_h-logo_depth])
+            linear_extrude(logo_depth+eps) lid_logo_profile();
+}
 module lid(window=display_window) {
     // Flat underside on the bed, recessed tree on top. No text or other marks.
     difference() {
@@ -364,15 +413,8 @@ module lid(window=display_window) {
             linear_extrude(lid_h) outline();
             usb_c_roof();
         }
-        // Match the single-colour sensor lid. Both sides of the line stay flush.
-        if(logo_outline) translate([logo_xy[0],logo_xy[1],lid_h-0.4])
-            linear_extrude(0.4+eps) difference() {
-                offset(r=0.4) lid_logo_profile();
-                offset(r=-0.4) lid_logo_profile();
-            }
-        else if(lid_logo) translate([logo_xy[0],logo_xy[1],lid_h-logo_depth])
-            linear_extrude(logo_depth+eps) lid_logo_profile();
-        for(p=lid_screws) translate([p[0],p[1],-1]) cylinder(d=3.4,h=lid_h+3);
+        lid_engraving();
+        for(p=lid_guides) translate([p.x,p.y,-.02]) cylinder(d=3.6,h=1.27);
         if(window) screen_aperture();
         // Keep the same relief on the two display lids.
         translate([0,0,-base_h]) usb_c_lid_pocket();
@@ -432,6 +474,7 @@ module assembly(explode=18) {
     hardware();
     installed_holders();
     cable_envelopes();
+    installed_lid_clips(explode>0?18:0);
     // Pi 3 has onboard Wi-Fi; lower internal USB remains free.
     color("#e6e8df",explode>0?0.65:1) translate([0,0,base_h+explode]) lid();
 }
@@ -472,7 +515,7 @@ module flashing_scene() {
     color("#e6e8df") translate([0,0,base_h]) lid();
 }
 module closed_shell(usb=true) {
-    base(); translate([0,0,base_h]) lid(); installed_covers(usb=usb);
+    base(); translate([0,0,base_h]) lid(); installed_covers(usb=usb); installed_lid_clips();
 }
 module ports_scene() {
     // Bare openings with lid fitted, so the aligned edges are easy to inspect.
@@ -487,7 +530,7 @@ module screen_aperture() {
         linear_extrude(lid_h+2*eps) rounded_rect(screen_size[0],screen_size[1],0.15);
 }
 module usb_c_pocket_frame() {
-    heltec_frame() translate([-0.972-usb_c_plug_length-3,12.7-usb_pocket_w/2,0]) children();
+    heltec_frame() translate([-0.972-usb_c_plug_length-7,12.7-usb_pocket_w/2,0]) children();
 }
 module usb_c_roof() {
     // The flat top extends beyond all four corners of the cut. Blend down
@@ -499,7 +542,7 @@ module usb_c_roof() {
     }
 }
 module usb_c_lid_pocket() {
-    ceiling=heltec_top+usb_c_axis_above_pcb+usb_c_plug_height/2+usb_c_clearance;
+    ceiling=heltec_top+usb_c_axis_above_pcb+usb_c_plug_height/2+usb_c_clearance+usb_extra_headroom;
     usb_c_pocket_frame() prism(0,0,base_h-1,usb_pocket_l,usb_pocket_w,ceiling-base_h+1);
 }
 module heltec_hardware() {
@@ -680,7 +723,7 @@ assert(heltec_bottom-cradle_z>12,"Cradle must clear downward header pins");
 assert(screen_stack>heltec_size[2] && usb_c_plug_height>=3.5,"Check measured stack and USB plug");
 assert(heltec_top+screen_stack-heltec_size[2]>base_h,"Screen should enter the lid opening");
 assert(usb_pocket_roof>=1.2,"USB relief must leave a printable roof");
-assert(!lid_logo || (logo_depth>0 && lid_h-logo_depth>=1.2),
+assert(!lid_logo || (logo_depth>0 && lid_h-logo_depth>=1.2-eps),
        "Recessed logo must leave at least 1.2 mm of lid thickness");
 assert(usb_opening_y[1]+usb_corner_flange<ethernet_step_y,
        "USB cover must clear the cable-bay front wall");
@@ -695,6 +738,8 @@ assert(cradle_clip_hook>cradle_clip_preload && cradle_clip_hook<=0.8,
        "Keep hooks on the PCB edge and clear of the display");
 if(part=="base") base();
 else if(part=="lid") lid();
+else if(part=="lid-clip") lid_clip_print();
+else if(part=="closure-parameters") echo(CLOSURE=router_closure_spec());
 else if(part=="hardware") hardware();
 else if(part=="heltec-cradle") heltec_cradle();
 else if(part=="gps-holder") gps_holder();
@@ -751,7 +796,8 @@ else if(part=="port-alignment") difference() {
     // Sample the actual wall openings, including the effects of bosses/cuts.
     // Separate slabs isolate power/HDMI and the joined Ethernet/USB opening.
     union() {
-        prism(12,0.8,5,44,0.4,17);
+        // Stop above the HDMI roof but below the separate lid-clip socket.
+        prism(12,0.8,5,44,0.4,15.2);
         prism(104,5,4,0.4,37.5,26);
     }
     base();
@@ -835,7 +881,7 @@ else if(part=="gps-retention") intersection() {
     gps_frame(gps_z+gps_plate+0.6) cube(gps_size);
 }
 else if(part=="interference") intersection() {
-    union() { base(); translate([0,0,base_h]) lid(); }
+    union() { base(); translate([0,0,base_h]) lid(); installed_lid_clips(); }
     hardware();
 }
 else assembly();

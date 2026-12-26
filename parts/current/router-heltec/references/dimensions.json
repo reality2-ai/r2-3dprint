@@ -1,6 +1,6 @@
 {
   "units": "mm",
-  "date": "2026-10-25",
+  "date": "2026-12-27",
   "user_confirmed": {
     "screen_cover_xy": [
       33,
@@ -88,9 +88,9 @@
   "derived_default": {
     "heltec_pcb_underside_z": 27.0,
     "screen_cover_top_z": 34.1,
-    "lid_top_z": 34.4,
-    "screen_recess": 0.3,
-    "minimum_usb_relief_roof": 1.05,
+    "lid_top_z": 34.8,
+    "screen_recess": 0.7,
+    "minimum_usb_relief_roof": 1.2,
     "rear_antenna_centres_xz": [
       [
         28,
@@ -101,8 +101,21 @@
         20
       ]
     ],
-    "usb_relief_depth": 1.35,
-    "usb_plug_top_clearance": 0.3,
-    "cradle_seat_height": 21.6
+    "usb_relief_depth": 3,
+    "usb_plug_top_clearance": 1.95,
+    "cradle_seat_height": 21.6,
+    "usb_roof_top_z": 36.2,
+    "shared_clip_top_z": 37.2,
+    "usb_pocket_xy": [
+      28,
+      16
+    ],
+    "power_opening_xz": [
+      14,
+      9
+    ],
+    "power_opening_bottom_z": 7.4,
+    "power_opening_top_z": 16.4,
+    "clip_pad_lower_end_shortening": 1
   }
 }

@@ -2,20 +2,21 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {colourSelector} from './showcase/palette.js'
-import {applyFinish,shadePodRecesses} from './showcase/finishes.js'
+import {applyFinish,shadePodRecesses,isAccent} from './showcase/finishes.js'
 import {mountTree} from '../../tree-solar/view.js'
 
 const el = s => document.querySelector(s)
 const hash = location.hash.slice(1).replace(/^Screwless/i,'Clipped')
-const start = hash==='PrintSnap'?'PrintSeat':hash
+const start = /^Print/.test(hash)&&!['PrintBracket','PrintFitted','PrintLift','PrintRear'].includes(hash)?'PrintBracket':hash
 let splitPin = /SplitPin$/i.test(start)
 const board = /B14/i.test(start)?'B14':'B16'
 const defaultView = {access:4,solar:3,rail:5,exploded:1,shoes:2,inside:6,battery:7,
     board:8,mount:9,bracket:9,pod:10,slidepod:10,podopen:10,sensors:11,antenna:12,empty:13,lid:14,keeper:15,lugs:15,splitpin:15,padlock:15,drawing:9,drawingfit:9}
 const initial = defaultView[start.replace(/^(Clipped)?(B14|B16)?/i,'').toLowerCase()] ?? 0
 const rakTabs={RAK:'Assembled',RAKSolar:'Solar lid',RAKBelow:'Underneath',RAKCage:'Holder only',RAKParts:'Exploded',RAKLift:'Lift off',RAKKeeper:'Locking bar'};
+const routerTabs={Router:'Outline lid',RouterInlay:'Recessed tree',RouterInside:'Inside',RouterOpen:'Lid lifted',RouterLid:'Lid only',RouterClip:'Shared clip'};
 let fullPlate=true;
-const kitTabs={PrintBracket:'Assembled',PrintExploded:'Exploded',PrintBolt:'Bolt & nut',PrintThread:'Thread travel',PrintPlate:'Screw into plate',PrintJam:'Lock nut',PrintSeat:'Thread section',PrintPod:'A3 pod'};
+const kitTabs={PrintBracket:'Bracket only',PrintFitted:'With box',PrintLift:'Slide off',PrintRear:'Rear & holes'};
 const kitPair=['PrintBolt','PrintThread'];
 function placePrintPart(p,id){
  // The GLB stores fitted coordinates. Start every pose from those vertices.
@@ -62,10 +63,12 @@ function placePrintPart(p,id){
  }
 }
 
-let tab = Object.hasOwn(rakTabs,start)?1:Object.hasOwn(kitTabs,start)?2:0
+let tab = Object.hasOwn(rakTabs,start)?1:Object.hasOwn(kitTabs,start)?2:Object.hasOwn(routerTabs,start)?3:0
 let view = tab ? start : ''
 const details = ['Inside','Battery','Board','Mount','A3 pod','Sensors','Antenna','Case','Lid','Locking bar']
 const directions = {
+    PrintBracket:[.65,-1,.5],PrintFitted:[.7,-1,.5],PrintLift:[.7,-1,.5],PrintRear:[-1,-.25,.15],
+    Router:[.6,-1,.62],RouterInlay:[.6,-1,.62],RouterInside:[.2,-.45,1],RouterOpen:[.6,-1,.6],RouterLid:[.3,-.8,1.2],RouterClip:[1,-1,.4],
     RAKSolar:[.001,-.01,1],RAKBelow:[.4,-.2,-1],RAKLift:[-.7,-1,.27],
     PrintExploded:[.85,-1,.63],PrintJam:[-1,-.3,.4],PrintSeat:[0,-1,0],
     PrintPlate:[-.6,-1,.42],PrintThread:[.12,-1,.2],
@@ -73,13 +76,22 @@ const directions = {
     10:[1,-.4,-.22],11:[1,-.08,.04],12:[.7,1,.25],13:[.63,-1,1.2],14:[.4,-1,.83]
 }
 const notes = {
+    PrintFitted:'The box is translucent to show the sliders in its rear tracks. This mount fits B14 and B16; B16 is shown. The 6 mm keeper stops lift.',
+    PrintLift:'Withdraw the keeper, then lift the box at least 56 mm before moving it away. Keep cable slack and space above it.',
+    PrintRear:'Flat 98 × 58 mm backplate, 5 mm thick. Four 5 mm holes on a 40 × 25 mm rectangle. Use the keeper when a solar panel is fitted.',
+    Router:'Single-colour outline tree, screen window and four shared sensor clips. No screws through the lid.',
+    RouterInlay:'The 1.6 mm pocket seats the existing 1.2 mm tree 0.4 mm below the rim. Lid backing remains 1.2 mm.',
+    RouterInside:'Pi, Heltec and GPS holders retain their internal screws. Component shapes and cable paths are fit envelopes.',
+    RouterOpen:'Remove all four clips and lift the lid vertically off the display. Printed pegs locate the lid.',
+    RouterLid:'Windowed single-colour lid. Four blind sockets locate it; the underside pocket clears the USB-C plug.',
+    RouterClip:'Exactly the sensor box’s ribbed clip, used four times. Print on its supplied side. Try the small fit sample first.',
     RAK:'RAK Unify on the steel bridge plate with the clamps and locking bar fitted.',
     RAKSolar:'The four corner guards stop below the solar lid.',
     RAKBelow:'Eight M3 × 16 screws fasten the holder from below.',
     RAKCage:'The holder prints flat and fits the common bridge plate.',
     RAKParts:'The radar lifts with the box. The screws come out from below.',
     RAKLift:'Remove the keeper and release the clamps before lifting the holder.',
-    PrintBracket:'Printed fit check only. Use the steel mount for field installations.',
+    PrintBracket:'One piece with two integral sliders and a flat back. Four 4 mm pan-head wood screws attach it to upright timber. Physical strength is untested.',
     PrintExploded:'The inner nuts lock against the backplate. The outer nuts press the clamp strips into place.',
     PrintBolt:'Matched print threads with a 1.5 mm pitch.',
     PrintThread:'Each turn moves the nut 1.5 mm along the bolt.',
@@ -138,6 +150,8 @@ function controls(){
     choices('#view',details) // mountTree binds these after loading the shared scene.
     choices('#rak',rakTabs)
     choices('#kit',kitTabs)
+    choices('#routerViews',routerTabs)
+    el('#recipe').nextElementSibling.id='socketNote'
     el('#board').setAttribute('aria-label','Board')
     el('#withdraw').value=start==='SlidePod'?0:96
 }
@@ -170,6 +184,62 @@ function poseOther(group,withPod){
                 if(id==='Bracket')p.position.x=-.076
             }else if(id!=='Bracket')p.position.set(-.0008,.09,0)
             else if(/^Bracket_(Nut|Strip)/.test(p.name))p.position.x=-.0015
+        }
+    }
+}
+
+function poseHome(group){
+    const fitted=view==='PrintFitted'||view==='PrintLift'
+    for(const p of group.children){
+        p.position.set(0,0,0)
+        p.visible=p.name==='HomeMount'||fitted
+        if(p.name==='HomeKeeper'&&view==='PrintLift')p.visible=false
+        if(p.name.startsWith('HomeBox_')){
+            p.material.transparent=true;p.material.opacity=.22;p.material.depthWrite=false
+            if(view==='PrintLift')p.position.y=.060
+        }
+    }
+}
+
+// User-observed Voltaic surface: dark grey, rounded dimples on a 2 mm hexagonal pitch.
+// These are material details for the engineering viewer, not print geometry.
+function voltaicFinish(assembly,reflections){
+    const tile=document.createElement('canvas');tile.width=128;tile.height=222
+    const ctx=tile.getContext('2d');ctx.fillStyle='#dddddd';ctx.fillRect(0,0,128,222)
+    for(let row=-1;row<4;row++)for(let col=-1;col<3;col++){
+        const x=col*128+(row%2?64:0),y=row*111
+        const g=ctx.createRadialGradient(x,y,0,x,y,50)
+        g.addColorStop(0,'#555');g.addColorStop(.5,'#777');g.addColorStop(1,'#ddd')
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,50,0,Math.PI*2);ctx.fill()
+    }
+    const bump=new T.CanvasTexture(tile);bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.anisotropy=8
+    for(const p of assembly.children){
+        if(['PVBoard','PVSkin','RailPVPanel'].includes(p.name)){
+            p.material=new T.MeshStandardMaterial({color:0x414447,flatShading:true,roughness:.58,metalness:0,envMap:reflections,envMapIntensity:.45})
+            if(p.name!=='PVBoard'){
+                const pos=p.geometry.attributes.position,uv=new Float32Array(pos.count*2)
+                for(let i=0;i<pos.count;i++){uv[2*i]=pos.getX(i)/2;uv[2*i+1]=pos.getY(i)/(2*Math.sqrt(3))}
+                p.geometry.setAttribute('uv',new T.BufferAttribute(uv,2))
+                p.material.bumpMap=bump;p.material.bumpScale=.16
+            }
+        }
+        if(p.name==='PVCable'||/^A\d+D\d+(Lead|Parked)$/.test(p.name))p.material.color.setHex(0xa94f1f)
+    }
+}
+
+function poseRouter(group){
+    for(const p of group.children){
+        p.position.set(0,0,0)
+        p.visible=true
+        if(p.name==='Lid')p.visible=view==='RouterInlay'
+        if(p.name==='Lid_Cover')p.visible=view!=='RouterInlay'
+        if(p.name==='Tree')p.visible=view==='RouterInlay'
+        if(view==='RouterInside' && /^(Lid|Tree|Clip)/.test(p.name))p.visible=false
+        if(view==='RouterLid')p.visible=p.name==='Lid_Cover'
+        if(view==='RouterClip')p.visible=p.name==='Clip0'
+        if(view==='RouterOpen'){
+            if(p.name==='Lid_Cover')p.position.y=.030
+            if(/^Clip/.test(p.name))p.position.z=Number(p.name.slice(4))<2?.018:-.018
         }
     }
 }
@@ -284,6 +354,7 @@ function finishAssembly(scene,renderer,groups){
         part.material=material
         shadePodRecesses(part)
     }
+    return reflections
 }
 
 function inspect(models,{scene,renderer,assembly,camera,orbit,options,update,reset,render}){
@@ -291,8 +362,9 @@ function inspect(models,{scene,renderer,assembly,camera,orbit,options,update,res
     const pin=models.extras.getObjectByName('Mount_Lock_SplitPin').clone()
     pin.name='Lock_SplitPin'
     models.rak.add(pin)
-    finishAssembly(scene,renderer,[assembly,...Object.values(models)])
-    const showColours=colourSelector(assembly.children,render)
+    const reflections=finishAssembly(scene,renderer,[assembly,...Object.values(models)])
+    voltaicFinish(assembly,reflections)
+    const showColours=colourSelector([...assembly.children,...models.router.children],render)
     camera.near=.3
     camera.updateProjectionMatrix()
     for(const group of Object.values(models))scene.add(group)
@@ -309,7 +381,7 @@ function inspect(models,{scene,renderer,assembly,camera,orbit,options,update,res
         if(tab===i)return
         if(!el('#test').hidden)el('#toggle').click()
         tab=i
-        select(['','RAK','PrintBracket'][tab])
+        select(['','RAK','PrintBracket','Router'][tab])
         if(tab===0)options.view=0
         el('aside').scrollTop=0
         update()
@@ -320,7 +392,7 @@ function inspect(models,{scene,renderer,assembly,camera,orbit,options,update,res
         update()
         reset()
     })
-    for(const b of all('#kit button,#rak button'))b.onclick=()=>{
+    for(const b of all('#kit button,#rak button,#routerViews button'))b.onclick=()=>{
         select(b.dataset.key)
         update()
         reset()
@@ -340,14 +412,15 @@ function inspect(models,{scene,renderer,assembly,camera,orbit,options,update,res
         update(trial){
             renderer.shadowMap.needsUpdate=true
             const b16=Boolean(options.board),mode=options.view
-            const key=tab===1?'rak':tab===2?(view==='PrintSeat'?'bracket-seat':
-                       fullPlate?'bracket-full':'bracket-fit'):'extras'
+            const key=tab===1?'rak':tab===2?'home':tab===3?'router':'extras'
             for(const [id,group] of Object.entries(models)) group.visible=id===key
             assembly.visible=!tab
-            if(tab)poseOther(models[key],b16)
-            else poseMain(assembly,models.extras,options,trial)
-            if(tab)el('#accents').hidden=true
-            else showColours()
+            if(tab===2)poseHome(models.home)
+            else if(tab===3)poseRouter(models.router)
+            else if(tab)poseOther(models[key],b16)
+            else {poseMain(assembly,models.extras,options,trial);const cells=assembly.getObjectByName('PVCells');if(cells)cells.visible=false}
+            if(tab && tab!==3)el('#accents').hidden=true
+            else {showColours();el('#accents').hidden=!(tab===3?models.router:assembly).children.some(p=>p.visible&&isAccent(p.name))}
             const steel=tab!==2 && models[key].children.some(p=>p.visible && p.name.endsWith('Pin_Retainer'))
             el('#retainer').hidden=!steel
             if(steel){
@@ -356,16 +429,19 @@ function inspect(models,{scene,renderer,assembly,camera,orbit,options,update,res
                 }
                 retainers.forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===splitPin))
             }
-            el('#tag').textContent=trial?'H2S · Cradle joint':['H2S · 73 mm case','RAK Unify','Bench test'][tab]
-            el('h1').textContent=['MarikoNode','RAK Holder','Printed Bracket'][tab]
+            el('#tag').textContent=trial?'H2S · Cradle joint':['H2S · 73 mm case','RAK Unify','Slide-in timber mount','Shared sensor clips'][tab]
+            el('h1').textContent=['MarikoNode','RAK Holder','Printed Bracket','Heltec Router'][tab]
             all('#cases button').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
             all('#style button').forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)!==fullPlate))
-            all('#rak button,#kit button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===view))
+            all('#rak button,#kit button,#routerViews button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===view))
             el('#full').hidden=!!tab||trial
             el('#other').hidden=!tab
             el('#printed').hidden=tab!==2
             el('#holder').hidden=tab!==1
-            el('#board').hidden=tab===1||trial
+            el('#router').hidden=tab!==3
+            el('#socketNote').hidden=!!tab
+            el('#drawing').hidden=tab===2||tab===3
+            el('#board').hidden=!!tab||trial
             el('#toggle').hidden=!!tab||(!trial&&mode>=6)
             el('#recipe').hidden=!!tab||trial||mode>=6
             el('#slope').hidden=mode===5 || (mode>=6&&mode!==12)
@@ -375,10 +451,9 @@ function inspect(models,{scene,renderer,assembly,camera,orbit,options,update,res
                 'Select Mount to see the steel bracket and A3 pod behind the case. No wind rating.' :
                 'Select Mount to see the steel plate, clamps and keeper. No wind rating.'
             el('#podTravel').hidden=!!tab||trial||mode!==10
-            el('#warning').hidden=!b16||trial||!(tab===0?[0,1,9,10,11].includes(mode):
-                ['PrintBracket','PrintExploded','PrintPod'].includes(view))
+            el('#warning').hidden=!b16||trial||tab!==0||![0,1,9,10,11].includes(mode)
             for(const i of [10,11])mainViews[i].hidden=!b16
-            el('[data-key="PrintPod"]').hidden=!b16
+
             el('#travelNut').hidden=!['PrintJam','PrintPlate','PrintThread'].includes(view)
             el('#count').textContent=el('#turns').value
             if(tab||mode>=6)el('#info').textContent=notes[view||mode]||

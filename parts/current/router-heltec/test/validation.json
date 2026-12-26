@@ -2,7 +2,7 @@
   "status": "digital prototype; physical fit not verified",
   "parts": {
     "base": {
-      "triangles": 7136,
+      "triangles": 7000,
       "components": 1,
       "manifold": true,
       "bounds_mm": [
@@ -11,18 +11,18 @@
           140.0
         ],
         [
-          0.0,
-          144.0
+          -2.0,
+          146.0
         ],
         [
           0.0,
-          32.0
+          33.0
         ]
       ],
-      "volume_mm3": 87321.29
+      "volume_mm3": 91624.65
     },
     "lid": {
-      "triangles": 20072,
+      "triangles": 19664,
       "components": 1,
       "manifold": true,
       "bounds_mm": [
@@ -36,10 +36,10 @@
         ],
         [
           0.0,
-          3.2
+          4.2
         ]
       ],
-      "volume_mm3": 39808.56
+      "volume_mm3": 45918.21
     },
     "hdmi-cover": {
       "triangles": 516,
@@ -160,6 +160,26 @@
         ]
       ],
       "volume_mm3": 243.32
+    },
+    "lid-clip": {
+      "triangles": 112,
+      "components": 1,
+      "manifold": true,
+      "bounds_mm": [
+        [
+          -7.2,
+          7.6
+        ],
+        [
+          -7.725,
+          8.075
+        ],
+        [
+          0.0,
+          12.0
+        ]
+      ],
+      "volume_mm3": 1328.03
     }
   },
   "cradle_print_overhangs": {
@@ -178,7 +198,7 @@
   "keyboard_access_overlap_mm3": 0.0,
   "external_usb_insertion_overlap_mm3": 0.0,
   "internal_usb_overlap_mm3": 0.0,
-  "ethernet_access_overlap_mm3": 0,
+  "ethernet_access_overlap_mm3": 0.0,
   "cover_relaxed_spring_contact_mm3": 14.21562,
   "cover_retention_engagement_mm3": 8.566587,
   "hdmi_cover_relaxed_spring_contact_mm3": 5.263139,
@@ -215,7 +235,7 @@
   "port_alignment": {
     "power_z_mm": [
       7.4,
-      17.4
+      16.4
     ],
     "hdmi_z_mm": [
       7.4,
@@ -267,7 +287,7 @@
     "User confirmed screen cover 33 x 18.6 mm and PCB underside-to-top height 7.1 mm",
     "User measured GPS PCB 18 x 16 mm, total stack 7 mm and 38 mm extension from Heltec end",
     "Screen position on PCB, support-pad clearance, cable bend and SMA thread fit require physical checks",
-    "User measured USB-C thickness about 6.5 mm; plug length/width and centring remain provisional; 2.0 mm pocket leaves 1.2 mm roof and 0.95 mm nominal clearance",
+    "User measured USB-C thickness about 6.5 mm; plug length/width and centring remain provisional; 3.0 mm pocket leaves 1.2 mm roof and 1.95 mm nominal clearance",
     "GPS antenna points upward; internal component stack is a simplified maximum envelope",
     "Holder seating and retention are geometric checks, not a prediction of spring force",
     "PETG cradle has 0.2 mm nominal PCB-edge preload per side, 2.0 mm arms and 45-degree hook undersides; physical grip requires a new trial",

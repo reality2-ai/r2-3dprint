@@ -24,5 +24,7 @@ sys.path.insert(0,str(src/'showcase'))
 from solar import fitted_scenes
 (src.parents[1]/'view/MarikoNode-73.glb').write_bytes(fitted_scenes('fitted.glb')[0])
 PYTHON
+else
+    export VIEWER_ONLY=1
 fi
 "${PYTHON:-python3}" "$src/inspection.py"

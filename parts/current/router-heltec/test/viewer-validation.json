@@ -1,0 +1,199 @@
+{
+  "parts": {
+    "RouterHardware": {
+      "bounds_mm": [
+        [
+          7.311,
+          3.6,
+          5.9
+        ],
+        [
+          117.5,
+          149.0,
+          34.11
+        ]
+      ],
+      "triangles": 3800
+    },
+    "RouterCables": {
+      "bounds_mm": [
+        [
+          25.111,
+          46.0,
+          18.5
+        ],
+        [
+          128.996,
+          111.7,
+          33.05
+        ]
+      ],
+      "triangles": 2520
+    },
+    "RouterHolders": {
+      "bounds_mm": [
+        [
+          5.211,
+          83.0,
+          5.4
+        ],
+        [
+          100.0,
+          126.4,
+          30.15
+        ]
+      ],
+      "triangles": 6340
+    },
+    "RouterCovers": {
+      "bounds_mm": [
+        [
+          -1.2,
+          -1.2,
+          1.8
+        ],
+        [
+          107.2,
+          44.2,
+          29.6
+        ]
+      ],
+      "triangles": 1476
+    },
+    "Body_Shell": {
+      "bounds_mm": [
+        [
+          0.0,
+          -2.0,
+          0.0
+        ],
+        [
+          140.0,
+          146.0,
+          33.0
+        ]
+      ],
+      "triangles": 7000
+    },
+    "Lid": {
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          32.0
+        ],
+        [
+          140.0,
+          144.0,
+          36.2
+        ]
+      ],
+      "triangles": 19664
+    },
+    "Lid_Cover": {
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          32.0
+        ],
+        [
+          140.0,
+          144.0,
+          36.2
+        ]
+      ],
+      "triangles": 55294
+    },
+    "Tree": {
+      "bounds_mm": [
+        [
+          12.9607,
+          3.3005,
+          33.2
+        ],
+        [
+          93.0393,
+          91.7,
+          34.4
+        ]
+      ],
+      "triangles": 18796
+    },
+    "Clip0": {
+      "bounds_mm": [
+        [
+          9.0,
+          -7.6,
+          21.4
+        ],
+        [
+          21.0,
+          7.2,
+          37.2
+        ]
+      ],
+      "triangles": 112
+    },
+    "Clip1": {
+      "bounds_mm": [
+        [
+          85.0,
+          -7.6,
+          21.4
+        ],
+        [
+          97.0,
+          7.2,
+          37.2
+        ]
+      ],
+      "triangles": 112
+    },
+    "Clip2": {
+      "bounds_mm": [
+        [
+          6.5,
+          136.8,
+          21.4
+        ],
+        [
+          18.5,
+          151.6,
+          37.2
+        ]
+      ],
+      "triangles": 112
+    },
+    "Clip3": {
+      "bounds_mm": [
+        [
+          121.5,
+          136.8,
+          21.4
+        ],
+        [
+          133.5,
+          151.6,
+          37.2
+        ]
+      ],
+      "triangles": 112
+    }
+  },
+  "shared_sensor_clip": true,
+  "stl_sha256": {
+    "router-heltec-base.stl": "f1543f2c4ce11e4317012c5d962ca153a46e382af6378c0603a3732ae7b83aea",
+    "router-heltec-gps-holder.stl": "94f68f520ffa5fff7b1a5386f91c868b941681a0bf92d10f6ed215f9bb686b56",
+    "router-heltec-gps-keeper.stl": "d9e945907b2e1c5b0c1ef9e29a53b71d22e397653062c3fbbf4200ceb3444b8a",
+    "router-heltec-hdmi-cover.stl": "9f0252eacd24e4cf1be0beb581ce618890842415106421e85e883d6ed388ec35",
+    "router-heltec-heltec-cradle.stl": "e92f3d784b2bb201ff9bcea4e78c280c745e2dd3ae97d8f456e18e25396db20d",
+    "router-heltec-lid-clip.stl": "37d1699e40f563ad2b2ac66134172030aebbedfa56437f8f7b3affb8e36f8465",
+    "router-heltec-lid-outline.stl": "f3de7d93d5a23c6fbac2067c0dba678f2ed9ad2479b92fea21b86ab059347322",
+    "router-heltec-lid.stl": "833f8f0d3569e56f7d30f5dd39d8b9909811b2d6b3d998ab191db31af2fd8d93",
+    "router-heltec-logo-inlay.stl": "a9295fb10d6284db78323f956cf111ab7eb774e87e0e8810f251a5da3f47aed6",
+    "router-heltec-sd-cover.stl": "262ac366fbbf75e1a450fc4916915e6392b863efbe6ff0a0dc81dcfe1acae233",
+    "router-heltec-usb-cover.stl": "a9435d1f4ab89ad09da47282eae51f80c5a9fbd2c62ba1f9a0bfde3d9473d789"
+  },
+  "limits": "Printed meshes are current. Components and wiring are illustrative fit envelopes; physical trials remain required."
+}

@@ -478,3 +478,21 @@ tighter-cradle, raised-screen and deeper-pocket changes after validation.
 All implementation, documentation, exports and checks are complete; ready
 for publication on the existing branch. Reprint the cradle and chosen lid
 together. Physical PETG grip and measured-cable fit require a print trial.
+
+## 27 December 2026 — shared sensor closure and engineering viewer
+
+The current router uses four exact sensor ribbed clips (`sensor/quick-release/clip-test/ribbed.stl`), not the smaller custom prototype. The production base and both windowed lids now use this closure; internal screws and board positions remain. Reprint base, lid and four clips. Four blind locating sockets replace the top through-holes. The original six plate numbers remain; plate 7 supplies four shared clips.
+
+The user corrected “blank” to mean a single-colour lid WITH a window. Keep the sensor-style 0.8 mm wide / 0.4 mm deep tree outline on plate 6. Do not add the obsolete DFR1195 no-window variant. Full-tree recess is 1.6 mm; main lid is 2.8 mm, leaving 1.2 mm backing. Existing 1.2 mm tree insert sits 0.4 mm below the rim.
+
+USB physical trial pushed the display down. The pocket is now 28 × 16 × 3 mm, with 1 mm more headroom and a 1.2 mm roof. Board mounting remains tied to the original 2.4 mm lid datum: PCB underside Z27.0, screen top Z34.1, main lid Z34.8, USB roof Z36.2. Screen is 0.7 mm recessed. Shared clip tops reach Z37.2. Modelled plug ceiling clearance is 1.95 mm; actual housing/strain relief and bridge sag still need a trial. A flush screen with a flat lid would need a slimmer plug or a changed connection arrangement; raising the board alone also raises the plug. No such change was made.
+
+The user noticed the front-left catch overlapping the power opening. They explicitly rejected moving that clip to the side. Final positions are unchanged: front X15/91, rear X12.5/127.5. All four pad lower ends are shortened by 1 mm (ramp begins Z15.6 instead of Z14.6), preserving pocket and clip geometry. Power opening top moves down only 1 mm to Z16.4; bottom stays Z7.4 and width 14 mm (9 mm height). Check the complete aperture insertion path as well as actual socket clearance. This does not establish fit of an unmeasured moulded power plug.
+
+The engineering viewer adds Router controls and the current flat-backed timber mount under Printed Bracket. Router is not added to the bridge viewer. Voltaic is dark grey with rounded dimples at 2 mm hexagonal pitch and dark orange cable. Materials need flat shading because these supplied meshes omit normals. Appearance changes are viewer-only, not print geometry. Old printed-thread bracket links redirect to the current slide-in mount.
+
+Native lid blanks and engraving cutters are exported separately and subtracted using Manifold (`scripts/fast_lids.py`), avoiding slow CGAL tree booleans. Clearance probes use the actual exported base/lid meshes with the native hardware/interface modules. `parts/working/router-clipped-lid` now contains a sample of the production closure and the exact shared clip, superseding the earlier custom clip.
+
+Fit, retention force, fatigue and heat resistance remain unverified physically. Relevant current reports are under `test/`, plus the closure sample's `validation.json` and `coupon-print-validation.json`. See the final engineering release report for hosted-byte and UI checks.
+
+Final digital checks: all hardware/cable/port probes passed, both lids retain the required sections, and all four shared clips have zero seated overlap with positive engagement under 0.3 mm lid lift and 0.5 mm withdrawal. The complete 14 × 9 mm power aperture has zero insertion-path overlap. The H2S fit coupon slices without supports or warnings at approximately 29 minutes / 4.8 g. Port sampling stops below the separate catch socket; precision bore probes use native CAD rather than ASCII-STL-rounded vertices. The full 21-plate printer verification and hosted-byte records are in `test/engineering-release-validation.json`.

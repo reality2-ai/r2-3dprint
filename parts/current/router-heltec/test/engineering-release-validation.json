@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-27",
+  "geometry_reports": [
+    "validation.json",
+    "outline-lid-validation.json",
+    "inlay-validation.json",
+    "lid-hardware-validation.json",
+    "viewer-validation.json"
+  ],
+  "closure_report": "../../../working/router-clipped-lid/validation.json",
+  "printers": {
+    "mini": 7,
+    "a1": 7,
+    "h2s": 7
+  },
+  "ui": {
+    "checks": [
+      "Router: Outline lid",
+      "Router: Recessed tree",
+      "Router: Inside",
+      "Router: Lid lifted",
+      "Router: Lid only",
+      "Router: Shared clip",
+      "Timber mount: Bracket only",
+      "Timber mount: With box",
+      "Timber mount: Slide off",
+      "Timber mount: Rear & holes",
+      "B16 warning preserved",
+      "RAK tab preserved",
+      "390 px mobile layout"
+    ],
+    "page_errors": []
+  },
+  "hosted": {
+    "model": {
+      "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
+      "html_sha256": "045d4cf1a3dcb81bf422673fc92681014ec069e9a9345d18589524283f4ea175",
+      "gzip_sha256": "35575660b7dd5616410d3c0ac57836fa0d2290270ec543ca3fef73f0a6af3163",
+      "http_success": true,
+      "served_bytes_match_build": true
+    }
+  },
+  "unchanged_assets": {
+    "parts/current/sensor/view/MarikoNode-73-bridge.html": "b6571f8dec1611ff125f5b70b086047202c93f588eee74005609d8169f2ce15d",
+    "parts/current/sensor/view/MarikoNode-73.glb": "a5366119c5fcceb6da1619a5b254bbe8fda4846d5d83c3cb9273d983910d7eca",
+    "parts/current/sensor/tree-solar/Tree-solar.html": "c4a3f26c0c2fea48f3afa8f2c6305b851c3300cd4a71447b262aff575e268024"
+  },
+  "remote_bridge_unchanged": true,
+  "artifact_sha256": {
+    "router-heltec/MarikoRouter-A1-mini.3mf": "4166488286dbd1d2f956d3c9e0f01770a51b7917b35a1feda916c7f2bd181e6c",
+    "router-heltec/MarikoRouter-A1.3mf": "76e4bf2d711efe7643d41e9479df11c0e3ab9f476bf0e406978485aee2e9f417",
+    "router-heltec/MarikoRouter-H2S.3mf": "b78b8ddb956e8d9361d75ea18a9a0e59af0089745c9e9d7faa34312287dce74a",
+    "router-heltec/MarikoRouter-3MFs.zip": "745edc1940da0b15a7c0c9a8c0b74745e11b2093416775ca56dfe59e68bf26af",
+    "router-heltec/MarikoRouter-STLs.zip": "0b65bf34cbb95d01d4b8bd173c69caed569d1d46b61240654f4e89dca6e5f4cc"
+  },
+  "physical_tests": "Pending: actual power/USB plug fit, clip insertion and release, grip, fatigue and heat resistance. CAD clearance and slicing do not establish these."
+}

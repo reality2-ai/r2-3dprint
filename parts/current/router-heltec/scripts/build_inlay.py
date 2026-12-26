@@ -14,8 +14,13 @@ from build import ROOT, SCAD, inspect, triangles, volume
 
 
 def render(output, part):
-    result = subprocess.run([SCAD, '-o', str(output), '-D', f'part="{part}"',
-                             str(ROOT/'src/logo_inlay.scad')], capture_output=True, text=True)
+    source=ROOT/'src/logo_inlay.scad'
+    with tempfile.TemporaryDirectory() as folder:
+        if part in ('core-contact','unexpected-contact','grip-contact'):
+            wrapper=Path(folder)/'checked.scad'
+            wrapper.write_text(f'include <{source}>\nmodule lid(window=true) {{ import("{ROOT}/stl/router-heltec-lid.stl"); }}\n')
+            source=wrapper
+        result = subprocess.run([SCAD, '-o', str(output), '-D', f'part="{part}"',str(source)], capture_output=True, text=True)
     log = result.stdout+result.stderr
     if 'ERROR:' in log or (result.returncode and 'Current top level object is empty' not in log):
         raise RuntimeError(log)
@@ -77,11 +82,11 @@ def main():
     report['limits'] = [
         'Shared original SVG tree profile and dimensions come directly from the matching lid source',
         'Contact volumes show geometric interference, not measured friction or retention force',
-        'Print at 0.2 mm layer height including the first layer: six seated layers, flush at the top',
+        'Print at 0.2 mm layer height including the first layer: six layers, face 0.4 mm below the lid surface',
         'Fit depends on printer/material and first-layer expansion; tune edge_grip before forcing thin branches',
         'A tiny spot of glue can retain the inlay if needed; fit of the enlarged design requires a print trial',
-        'Requires the matching 80 mm logo lid with 1.2 mm recess; incompatible with the old 40 mm recess',
-        'No undercut or snap catch is added; the grip patches end 0.4 mm below the lid surface',
+        'Requires the matching 80 mm logo lid with 1.6 mm recess; incompatible with the old 40 mm recess',
+        'No undercut or snap catch is added; the grip patches end 0.8 mm below the lid surface',
     ]
     (ROOT/'test/inlay-validation.json').write_text(json.dumps(report,indent=2)+'\n')
 
