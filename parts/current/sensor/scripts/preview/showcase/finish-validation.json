@@ -7,12 +7,15 @@
   "triangles": 410008,
   "fitted_vertices_unchanged": true,
   "embedded_cad_and_scenic_assets_unchanged": true,
-  "previous_bridge_html_sha256": "625c7162379ecac5770afe7f10880aeb97adc21a7d79c13996bb6d77eee601e3",
+  "previous_bridge_html_sha256": "a9b12b472a69202bbed81980264269b8feb9b8b62d8456bf31f2f179dee3da5b",
   "browser_checks": {
     "views": [
-      "bridge",
-      "bridge close-up",
-      "studio"
+      "bridge away 25",
+      "bridge left 25",
+      "bridge right 25",
+      "bridge return to away 25",
+      "Studio assembly",
+      "bridge right 25 antenna side"
     ],
     "page_errors": []
   },
@@ -27,8 +30,8 @@
     },
     "bridge": {
       "url": "https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/",
-      "html_sha256": "a9b12b472a69202bbed81980264269b8feb9b8b62d8456bf31f2f179dee3da5b",
-      "gzip_sha256": "94fbf198a89c08c51f132ec58cf8f5076535192746a2c2f2f153501a60a31825",
+      "html_sha256": "9af5d8795775c1cf3b2b26da5b335db2a6c42540a1379bb59627326d014ea3fe",
+      "gzip_sha256": "b94548f55a85ee53f0149194c12d9bfba2b58a38c2cd44d09accb821be20fa39",
       "http_success": true,
       "served_bytes_match_build": true
     }
@@ -36,5 +39,6 @@
   "print_files_unchanged": true,
   "panel_weathering_strength": 0.25,
   "white_asa_srgb": "#f3f1eb",
-  "visual_changes": "Subtle cream ASA in engineering and bridge/Studio; panel water staining reduced to one quarter strength on bridge only."
+  "visual_changes": "Gull streak rotates downhill around its fixed splash origin for all solar tilts. Cream ASA and subtle panel weathering retained.",
+  "runoff_checked_against_mesh_gravity": 9
 }

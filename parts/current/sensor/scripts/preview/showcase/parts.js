@@ -3,7 +3,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 
 import { applyFinish, shadePodRecesses } from './finishes.js';
 import { voltaicMaterial,voltaicUV,voltaicCable } from './voltaic.js';
-import { panelCoordinates } from './gull.js';
+import { panelCoordinates,runoff } from './gull.js';
 import { weather } from './surface.js';
 function smooth(part){
   if(part.geometry.attributes.normal)return;
@@ -59,6 +59,7 @@ export function solarSettings(parts,alternates){
   return (direction,angle)=>{
     const key=direction+angle, selected=states.get(key);
     if(!selected||selected.size!==states.get('away25').size)throw new Error('Incomplete solar setting '+key);
+    runoff.value.set(direction==='away'?1:0,direction==='left'?-1:direction==='right'?1:0);
     for(const [part,value] of selected){
       if(value.isMesh){
         // Smooth each mesh once, on first use, with the same crease rules

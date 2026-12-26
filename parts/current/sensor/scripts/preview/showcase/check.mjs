@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { Vector3 } from 'three';
+import { runoff } from './gull.js';
 import { bowPanel } from '../../../tree-solar/flex.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { accents, applyFinish, isAccent } from './finishes.js';
@@ -168,6 +170,28 @@ console.log(count,'parts,',triangles,'triangles. All fitted vertices and positio
           const uv=g.attributes.panelMM;
           assert.equal(uv.count,xyz.count);
           if(name==='Skin'){
+            // Recover a face's local-to-world tangent map from the actual mesh.
+            // The streak must point along gravity projected onto that face.
+            let downhillChecked=false;
+            for(let i=0;i<xyz.count;i+=3){
+              const origin=new Vector3().fromBufferAttribute(xyz,i);
+              const a=new Vector3().fromBufferAttribute(xyz,i+1).sub(origin);
+              const b=new Vector3().fromBufferAttribute(xyz,i+2).sub(origin);
+              const normal=a.clone().cross(b).normalize();
+              if(normal.y<.6)continue;
+              const ax=uv.getX(i+1)-uv.getX(i),ay=uv.getY(i+1)-uv.getY(i);
+              const bx=uv.getX(i+2)-uv.getX(i),by=uv.getY(i+2)-uv.getY(i);
+              const det=ax*by-ay*bx;
+              if(Math.abs(det)<1)continue;
+              const {x,y}=runoff.value;
+              const streak=a.multiplyScalar((x*by-y*bx)/det).addScaledVector(b,(ax*y-ay*x)/det).normalize();
+              const gravity=new Vector3(0,-1,0);
+              gravity.addScaledVector(normal,-gravity.dot(normal)).normalize();
+              assert(streak.dot(gravity)>.99999,'Downhill gull streak '+direction+angle);
+              downhillChecked=true;
+              break;
+            }
+            assert(downhillChecked,'Panel face for runoff check');
             const texture=g.attributes.uv;
             for(let i=0;i<uv.count;i++){
               assert(Math.abs(texture.getX(i)-uv.getX(i)/2)<.0001);
@@ -200,6 +224,7 @@ console.log(count,'parts,',triangles,'triangles. All fitted vertices and positio
     }
   }
   apply('away',25);
+  assert.deepEqual(runoff.value.toArray(),[1,0],'Restore original runoff direction');
   model.children.forEach((p,i)=>assert.equal(p.geometry,originals[i]));
   console.log('All 9 clipped positions passed.');
 }

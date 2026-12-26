@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { splash } from './gull.js';
+import { splash,runoff } from './gull.js';
 
 // A repeatable noise atlas: low-frequency deposits, fine grit, and rain tracks.
 // The field layer is a material effect. The same CAD surfaces render in both scenes.
@@ -37,10 +37,11 @@ export function weather(m,kind){
     shader.uniforms.uField=field;
     shader.uniforms.uGrime=grime;
     const panel=kind==='pv'||kind==='skin';
+    if(panel)shader.uniforms.uRunoff=runoff;
     const vars='varying vec3 vCAD; varying vec3 vSide;\n'+(panel?'varying vec2 vPanelMM;\n':'');
     shader.vertexShader=vars+(panel?'attribute vec2 panelMM;\n':'')+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvCAD=position*1000.;vSide=normal;'+(panel?'vPanelMM=panelMM;':''));
-    shader.fragmentShader=vars+'uniform float uField; uniform sampler2D uGrime;\n'+shader.fragmentShader
+    shader.fragmentShader=vars+'uniform float uField; uniform sampler2D uGrime;\n'+(panel?'uniform vec2 uRunoff;\n':'')+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
       // The dark laminate needs only a light water stain; retain the enclosure's weathering.
       float weatherAmount=uField*${panel?'.25':'1.'};

@@ -1,5 +1,8 @@
 import * as T from 'three';
 
+// Unit downhill direction in panel-local coordinates; updated with each tilt.
+export const runoff={value:new T.Vector2(1,0)};
+
 // Each tilt is a different mesh in world coordinates. Recover distances from
 // the panel centre in mm so the mark crosses the cell seams on the clear skin.
 export function panelCoordinates(g, direction, angle){
@@ -19,11 +22,13 @@ export function panelCoordinates(g, direction, angle){
   g.setAttribute('panelMM',uv);
 }
 
-// Gull splash on the upper left. Break up the drying rim and thin run with
+// Keep the splash origin fixed on the panel, rotating its thin run downhill.
+// Break up the drying rim and thin run with
 // the same fine grit as the rest of the field finish. Soften distant specks.
 export const splash = `
   float deposit=0.;
-  vec2 mark=vPanelMM+vec2(74.,34.);
+  vec2 offset=vPanelMM+vec2(74.,34.);
+  vec2 mark=vec2(dot(offset,uRunoff),dot(offset,vec2(-uRunoff.y,uRunoff.x)));
   float aa=max(.085,.45*length(fwidth(mark)));
   if(uField>0. && w.y>.6 && max(abs(mark.x),abs(mark.y))<28.){
     vec2 noise=vec2(texture2D(uGrime,mark/12.).r,texture2D(uGrime,mark/12.+.37).r)-.5;
