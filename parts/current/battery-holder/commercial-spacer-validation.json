@@ -1,0 +1,47 @@
+{
+  "dimensions_mm": [
+    60,
+    34,
+    7
+  ],
+  "corner_radius_mm": 2,
+  "screw_holes": "Plain top; mark actual holder holes and drill blind pilots off the board.",
+  "printers": {
+    "h2s": {
+      "file": "Commercial-holder-spacer-7mm-H2S.3mf",
+      "grams": 14.2,
+      "minutes": 48,
+      "supports": false,
+      "warnings": "",
+      "solid_toolpaths": true,
+      "sha256": "c79c3e2dde538651fdfe856be86c0f51e55a85cfa83e2c008f4b9623a0483bf2"
+    },
+    "a1": {
+      "file": "Commercial-holder-spacer-7mm-A1.3mf",
+      "grams": 17.7,
+      "minutes": 42,
+      "supports": false,
+      "warnings": "",
+      "solid_toolpaths": true,
+      "sha256": "6ea5ea217c508853e85e614953db62d026731e0f87732a3c94fed1f3669017bf"
+    },
+    "mini": {
+      "file": "Commercial-holder-spacer-7mm-A1-mini.3mf",
+      "grams": 17.7,
+      "minutes": 42,
+      "supports": false,
+      "warnings": "",
+      "solid_toolpaths": true,
+      "sha256": "2a29b2f3c99e467a7a52aa866a2d746ac675a2073224f3b38b996fbf06ebda3e"
+    }
+  },
+  "stl_sha256": "f64890b6c35b3dc19ab88e9e22046911cbd100a3b80b901638c77e3687c0a2f4",
+  "holder_envelope_mm": [
+    75,
+    40,
+    20
+  ],
+  "nominal_stack_with_one_half_mm_tape_layer": 27.5,
+  "current_case_board_to_lid_mm": 27.5,
+  "physical_fit": "User confirms 7 mm clears the lower components; the radar screw fittings remain areas to avoid. Complete assembly and screw retention are unverified. No nominal lid margin with a 20 mm loaded holder and 0.5 mm tape. Commercial holder details and screw sizes are not measured."
+}

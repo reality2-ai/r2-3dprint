@@ -102,6 +102,10 @@ The **B12/B14 two-cell holder** includes the USB plug pocket on the fixed base. 
 
 ## H2S and full-size A1 · five plates for a clipped case
 
+**Commercial battery holder** · [7 mm spacer trial and printer projects](sensor/battery-spacer/)
+for a 75 × 40 × 20 mm holder. Check the radar screw fittings and lid clearance
+before mounting. This is separate from the existing printed holders.
+
 The P105 uses the same five plate numbers on both printers. The A1 has only 8.75 mm clearance at each end of the centred cradle before its 8 mm brim. Keep the supplied placement. The FIT0600 cradle requires the larger H2S bed.
 
 Open [the 3D model](parts/current/sensor/tree-solar/Tree-solar.html) locally to see the plate numbers change with your choices. The two uprights slide into opposed tapered dovetails. Fit the cradle and both upper pins to prevent withdrawal. Reprint the case and uprights together: earlier spring-catch feet do not fit these sockets. The panel slides into a **one-piece cradle with curved retaining lips**. Both panel sizes use the [arched joint](parts/current/sensor/tree-solar/Tree-solar.html#joint) as standard. Its 45° slopes leave a 3.7 mm span above the middle finger. Existing uprights and pins fit both cradles.
