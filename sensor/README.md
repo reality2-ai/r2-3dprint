@@ -32,6 +32,14 @@ seat. Keep the existing uprights and pins. [Fit checks and assembly](../parts/cu
 
 The new feet do not fit earlier spring-catch sockets. Each upright can slide out until the cradle and both upper pins or bolts are fitted. Leave **Solid foot**, **Solid socket**, **Socket roof** and **Track reinforcement** enabled. Fit and wind strength remain untested. [Assembly sequence](../parts/current/sensor/tree-solar/#assemble-away-from-the-bridge).
 
+**Closer brim trial** · All enabled brims in the **H2S, A1 and A1 mini**
+projects now use a **0.05 mm gap**, following reported bed lifting on H2S ASA.
+H2S solar upright and cradle plates **5–12** use 8 mm outer brims. Other brim
+widths and unbrimmed parts keep their existing settings. Open the updated
+file as a project. Trim the brims after cooling; confirm flatness and brim
+attachment on the next print. Reinforcement and geometry are unchanged.
+[Trial details](../parts/current/sensor/tree-solar/#print)
+
 **Socket roof print fix** · Each case socket now includes a thin break-away
 membrane. Snip its middle, remove both halves and pare the edges flush before
 inserting the uprights. The main case uses eight top layers instead of 90,

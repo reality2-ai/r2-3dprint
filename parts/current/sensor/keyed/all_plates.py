@@ -135,11 +135,14 @@ def overrides(file, printer='h2s'):
     role = file.stem.split('-',2)[2]
     # Two walls let the short transverse bridges span the fork crowns.
     walls = {'wall_loops':'2'} if printer != 'h2s' else {}
+    if printer == 'h2s' and (role in plan.PANELS or role.startswith(('Side-', 'Rear-exit-'))):
+        # ASA trial: hold the solid joints down with a closer, wider brim.
+        return dict(brim_type='outer_only', brim_width='8', brim_object_gap='0.05')
     if role in plan.PANELS:
         return dict(brim_type='outer_only', brim_width='8', **walls)
     if role.startswith(('Side-', 'Rear-exit-')):
         if printer == 'mini':
-            walls.update(brim_type='outer_only', brim_width='5', brim_object_gap='0.15')
+            walls.update(brim_type='outer_only', brim_width='5', brim_object_gap='0.05')
         return walls
     if int(file.stem.split('-',1)[0]) == plan.numbers(plan.PROJECTS[printer])['clips']:
         return REINFORCED_CLIP.copy()
@@ -158,6 +161,8 @@ def build(tmp, output, printer='h2s', slice_check=False):
     profiles = Path(loc.strip())/'files/share/BambuStudio/profiles/BBL'
     bed, name = BEDS[printer], NAMES[printer]
     presets = h2s.settings(profiles, PROFILE) if printer == 'h2s' else petg_settings(profiles, printer)
+    # Closer attachment for every enabled brim in all three sensor projects.
+    presets[2]['brim_object_gap'] = '0.05'
     project = tmp/(name+'.3mf')
     plates = layout(tmp, printer)
     columns = math.ceil(math.sqrt(len(plates)))

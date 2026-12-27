@@ -61,6 +61,14 @@ under the solar socket lips. Remove them before fitting the uprights. Try the
 The case also uses less solid fill around the top, with local reinforcement
 retained at the sockets and mounting tracks.
 
+**Closer brim trial** · All enabled brims in the **H2S, A1 and A1 mini sensor
+projects** now use a **0.05 mm gap** to improve attachment after reported
+bed lifting. H2S solar upright and cradle plates **5–12** use 8 mm outer brims.
+Other brim widths and unbrimmed parts keep their existing settings. Open the
+updated file as a project and trim the closer brims after cooling. Solid joint
+reinforcement is retained. The next physical print must confirm adhesion.
+[Details](parts/current/sensor/tree-solar/#print)
+
 ## Separate RAK and bracket projects
 
 For a simple home installation, use the [flat-backed timber mount](sensor/home-mount/).

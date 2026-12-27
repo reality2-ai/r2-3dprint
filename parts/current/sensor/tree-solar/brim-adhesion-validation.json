@@ -1,0 +1,1205 @@
+{
+  "date": "2026-12-28",
+  "baseline_commit": "e01bcab",
+  "reported_problem": "H2S ASA solar cradle and uprights lift from the build plate; brim attachment reported weak.",
+  "changes": {
+    "all_sensor_projects": "0.05 mm brim-object gap for every enabled brim",
+    "h2s_solar_plates": "8 mm outer brims on plates 5\u201312; uprights previously 5 mm",
+    "other_widths_and_unbrimmed_parts": "unchanged",
+    "solid_reinforcement": "unchanged; no 85% infill substitution",
+    "brim_layers": 1
+  },
+  "printers": {
+    "h2s": {
+      "file": "sensor/MarikoNode-H2S.3mf",
+      "sha256": "626a037c006300623a51f817d22eaa1b8beab5bc18031eb85578ef13ef131aa9",
+      "all_plates_sliced": 14,
+      "existing_toolpath_checks": "passed",
+      "plates": {
+        "B14": {
+          "plate": 1,
+          "label": "B14 case + 2 cells",
+          "grams": 211.6,
+          "minutes": 590,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              31.409,
+              68.408
+            ],
+            [
+              289.392,
+              259.292
+            ]
+          ],
+          "gcode_sha256": "3ec879b8ee5242cd8e67cfba6b3bcd8dc5e5ff5944fd356557f4582d02ca49e3"
+        },
+        "B16": {
+          "plate": 2,
+          "label": "B16 case + 3 cells",
+          "grams": 216.4,
+          "minutes": 605,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              31.409,
+              62.858
+            ],
+            [
+              290.442,
+              259.292
+            ]
+          ],
+          "gcode_sha256": "36281a4e28c4bd0950db778030ff5aff4e54046af4ebfff276c5fe2f880f1a5e"
+        },
+        "white": {
+          "plate": 3,
+          "label": "White - outline lid",
+          "grams": 50.7,
+          "minutes": 150,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              103.108,
+              68.608
+            ],
+            [
+              236.892,
+              251.392
+            ]
+          ],
+          "gcode_sha256": "b0ed5b0503fb783792db6daa0168f83bb6a28097b11cfaa89e98874309dc5802"
+        },
+        "clips": {
+          "plate": 4,
+          "label": "White - reinforced clips + pins",
+          "grams": 26.9,
+          "minutes": 109,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              12.537,
+              100.285
+            ],
+            [
+              319.363,
+              294.863
+            ]
+          ],
+          "gcode_sha256": "c50c70b2aff3e3618858d83030c536bb63c9c1628eafa6e0e38993e6418d2b9b"
+        },
+        "rear15": {
+          "plate": 5,
+          "label": "Rear-exit 15 deg",
+          "grams": 94.0,
+          "minutes": 250,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              45.715,
+              103.506
+            ],
+            [
+              294.285,
+              216.493
+            ]
+          ],
+          "gcode_sha256": "ae046c2e638c238e9ed11e78b287e2a393ab0074a96e5f5f20c04664031c7320"
+        },
+        "side15": {
+          "plate": 6,
+          "label": "Side 15 deg",
+          "grams": 102.9,
+          "minutes": 275,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              45.715,
+              94.492
+            ],
+            [
+              294.285,
+              222.228
+            ]
+          ],
+          "gcode_sha256": "025c1713cd210fe1ad90ff55f63fba3032b2bf58db2791bd8c28da98023bd8cb"
+        },
+        "rear25": {
+          "plate": 7,
+          "label": "Rear-exit 25 deg",
+          "grams": 104.0,
+          "minutes": 272,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              45.715,
+              92.725
+            ],
+            [
+              294.285,
+              227.275
+            ]
+          ],
+          "gcode_sha256": "7cc37f6427f390193a1ccce41a9ee5662da9623f8adc971f55763b55aad5022c"
+        },
+        "side25": {
+          "plate": 8,
+          "label": "Side 25 deg",
+          "grams": 118.2,
+          "minutes": 309,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              45.715,
+              78.022
+            ],
+            [
+              294.285,
+              238.698
+            ]
+          ],
+          "gcode_sha256": "488a6e4ca4bdcef9f857e924e0d0b1d66570fd0f4c2f530b8daa5e70a4575361"
+        },
+        "rear45": {
+          "plate": 9,
+          "label": "Rear-exit 45 deg",
+          "grams": 125.9,
+          "minutes": 321,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              45.715,
+              62.686
+            ],
+            [
+              294.285,
+              257.314
+            ]
+          ],
+          "gcode_sha256": "86f9a7634f2c462385b1e7d008ff0e5f276f2d259a632263cd6ceadac72ab280"
+        },
+        "side45": {
+          "plate": 10,
+          "label": "Side 45 deg",
+          "grams": 135.3,
+          "minutes": 354,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              45.715,
+              61.446
+            ],
+            [
+              294.285,
+              255.277
+            ]
+          ],
+          "gcode_sha256": "1c7f84886b0b6ae74438682a11ebd85b84ff89b29c235dac43444f252ea54f84"
+        },
+        "P105": {
+          "plate": 11,
+          "label": "P105 drop-in cradle",
+          "grams": 113.1,
+          "minutes": 309,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              43.615,
+              59.365
+            ],
+            [
+              296.385,
+              232.635
+            ]
+          ],
+          "gcode_sha256": "e1bb9b2c56d0d679c668246987d2f91ee829521d1227835db480329331325339"
+        },
+        "FIT0600": {
+          "plate": 12,
+          "label": "FIT0600 drop-in cradle",
+          "grams": 127.0,
+          "minutes": 352,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              14.865,
+              59.365
+            ],
+            [
+              304.235,
+              232.635
+            ]
+          ],
+          "gcode_sha256": "1d1ca14eb250b02ba74038021d284d54505b781b091ad1e49d2e3f521ebf4178"
+        },
+        "pod": {
+          "plate": 13,
+          "label": "B16 A3 slide-in - bench fit",
+          "grams": 27.8,
+          "minutes": 101,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              110.608,
+              103.858
+            ],
+            [
+              226.392,
+              216.142
+            ]
+          ],
+          "gcode_sha256": "67425d18183fc84a152444e7088faeab4986e36e1046a20bb63d8353d36910aa"
+        },
+        "tree": {
+          "plate": 14,
+          "label": "Optional - front tree",
+          "grams": 0.9,
+          "minutes": 24,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": null,
+          "gcode_sha256": "f61a1add59c0e95af4141594ddf0c0128ff2450af6b06dbdb5d8387c7085cf53"
+        }
+      }
+    },
+    "a1": {
+      "file": "sensor/MarikoNode-A1.3mf",
+      "sha256": "5672fb673060685859faeb6e9ec70b9e621d4d0e96b95f11ade4db424296a510",
+      "all_plates_sliced": 13,
+      "existing_toolpath_checks": "passed",
+      "plates": {
+        "B14": {
+          "plate": 1,
+          "label": "B14 case + 2 cells",
+          "grams": 324.5,
+          "minutes": 794,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              12.409,
+              40.408
+            ],
+            [
+              248.392,
+              231.292
+            ]
+          ],
+          "gcode_sha256": "0d0103d37b484e9c8823f6edfe96ee0459c948023c125f38e76aea794437e33b"
+        },
+        "B16": {
+          "plate": 2,
+          "label": "B16 case + 3 cells",
+          "grams": 330.8,
+          "minutes": 814,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              12.409,
+              34.858
+            ],
+            [
+              249.442,
+              231.292
+            ]
+          ],
+          "gcode_sha256": "28315f95cc49fdbfa42350a4c77558d1e3c5ae257d650e2ce439d69af60a9eab"
+        },
+        "white": {
+          "plate": 3,
+          "label": "White - outline lid",
+          "grams": 75.3,
+          "minutes": 180,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              61.108,
+              36.608
+            ],
+            [
+              194.892,
+              219.392
+            ]
+          ],
+          "gcode_sha256": "d2e2a722973e9e5fbbe203f0352339322b9ab95f9636c35590985625bc010be2"
+        },
+        "clips": {
+          "plate": 4,
+          "label": "White - reinforced clips + pins",
+          "grams": 33.5,
+          "minutes": 108,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              3.542,
+              36.285
+            ],
+            [
+              235.463,
+              246.863
+            ]
+          ],
+          "gcode_sha256": "07a79039156af559e2681d17ee8decb38157803d9348b314298a628c82968a5e"
+        },
+        "rear15": {
+          "plate": 5,
+          "label": "Rear-exit 15 deg",
+          "grams": 120.3,
+          "minutes": 288,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              8.458,
+              74.243
+            ],
+            [
+              247.542,
+              181.757
+            ]
+          ],
+          "gcode_sha256": "99e700d6697cc0558d3f4490200f11a8fe1200f0312362ee28486c009e1c16ac"
+        },
+        "side15": {
+          "plate": 6,
+          "label": "Side 15 deg",
+          "grams": 131.6,
+          "minutes": 318,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              8.458,
+              65.235
+            ],
+            [
+              247.542,
+              187.486
+            ]
+          ],
+          "gcode_sha256": "dd044134a6527f0eb6a52d9f1788d5ea34e2d96ff835787fab5a9bb08cdc52c5"
+        },
+        "rear25": {
+          "plate": 7,
+          "label": "Rear-exit 25 deg",
+          "grams": 135.7,
+          "minutes": 324,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              8.458,
+              63.467
+            ],
+            [
+              247.542,
+              192.534
+            ]
+          ],
+          "gcode_sha256": "3e8b8a940ce24045124c383fbcf9bf23c3dbfdc01ca63aa0767c0ee1f148e2c4"
+        },
+        "side25": {
+          "plate": 8,
+          "label": "Side 25 deg",
+          "grams": 152.9,
+          "minutes": 364,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              8.458,
+              48.764
+            ],
+            [
+              247.542,
+              203.956
+            ]
+          ],
+          "gcode_sha256": "440a01a0a3c34b57d8737b9701b8554e26fd90262168093b01e35ec3a0efd849"
+        },
+        "rear45": {
+          "plate": 9,
+          "label": "Rear-exit 45 deg",
+          "grams": 170.1,
+          "minutes": 401,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              8.458,
+              33.423
+            ],
+            [
+              247.542,
+              222.577
+            ]
+          ],
+          "gcode_sha256": "224a2605e557cb281c72074f2f03676ae7420e9d596ad1a3c287ed910532a5e0"
+        },
+        "side45": {
+          "plate": 10,
+          "label": "Side 45 deg",
+          "grams": 177.2,
+          "minutes": 429,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              8.458,
+              32.207
+            ],
+            [
+              247.542,
+              220.535
+            ]
+          ],
+          "gcode_sha256": "78ba54bbb37b848520dd9ff100cabacb99a6d8165d7e3c661fbdb7a9bd675a49"
+        },
+        "P105": {
+          "plate": 11,
+          "label": "P105 drop-in cradle",
+          "grams": 161.0,
+          "minutes": 436,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              1.615,
+              41.365
+            ],
+            [
+              254.385,
+              214.635
+            ]
+          ],
+          "gcode_sha256": "0b495c2490af0aefd8ce40b58adc0a24219ba0c0841bf093dc42e7d5063254eb"
+        },
+        "pod": {
+          "plate": 12,
+          "label": "B16 A3 slide-in - bench fit",
+          "grams": 46.0,
+          "minutes": 128,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              68.608,
+              71.858
+            ],
+            [
+              184.392,
+              184.142
+            ]
+          ],
+          "gcode_sha256": "b6338705636dddd0eeeb6a2f2ed877f8ba47a51c186bf8334812a0faf9a8aa43"
+        },
+        "tree": {
+          "plate": 13,
+          "label": "Optional - front tree",
+          "grams": 1.2,
+          "minutes": 12,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": null,
+          "gcode_sha256": "707260aaad4e2d4ce8aa7048e0ee18fe69a9322dd30a914bb9d4db65c0ca308c"
+        }
+      }
+    },
+    "mini": {
+      "file": "sensor/MarikoNode-A1-mini.3mf",
+      "sha256": "c8c79335c6f1bd7437bfbaabfb057f7724ff80c54535168835e8d8fc45ddea66",
+      "all_plates_sliced": 19,
+      "existing_toolpath_checks": "passed",
+      "plates": {
+        "B14": {
+          "plate": 1,
+          "label": "B14 case",
+          "grams": 301.6,
+          "minutes": 724,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": null,
+          "gcode_sha256": "71124495e7b90abd8f3763b1dec76ffe5180201c17a6e2e403a78c9d845d9c06"
+        },
+        "B16": {
+          "plate": 2,
+          "label": "B16 case",
+          "grams": 299.7,
+          "minutes": 726,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": null,
+          "gcode_sha256": "ede99fdee73ff95621ba1cddfadc2462a5cdd43f7e8df26c6b75ac9a946907c9"
+        },
+        "white": {
+          "plate": 3,
+          "label": "White - outline lid",
+          "grams": 74.7,
+          "minutes": 178,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": null,
+          "gcode_sha256": "a34de156172e775d215e87be3873fb7130840d37a9c3d9053dcf064ebbed6817"
+        },
+        "clips": {
+          "plate": 4,
+          "label": "White - reinforced clips + pins",
+          "grams": 33.5,
+          "minutes": 106,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              1.542,
+              3.537
+            ],
+            [
+              178.687,
+              178.863
+            ]
+          ],
+          "gcode_sha256": "b0d74f2aaba5c6c68e8a874927cd383db94f4c9290c151841990bf9b1bd4f580"
+        },
+        "holder14": {
+          "plate": 5,
+          "label": "B14 holder + seal pins",
+          "grams": 21.6,
+          "minutes": 65,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": null,
+          "gcode_sha256": "2dbcaa15b4c6405921a522ddd800abc28904b602d559497797b54cb51c0e8f86"
+        },
+        "holder16": {
+          "plate": 6,
+          "label": "B16 holder + seal pins",
+          "grams": 29.8,
+          "minutes": 83,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": null,
+          "gcode_sha256": "88006ced7c66955db209cc21a86fc79f4fe88288786e92abdc46c1da1dd22ef1"
+        },
+        "rear15-antenna": {
+          "plate": 7,
+          "label": "Rear-exit 15 deg - antenna",
+          "grams": 60.2,
+          "minutes": 147,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              33.458,
+              39.512
+            ],
+            [
+              146.542,
+              143.757
+            ]
+          ],
+          "gcode_sha256": "b322c5bed86b00fe5163962ed35de6507f405cf44ae7e0e858e7730b46c8887b"
+        },
+        "rear15-USB": {
+          "plate": 8,
+          "label": "Rear-exit 15 deg - USB",
+          "grams": 60.2,
+          "minutes": 148,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              33.458,
+              36.243
+            ],
+            [
+              146.542,
+              140.488
+            ]
+          ],
+          "gcode_sha256": "2c0f98b103c88a0fcc4da67cdb3d6ec1444e7ebaa9a5260aa72763c031e31ec0"
+        },
+        "side15-short": {
+          "plate": 9,
+          "label": "Side 15 deg - short",
+          "grams": 58.7,
+          "minutes": 145,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              33.458,
+              48.706
+            ],
+            [
+              146.542,
+              125.323
+            ]
+          ],
+          "gcode_sha256": "9255730af37e6ea801d9eeb2989750d077f3d3dbb68c46efbdf0147fb6b88700"
+        },
+        "side15-tall": {
+          "plate": 10,
+          "label": "Side 15 deg - tall",
+          "grams": 73.0,
+          "minutes": 180,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              33.458,
+              27.234
+            ],
+            [
+              146.542,
+              149.486
+            ]
+          ],
+          "gcode_sha256": "747b4c441ac0c400e0d125b497157dafaafd6777d8f17ddb582fcc50916a7639"
+        },
+        "rear25-antenna": {
+          "plate": 11,
+          "label": "Rear-exit 25 deg - antenna",
+          "grams": 67.8,
+          "minutes": 165,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              33.458,
+              28.745
+            ],
+            [
+              146.542,
+              154.534
+            ]
+          ],
+          "gcode_sha256": "0040fde98e45abdb4e96c99b10de2eaff3713526bb4c659d5de21f7f0e811fbc"
+        },
+        "rear25-USB": {
+          "plate": 12,
+          "label": "Rear-exit 25 deg - USB",
+          "grams": 68.0,
+          "minutes": 165,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              33.458,
+              25.467
+            ],
+            [
+              146.542,
+              151.255
+            ]
+          ],
+          "gcode_sha256": "a7073d77fe6d83dd7fa733324f4b6961ad72bb816d19f950f3e8b2d1a2005343"
+        },
+        "side25-short": {
+          "plate": 13,
+          "label": "Side 25 deg - short",
+          "grams": 65.5,
+          "minutes": 159,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              33.458,
+              43.743
+            ],
+            [
+              146.542,
+              121.714
+            ]
+          ],
+          "gcode_sha256": "4f1bd15dd705eb09e27a12ffb4e0967310327489fdda05eb420ead6f430f5c04"
+        },
+        "side25-tall": {
+          "plate": 14,
+          "label": "Side 25 deg - tall",
+          "grams": 87.5,
+          "minutes": 212,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              33.458,
+              10.764
+            ],
+            [
+              146.542,
+              165.956
+            ]
+          ],
+          "gcode_sha256": "01d5c3c1db5f2b46fd537ca753d38bde25cc9e64257859e9cf7d7e2dc8c21832"
+        },
+        "rear45-antenna": {
+          "plate": 15,
+          "label": "Rear-exit 45 deg - antenna",
+          "grams": 85.1,
+          "minutes": 205,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              1.297,
+              5.332
+            ],
+            [
+              176.901,
+              176.966
+            ]
+          ],
+          "gcode_sha256": "15d2011fd4d7e981d39baacd6876f5feaba9d9ed010f41585c3779e22a48c29b"
+        },
+        "rear45-USB": {
+          "plate": 16,
+          "label": "Rear-exit 45 deg - USB",
+          "grams": 85.2,
+          "minutes": 204,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              1.574,
+              2.822
+            ],
+            [
+              176.896,
+              174.451
+            ]
+          ],
+          "gcode_sha256": "57b104952663b5940d955adc71ca9988e26de7906f2b5b06d5f115a2536056a9"
+        },
+        "side45-short": {
+          "plate": 17,
+          "label": "Side 45 deg - short",
+          "grams": 66.7,
+          "minutes": 168,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": [
+            [
+              33.458,
+              47.491
+            ],
+            [
+              146.542,
+              123.434
+            ]
+          ],
+          "gcode_sha256": "2467de52e54ea96c10e74fecbb02fa9e03649b3fefacae84cc808dcd513821a4"
+        },
+        "pod": {
+          "plate": 18,
+          "label": "B16 A3 slide-in - bench fit",
+          "grams": 45.5,
+          "minutes": 124,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": null,
+          "gcode_sha256": "714c9af3ab24dc920957400d70c9ab93977dbb0b0a8148d4a78206af2561894b"
+        },
+        "tree": {
+          "plate": 19,
+          "label": "Optional - front tree",
+          "grams": 1.2,
+          "minutes": 12,
+          "warnings": "",
+          "supports": false,
+          "brim_first_layer_endpoint_bounds_mm": null,
+          "gcode_sha256": "31d40a680a0b198c601d3fadb02aa2960f275887de9448e80f957f7cc8ddf33d"
+        }
+      }
+    }
+  },
+  "physical_trial": "Pending. Check brim attachment, flatness and brim removal on ASA and PETG. Slicing does not establish adhesion or load capacity.",
+  "geometry_and_settings_comparison": {
+    "h2s": {
+      "unchanged_objects_and_modifiers": 40,
+      "project_setting_changes": {
+        "brim_object_gap": [
+          "0.15",
+          "0.05"
+        ]
+      },
+      "object_changes": [
+        {
+          "name": "05-01-Rear-exit-15-antenna.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "05-02-Rear-exit-15-USB.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "06-01-Side-15-short.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "06-02-Side-15-tall.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "07-01-Rear-exit-25-antenna.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "07-02-Rear-exit-25-USB.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "08-01-Side-25-short.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "08-02-Side-25-tall.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "09-01-Rear-exit-45-antenna.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "09-02-Rear-exit-45-USB.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "10-01-Side-45-short.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "10-02-Side-45-tall.stl",
+          "settings": {
+            "brim_type": [
+              null,
+              "outer_only"
+            ],
+            "brim_width": [
+              null,
+              "8"
+            ],
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "11-01-P105.stl",
+          "settings": {
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "12-01-FIT0600.stl",
+          "settings": {
+            "brim_object_gap": [
+              null,
+              "0.05"
+            ]
+          }
+        }
+      ],
+      "fine_layer_ranges_unchanged": true
+    },
+    "a1": {
+      "unchanged_objects_and_modifiers": 39,
+      "project_setting_changes": {
+        "brim_object_gap": [
+          "0.15",
+          "0.05"
+        ]
+      },
+      "object_changes": [],
+      "fine_layer_ranges_unchanged": true
+    },
+    "mini": {
+      "unchanged_objects_and_modifiers": 37,
+      "project_setting_changes": {
+        "brim_object_gap": [
+          "0.1",
+          "0.05"
+        ]
+      },
+      "object_changes": [
+        {
+          "name": "14-01-Side-25-tall.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "15-01-Rear-exit-45-antenna.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "16-01-Rear-exit-45-USB.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "17-01-Side-45-short.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "07-01-Rear-exit-15-antenna.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "08-01-Rear-exit-15-USB.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "09-01-Side-15-short.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "10-01-Side-15-tall.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "11-01-Rear-exit-25-antenna.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "12-01-Rear-exit-25-USB.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        },
+        {
+          "name": "13-01-Side-25-short.stl",
+          "settings": {
+            "brim_object_gap": [
+              "0.15",
+              "0.05"
+            ]
+          }
+        }
+      ],
+      "fine_layer_ranges_unchanged": true
+    }
+  },
+  "download_pack_comparison": {
+    "STLs": {
+      "unchanged_model_entries": 43,
+      "guide_matches_source": true,
+      "only_README_changed": true
+    },
+    "3MFs": {
+      "unchanged_model_entries": 43,
+      "guide_matches_source": true,
+      "only_README_changed": true
+    }
+  },
+  "viewer_status": "Unchanged: geometry, assembly, printed orientations and plate keys are unchanged.",
+  "slicer_log_note": "Headless DISPLAY, T65535 and ZFiller diagnostics also occur in preceding builds. All slicer return codes and per-plate warning lists passed; existing local toolpath checks passed. A1 mini also emitted a non-fatal Voronoi diagnostic; the complete slice and existing toolpath checks passed.",
+  "saved_projects_guides_and_viewer_plate_keys": "passed check_projects.py"
+}

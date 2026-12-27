@@ -127,10 +127,14 @@ def plates(name, printer, material, labels):
         assert cfg['printer_model'] == printer
         assert cfg['curr_bed_type'] == 'Textured PEI Plate'
         assert cfg['filament_type'] == [material]
+        assert float(cfg['brim_object_gap']) == .05
         assert cfg['nozzle_diameter'] == ['0.4'] and cfg['enable_support'] == '0'
         doc = ET.fromstring(archive.read('Metadata/model_settings.config'))
         check_geometry(archive, doc, labels)
         for obj in doc.findall('object'):
+            settings = {m.get('key'):m.get('value') for m in obj.findall('metadata')}
+            if settings.get('brim_type',cfg['brim_type']) != 'no_brim':
+                assert float(settings.get('brim_object_gap',cfg['brim_object_gap'])) == .05
             number = int(attr(obj,'name').split('-',1)[0])
             role = list(labels)[number-1]
             if role == 'clips':
@@ -141,6 +145,10 @@ def plates(name, printer, material, labels):
                 assert float(attr(obj,'brim_object_gap')) == .05
             if role in plan.PANELS:
                 assert attr(obj,'brim_type') == 'outer_only' and attr(obj,'brim_width') == '8'
+            if printer == 'Bambu Lab H2S' and (role in plan.PANELS or role in plan.UPRIGHTS):
+                assert attr(obj,'brim_type') == 'outer_only'
+                assert attr(obj,'brim_width') == '8'
+                assert float(attr(obj,'brim_object_gap')) == .05
             mods = obj.findall("part[@subtype='modifier_part']")
             if attr(obj,'name').split('-',2)[2] in ('B14.stl','B16.stl'):
                 overrides = {m.get('key'):m.get('value') for m in obj.findall('metadata')}

@@ -32,7 +32,16 @@ CAD checks; physical fit and retention of these taller lips remain untested.
 
 Both formats carry geometry only. These are starting points from the Bambu projects. Check your printer and filament profile for temperatures and cooling. Preview the first layer, narrow bridges and moving joints before printing.
 
-- **General** — 0.4 mm nozzle, 0.20 mm layers, textured PEI, automatic supports off. H2S ASA uses two walls, five top and three bottom layers, 15% grid. A1 PETG uses four walls, five top and bottom layers, 25% gyroid. Start with 5 mm outer brims and 0.15 mm separation where space allows.
+**Brim adhesion trial, 28 December 2026** · All enabled brims in the H2S ASA,
+A1 PETG and A1 mini PETG projects now use a **0.05 mm brim-object gap**.
+For H2S upright and cradle folders **05–12**, use an **8 mm outer brim**.
+Retain the existing widths elsewhere and leave previously unbrimmed parts
+unbrimmed, including cases on 180 mm beds. This follows reported H2S ASA
+bed lifting and weak brim attachment. Keep the solid reinforcement. Trim
+the closer brim after cooling and check flatness and removal on the next
+physical print. Brims remain one layer; slicing does not establish adhesion.
+
+- **General** — 0.4 mm nozzle, 0.20 mm layers, textured PEI, automatic supports off. H2S ASA uses two walls, five top and three bottom layers, 15% grid. A1 PETG uses four walls, five top and bottom layers, 25% gyroid. Start with 5 mm outer brims and 0.05 mm separation where space allows; use 8 mm for H2S uprights and all cradles.
 - **Shell** — Base down. Use eight top layers (1.6 mm) and 30 mm/s bridges. Keep 90 top layers only in two 18 × 36 × 70 mm track modifiers centred at (X,Y,Z) = (−45.5,±37.5,35), relative to the centre of the shell's XY bounding box and the print bed. At each socket use a 24 × 16 mm modifier footprint at (X,Y) = (−29,+81.5), (+61.3,+81.5), (+59,−81.5) and (−31.3,−81.5) in that same datum. The bridge tracks shift this datum 15 mm from the case centre. From Z5 to Z51 match the shell's wall count and use 350 top layers (local solid fill). From Z51 to Z70 use two walls and 100 top layers, with bridge angle 90° to span the 3.1 mm head pocket along Y. Check solid fill and bridge direction in preview. Each socket mesh includes a 0.55 mm break-away membrane: snip its middle, remove both halves and pare the edges flush before fitting the uprights. Leave automatic supports off.
 - **Lid** — Outline down. Use 30 mm/s bridges. The reference bridge angle is 17° in Bambu Studio. Check that lines cross the grooves in your slicer.
 - **Reinforced clips and pins** — Five walls, solid through the part (60 top layers at 0.20 mm), 10 mm outer brim, 0.05 mm separation. Leave at least 22 mm between parts. Trim around arms, pin slots and tips.
