@@ -1,9 +1,13 @@
-# Commercial battery-holder spacer · 7 mm trial
+# Commercial battery-holder spacer · 7 mm
 
 Plain **60 × 34 × 7 mm** block with 2 mm rounded corners, for the reported
 **75 × 40 × 20 mm** commercial two-cell holder. The footprint fits inside
 the existing 60 × 41.5 mm printed two-cell base footprint. It is a separate
-trial accessory; the main case projects retain their existing battery holders.
+accessory; the main case projects retain their existing battery holders.
+
+**Physical fit, 28 December 2026** · The user reports that the 7 mm spacer
+works well in their installation. Screw retention and durability have not
+been separately tested.
 
 | H2S · ASA | A1 · PETG | A1 mini · PETG |
 |---|---|---|
@@ -32,8 +36,7 @@ one 0.5 mm layer of tape use all of that nominal space. Thicker tape, underside
 projections and manufacturing tolerances need additional clearance. The user
 confirms the 7 mm lift clears the lower components, while the radar screw
 fittings still need to be avoided when positioning the holder. Confirm that
-the holder clears those fittings and the lid closes freely. No complete
-holder-to-board fit or screw retention has been established.
+the holder clears those fittings and the lid closes freely in your installation.
 
 Rebuild with the sensor CAD environment:
 

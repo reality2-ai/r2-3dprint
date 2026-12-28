@@ -40,7 +40,7 @@ file as a project. Trim the brims after cooling; confirm flatness and brim
 attachment on the next print. Reinforcement and geometry are unchanged.
 [Trial details](../parts/current/sensor/tree-solar/#print)
 
-**Commercial battery holder** · A separate [7 mm spacer trial](battery-spacer/)
+**Commercial battery holder** · A separate [7 mm spacer](battery-spacer/)
 has its own H2S, A1 and A1 mini projects and STL. Check the radar screw fittings
 and lid clearance before mounting; the main projects retain their existing
 printed battery holders.

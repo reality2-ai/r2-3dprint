@@ -1,12 +1,13 @@
 # Compact Radar Sensor Box battery holders
 
-## Commercial holder · 7 mm spacer trial
+## Commercial holder · 7 mm spacer
 
 [Spacer STL and H2S, A1 and A1 mini projects](../../../sensor/battery-spacer/)
 for the reported 75 × 40 × 20 mm commercial holder. The plain block is
 60 × 34 × 7 mm, with rounded corners and solid material for drilling blind
 screw pilots through the actual holder's fixing positions. The user reports
-that 7 mm clears the lower components; avoid the radar screw fittings.
+that the spacer works well in their installation (28 December 2026).
+Avoid the radar screw fittings.
 Dry-fit the complete assembly: a 20 mm holder, 7 mm spacer and 0.5 mm tape
 use all 27.5 mm of the current case's nominal board-to-lid height.
 

@@ -43,5 +43,5 @@
   ],
   "nominal_stack_with_one_half_mm_tape_layer": 27.5,
   "current_case_board_to_lid_mm": 27.5,
-  "physical_fit": "User confirms 7 mm clears the lower components; the radar screw fittings remain areas to avoid. Complete assembly and screw retention are unverified. No nominal lid margin with a 20 mm loaded holder and 0.5 mm tape. Commercial holder details and screw sizes are not measured."
+  "physical_fit": "User reports the 7 mm spacer works well in their installation (2026-12-28). This is a physical fit report, not a separate screw-retention or durability test. Radar screw fittings remain areas to avoid. Commercial holder details and screw sizes are not measured."
 }

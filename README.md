@@ -102,7 +102,7 @@ The **B12/B14 two-cell holder** includes the USB plug pocket on the fixed base. 
 
 ## H2S and full-size A1 · five plates for a clipped case
 
-**Commercial battery holder** · [7 mm spacer trial and printer projects](sensor/battery-spacer/)
+**Commercial battery holder** · [7 mm spacer and printer projects](sensor/battery-spacer/)
 for a 75 × 40 × 20 mm holder. Check the radar screw fittings and lid clearance
 before mounting. This is separate from the existing printed holders.
 
