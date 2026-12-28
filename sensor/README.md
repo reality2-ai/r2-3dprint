@@ -40,11 +40,11 @@ file as a project. Trim the brims after cooling; confirm flatness and brim
 attachment on the next print. Reinforcement and geometry are unchanged.
 [Trial details](../parts/current/sensor/tree-solar/#print)
 
-**Commercial battery holder** · A separate [7 mm spacer](battery-spacer/)
-has its own H2S, A1 and A1 mini projects and STL. Check the radar screw fittings
-and lid clearance before mounting. **The actual fit test found 7 mm too high;
-a shorter version is pending measurement.** The main projects retain their existing
-printed battery holders.
+**Commercial battery holder** · A separate [5 mm spacer trial](battery-spacer/)
+has its own H2S, A1 and A1 mini projects and STL. It is 2 mm shorter after the
+7 mm version proved too high. Check lower-component, radar-fitting and lid
+clearance on the next print. The main projects retain their existing printed
+battery holders.
 
 **Socket roof print fix** · Each case socket now includes a thin break-away
 membrane. Snip its middle, remove both halves and pare the edges flush before

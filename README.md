@@ -102,10 +102,10 @@ The **B12/B14 two-cell holder** includes the USB plug pocket on the fixed base. 
 
 ## H2S and full-size A1 · five plates for a clipped case
 
-**Commercial battery holder** · [7 mm spacer and printer projects](sensor/battery-spacer/)
-for a 75 × 40 × 20 mm holder. Check the radar screw fittings and lid clearance
-before mounting. **The actual fit test found 7 mm too high; a shorter version
-is pending measurement.** This is separate from the existing printed holders.
+**Commercial battery holder** · [5 mm spacer trial and printer projects](sensor/battery-spacer/)
+for a 75 × 40 × 20 mm holder. This is 2 mm shorter after the 7 mm version
+proved too high. Check lower-component, radar-fitting and lid clearance on
+the next print. This is separate from the existing printed holders.
 
 The P105 uses the same five plate numbers on both printers. The A1 has only 8.75 mm clearance at each end of the centred cradle before its 8 mm brim. Keep the supplied placement. The FIT0600 cradle requires the larger H2S bed.
 

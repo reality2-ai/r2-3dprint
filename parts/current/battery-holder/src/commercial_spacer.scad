@@ -2,7 +2,7 @@
 // Mount flat. Dimensions in mm; no assumed screw spacing or underside projections.
 length = 60;
 width = 34;
-height = 7;
+height = 5;
 corner_r = 2;
 $fn = 64;
 

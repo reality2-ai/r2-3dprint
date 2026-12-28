@@ -2,46 +2,46 @@
   "dimensions_mm": [
     60,
     34,
-    7
+    5
   ],
   "corner_radius_mm": 2,
   "screw_holes": "Plain top; mark actual holder holes and drill blind pilots off the board.",
   "printers": {
     "h2s": {
-      "file": "Commercial-holder-spacer-7mm-H2S.3mf",
-      "grams": 14.2,
-      "minutes": 48,
+      "file": "Commercial-holder-spacer-5mm-H2S.3mf",
+      "grams": 10.2,
+      "minutes": 40,
       "supports": false,
       "warnings": "",
       "solid_toolpaths": true,
-      "sha256": "c79c3e2dde538651fdfe856be86c0f51e55a85cfa83e2c008f4b9623a0483bf2"
+      "sha256": "98c21153e3a70988c30f56f1a19499a35b42d21f646acfd8ecf434fe0542bf98"
     },
     "a1": {
-      "file": "Commercial-holder-spacer-7mm-A1.3mf",
-      "grams": 17.7,
-      "minutes": 42,
+      "file": "Commercial-holder-spacer-5mm-A1.3mf",
+      "grams": 12.7,
+      "minutes": 33,
       "supports": false,
       "warnings": "",
       "solid_toolpaths": true,
-      "sha256": "6ea5ea217c508853e85e614953db62d026731e0f87732a3c94fed1f3669017bf"
+      "sha256": "27aa1edfae5ddb3f2fafc340aaaee379604b345dd3f865d98122e8755b403d4b"
     },
     "mini": {
-      "file": "Commercial-holder-spacer-7mm-A1-mini.3mf",
-      "grams": 17.7,
-      "minutes": 42,
+      "file": "Commercial-holder-spacer-5mm-A1-mini.3mf",
+      "grams": 12.8,
+      "minutes": 32,
       "supports": false,
       "warnings": "",
       "solid_toolpaths": true,
-      "sha256": "2a29b2f3c99e467a7a52aa866a2d746ac675a2073224f3b38b996fbf06ebda3e"
+      "sha256": "8e6b9d9993a3b9d4fdfaf99e6c234ce4414f7bc31ec28783d32954bea6d69a31"
     }
   },
-  "stl_sha256": "f64890b6c35b3dc19ab88e9e22046911cbd100a3b80b901638c77e3687c0a2f4",
+  "stl_sha256": "bd6426c5382b6b47caadd3c169da2afd0714720e3245bb4144be2c49e5bf5fff",
   "holder_envelope_mm": [
     75,
     40,
     20
   ],
-  "nominal_stack_with_one_half_mm_tape_layer": 27.5,
+  "nominal_stack_with_one_half_mm_tape_layer": 25.5,
   "current_case_board_to_lid_mm": 27.5,
-  "physical_fit": "Actual fit test on 2026-12-29 found the 7 mm spacer too high, superseding the initial positive report. Required height reduction and mounting-tape details are awaiting measurement. Radar screw fittings remain areas to avoid; complete fit and screw retention are not established."
+  "physical_fit": "5 mm trial requested on 2026-12-29 after the 7 mm spacer proved too high. Nominal stack is 25.5 mm with a 20 mm loaded holder and one 0.5 mm tape layer, leaving 2 mm under the modelled lid. Physical fit, lower-component clearance, radar-fitting clearance and screw retention remain to be checked."
 }
