@@ -5,9 +5,11 @@ Plain **60 × 34 × 7 mm** block with 2 mm rounded corners, for the reported
 the existing 60 × 41.5 mm printed two-cell base footprint. It is a separate
 accessory; the main case projects retain their existing battery holders.
 
-**Physical fit, 28 December 2026** · The user reports that the 7 mm spacer
-works well in their installation. Screw retention and durability have not
-been separately tested.
+**Actual fit test, 29 December 2026: the 7 mm spacer is too high.** This
+supersedes the initial positive report. The files below retain the tested
+7 mm version for reference; do not print another expecting the height issue
+to be resolved. A shorter version awaits the required reduction and tape
+measurement. Screw retention and durability have not been separately tested.
 
 | H2S · ASA | A1 · PETG | A1 mini · PETG |
 |---|---|---|

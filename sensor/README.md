@@ -42,7 +42,8 @@ attachment on the next print. Reinforcement and geometry are unchanged.
 
 **Commercial battery holder** · A separate [7 mm spacer](battery-spacer/)
 has its own H2S, A1 and A1 mini projects and STL. Check the radar screw fittings
-and lid clearance before mounting; the main projects retain their existing
+and lid clearance before mounting. **The actual fit test found 7 mm too high;
+a shorter version is pending measurement.** The main projects retain their existing
 printed battery holders.
 
 **Socket roof print fix** · Each case socket now includes a thin break-away

@@ -5,9 +5,10 @@
 [Spacer STL and H2S, A1 and A1 mini projects](../../../sensor/battery-spacer/)
 for the reported 75 × 40 × 20 mm commercial holder. The plain block is
 60 × 34 × 7 mm, with rounded corners and solid material for drilling blind
-screw pilots through the actual holder's fixing positions. The user reports
-that the spacer works well in their installation (28 December 2026).
-Avoid the radar screw fittings.
+screw pilots through the actual holder's fixing positions. **The actual fit
+test on 29 December 2026 found 7 mm too high**, superseding the initial
+positive report. These files remain the 7 mm reference; a shorter version
+awaits the required reduction. Avoid the radar screw fittings.
 Dry-fit the complete assembly: a 20 mm holder, 7 mm spacer and 0.5 mm tape
 use all 27.5 mm of the current case's nominal board-to-lid height.
 
