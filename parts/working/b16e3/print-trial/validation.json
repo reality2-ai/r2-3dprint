@@ -1,0 +1,190 @@
+{
+  "status": "HOLD: CAD trial; physical seating and thermal contact untested",
+  "board_sha256": "7cd2907c988aa628fdd705be054b1dc78f7f2fa72c58a015f74ab28d53d2cfbc",
+  "inputs": {
+    "current/battery-holder/src/two_part_cradle.scad": "d20721f9e2007f2fca8736d1d6ddea3a0aa8e166079dcdb6f191bbe549a54874",
+    "current/battery-holder/src/usb_ph4.scad": "7b62faf64563b292c76cff929a4661a422c241c39c4e681bd11d395eb1a3d437",
+    "working/b16e3/probe.scad": "490ac56a7dff92073ffc0dab833ab228b984ac7c576c4805f5a28fc5fc44543f",
+    "current/sensor/keyed/stl/B16.stl": "ce491f1467ed913945764aeb71c2a39dbdc5f36867dce09548a0469f01030e0b",
+    "current/sensor/quick-release/stl/lid.stl": "c042964d47411715723b6dc89ea663a323eeee85286304fb54115895196724ec"
+  },
+  "generated_source_sha256": "ca85ec4a075a9240cb0eb8e6b704411bb22df45e6c0fc65b84bf9c583640fc21",
+  "slot_xy_mm": [
+    6,
+    8
+  ],
+  "centre_xy_mm": [
+    53.5,
+    85.7
+  ],
+  "spacer_z_mm": [
+    0,
+    8.5
+  ],
+  "body_z_mm": [
+    8.5,
+    16.5
+  ],
+  "max_spacer_od_height_mm": [
+    5.05,
+    8.6
+  ],
+  "checked_x_offsets_mm": [
+    -0.25,
+    0,
+    0.25
+  ],
+  "jacket_rim_gap_nominal_mm": 1.5029,
+  "jacket_rim_gap_max_part_offset_mm": 1.2213,
+  "body_jacket_gap_at_offset_mm": 0.35,
+  "insertion_checked": "Empty tray and cover; full vertical 5.8 mm square sweep",
+  "limitations": [
+    "No solder, actual end-slot lead path, tilt, contact pad or thermal test",
+    "Via/seating margin does not guarantee \u00b10.25 mm offset at PCB foot",
+    "F1 clearance reserve still requires a separate relief decision"
+  ],
+  "baseline_r1": {
+    "front": 304,
+    "vias": 1166,
+    "original": [
+      {
+        "x": 18,
+        "y": 60,
+        "via_hits": 4,
+        "gap_mm": -0.2
+      },
+      {
+        "x": 39,
+        "y": 60,
+        "via_hits": 0,
+        "gap_mm": 3.6
+      },
+      {
+        "x": 62,
+        "y": 60,
+        "via_hits": 0,
+        "gap_mm": 0.2
+      },
+      {
+        "x": 18,
+        "y": 103,
+        "via_hits": 0,
+        "gap_mm": 4.3706
+      },
+      {
+        "x": 39,
+        "y": 103,
+        "via_hits": 14,
+        "gap_mm": -0.2
+      },
+      {
+        "x": 62,
+        "y": 103,
+        "via_hits": 3,
+        "gap_mm": -0.2
+      }
+    ],
+    "trial": [
+      {
+        "x": 22,
+        "y": 63,
+        "via_hits": 0,
+        "gap_mm": 1.6028
+      },
+      {
+        "x": 39,
+        "y": 60,
+        "via_hits": 0,
+        "gap_mm": 3.6
+      },
+      {
+        "x": 61,
+        "y": 62,
+        "via_hits": 0,
+        "gap_mm": 2.0
+      },
+      {
+        "x": 18,
+        "y": 103,
+        "via_hits": 0,
+        "gap_mm": 4.3706
+      },
+      {
+        "x": 34,
+        "y": 97,
+        "via_hits": 0,
+        "gap_mm": 1.9587
+      },
+      {
+        "x": 58,
+        "y": 97,
+        "via_hits": 0,
+        "gap_mm": 1.2
+      }
+    ],
+    "seat_z_mm": [
+      [
+        5.5,
+        5.5,
+        5.5
+      ],
+      [
+        5.5,
+        5.5,
+        5.5
+      ],
+      [
+        5.5,
+        5.5,
+        5.5
+      ]
+    ],
+    "service_obstructions": {
+      "TP15": [
+        "tray",
+        "cover"
+      ],
+      "J4": [
+        "cover"
+      ]
+    },
+    "J4_blocked_centres": {
+      "3": [
+        11.865,
+        121.88
+      ],
+      "5": [
+        11.865,
+        120.61
+      ],
+      "J4.2": [
+        12.246,
+        119.34
+      ]
+    },
+    "F1_extra_reserve_requires_relief": true,
+    "connect_J2_before_cover": true,
+    "J15_lift_clear_of_holder": true,
+    "nominal_gap_each_side_mm": 0.6
+  },
+  "trial_exports": {
+    "B16E3-TH1-trial-tray.stl": {
+      "sha256": "8fd37c42c9e67d9324182a8373266f4f61b5578afd915eee6bd565cec2c8b999",
+      "size_mm": [
+        60.0,
+        64.0,
+        16.9931
+      ],
+      "orientation": "base down"
+    },
+    "B16E3-TH1-trial-cover.stl": {
+      "sha256": "3f36400c9fbd347ed03ce0249c80c4a9cafae01e556c0f6d5cf5de1b5f30bb85",
+      "size_mm": [
+        73.8,
+        65.4,
+        17.4
+      ],
+      "orientation": "roof down"
+    }
+  }
+}

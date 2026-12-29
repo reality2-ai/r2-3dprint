@@ -1,9 +1,9 @@
 // Fit study only. build.py supplies the common cradle modules and E3 dimensions.
 // Local x = 115.7 - KiCad Y, y = 75.5 - KiCad X, z = board height - 2.3.
 module probe_path(){
-    // 5 x 8 mm clear window. Keep the edges away from both solder joints.
+    // KiCad 6 X by 8 Y, R1, centred on TH1 (53.50,85.70). Leads along Y.
     translate([30,22,-1]) linear_extrude(25)
-        offset(r=1,$fn=32) square([6,3],center=true);
+        offset(r=1,$fn=32) square([6,4],center=true);
 }
 module tray(){
     difference(){
