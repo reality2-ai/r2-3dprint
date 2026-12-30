@@ -10,8 +10,9 @@ An optional [M6 metal-bolt substitute](bolt-option.md) has passed CAD clearance
 checks for the upper cradle pins. It uses the same printed parts and still
 needs a physical fit and load trial.
 
-The [dovetail rebuild record](dovetail-rebuild-validation.json) identifies the current
-geometry, exports and verified hosted viewers. The [earlier full-rebuild record](../print/rebuild-validation.json)
+The [upright fit rebuild record](upright-fit-rebuild-validation.json) identifies the current
+relieved feet, exports and viewers. The [dovetail rebuild record](dovetail-rebuild-validation.json)
+records the preceding socket and print-support revision. The [earlier full-rebuild record](../print/rebuild-validation.json)
 refers to the preceding spring-catch design and hosted copies.
 
 For the full-size A1 use PETG and the P105 only. Plate numbers 1–11 match. The table gives H2S estimates.
@@ -38,12 +39,12 @@ establish adhesion. The closer gap also needs a PETG removal trial.
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 5 | Outward 15°, rear exit | 94.0 g | 4 h 10 min |
-| 6 | Sideways 15° pair | 102.9 g | 4 h 35 min |
-| 7 | Outward 25°, rear exit | 104.0 g | 4 h 32 min |
-| 8 | Sideways 25° pair | 118.2 g | 5 h 9 min |
-| 9 | Outward 45°, rear exit | 125.9 g | 5 h 21 min |
-| 10 | Sideways 45° pair | 135.3 g | 5 h 54 min |
+| 5 | Outward 15°, rear exit | 93.9 g | 4 h 10 min |
+| 6 | Sideways 15° pair | 102.7 g | 4 h 34 min |
+| 7 | Outward 25°, rear exit | 103.9 g | 4 h 32 min |
+| 8 | Sideways 25° pair | 118.0 g | 5 h 9 min |
+| 9 | Outward 45°, rear exit | 125.8 g | 5 h 20 min |
+| 10 | Sideways 45° pair | 135.2 g | 5 h 54 min |
 | 11 | Voltaic P105 drop-in cradle | 113.1 g | 5 h 9 min |
 | 12 | DFRobot FIT0600 drop-in cradle | 127.0 g | 5 h 52 min |
 
@@ -73,8 +74,24 @@ gentle bending. [Verification record](entrance-lips-validation.json)
 
 ## Dovetail case mounts
 
-**Reprint the B14 or B16 case and your upright pair together.** The new feet
-and sockets do not interchange with the earlier spring-catch version. Keep
+**30 December: easier upright fit trial.** A printed upright was too tight
+and hammering it into place split a case. The male dovetail now has **0.25 mm
+relief on each upper/lower bearing face**, including its sloping shoulders.
+The previous model had zero vertical clearance at the seated position.
+The taper, 14 mm engagement, closed stops and case sockets are unchanged;
+the relief blends back into the full solid leg outside the socket.
+
+Try the [small H2S ASA test foot](../../../../sensor/MarikoNode-Upright-fit-test-H2S.3mf)
+or [STL](../../../../sensor/MarikoNode-Upright-fit-test.stl) in all four sockets
+of an undamaged case before reprinting the full upright pair. Cool the print,
+trim its brim and remove the socket's sacrificial membrane and remnants.
+It must slide fully home by hand. Stop if it binds; do not hammer it.
+Replace a split case before loading the panel. The revised fit, rocking and
+retention still need a physical trial. [Fit-test record](upright-fit-test-validation.json)
+
+**Existing dovetail cases can use the relieved uprights without a case reprint.**
+Reprint both the case and uprights only when upgrading from the earlier
+spring-catch version; those interfaces do not interchange. Keep
 the lid, lid clips, cradle, two upper pins, antenna brace and cable guide.
 Plate keys and numbers are unchanged. The A1 mini exclusions still apply.
 
@@ -101,7 +118,7 @@ complete assembly links the two uprights so their opposed stops prevent
 withdrawal. No separate catches, wedges or bolts are used at the case sockets.
 Support the uprights during assembly and removal. Do not hammer a tight fit.
 
-This is an untested physical fit. Broader engagement and solid posts are
+The revised relief is an untested physical fit. Broader engagement and solid posts are
 intended to improve rigidity. The socket ends are trimmed to the drafted case side planes and the
 lower posts stay within X ±53.3 mm. The added cheeks follow the actual drafted
 side planes of the case, with no lateral overhang.
@@ -222,6 +239,7 @@ Run the relevant commands from this directory with the sensor Python environment
 | Plate order or names in [plate_plan.py](../keyed/plate_plan.py) | `python3 ../keyed/plate_guide.py --write` refreshes the marked tables |
 | Printer layouts or printable geometry | `python3 ../keyed/all_plates.py --slice-check` builds all three sensor projects. Add `--printer h2s`, `--printer a1` or `--printer mini` to build just one |
 | Socket roof print trial | `python3 socket_roof_test.py --work /tmp/mariko-socket-test` rebuilds the small H2S project and STL |
+| Upright hand-fit trial | `python3 upright_fit_test.py --work /tmp/mariko-upright-test` rebuilds the small H2S foot project and STL |
 | Grouped STLs for other slicers | `python3 ../keyed/stl_pack.py` after rebuilding projects |
 | Bracket overview from the assembly GLBs | `python3 ../scripts/preview/bracket_overview.py` with Pillow, then rerun `sh ../scripts/preview/pack.sh --viewer-only` |
 | H2S solar viewer and its copy in the main viewer | `python3 preview.py` then `sh ../scripts/preview/pack.sh` |

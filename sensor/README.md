@@ -11,8 +11,16 @@ Open the sensor project for your printer in Bambu Studio. The **printed slide-in
 [Choose plates by angle and panel](../#h2s-and-full-size-a1--five-plates-for-a-clipped-case) · [A1 mini plate guide](../#a1-mini--current-parts) · [Assembly and CAD](../parts/current/sensor/)
 
 **Dovetail solar mounts, 26 December 2026** · The cases and all upright variants now use broader stopped dovetails with solid posts.
-[Current rebuild record](../parts/current/sensor/tree-solar/dovetail-rebuild-validation.json).
+[Current fit rebuild record](../parts/current/sensor/tree-solar/upright-fit-rebuild-validation.json).
 The [earlier full-rebuild record](../parts/current/sensor/print/rebuild-validation.json) covers the unchanged separate RAK/bracket projects.
+
+**Easier upright fit, 30 December** · The feet now have 0.25 mm relief per
+upper/lower mating face after a tight print split a case during insertion.
+Try the [small H2S ASA foot](MarikoNode-Upright-fit-test-H2S.3mf) or
+[STL](MarikoNode-Upright-fit-test.stl) before printing a full pair. Existing
+undamaged dovetail cases are compatible. Remove the socket webs and brim
+remnants; slide in by hand and stop if it binds. Replace a split case before
+loading the panel. Physical fit of the relieved feet remains untested.
 
 **Home timber mount** · [One-piece slide-on mount](home-mount/) with a flat
 back and four 5 mm holes for 4 mm wood screws. Fix it to upright timber about
@@ -22,7 +30,7 @@ available. These were rebuilt after the full rebuild for the flat-back revision.
 
 For all three printers, start with **1** for B14 or **2** for B16. Add **3** for the lid and **4** for clips and two long mounting pins. Both panel stops are built into the cradle. On the mini add **5** for the B14 holder or **6** for B16. The larger printers include the holder with the case.
 
-**Upgrading an existing case** · Plate **4** has the [reinforced long pins and antenna brace](../parts/current/sensor/tree-solar/reinforcement.png). For the dovetail feet, reprint the case and upright pair together. The cradle, upper pins, lid and clips are reusable. The revised [A3 trial sleeve](../parts/current/sensor/a3.md) is on **13** for H2S, **12** for A1 or **18** for A1 mini.
+**Upgrading an existing case** · Plate **4** has the [reinforced long pins and antenna brace](../parts/current/sensor/tree-solar/reinforcement.png). Reprint the case and upright pair together when replacing earlier spring-catch sockets. Current undamaged dovetail cases accept the relieved feet. The cradle, upper pins, lid and clips are reusable. The revised [A3 trial sleeve](../parts/current/sensor/a3.md) is on **13** for H2S, **12** for A1 or **18** for A1 mini.
 
 **Taller panel entrance lips** · Reprint only cradle **11** for P105 or **12**
 for FIT0600 (H2S). The two stops are now 1 mm higher, reaching 3.5 mm above the

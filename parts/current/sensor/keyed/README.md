@@ -18,8 +18,8 @@ Print **five plates**. Choose a shell, the white lid, the reinforced clips, one 
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 211.6 g | 9 h 50 min |
-| 2 | B16 shell, three-cell holder and two tube joiners | 216.4 g | 10 h 5 min |
+| 1 | B14 shell, [two-cell holder with USB pocket](../view/MarikoNode-73.html#ClippedB14Battery) and two tube joiners | 211.6 g | 9 h 49 min |
+| 2 | B16 shell, three-cell holder and two tube joiners | 216.4 g | 10 h 4 min |
 | 3 | White outline lid | 50.7 g | 2 h 30 min |
 | 4 | Eight lid clips, antenna brace, cable guide and two long pins | 26.9 g | 1 h 49 min |
 | 13 | [B16 A3 direct RJ45 pod](../a3.md) · bench fit only, cut two catch webs | 27.8 g | 1 h 41 min |
@@ -29,7 +29,7 @@ Print **five plates**. Choose a shell, the white lid, the reinforced clips, one 
 
 **B16 sensor socket** — The B16 shell has a recessed warning above the 8P8C socket. It reads **SENSOR ONLY / NO ETHERNET / NO PoE**. Keep this connection separate from network and PoE equipment. The [lettering](../src/sensor_warning.scad) uses 0.64 mm strokes cut 0.60 mm into the 3 mm wall and prints in the shell colour. Check the warning is legible after printing. B14 has a solid wall here.
 
-The current shell uses stopped dovetail sockets without breakaway webs. Reprint the case and upright pair together; earlier spring-catch feet do not fit. Secure both uprights with the cradle and upper pins before relying on retention. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
+The current shell uses stopped dovetail sockets with break-away print webs; remove them before assembly. The relieved upright feet fit existing undamaged dovetail cases. Reprint the case and upright pair together only when upgrading from earlier spring-catch sockets. Try the [small hand-fit foot](../../../../sensor/MarikoNode-Upright-fit-test-H2S.3mf) first. Secure both uprights with the cradle and upper pins before relying on retention. One silicone tube joiner is a spare. The [bridge bracket](../bracket-fit.md) and metal hardware are separate.
 
 Keep the two white plates in their saved layouts. The lid prints face down on plate 3. All eight lid clips have separate brims at the rear of plate 4, away from the door. Plate 4 also carries the antenna brace, optional cable guide and two long pins. All 12 parts have five walls where space allows and solid interiors.
 

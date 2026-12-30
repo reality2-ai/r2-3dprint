@@ -1,0 +1,448 @@
+{
+  "date": "2026-12-30",
+  "previous_revision": "68b73e4",
+  "scope": "Relieve all upright dovetail feet; existing cases, upper joints and main legs unchanged",
+  "reported_failure": "Printed fit required hammering and split a case",
+  "male_vertical_relief_per_side_mm": 0.25,
+  "engagement_mm": 14,
+  "geometry_checks": [
+    "study.py",
+    "motion.py",
+    "dovetail_check.py",
+    "135 insertion samples including +/-0.20 mm vertical offset",
+    "Only male material removed versus preceding CAD; outer leg and all socket geometry unchanged",
+    "Linked capture, assembly paths, B14/B16 protected geometry and ports passed"
+  ],
+  "slice_checks": "All 46 plates sliced without plate warnings or generated supports; existing toolpath checks passed with foot datum/width updated for relief",
+  "physical_trial": "Pending; test by hand in all four cleared sockets. Replace a split case before loading the panel.",
+  "coupon": "upright-fit-test-validation.json",
+  "projects": {
+    "h2s": {
+      "project": "sensor/MarikoNode-H2S.3mf",
+      "sha256": "5b97f2a71c578936cf648b5ab2c2ceb1b78d74b88d8bf9df59e315529aaf19f7",
+      "changed_upright_objects": 12,
+      "unchanged_objects": 28,
+      "changed_names": [
+        "05-01-Rear-exit-15-antenna.stl",
+        "05-02-Rear-exit-15-USB.stl",
+        "06-01-Side-15-short.stl",
+        "06-02-Side-15-tall.stl",
+        "07-01-Rear-exit-25-antenna.stl",
+        "07-02-Rear-exit-25-USB.stl",
+        "08-01-Side-25-short.stl",
+        "08-02-Side-25-tall.stl",
+        "09-01-Rear-exit-45-antenna.stl",
+        "09-02-Rear-exit-45-USB.stl",
+        "10-01-Side-45-short.stl",
+        "10-02-Side-45-tall.stl"
+      ],
+      "plates": [
+        {
+          "key": "B14",
+          "label": "B14 case + 2 cells",
+          "plate": 1,
+          "grams": 211.6,
+          "minutes": 589
+        },
+        {
+          "key": "B16",
+          "label": "B16 case + 3 cells",
+          "plate": 2,
+          "grams": 216.4,
+          "minutes": 604
+        },
+        {
+          "key": "white",
+          "label": "White - outline lid",
+          "plate": 3,
+          "grams": 50.7,
+          "minutes": 150
+        },
+        {
+          "key": "clips",
+          "label": "White - reinforced clips + pins",
+          "plate": 4,
+          "grams": 26.9,
+          "minutes": 109
+        },
+        {
+          "key": "rear15",
+          "label": "Rear-exit 15 deg",
+          "plate": 5,
+          "grams": 93.9,
+          "minutes": 250
+        },
+        {
+          "key": "side15",
+          "label": "Side 15 deg",
+          "plate": 6,
+          "grams": 102.7,
+          "minutes": 274
+        },
+        {
+          "key": "rear25",
+          "label": "Rear-exit 25 deg",
+          "plate": 7,
+          "grams": 103.9,
+          "minutes": 272
+        },
+        {
+          "key": "side25",
+          "label": "Side 25 deg",
+          "plate": 8,
+          "grams": 118.0,
+          "minutes": 309
+        },
+        {
+          "key": "rear45",
+          "label": "Rear-exit 45 deg",
+          "plate": 9,
+          "grams": 125.8,
+          "minutes": 320
+        },
+        {
+          "key": "side45",
+          "label": "Side 45 deg",
+          "plate": 10,
+          "grams": 135.2,
+          "minutes": 354
+        },
+        {
+          "key": "P105",
+          "label": "P105 drop-in cradle",
+          "plate": 11,
+          "grams": 113.1,
+          "minutes": 309
+        },
+        {
+          "key": "FIT0600",
+          "label": "FIT0600 drop-in cradle",
+          "plate": 12,
+          "grams": 127.0,
+          "minutes": 352
+        },
+        {
+          "key": "pod",
+          "label": "B16 A3 slide-in - bench fit",
+          "plate": 13,
+          "grams": 27.8,
+          "minutes": 101
+        },
+        {
+          "key": "tree",
+          "label": "Optional - front tree",
+          "plate": 14,
+          "grams": 0.9,
+          "minutes": 24
+        }
+      ]
+    },
+    "a1": {
+      "project": "sensor/MarikoNode-A1.3mf",
+      "sha256": "3de431645a8fb5ff79c424f72f723eaac4c074a9a4162b2b68bc49b5f0ea3613",
+      "changed_upright_objects": 12,
+      "unchanged_objects": 27,
+      "changed_names": [
+        "07-01-Rear-exit-25-antenna.stl",
+        "07-02-Rear-exit-25-USB.stl",
+        "08-01-Side-25-short.stl",
+        "08-02-Side-25-tall.stl",
+        "09-01-Rear-exit-45-antenna.stl",
+        "09-02-Rear-exit-45-USB.stl",
+        "10-01-Side-45-short.stl",
+        "10-02-Side-45-tall.stl",
+        "05-01-Rear-exit-15-antenna.stl",
+        "05-02-Rear-exit-15-USB.stl",
+        "06-01-Side-15-short.stl",
+        "06-02-Side-15-tall.stl"
+      ],
+      "plates": [
+        {
+          "key": "B14",
+          "label": "B14 case + 2 cells",
+          "plate": 1,
+          "grams": 324.5,
+          "minutes": 794
+        },
+        {
+          "key": "B16",
+          "label": "B16 case + 3 cells",
+          "plate": 2,
+          "grams": 330.8,
+          "minutes": 814
+        },
+        {
+          "key": "white",
+          "label": "White - outline lid",
+          "plate": 3,
+          "grams": 75.3,
+          "minutes": 180
+        },
+        {
+          "key": "clips",
+          "label": "White - reinforced clips + pins",
+          "plate": 4,
+          "grams": 33.5,
+          "minutes": 108
+        },
+        {
+          "key": "rear15",
+          "label": "Rear-exit 15 deg",
+          "plate": 5,
+          "grams": 120.1,
+          "minutes": 288
+        },
+        {
+          "key": "side15",
+          "label": "Side 15 deg",
+          "plate": 6,
+          "grams": 131.3,
+          "minutes": 317
+        },
+        {
+          "key": "rear25",
+          "label": "Rear-exit 25 deg",
+          "plate": 7,
+          "grams": 135.5,
+          "minutes": 323
+        },
+        {
+          "key": "side25",
+          "label": "Side 25 deg",
+          "plate": 8,
+          "grams": 152.6,
+          "minutes": 364
+        },
+        {
+          "key": "rear45",
+          "label": "Rear-exit 45 deg",
+          "plate": 9,
+          "grams": 170.0,
+          "minutes": 401
+        },
+        {
+          "key": "side45",
+          "label": "Side 45 deg",
+          "plate": 10,
+          "grams": 177.0,
+          "minutes": 429
+        },
+        {
+          "key": "P105",
+          "label": "P105 drop-in cradle",
+          "plate": 11,
+          "grams": 161.0,
+          "minutes": 436
+        },
+        {
+          "key": "pod",
+          "label": "B16 A3 slide-in - bench fit",
+          "plate": 12,
+          "grams": 46.0,
+          "minutes": 127
+        },
+        {
+          "key": "tree",
+          "label": "Optional - front tree",
+          "plate": 13,
+          "grams": 1.2,
+          "minutes": 12
+        }
+      ]
+    },
+    "mini": {
+      "project": "sensor/MarikoNode-A1-mini.3mf",
+      "sha256": "a7856aa2c38d1bbb6c2d48c0a824982c2f408c0f4c7eb8edaccb5b2cce50b399",
+      "changed_upright_objects": 11,
+      "unchanged_objects": 26,
+      "changed_names": [
+        "12-01-Rear-exit-25-USB.stl",
+        "13-01-Side-25-short.stl",
+        "14-01-Side-25-tall.stl",
+        "15-01-Rear-exit-45-antenna.stl",
+        "16-01-Rear-exit-45-USB.stl",
+        "17-01-Side-45-short.stl",
+        "07-01-Rear-exit-15-antenna.stl",
+        "08-01-Rear-exit-15-USB.stl",
+        "09-01-Side-15-short.stl",
+        "10-01-Side-15-tall.stl",
+        "11-01-Rear-exit-25-antenna.stl"
+      ],
+      "plates": [
+        {
+          "key": "B14",
+          "label": "B14 case",
+          "plate": 1,
+          "grams": 301.6,
+          "minutes": 724
+        },
+        {
+          "key": "B16",
+          "label": "B16 case",
+          "plate": 2,
+          "grams": 299.7,
+          "minutes": 726
+        },
+        {
+          "key": "white",
+          "label": "White - outline lid",
+          "plate": 3,
+          "grams": 74.7,
+          "minutes": 178
+        },
+        {
+          "key": "clips",
+          "label": "White - reinforced clips + pins",
+          "plate": 4,
+          "grams": 33.5,
+          "minutes": 106
+        },
+        {
+          "key": "holder14",
+          "label": "B14 holder + seal pins",
+          "plate": 5,
+          "grams": 21.6,
+          "minutes": 65
+        },
+        {
+          "key": "holder16",
+          "label": "B16 holder + seal pins",
+          "plate": 6,
+          "grams": 29.8,
+          "minutes": 83
+        },
+        {
+          "key": "rear15-antenna",
+          "label": "Rear-exit 15 deg - antenna",
+          "plate": 7,
+          "grams": 60.1,
+          "minutes": 147
+        },
+        {
+          "key": "rear15-USB",
+          "label": "Rear-exit 15 deg - USB",
+          "plate": 8,
+          "grams": 60.1,
+          "minutes": 148
+        },
+        {
+          "key": "side15-short",
+          "label": "Side 15 deg - short",
+          "plate": 9,
+          "grams": 58.5,
+          "minutes": 144
+        },
+        {
+          "key": "side15-tall",
+          "label": "Side 15 deg - tall",
+          "plate": 10,
+          "grams": 72.9,
+          "minutes": 180
+        },
+        {
+          "key": "rear25-antenna",
+          "label": "Rear-exit 25 deg - antenna",
+          "plate": 11,
+          "grams": 67.7,
+          "minutes": 165
+        },
+        {
+          "key": "rear25-USB",
+          "label": "Rear-exit 25 deg - USB",
+          "plate": 12,
+          "grams": 67.9,
+          "minutes": 165
+        },
+        {
+          "key": "side25-short",
+          "label": "Side 25 deg - short",
+          "plate": 13,
+          "grams": 65.3,
+          "minutes": 159
+        },
+        {
+          "key": "side25-tall",
+          "label": "Side 25 deg - tall",
+          "plate": 14,
+          "grams": 87.4,
+          "minutes": 212
+        },
+        {
+          "key": "rear45-antenna",
+          "label": "Rear-exit 45 deg - antenna",
+          "plate": 15,
+          "grams": 85.0,
+          "minutes": 205
+        },
+        {
+          "key": "rear45-USB",
+          "label": "Rear-exit 45 deg - USB",
+          "plate": 16,
+          "grams": 85.2,
+          "minutes": 204
+        },
+        {
+          "key": "side45-short",
+          "label": "Side 45 deg - short",
+          "plate": 17,
+          "grams": 66.6,
+          "minutes": 168
+        },
+        {
+          "key": "pod",
+          "label": "B16 A3 slide-in - bench fit",
+          "plate": 18,
+          "grams": 45.5,
+          "minutes": 123
+        },
+        {
+          "key": "tree",
+          "label": "Optional - front tree",
+          "plate": 19,
+          "grams": 1.2,
+          "minutes": 12
+        }
+      ]
+    }
+  },
+  "unchanged_case_exports": {
+    "parts/current/sensor/keyed/stl/B14.stl": "03d60dc7ad755865a16875e345bf2fb1a9ecb68303d6e3d751ca749dce4ccba2",
+    "parts/current/sensor/keyed/stl/B16.stl": "ce491f1467ed913945764aeb71c2a39dbdc5f36867dce09548a0469f01030e0b"
+  },
+  "packs": {
+    "sensor/MarikoNode-STLs.zip": "1a05f3539ed020d06687f462e86bd1acd729a600dd7472251f7a659f64bf610b",
+    "sensor/MarikoNode-3MFs.zip": "3b544a5fd73c0dc88115c5d4b4f08b04abcb0ce16d61ac8d40e3489aa1acda72"
+  },
+  "pack_model_pairs": 44,
+  "viewers": {
+    "model": {
+      "file": "parts/current/sensor/view/MarikoNode-73.html",
+      "sha256": "6030dc49f5340f6ec29fbdfe20ae4c5677cef1820124553fc7b64e4b46c44e4a",
+      "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
+      "served_copy_matches": true
+    },
+    "solar": {
+      "file": "parts/current/sensor/tree-solar/Tree-solar.html",
+      "sha256": "60552377c09227f091bc9a973acd31973c978c8773dee35926f7ae9ce228c136",
+      "url": "https://dev.mariko.org.nz/sensor/model/vOere7ld853j3WZUlCp3bg/",
+      "served_copy_matches": true
+    },
+    "bridge": {
+      "file": "parts/current/sensor/view/MarikoNode-73-bridge.html",
+      "sha256": "40ba3f6126c5f48ce8c12ff1b178b178cbbb130375042d90750d9b7063542b43",
+      "url": "https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/",
+      "served_copy_matches": true
+    }
+  },
+  "source_sha256": {
+    "parts/current/sensor/tree-solar/dovetail.py": "9184f45b32790e30ffa8f2a6b0e5323d8aba9b948428d580ff5b853229d0b66e",
+    "parts/current/sensor/tree-solar/dovetail_check.py": "f3b57b5c43ad1962be7f2874bacdb412c1f5ffd443ca3cce24e217cb679102ed",
+    "parts/current/sensor/tree-solar/print_trial.py": "6621e36399cd2ecb72d5ce70a49ff6dd4c31195bbf360ea27ab04dddd1916cb4",
+    "parts/current/sensor/tree-solar/upright_fit_test.py": "d6dfeff57122e67b2ac44e5c981d37dc38d732b8b9f38829c139bd530e897691",
+    "parts/current/sensor/tree-solar/study.py": "9f89b9e957fae1e4e6fc1778922a5aa1f5c165f30ff412bf5746140df387becb",
+    "parts/current/sensor/tree-solar/motion.py": "d227fc039784c255a6c9f425dbac0b52fd713fb7157f1cefae09526e313d2526",
+    "parts/current/sensor/keyed/all_plates.py": "478ed118185e6dffddc60c98fc30e3c0c884badb04e296d851cbfbbf52d5cfed",
+    "parts/current/sensor/keyed/plate_plan.py": "5c7f1375edf04d119575c146c3a7bd053e62611fd0489f03aba09cfa8665b244"
+  },
+  "final_project_guide_viewer_check": "check_projects.py passed: kits, reinforcement, fine-layer bands, mini parts, guide tables and viewers"
+}

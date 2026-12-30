@@ -1,5 +1,5 @@
 {
-  "status": "CAD capture verified; physical fit, load, creep and fatigue untested",
+  "status": "Relieved foot CAD capture verified; previous tight print split a case; revised physical fit pending",
   "engagement_mm": 14,
   "previous_engagement_mm": 7.82,
   "centres_mm": [
@@ -8,8 +8,11 @@
   ],
   "taper_mm_per_mm": 0.04,
   "assembly_travel_mm": 14.5,
+  "male_face_relief_mm": 0.25,
+  "checked_vertical_insertion_offset_mm": 0.2,
   "case_width_mm": 177,
-  "requires_matching_case_and_uprights": true,
+  "compatible_with_existing_dovetail_cases": true,
+  "incompatible_with_earlier_spring_catch_cases": true,
   "checks": [
     "protected shell interior and rim unchanged",
     "B16 warning and tree fit",
@@ -115,11 +118,11 @@
   ],
   "limitation": "Rigid CAD interference is not a physical fit, structural or wind rating. Secure the cradle and both upper pins before relying on retention.",
   "source_sha256": {
-    "dovetail.py": "c84104cc603bedcae1e9cde197878782c477321a482faeb26581ef8dd920a84d",
+    "dovetail.py": "9184f45b32790e30ffa8f2a6b0e5323d8aba9b948428d580ff5b853229d0b66e",
     "limbs.py": "970e83f0ecdbd81e72beeb7bcdf8552ef58c4388da470634b299d29dd11b7a7b",
     "joint.py": "0a23163f06c82fb124c02bbf24b014703794f9f0e102cc7e4ea585caafb24fc4",
     "study.py": "9f89b9e957fae1e4e6fc1778922a5aa1f5c165f30ff412bf5746140df387becb",
     "motion.py": "d227fc039784c255a6c9f425dbac0b52fd713fb7157f1cefae09526e313d2526",
-    "dovetail_check.py": "cd90f70702a77fef64f40a327b87d4877ff339676396b5400a7924732605ebb5"
+    "dovetail_check.py": "f3b57b5c43ad1962be7f2874bacdb412c1f5ffd443ca3cce24e217cb679102ed"
   }
 }

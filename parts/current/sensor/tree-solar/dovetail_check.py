@@ -6,6 +6,13 @@ import dovetail as d
 from check import check_tree,check_warning,read
 
 def verify():
+    # Existing sockets must accept the relieved male throughout insertion,
+    # including a small vertical print/alignment allowance at the final seat.
+    socket,tail=d.socket(),d.tail()
+    for dx in s.np.linspace(0,d.TRAVEL,45):
+        for dz in (-.2,0,.2):
+            s.b.clear(socket,s.move(tail,dx,0,dz),'hand-fit insertion')
+    assert tail.is_volume and tail.body_count==1
     records=[]
     for board in ('B14','B16'):
         p=s.parts(board);shell=p['Case']
@@ -84,10 +91,12 @@ def verify():
                     s.b.blocked(s.move(holder,side,0,0),frame,'linked release')
             records.append(dict(board=board,angle=angle,heading=heading))
         print(board,'protected geometry and capture passed',flush=True)
-    report=dict(status='CAD capture verified; physical fit, load, creep and fatigue untested',
+    report=dict(status='Relieved foot CAD capture verified; previous tight print split a case; revised physical fit pending',
         engagement_mm=d.ENGAGEMENT,previous_engagement_mm=7.82,centres_mm=d.CENTRES,
         taper_mm_per_mm=d.TAPER,assembly_travel_mm=d.TRAVEL,
-        case_width_mm=177,requires_matching_case_and_uprights=True,
+        male_face_relief_mm=d.FIT_CLEARANCE,checked_vertical_insertion_offset_mm=.2,
+        case_width_mm=177,compatible_with_existing_dovetail_cases=True,
+        incompatible_with_earlier_spring_catch_cases=True,
         checks=['protected shell interior and rim unchanged','B16 warning and tree fit','lower posts and sockets inside the main case side planes','socket side joins coplanar within 0.00005 mm with no steep sliver faces','flat drafted side cheeks stay behind the dovetail head','case attachment no wider than the socket body','no vertical triangular voids behind the case corners',
                 'linked pair translations +/-0.6 mm and rotations +/-1 degree on all axes',
                 'unlinked upright can slide out; both cradles block independent withdrawal'],

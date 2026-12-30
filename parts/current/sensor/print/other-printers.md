@@ -55,6 +55,13 @@ physical print. Brims remain one layer; slicing does not establish adhesion.
 
 ## Separate builds
 
+**Upright fit test** is one actual relieved dovetail with a short grip. Keep
+its supplied face down; use two walls, solid fill, 0.20 mm layers and an
+8 mm brim with a 0.05 mm gap. The full uprights use the same 0.25 mm relief
+per upper/lower face and fit existing dovetail sockets. Cool and trim the
+print; clear the socket web and remnants. Test all four sockets by hand
+before printing a full pair. Do not hammer, and replace any split case.
+
 **Socket roof test** is a short section of the actual socket, including its
 break-away mouth membrane. For the H2S ASA trial use two walls, solid fill,
 0.20 mm layers, 30 mm/s bridges along Y and a 5 mm brim. Keep its supplied

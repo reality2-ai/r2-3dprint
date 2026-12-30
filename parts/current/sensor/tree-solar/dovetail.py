@@ -7,6 +7,9 @@ HERE=Path(__file__).resolve().parent
 CENTRES=(-44,46.3)
 ENGAGEMENT=14
 TAPER=.04
+# Hand-fit trial after an ASA upright required hammering and split a case.
+# Relieve only the male bearing faces; existing case sockets are unchanged.
+FIT_CLEARANCE=.25
 Z=42
 HEAD=13
 NECK=9.5
@@ -30,6 +33,13 @@ def tapered(x0,x1,cut=False):
     h,n=HEAD+TAPER*x0,NECK+TAPER*x0
     profile=[(y0,Z-h),(y1,Z-h),(y2,Z-n),(y3,Z-n),
              (y3,Z+n),(y2,Z+n),(y1,Z+h),(y0,Z+h)]
+    if not cut:
+        g=FIT_CLEARANCE
+        # Keep the relief through the entire socket (outer face Y88.5).
+        # Blend back outside it, preserving the solid leg at Y92..99.
+        profile=[(y0,Z-h+g),(y1,Z-h+g),(y2,Z-n+g),(90,Z-n+g),
+                 (92,Z-n),(y3,Z-n),(y3,Z+n),(92,Z+n),
+                 (90,Z+n-g),(y2,Z+n-g),(y1,Z+h-g),(y0,Z+h-g)]
     m=yz(profile,x0,x1)
     m.vertices[:,2]+=TAPER*(m.vertices[:,0]-x0)*np.sign(m.vertices[:,2]-Z)
     return m

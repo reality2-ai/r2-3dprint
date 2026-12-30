@@ -61,6 +61,14 @@ under the solar socket lips. Remove them before fitting the uprights. Try the
 The case also uses less solid fill around the top, with local reinforcement
 retained at the sockets and mounting tracks.
 
+**Upright fit trial** · The dovetail feet now have **0.25 mm relief per
+upper/lower face** after a tight print split a case during insertion. Try
+the [small H2S ASA test foot](sensor/MarikoNode-Upright-fit-test-H2S.3mf) or
+[STL](sensor/MarikoNode-Upright-fit-test.stl) first. It fits existing dovetail
+sockets; only the upright pair needs reprinting on an undamaged case.
+Clear support and brim remnants and seat by hand. Replace a split case
+before loading the panel. The revised fit needs a physical trial.
+
 **Closer brim trial** · All enabled brims in the **H2S, A1 and A1 mini sensor
 projects** now use a **0.05 mm gap** to improve attachment after reported
 bed lifting. H2S solar upright and cradle plates **5–12** use 8 mm outer brims.
@@ -109,11 +117,11 @@ the next print. This is separate from the existing printed holders.
 
 The P105 uses the same five plate numbers on both printers. The A1 has only 8.75 mm clearance at each end of the centred cradle before its 8 mm brim. Keep the supplied placement. The FIT0600 cradle requires the larger H2S bed.
 
-Open [the 3D model](parts/current/sensor/tree-solar/Tree-solar.html) locally to see the plate numbers change with your choices. The two uprights slide into opposed tapered dovetails. Fit the cradle and both upper pins to prevent withdrawal. Reprint the case and uprights together: earlier spring-catch feet do not fit these sockets. The panel slides into a **one-piece cradle with curved retaining lips**. Both panel sizes use the [arched joint](parts/current/sensor/tree-solar/Tree-solar.html#joint) as standard. Its 45° slopes leave a 3.7 mm span above the middle finger. Existing uprights and pins fit both cradles.
+Open [the 3D model](parts/current/sensor/tree-solar/Tree-solar.html) locally to see the plate numbers change with your choices. The two uprights slide into opposed tapered dovetails. Fit the cradle and both upper pins to prevent withdrawal. Existing dovetail cases accept the relieved feet. Reprint the case and uprights together only when replacing earlier spring-catch sockets. The panel slides into a **one-piece cradle with curved retaining lips**. Both panel sizes use the [arched joint](parts/current/sensor/tree-solar/Tree-solar.html#joint) as standard. Its 45° slopes leave a 3.7 mm span above the middle finger. Existing uprights and pins fit both cradles.
 
 If a wall blocks the rear, lift the case off its bracket before removing the lid.
 
-**Solar joints** · For solid joints around both long pins, reprint your upright pair and the matching cradle. Keep the **Solid fork** and **Solid lugs** modifiers when opening the project. [Compare the sliced layers](parts/current/sensor/tree-solar/pin-fill.png). Existing upper pins and cradles still fit. The dovetail upgrade requires a new case (**1** or **2**) and matching upright pair. Remove the antenna whips and two end-wall lid clips before sliding the uprights.
+**Solar joints** · For solid joints around both long pins, reprint your upright pair and the matching cradle. Keep the **Solid fork** and **Solid lugs** modifiers when opening the project. [Compare the sliced layers](parts/current/sensor/tree-solar/pin-fill.png). Existing upper pins and cradles still fit. Upgrading from spring-catch sockets requires a new case (**1** or **2**) and matching upright pair; the current fit relief only requires replacement uprights on an undamaged dovetail case. Remove the antenna whips and two end-wall lid clips before sliding the uprights.
 
 **Taller entrance lips** · Both panel cradles now have 3.5 mm entrance stops,
 1 mm higher than before. Reprint only **11** for P105 or **12** for FIT0600

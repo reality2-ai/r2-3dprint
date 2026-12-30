@@ -6,8 +6,9 @@ import json
 from study import b, tm, np, rot, joint, cradle, crop, model, parts, place, panel_transform
 import h2s
 import plate_plan as plan
-from dovetail import CENTRES
+from dovetail import CENTRES, HEAD, FIT_CLEARANCE, Z, tail
 FOOT_OFFSETS=(7,7+CENTRES[1]-CENTRES[0])
+FOOT_BOTTOM=tail().bounds[0,2]
 
 # Rotating within the bed keeps the 45 degree outward pair below
 # 160 mm in both directions without changing the printing face.
@@ -234,7 +235,7 @@ def check_solid_joints(gcode, shells=None, uprights=()):
                 zones.append((u,v,c,s))
                 # Centre of the key relative to the foot modifier. Both
                 # local bed axes reverse on the second upright.
-                a0,b0 = rotation @ (corner + sign*np.array([x,42-28.72]))
+                a0,b0 = rotation @ (corner + sign*np.array([x,Z-FOOT_BOTTOM]))
                 slides.append((a0,b0,c,s,{}))
         half_x,half_y,lo,hi = 10.5,24,0,17
     assert len(zones) in (2,4)
@@ -267,7 +268,12 @@ def check_solid_joints(gcode, shells=None, uprights=()):
         head={z:values for z,values in rows.items() if 14.4<=z<=16.8}
         assert len(head)>=12,(gcode,cx,cy,head)
         for z,values in head.items():
-            assert min(values)<-12.5 and max(values)>12.5,(gcode,z,values)
+            # Outer-wall centrelines sit inside the relieved CAD boundary.
+            # Check both sides: retain the broad head and reject the old,
+            # unrelieved profile. The print datum moves with its bottom edge.
+            half=HEAD-FIT_CLEARANCE
+            assert half-.5 < -min(values) < half-.1,(gcode,z,values)
+            assert half-.5 < max(values) < half-.1,(gcode,z,values)
 
 
 def bore_roofs(mesh):
