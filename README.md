@@ -62,7 +62,7 @@ The case also uses less solid fill around the top, with local reinforcement
 retained at the sockets and mounting tracks.
 
 **Upright fit trial** · The dovetail feet now have **0.25 mm relief per
-upper/lower face** after a tight print split a case during insertion. Try
+upper/lower face**, plus **0.15 mm off the broad back face**, after a tight print split a case during insertion. Try
 the [small H2S ASA test foot](sensor/MarikoNode-Upright-fit-test-H2S.3mf) or
 [STL](sensor/MarikoNode-Upright-fit-test.stl) first. It fits existing dovetail
 sockets; only the upright pair needs reprinting on an undamaged case.

@@ -39,12 +39,12 @@ establish adhesion. The closer gap also needs a PETG removal trial.
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 5 | Outward 15°, rear exit | 93.9 g | 4 h 10 min |
-| 6 | Sideways 15° pair | 102.7 g | 4 h 34 min |
-| 7 | Outward 25°, rear exit | 103.9 g | 4 h 32 min |
-| 8 | Sideways 25° pair | 118.0 g | 5 h 9 min |
-| 9 | Outward 45°, rear exit | 125.8 g | 5 h 20 min |
-| 10 | Sideways 45° pair | 135.2 g | 5 h 54 min |
+| 5 | Outward 15°, rear exit | 93.6 g | 4 h 9 min |
+| 6 | Sideways 15° pair | 102.4 g | 4 h 34 min |
+| 7 | Outward 25°, rear exit | 103.6 g | 4 h 31 min |
+| 8 | Sideways 25° pair | 117.7 g | 5 h 8 min |
+| 9 | Outward 45°, rear exit | 125.5 g | 5 h 19 min |
+| 10 | Sideways 45° pair | 134.9 g | 5 h 53 min |
 | 11 | Voltaic P105 drop-in cradle | 113.1 g | 5 h 9 min |
 | 12 | DFRobot FIT0600 drop-in cradle | 127.0 g | 5 h 52 min |
 
@@ -77,8 +77,10 @@ gentle bending. [Verification record](entrance-lips-validation.json)
 **30 December: easier upright fit trial.** A printed upright was too tight
 and hammering it into place split a case. The male dovetail now has **0.25 mm
 relief on each upper/lower bearing face**, including its sloping shoulders.
-The previous model had zero vertical clearance at the seated position.
-The taper, 14 mm engagement, closed stops and case sockets are unchanged;
+The original model had zero vertical clearance at the seated position.
+A further **0.15 mm is removed from the broad back face facing into the
+socket**, increasing that nominal gap from 0.20 to 0.35 mm. The taper,
+14 mm engagement, closed sliding stops and case sockets are unchanged;
 the relief blends back into the full solid leg outside the socket.
 
 Try the [small H2S ASA test foot](../../../../sensor/MarikoNode-Upright-fit-test-H2S.3mf)

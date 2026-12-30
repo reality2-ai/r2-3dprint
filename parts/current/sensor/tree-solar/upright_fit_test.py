@@ -37,7 +37,7 @@ def build(work):
     models=[(raw,placed)]
     a.h2s.export_project(work,profiles,NAME,a.PROFILE,models,presets=presets)
     project=work/(NAME+'.3mf')
-    a.hp.prepare(project,{'Upright foot - 0.25 mm relief':models},
+    a.hp.prepare(project,{'Upright foot - 0.25 mm faces + 0.15 mm back':models},
                  columns=1,settings_for=lambda f:{},bed=a.BEDS['h2s'])
     a.h2s.verify_models(project,profiles,a.PROFILE,models,presets=presets)
     subprocess.run(a.h2s.studio_command(work)+['--slice','1',str(project)],cwd=work,check=True)
@@ -50,6 +50,7 @@ def build(work):
     printed.export(stl)
     shutil.copyfile(project,OUT/project.name)
     report=dict(printer='H2S, 0.4 mm nozzle, ASA',male_face_relief_mm=d.FIT_CLEARANCE,
+        male_back_relief_mm=d.BACK_RELIEF,back_gap_mm=.2+d.BACK_RELIEF,
         grams=round(sum(f['total_used_g'] for f in plate['filaments']),1),
         minutes=round(plate['total_predication']/60),size_mm=printed.extents.round(4).tolist(),
         checks=['watertight single body','same mating surfaces and print face as upright',

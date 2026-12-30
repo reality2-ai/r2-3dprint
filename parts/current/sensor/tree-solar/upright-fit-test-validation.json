@@ -1,12 +1,14 @@
 {
   "printer": "H2S, 0.4 mm nozzle, ASA",
   "male_face_relief_mm": 0.25,
-  "grams": 8.4,
+  "male_back_relief_mm": 0.15,
+  "back_gap_mm": 0.35,
+  "grams": 8.3,
   "minutes": 40,
   "size_mm": [
     14.0,
     47.03,
-    17.0
+    16.85
   ],
   "checks": [
     "watertight single body",
@@ -17,7 +19,7 @@
   "instructions": "Cool and trim the brim. Remove the socket web and trim its remnants flush. Slide into an undamaged existing dovetail case by hand. Stop if it binds; do not hammer. Test all four sockets before printing a full pair.",
   "physical_trial": "Pending; earlier zero-relief foot required hammering and split a case",
   "artifacts": {
-    "MarikoNode-Upright-fit-test.stl": "c0acda86a0964d679159129d42c8893db173ec32a68a1acc16f8be26a441989f",
-    "MarikoNode-Upright-fit-test-H2S.3mf": "cae55a41418128d040bd54f49ff70f985b4f46e772a6f6f89911669d649bef0e"
+    "MarikoNode-Upright-fit-test.stl": "9a4927aede893fa712673cf504a8f6f897bc4a444cacf69159aa8a73c3c1a426",
+    "MarikoNode-Upright-fit-test-H2S.3mf": "e04f154ac76423ee798623c8dba3ee9c0e11fd400ab09d05560d85aaeadd558d"
   }
 }

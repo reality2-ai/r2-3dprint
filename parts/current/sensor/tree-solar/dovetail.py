@@ -10,6 +10,7 @@ TAPER=.04
 # Hand-fit trial after an ASA upright required hammering and split a case.
 # Relieve only the male bearing faces; existing case sockets are unchanged.
 FIT_CLEARANCE=.25
+BACK_RELIEF=.15
 Z=42
 HEAD=13
 NECK=9.5
@@ -29,7 +30,8 @@ def yz(profile,x0,x1):
         [[0,0,1,x0],[1,0,0,0],[0,1,0,0],[0,0,0,1]])
 
 def tapered(x0,x1,cut=False):
-    y0,y1,y2,y3=(81.8,84.9,88.4,90) if cut else (82,84.8,88.3,99)
+    # Back face is the broad flat facing into the socket, not the X stop.
+    y0,y1,y2,y3=(81.8,84.9,88.4,90) if cut else (82+BACK_RELIEF,84.8,88.3,99)
     h,n=HEAD+TAPER*x0,NECK+TAPER*x0
     profile=[(y0,Z-h),(y1,Z-h),(y2,Z-n),(y3,Z-n),
              (y3,Z+n),(y2,Z+n),(y1,Z+h),(y0,Z+h)]

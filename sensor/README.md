@@ -15,7 +15,9 @@ Open the sensor project for your printer in Bambu Studio. The **printed slide-in
 The [earlier full-rebuild record](../parts/current/sensor/print/rebuild-validation.json) covers the unchanged separate RAK/bracket projects.
 
 **Easier upright fit, 30 December** · The feet now have 0.25 mm relief per
-upper/lower mating face after a tight print split a case during insertion.
+upper/lower mating face and 0.15 mm off the broad back face facing into the
+socket, after a tight print split a case during insertion. The back gap is
+now 0.35 mm nominal.
 Try the [small H2S ASA foot](MarikoNode-Upright-fit-test-H2S.3mf) or
 [STL](MarikoNode-Upright-fit-test.stl) before printing a full pair. Existing
 undamaged dovetail cases are compatible. Remove the socket webs and brim

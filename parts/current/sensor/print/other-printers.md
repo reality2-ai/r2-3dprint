@@ -58,7 +58,8 @@ physical print. Brims remain one layer; slicing does not establish adhesion.
 **Upright fit test** is one actual relieved dovetail with a short grip. Keep
 its supplied face down; use two walls, solid fill, 0.20 mm layers and an
 8 mm brim with a 0.05 mm gap. The full uprights use the same 0.25 mm relief
-per upper/lower face and fit existing dovetail sockets. Cool and trim the
+per upper/lower face plus 0.15 mm back-face relief (0.35 mm nominal back
+gap), and fit existing dovetail sockets. Cool and trim the
 print; clear the socket web and remnants. Test all four sockets by hand
 before printing a full pair. Do not hammer, and replace any split case.
 
