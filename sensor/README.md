@@ -18,9 +18,13 @@ The [earlier full-rebuild record](../parts/current/sensor/print/rebuild-validati
 upper/lower mating face and 0.15 mm off the broad back face facing into the
 socket, after a tight print split a case during insertion. The back gap is
 now 0.35 mm nominal.
-Try the [small H2S ASA foot](MarikoNode-Upright-fit-test-H2S.3mf) or
-[STL](MarikoNode-Upright-fit-test.stl) before printing a full pair. Existing
-undamaged dovetail cases are compatible. Remove the socket webs and brim
+Try the [socket and matching foot together on one H2S ASA plate](MarikoNode-Dovetail-fit-test-H2S.3mf)
+before printing a full pair: about **1 h 8 min and 14.6 g ASA**.
+Both parts keep their production print orientations.
+Remove the socket's thin mouth membrane before sliding the parts together.
+For an existing case, use the [foot-only plate](MarikoNode-Upright-fit-test-H2S.3mf).
+Separate STLs: [socket](MarikoNode-Socket-roof-test.stl) and [foot](MarikoNode-Upright-fit-test.stl).
+Existing undamaged dovetail cases are compatible. Remove the socket webs and brim
 remnants; slide in by hand and stop if it binds. Replace a split case before
 loading the panel. Physical fit of the relieved feet remains untested.
 

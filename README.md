@@ -63,8 +63,9 @@ retained at the sockets and mounting tracks.
 
 **Upright fit trial** · The dovetail feet now have **0.25 mm relief per
 upper/lower face**, plus **0.15 mm off the broad back face**, after a tight print split a case during insertion. Try
-the [small H2S ASA test foot](sensor/MarikoNode-Upright-fit-test-H2S.3mf) or
-[STL](sensor/MarikoNode-Upright-fit-test.stl) first. It fits existing dovetail
+the [socket and matching foot together on one H2S ASA plate](sensor/MarikoNode-Dovetail-fit-test-H2S.3mf)
+first. For an existing case, use the [foot-only plate](sensor/MarikoNode-Upright-fit-test-H2S.3mf).
+The relieved foot fits existing dovetail
 sockets; only the upright pair needs reprinting on an undamaged case.
 Clear support and brim remnants and seat by hand. Replace a split case
 before loading the panel. The revised fit needs a physical trial.

@@ -83,7 +83,14 @@ socket**, increasing that nominal gap from 0.20 to 0.35 mm. The taper,
 14 mm engagement, closed sliding stops and case sockets are unchanged;
 the relief blends back into the full solid leg outside the socket.
 
-Try the [small H2S ASA test foot](../../../../sensor/MarikoNode-Upright-fit-test-H2S.3mf)
+The [combined H2S ASA fit plate](../../../../sensor/MarikoNode-Dovetail-fit-test-H2S.3mf)
+prints **both the socket and matching relieved foot**, using about
+**14.6 g ASA in 1 h 8 min**. They are the same
+parts as the separate tests, in their original print orientations. The
+socket includes its removable mouth membrane; snip and clean it before
+fitting the foot. [Combined test checks](dovetail-fit-test-validation.json)
+
+Alternatively, try the [foot-only H2S ASA plate](../../../../sensor/MarikoNode-Upright-fit-test-H2S.3mf)
 or [STL](../../../../sensor/MarikoNode-Upright-fit-test.stl) in all four sockets
 of an undamaged case before reprinting the full upright pair. Cool the print,
 trim its brim and remove the socket's sacrificial membrane and remnants.
@@ -242,6 +249,7 @@ Run the relevant commands from this directory with the sensor Python environment
 | Printer layouts or printable geometry | `python3 ../keyed/all_plates.py --slice-check` builds all three sensor projects. Add `--printer h2s`, `--printer a1` or `--printer mini` to build just one |
 | Socket roof print trial | `python3 socket_roof_test.py --work /tmp/mariko-socket-test` rebuilds the small H2S project and STL |
 | Upright hand-fit trial | `python3 upright_fit_test.py --work /tmp/mariko-upright-test` rebuilds the small H2S foot project and STL |
+| Socket and foot together | `python3 dovetail_fit_test.py --work /tmp/mariko-dovetail-test` checks the existing STLs against current CAD and builds one H2S plate with both |
 | Grouped STLs for other slicers | `python3 ../keyed/stl_pack.py` after rebuilding projects |
 | Bracket overview from the assembly GLBs | `python3 ../scripts/preview/bracket_overview.py` with Pillow, then rerun `sh ../scripts/preview/pack.sh --viewer-only` |
 | H2S solar viewer and its copy in the main viewer | `python3 preview.py` then `sh ../scripts/preview/pack.sh` |

@@ -1,0 +1,28 @@
+{
+  "date": "2027-01-01",
+  "printer": "H2S, 0.4 mm nozzle, ASA",
+  "plate_count": 1,
+  "objects": [
+    "MarikoNode-Socket-roof-test.stl",
+    "MarikoNode-Upright-fit-test.stl"
+  ],
+  "grams": 14.6,
+  "minutes": 68,
+  "male_vertical_relief_mm": 0.25,
+  "male_back_relief_mm": 0.15,
+  "checks": [
+    "both saved meshes match current CAD",
+    "original print faces and socket layer phase retained",
+    "45 insertion samples clear the cleaned socket",
+    "intact socket membrane blocks the foot",
+    "two objects sliced without warnings or generated supports",
+    "socket membrane present in all sampled layers"
+  ],
+  "instructions": "Print both parts. Cool and trim the brims. Snip the socket mouth membrane in the middle, remove both halves and pare remnants flush. Slide the foot in by hand from the open end toward the stop. Do not hammer.",
+  "limitation": "Physical fit pending. A single socket sample does not test the spacing of both feet, case distortion or loaded retention.",
+  "source_sha256": {
+    "sensor/MarikoNode-Socket-roof-test.stl": "9f98ca051e227d1e7f52ef8e0b1a7d5ae87709a523b44f27688258878dd4d3f7",
+    "sensor/MarikoNode-Upright-fit-test.stl": "9a4927aede893fa712673cf504a8f6f897bc4a444cacf69159aa8a73c3c1a426"
+  },
+  "project_sha256": "bbaf07d2a6e999236cc2cdb5d95c3c098013a415c29ab19149634d66eeed0ae3"
+}
