@@ -26,7 +26,12 @@ For an existing case, use the [foot-only plate](MarikoNode-Upright-fit-test-H2S.
 Separate STLs: [socket](MarikoNode-Socket-roof-test.stl) and [foot](MarikoNode-Upright-fit-test.stl).
 Existing undamaged dovetail cases are compatible. Remove the socket webs and brim
 remnants; slide in by hand and stop if it binds. Replace a split case before
-loading the panel. Physical fit of the relieved feet remains untested.
+loading the panel. Full-assembly fit and load testing remain outstanding.
+
+**Tighter fit comparison** · The combined coupon was reported a little loose.
+The [new H2S plate](dovetail-fit/) prints two marked feet to try in that same
+socket: **1 bar** first, then the tighter **2 bars**. These are comparison
+parts; the full upright projects have not been changed again.
 
 **Home timber mount** · [One-piece slide-on mount](home-mount/) with a flat
 back and four 5 mm holes for 4 mm wood screws. Fix it to upright timber about

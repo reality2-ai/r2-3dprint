@@ -68,7 +68,12 @@ first. For an existing case, use the [foot-only plate](sensor/MarikoNode-Upright
 The relieved foot fits existing dovetail
 sockets; only the upright pair needs reprinting on an undamaged case.
 Clear support and brim remnants and seat by hand. Replace a split case
-before loading the panel. The revised fit needs a physical trial.
+before loading the panel. Full-assembly fit and retention still need testing.
+
+**Tighter fit comparison** · That coupon was reported slightly loose.
+Print the [two marked H2S test feet](sensor/dovetail-fit/) and reuse its
+socket. Try **1 bar** first, then **2 bars** for a tighter fit. The full
+uprights retain the preceding dimensions until a fit is selected.
 
 **Closer brim trial** · All enabled brims in the **H2S, A1 and A1 mini sensor
 projects** now use a **0.05 mm gap** to improve attachment after reported

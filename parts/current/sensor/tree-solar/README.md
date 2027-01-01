@@ -74,6 +74,11 @@ gentle bending. [Verification record](entrance-lips-validation.json)
 
 ## Dovetail case mounts
 
+**Fit feedback:** the 0.25 mm face / 0.15 mm back-relief coupon below was
+reported a little loose. Use the [two tighter comparison feet](../../../working/dovetail-fit/)
+in the same cleaned socket before selecting another full-upright revision.
+The comparison does not change the production dimensions described below.
+
 **30 December: easier upright fit trial.** A printed upright was too tight
 and hammering it into place split a case. The male dovetail now has **0.25 mm
 relief on each upper/lower bearing face**, including its sloping shoulders.
@@ -127,7 +132,8 @@ complete assembly links the two uprights so their opposed stops prevent
 withdrawal. No separate catches, wedges or bolts are used at the case sockets.
 Support the uprights during assembly and removal. Do not hammer a tight fit.
 
-The revised relief is an untested physical fit. Broader engagement and solid posts are
+The coupon has been reported loose; the tighter comparison remains untested.
+Broader engagement and solid posts are
 intended to improve rigidity. The socket ends are trimmed to the drafted case side planes and the
 lower posts stay within X ±53.3 mm. The added cheeks follow the actual drafted
 side planes of the case, with no lateral overhang.

@@ -1,0 +1,47 @@
+{
+  "date": "2027-01-01",
+  "status": "Comparison only; full upright projects retain 0.25/0.15 relief",
+  "printer": "H2S, 0.4 mm nozzle, ASA, 0.20 mm layers",
+  "grams": 16.7,
+  "minutes": 58,
+  "candidates": [
+    {
+      "mark_bars": 1,
+      "vertical_clearance_per_side_mm": 0.2,
+      "back_relief_mm": 0.05,
+      "nominal_back_gap_mm": 0.25,
+      "print_depth_mm": 16.95,
+      "stl": "1-bar-foot.stl"
+    },
+    {
+      "mark_bars": 2,
+      "vertical_clearance_per_side_mm": 0.15,
+      "back_relief_mm": 0.05,
+      "nominal_back_gap_mm": 0.25,
+      "print_depth_mm": 16.95,
+      "stl": "2-bar-foot.stl"
+    }
+  ],
+  "printed_head_top_layer_mm": 17,
+  "preceding_loose_coupon_head_top_layer_mm": 16.8,
+  "checks": [
+    "one watertight solid per marked foot",
+    "135 insertion samples per foot",
+    "capture in Y/Z and against closed X stop",
+    "saved project matches both meshes",
+    "no slice warnings or generated supports",
+    "both heads reach Z17 in actual toolpaths"
+  ],
+  "physical_trial": "Pending. Compare rocking and hand insertion in the same cleaned socket; easy reverse sliding alone is expected.",
+  "limitation": "Does not validate two-foot spacing, case warping, loaded retention or wind strength.",
+  "source_sha256": {
+    "parts/working/dovetail-fit/build.py": "70f386ea8dd13e448cf7e913f714f8c2ff9d72306086c196e546aef8188c165c",
+    "parts/current/sensor/tree-solar/dovetail.py": "532ee918eedc7b3e0e4e1240ba9e9a5683c400182565a8821d66e776dfee4730",
+    "sensor/MarikoNode-Socket-roof-test.stl": "9f98ca051e227d1e7f52ef8e0b1a7d5ae87709a523b44f27688258878dd4d3f7"
+  },
+  "artifacts": {
+    "MarikoNode-Dovetail-fit-comparison-H2S.3mf": "c4eac02a55c4730f4f109c637adf4db60c619693e3f8d0f69ad97e162839dc2d",
+    "1-bar-foot.stl": "f41bf8f1f9126ef0a0549e5584a1c085f4682b2598c4468f4aadb96f1d0d50a5",
+    "2-bar-foot.stl": "bf74271fda3b5f0efc55dbdc291249d3f75891fcb3beea742a96fdc3396d47d5"
+  }
+}
