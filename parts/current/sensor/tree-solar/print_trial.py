@@ -6,7 +6,7 @@ import json
 from study import b, tm, np, rot, joint, cradle, crop, model, parts, place, panel_transform
 import h2s
 import plate_plan as plan
-from dovetail import CENTRES, HEAD, FIT_CLEARANCE, Z, tail
+from dovetail import CENTRES, HEAD, FIT_CLEARANCE, BACK_RELIEF, Z, tail
 FOOT_OFFSETS=(7,7+CENTRES[1]-CENTRES[0])
 FOOT_BOTTOM=tail().bounds[0,2]
 
@@ -265,7 +265,11 @@ def check_solid_joints(gcode, shells=None, uprights=()):
     assert len(seen)==len(zones), (gcode,seen)
     # The broad head reaches both shoulders throughout its 2.8 mm depth.
     for cx,cy,_,_,rows in slides:
-        head={z:values for z,values in rows.items() if 14.4<=z<=16.8}
+        # The selected 0.05 mm back relief must restore the Z17 head layer,
+        # matching the tested coupon. The earlier 0.15 relief ended at Z16.8.
+        head_top=round((17-BACK_RELIEF)/.2)*.2
+        assert round(head_top,2) in rows,(gcode,'missing back-face layer',head_top)
+        head={z:values for z,values in rows.items() if 14.4<=z<=head_top+.001}
         assert len(head)>=12,(gcode,cx,cy,head)
         for z,values in head.items():
             # Outer-wall centrelines sit inside the relieved CAD boundary.

@@ -1,24 +1,25 @@
 {
-  "date": "2026-12-30",
-  "previous_revision": "350eab6",
-  "scope": "Additional 0.15 mm relief on the male dovetail back face; retained 0.25 mm vertical relief",
+  "date": "2027-01-01",
+  "previous_revision": "d12dc98",
+  "scope": "Adopt selected comparison foot 2 in all full uprights and standalone tests",
   "reported_failure": "Printed fit required hammering and split a case",
-  "male_vertical_relief_per_side_mm": 0.25,
+  "male_vertical_relief_per_side_mm": 0.15,
   "engagement_mm": 14,
   "geometry_checks": [
     "study.py",
+    "motion.py",
     "dovetail_check.py",
-    "180 insertion samples: +/-0.20 mm vertical and 0.30 mm inward back-face offset",
-    "Boolean comparison to 350eab6: only male back material removed; solid legs, case sockets and X stops unchanged",
-    "Linked capture, all B14/B16 poses and ports checked"
+    "180 insertion samples: +/-0.10 mm vertical and 0.20 mm inward back-face offset",
+    "Production head and neck compared directly with the saved two-bar coupon STL",
+    "Linked capture, all B14/B16 poses and ports checked; case exports unchanged"
   ],
-  "slice_checks": "23 affected upright plates and the H2S test foot resliced without warnings or generated supports; upright solid-fill and fork-roof toolpath checks passed. Other plates have identical meshes and settings to 350eab6.",
-  "physical_trial": "Pending; test by hand in all four cleared sockets. Replace a split case before loading the panel.",
+  "slice_checks": "23 affected upright plates plus standalone foot and combined socket/foot plates resliced without warnings or generated supports. Fresh upright toolpath checks include the restored Z17 back-face layer. Other plate meshes/settings are unchanged from d12dc98.",
+  "physical_trial": "Comparison coupon selected after user fit feedback. Full two-foot seating, case distortion, retention under load and wind strength remain untested.",
   "coupon": "upright-fit-test-validation.json",
   "projects": {
     "h2s": {
       "project": "sensor/MarikoNode-H2S.3mf",
-      "sha256": "e18319016330fd684854c82cef123c976cc0acc4e30018bd2347ad97821601c6",
+      "sha256": "9fbfb28a26c7b926fa50d1cbaa46ac2f45fa32a64bfb9313d1eb0042e3a1f0b3",
       "changed_upright_objects": 12,
       "unchanged_objects": 28,
       "changed_names": [
@@ -42,7 +43,7 @@
           "plate": 1,
           "grams": 211.6,
           "minutes": 589,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "B16",
@@ -50,7 +51,7 @@
           "plate": 2,
           "grams": 216.4,
           "minutes": 604,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "white",
@@ -58,7 +59,7 @@
           "plate": 3,
           "grams": 50.7,
           "minutes": 150,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "clips",
@@ -66,55 +67,55 @@
           "plate": 4,
           "grams": 26.9,
           "minutes": 109,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "rear15",
           "label": "Rear-exit 15 deg",
           "plate": 5,
-          "grams": 93.6,
-          "minutes": 249,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 93.9,
+          "minutes": 250,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side15",
           "label": "Side 15 deg",
           "plate": 6,
-          "grams": 102.4,
-          "minutes": 274,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 102.8,
+          "minutes": 275,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "rear25",
           "label": "Rear-exit 25 deg",
           "plate": 7,
-          "grams": 103.6,
-          "minutes": 271,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 104.0,
+          "minutes": 272,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side25",
           "label": "Side 25 deg",
           "plate": 8,
-          "grams": 117.7,
-          "minutes": 308,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 118.0,
+          "minutes": 309,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "rear45",
           "label": "Rear-exit 45 deg",
           "plate": 9,
-          "grams": 125.5,
-          "minutes": 319,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 125.8,
+          "minutes": 320,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side45",
           "label": "Side 45 deg",
           "plate": 10,
-          "grams": 134.9,
-          "minutes": 353,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 135.2,
+          "minutes": 354,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "P105",
@@ -122,7 +123,7 @@
           "plate": 11,
           "grams": 113.1,
           "minutes": 309,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "FIT0600",
@@ -130,7 +131,7 @@
           "plate": 12,
           "grams": 127.0,
           "minutes": 352,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "pod",
@@ -138,7 +139,7 @@
           "plate": 13,
           "grams": 27.8,
           "minutes": 101,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "tree",
@@ -146,7 +147,7 @@
           "plate": 14,
           "grams": 0.9,
           "minutes": 24,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         }
       ],
       "resliced_keys": [
@@ -160,7 +161,7 @@
     },
     "a1": {
       "project": "sensor/MarikoNode-A1.3mf",
-      "sha256": "a16db5677d8aaefed5517f1814e0bbf1c130fe3e5e258d1e894726a98b7b4135",
+      "sha256": "5d87ef4fb2316a1803a7ace97b4e1051e30d49a9489b16ef3bb348f33a0ee0af",
       "changed_upright_objects": 12,
       "unchanged_objects": 27,
       "changed_names": [
@@ -184,7 +185,7 @@
           "plate": 1,
           "grams": 324.5,
           "minutes": 794,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "B16",
@@ -192,7 +193,7 @@
           "plate": 2,
           "grams": 330.8,
           "minutes": 814,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "white",
@@ -200,7 +201,7 @@
           "plate": 3,
           "grams": 75.3,
           "minutes": 180,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "clips",
@@ -208,55 +209,55 @@
           "plate": 4,
           "grams": 33.5,
           "minutes": 108,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "rear15",
           "label": "Rear-exit 15 deg",
           "plate": 5,
-          "grams": 119.8,
-          "minutes": 287,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 120.2,
+          "minutes": 288,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side15",
           "label": "Side 15 deg",
           "plate": 6,
-          "grams": 131.0,
+          "grams": 131.4,
           "minutes": 317,
-          "validation": "Resliced and checked for this back-face revision"
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "rear25",
           "label": "Rear-exit 25 deg",
           "plate": 7,
-          "grams": 135.2,
+          "grams": 135.6,
           "minutes": 323,
-          "validation": "Resliced and checked for this back-face revision"
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side25",
           "label": "Side 25 deg",
           "plate": 8,
-          "grams": 152.3,
-          "minutes": 363,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 152.7,
+          "minutes": 364,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "rear45",
           "label": "Rear-exit 45 deg",
           "plate": 9,
-          "grams": 169.6,
-          "minutes": 400,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 170.0,
+          "minutes": 401,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side45",
           "label": "Side 45 deg",
           "plate": 10,
-          "grams": 176.7,
-          "minutes": 428,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 177.1,
+          "minutes": 429,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "P105",
@@ -264,7 +265,7 @@
           "plate": 11,
           "grams": 161.0,
           "minutes": 436,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "pod",
@@ -272,7 +273,7 @@
           "plate": 12,
           "grams": 46.0,
           "minutes": 127,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "tree",
@@ -280,7 +281,7 @@
           "plate": 13,
           "grams": 1.2,
           "minutes": 12,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         }
       ],
       "resliced_keys": [
@@ -294,7 +295,7 @@
     },
     "mini": {
       "project": "sensor/MarikoNode-A1-mini.3mf",
-      "sha256": "e7aa06cc0f24b8c7777406f726259d03bc1cd0bdc6831aad403983d4aa9c151a",
+      "sha256": "d06126df53415b6083f83f9fc28b93af95b542dae227cefcb7f940ea04f8f8fb",
       "changed_upright_objects": 11,
       "unchanged_objects": 26,
       "changed_names": [
@@ -317,7 +318,7 @@
           "plate": 1,
           "grams": 301.6,
           "minutes": 724,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "B16",
@@ -325,7 +326,7 @@
           "plate": 2,
           "grams": 299.7,
           "minutes": 726,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "white",
@@ -333,7 +334,7 @@
           "plate": 3,
           "grams": 74.7,
           "minutes": 178,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "clips",
@@ -341,7 +342,7 @@
           "plate": 4,
           "grams": 33.5,
           "minutes": 106,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "holder14",
@@ -349,7 +350,7 @@
           "plate": 5,
           "grams": 21.6,
           "minutes": 65,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "holder16",
@@ -357,95 +358,95 @@
           "plate": 6,
           "grams": 29.8,
           "minutes": 83,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "rear15-antenna",
           "label": "Rear-exit 15 deg - antenna",
           "plate": 7,
-          "grams": 59.9,
+          "grams": 60.1,
           "minutes": 147,
-          "validation": "Resliced and checked for this back-face revision"
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "rear15-USB",
           "label": "Rear-exit 15 deg - USB",
           "plate": 8,
-          "grams": 60.0,
-          "minutes": 147,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 60.2,
+          "minutes": 148,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side15-short",
           "label": "Side 15 deg - short",
           "plate": 9,
-          "grams": 58.4,
+          "grams": 58.6,
           "minutes": 144,
-          "validation": "Resliced and checked for this back-face revision"
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side15-tall",
           "label": "Side 15 deg - tall",
           "plate": 10,
-          "grams": 72.7,
-          "minutes": 179,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 72.9,
+          "minutes": 180,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "rear25-antenna",
           "label": "Rear-exit 25 deg - antenna",
           "plate": 11,
-          "grams": 67.6,
-          "minutes": 164,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 67.8,
+          "minutes": 165,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "rear25-USB",
           "label": "Rear-exit 25 deg - USB",
           "plate": 12,
-          "grams": 67.7,
+          "grams": 67.9,
           "minutes": 165,
-          "validation": "Resliced and checked for this back-face revision"
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side25-short",
           "label": "Side 25 deg - short",
           "plate": 13,
-          "grams": 65.1,
-          "minutes": 158,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 65.4,
+          "minutes": 159,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side25-tall",
           "label": "Side 25 deg - tall",
           "plate": 14,
-          "grams": 87.2,
+          "grams": 87.4,
           "minutes": 212,
-          "validation": "Resliced and checked for this back-face revision"
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "rear45-antenna",
           "label": "Rear-exit 45 deg - antenna",
           "plate": 15,
-          "grams": 84.8,
-          "minutes": 204,
-          "validation": "Resliced and checked for this back-face revision"
+          "grams": 85.0,
+          "minutes": 205,
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "rear45-USB",
           "label": "Rear-exit 45 deg - USB",
           "plate": 16,
-          "grams": 85.0,
+          "grams": 85.2,
           "minutes": 204,
-          "validation": "Resliced and checked for this back-face revision"
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "side45-short",
           "label": "Side 45 deg - short",
           "plate": 17,
-          "grams": 66.5,
+          "grams": 66.7,
           "minutes": 168,
-          "validation": "Resliced and checked for this back-face revision"
+          "validation": "Resliced and checked for selected foot 2"
         },
         {
           "key": "pod",
@@ -453,7 +454,7 @@
           "plate": 18,
           "grams": 45.5,
           "minutes": 123,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         },
         {
           "key": "tree",
@@ -461,7 +462,7 @@
           "plate": 19,
           "grams": 1.2,
           "minutes": 12,
-          "validation": "Mesh/settings unchanged; previous slice checks at 350eab6 retained"
+          "validation": "Mesh/settings unchanged; preceding slice checks retained"
         }
       ],
       "resliced_keys": [
@@ -484,42 +485,46 @@
     "parts/current/sensor/keyed/stl/B16.stl": "ce491f1467ed913945764aeb71c2a39dbdc5f36867dce09548a0469f01030e0b"
   },
   "packs": {
-    "sensor/MarikoNode-STLs.zip": "1ae712cc5dff52a6a657e0f629e874ba9055397215ade7b220b172730c73d7d7",
-    "sensor/MarikoNode-3MFs.zip": "bb81b6d20dd2ff43f5387cac9cb92247153c6a0f5aa3cbb2c28ca44e5998ea58"
+    "sensor/MarikoNode-STLs.zip": "ec63be1cb81992fbae057ab267da7b1e5368c5f1a51f963de30df5c6ec38ba2d",
+    "sensor/MarikoNode-3MFs.zip": "88be122d80ffff0e4a6c744d647ead419b583f27949ec6b275766e0e944da5e3"
   },
   "pack_model_pairs": 44,
   "viewers": {
     "model": {
       "file": "parts/current/sensor/view/MarikoNode-73.html",
-      "sha256": "9fd0fd95214ca7a47ba9469a32b9b82b65059f263f7376aef0506350e2deda8c",
+      "sha256": "9749fc9c5899bad76244c445c9857033a396fed953f0ceef57a971d97805458f",
       "url": "https://dev.mariko.org.nz/sensor/model/v8yEaKSyfgc5t-X5hLsj3A/",
       "served_copy_matches": true
     },
     "solar": {
       "file": "parts/current/sensor/tree-solar/Tree-solar.html",
-      "sha256": "f6084718d8eb6682f64afab8b06969717a1e611a50e690541e7a0873feddd427",
+      "sha256": "4d95d9e46dd154c4af503c96705cceb3e911db2f827db311dfe1dd35827c1fa2",
       "url": "https://dev.mariko.org.nz/sensor/model/vOere7ld853j3WZUlCp3bg/",
       "served_copy_matches": true
     },
     "bridge": {
       "file": "parts/current/sensor/view/MarikoNode-73-bridge.html",
-      "sha256": "cf9689bcf75bce4b3fa3334e1868a7f521c515be01869f71ed60971ca3a16f26",
+      "sha256": "63e07008e8f074aef808bdd69d1b4ec712b5f8adfceab3226df61c993afb0171",
       "url": "https://dev.mariko.org.nz/sensor/bridge/9TN6sX5V8j4p2TWQsX3MMw/",
       "served_copy_matches": true
     }
   },
   "source_sha256": {
-    "parts/current/sensor/tree-solar/dovetail.py": "532ee918eedc7b3e0e4e1240ba9e9a5683c400182565a8821d66e776dfee4730",
-    "parts/current/sensor/tree-solar/dovetail_check.py": "0ad483369b188b82571cf61b893290cfbb5bc8b122c1fd324504d6dcbec9a3e7",
-    "parts/current/sensor/tree-solar/print_trial.py": "6621e36399cd2ecb72d5ce70a49ff6dd4c31195bbf360ea27ab04dddd1916cb4",
-    "parts/current/sensor/tree-solar/upright_fit_test.py": "8fd1599e1cc33384edf584291ad05994390c38ee4726f43a7e849dac06b28572",
+    "parts/current/sensor/tree-solar/dovetail.py": "6f8bab2c6f565d4e3bc81deaf366545cb26f6d6eff1829d19ef76543b8e0c877",
+    "parts/current/sensor/tree-solar/dovetail_check.py": "a627afaf25a4865321d07e493a48373dfb32fbefd724131be6d826dba27931b4",
+    "parts/current/sensor/tree-solar/print_trial.py": "d10e3bbc788da8cfc9fb9073f8072a3168894d067af3d04ebdc0aa9e27a95f3c",
+    "parts/current/sensor/tree-solar/upright_fit_test.py": "e6f55ead822d1c3f7571281792bee5f4199b1e28b7fa31789f25ce0382717393",
     "parts/current/sensor/tree-solar/study.py": "9f89b9e957fae1e4e6fc1778922a5aa1f5c165f30ff412bf5746140df387becb",
     "parts/current/sensor/tree-solar/motion.py": "d227fc039784c255a6c9f425dbac0b52fd713fb7157f1cefae09526e313d2526",
     "parts/current/sensor/keyed/all_plates.py": "478ed118185e6dffddc60c98fc30e3c0c884badb04e296d851cbfbbf52d5cfed",
     "parts/current/sensor/keyed/plate_plan.py": "5c7f1375edf04d119575c146c3a7bd053e62611fd0489f03aba09cfa8665b244"
   },
   "final_project_guide_viewer_check": "check_projects.py passed: kits, reinforcement, fine-layer bands, mini parts, guide tables and viewers",
-  "male_back_relief_mm": 0.15,
-  "nominal_back_gap_mm": 0.35,
-  "full_assembly_motion_reference": "motion.py passed at 350eab6; retained because this change only removes male back material and keeps the stops unchanged"
+  "male_back_relief_mm": 0.05,
+  "nominal_back_gap_mm": 0.25,
+  "full_assembly_motion_reference": "motion.py rerun for the selected geometry",
+  "selected_comparison": "parts/working/dovetail-fit/selection.json",
+  "user_feedback": "number 2 fits easiest",
+  "selected_reference_stl_sha256": "bf74271fda3b5f0efc55dbdc291249d3f75891fcb3beea742a96fdc3396d47d5",
+  "paired_test": "dovetail-fit-test-validation.json"
 }

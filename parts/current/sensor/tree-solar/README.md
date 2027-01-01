@@ -39,12 +39,12 @@ establish adhesion. The closer gap also needs a PETG removal trial.
 
 | Plate | Parts | ASA | Estimated time |
 |---:|---|---:|---:|
-| 5 | Outward 15°, rear exit | 93.6 g | 4 h 9 min |
-| 6 | Sideways 15° pair | 102.4 g | 4 h 34 min |
-| 7 | Outward 25°, rear exit | 103.6 g | 4 h 31 min |
-| 8 | Sideways 25° pair | 117.7 g | 5 h 8 min |
-| 9 | Outward 45°, rear exit | 125.5 g | 5 h 19 min |
-| 10 | Sideways 45° pair | 134.9 g | 5 h 53 min |
+| 5 | Outward 15°, rear exit | 93.9 g | 4 h 10 min |
+| 6 | Sideways 15° pair | 102.8 g | 4 h 35 min |
+| 7 | Outward 25°, rear exit | 104.0 g | 4 h 32 min |
+| 8 | Sideways 25° pair | 118.0 g | 5 h 9 min |
+| 9 | Outward 45°, rear exit | 125.8 g | 5 h 20 min |
+| 10 | Sideways 45° pair | 135.2 g | 5 h 54 min |
 | 11 | Voltaic P105 drop-in cradle | 113.1 g | 5 h 9 min |
 | 12 | DFRobot FIT0600 drop-in cradle | 127.0 g | 5 h 52 min |
 
@@ -74,19 +74,18 @@ gentle bending. [Verification record](entrance-lips-validation.json)
 
 ## Dovetail case mounts
 
-**Fit feedback:** the 0.25 mm face / 0.15 mm back-relief coupon below was
-reported a little loose. Use the [two tighter comparison feet](../../../working/dovetail-fit/)
-in the same cleaned socket before selecting another full-upright revision.
-The comparison does not change the production dimensions described below.
+**Selected fit · comparison foot 2.** The user reported that number 2 fitted
+easiest. All full uprights now use its **0.15 mm upper/lower clearance per
+side** and **0.05 mm back-face relief**, giving a **0.25 mm nominal back gap**.
+The [two marked comparison feet](../../../working/dovetail-fit/) remain as a
+reference. The original zero-clearance joint bound and split a case during
+hammering; the subsequent 0.25/0.15 relief coupon was reported loose.
 
-**30 December: easier upright fit trial.** A printed upright was too tight
-and hammering it into place split a case. The male dovetail now has **0.25 mm
-relief on each upper/lower bearing face**, including its sloping shoulders.
-The original model had zero vertical clearance at the seated position.
-A further **0.15 mm is removed from the broad back face facing into the
-socket**, increasing that nominal gap from 0.20 to 0.35 mm. The taper,
-14 mm engagement, closed sliding stops and case sockets are unchanged;
-the relief blends back into the full solid leg outside the socket.
+The taper, 14 mm engagement, closed sliding stops and case sockets are
+unchanged. The relief blends back into the full solid leg outside the socket.
+The selected coupon's mating surfaces have been compared directly to the
+production foot. A single-coupon result does not establish two-foot seating,
+case distortion, loaded retention or wind strength.
 
 The [combined H2S ASA fit plate](../../../../sensor/MarikoNode-Dovetail-fit-test-H2S.3mf)
 prints **both the socket and matching relieved foot**, using about
@@ -100,8 +99,8 @@ or [STL](../../../../sensor/MarikoNode-Upright-fit-test.stl) in all four sockets
 of an undamaged case before reprinting the full upright pair. Cool the print,
 trim its brim and remove the socket's sacrificial membrane and remnants.
 It must slide fully home by hand. Stop if it binds; do not hammer it.
-Replace a split case before loading the panel. The revised fit, rocking and
-retention still need a physical trial. [Fit-test record](upright-fit-test-validation.json)
+Replace a split case before loading the panel. Full two-foot seating, rocking and
+loaded retention still need a physical trial. [Fit-test record](upright-fit-test-validation.json)
 
 **Existing dovetail cases can use the relieved uprights without a case reprint.**
 Reprint both the case and uprights only when upgrading from the earlier
@@ -132,7 +131,8 @@ complete assembly links the two uprights so their opposed stops prevent
 withdrawal. No separate catches, wedges or bolts are used at the case sockets.
 Support the uprights during assembly and removal. Do not hammer a tight fit.
 
-The coupon has been reported loose; the tighter comparison remains untested.
+The number 2 coupon was selected following the user's fit test; full-assembly
+fit and loading remain untested.
 Broader engagement and solid posts are
 intended to improve rigidity. The socket ends are trimmed to the drafted case side planes and the
 lower posts stay within X ±53.3 mm. The added cheeks follow the actual drafted

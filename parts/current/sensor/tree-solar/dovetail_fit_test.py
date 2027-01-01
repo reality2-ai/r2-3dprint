@@ -81,7 +81,7 @@ def build(work):
                 '45 insertion samples clear the cleaned socket','intact socket membrane blocks the foot',
                 'two objects sliced without warnings or generated supports','socket membrane present in all sampled layers'],
         instructions='Print both parts. Cool and trim the brims. Snip the socket mouth membrane in the middle, remove both halves and pare remnants flush. Slide the foot in by hand from the open end toward the stop. Do not hammer.',
-        limitation='Physical fit pending. A single socket sample does not test the spacing of both feet, case distortion or loaded retention.',
+        limitation='Same fit as selected comparison foot 2. A single socket sample does not test the spacing of both feet, case distortion or loaded retention.',
         source_sha256={str(p.relative_to(d.HERE.parents[3])):sha(p) for p in files},
         project_sha256=sha(OUT/project.name))
     (d.HERE/'dovetail-fit-test-validation.json').write_text(json.dumps(report,indent=2)+'\n')

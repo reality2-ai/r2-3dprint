@@ -1,14 +1,14 @@
 {
   "printer": "H2S, 0.4 mm nozzle, ASA",
-  "male_face_relief_mm": 0.25,
-  "male_back_relief_mm": 0.15,
-  "back_gap_mm": 0.35,
-  "grams": 8.3,
+  "male_face_relief_mm": 0.15,
+  "male_back_relief_mm": 0.05,
+  "back_gap_mm": 0.25,
+  "grams": 8.4,
   "minutes": 40,
   "size_mm": [
     14.0,
-    47.03,
-    16.85
+    47.13,
+    16.95
   ],
   "checks": [
     "watertight single body",
@@ -17,9 +17,9 @@
     "slice without warnings or generated supports"
   ],
   "instructions": "Cool and trim the brim. Remove the socket web and trim its remnants flush. Slide into an undamaged existing dovetail case by hand. Stop if it binds; do not hammer. Test all four sockets before printing a full pair.",
-  "physical_trial": "Pending; earlier zero-relief foot required hammering and split a case",
+  "physical_trial": "Same fit as comparison foot 2, selected after the user reported it fitted easiest. Full two-foot assembly and load tests pending.",
   "artifacts": {
-    "MarikoNode-Upright-fit-test.stl": "9a4927aede893fa712673cf504a8f6f897bc4a444cacf69159aa8a73c3c1a426",
-    "MarikoNode-Upright-fit-test-H2S.3mf": "e04f154ac76423ee798623c8dba3ee9c0e11fd400ab09d05560d85aaeadd558d"
+    "MarikoNode-Upright-fit-test.stl": "d6b4101c382a31a19a5926d1ceafab674c097a7bf0ea481b14448b5847f3e5b7",
+    "MarikoNode-Upright-fit-test-H2S.3mf": "97a47e814238a1a3b6582dcad96501b6bc39b3964423f003f22eaadeeebceb6f"
   }
 }

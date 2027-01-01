@@ -1,0 +1,13 @@
+{
+  "date": "2027-01-01",
+  "selected_mark_bars": 2,
+  "user_feedback": "number 2 fits easiest",
+  "vertical_clearance_per_side_mm": 0.15,
+  "back_relief_mm": 0.05,
+  "nominal_back_gap_mm": 0.25,
+  "comparison_revision": "d12dc98",
+  "reference_stl": "sensor/dovetail-fit/2-bar-foot.stl",
+  "reference_stl_sha256": "bf74271fda3b5f0efc55dbdc291249d3f75891fcb3beea742a96fdc3396d47d5",
+  "adoption": "Use these mating dimensions in all current full uprights and current standalone test feet; case sockets unchanged.",
+  "limitation": "Coupon fit feedback only; full two-foot seating, case distortion, retention under load and wind strength are not established."
+}

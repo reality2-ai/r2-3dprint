@@ -88,14 +88,14 @@ def build(work):
     for layers in seen:assert 17 in layers and max(layers)==17,layers
     shutil.copyfile(project,OUT/project.name)
     sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-    report=dict(date='2027-01-01',status='Comparison only; full upright projects retain 0.25/0.15 relief',
+    report=dict(date='2027-01-01',status='Comparison coupons; see selection.json for the selected production fit',
         printer='H2S, 0.4 mm nozzle, ASA, 0.20 mm layers',grams=grams,minutes=minutes,
         candidates=records,printed_head_top_layer_mm=17,
         preceding_loose_coupon_head_top_layer_mm=16.8,
         checks=['one watertight solid per marked foot','135 insertion samples per foot',
                 'capture in Y/Z and against closed X stop','saved project matches both meshes',
                 'no slice warnings or generated supports','both heads reach Z17 in actual toolpaths'],
-        physical_trial='Pending. Compare rocking and hand insertion in the same cleaned socket; easy reverse sliding alone is expected.',
+        physical_trial='User selected number 2 after reporting it fitted easiest. Full assembly seating and loading remain untested.',
         limitation='Does not validate two-foot spacing, case warping, loaded retention or wind strength.',
         source_sha256={str(p.relative_to(ROOT)):sha(p) for p in [HERE/'build.py',SOLAR/'dovetail.py',ROOT/'sensor/MarikoNode-Socket-roof-test.stl']},
         artifacts={p.name:sha(p) for p in [OUT/project.name,*(OUT/r['stl'] for r in records)]})

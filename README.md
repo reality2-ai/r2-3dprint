@@ -61,19 +61,14 @@ under the solar socket lips. Remove them before fitting the uprights. Try the
 The case also uses less solid fill around the top, with local reinforcement
 retained at the sockets and mounting tracks.
 
-**Upright fit trial** · The dovetail feet now have **0.25 mm relief per
-upper/lower face**, plus **0.15 mm off the broad back face**, after a tight print split a case during insertion. Try
-the [socket and matching foot together on one H2S ASA plate](sensor/MarikoNode-Dovetail-fit-test-H2S.3mf)
-first. For an existing case, use the [foot-only plate](sensor/MarikoNode-Upright-fit-test-H2S.3mf).
-The relieved foot fits existing dovetail
-sockets; only the upright pair needs reprinting on an undamaged case.
-Clear support and brim remnants and seat by hand. Replace a split case
-before loading the panel. Full-assembly fit and retention still need testing.
-
-**Tighter fit comparison** · That coupon was reported slightly loose.
-Print the [two marked H2S test feet](sensor/dovetail-fit/) and reuse its
-socket. Try **1 bar** first, then **2 bars** for a tighter fit. The full
-uprights retain the preceding dimensions until a fit is selected.
+**Selected upright fit · number 2** · All full uprights now use the fit from
+**two-bar comparison foot 2**, which the user reported fitted easiest:
+**0.15 mm upper/lower clearance per side** and **0.05 mm back-face relief**
+(0.25 mm nominal back gap). Existing undamaged dovetail cases are compatible.
+The [combined socket-and-foot H2S test](sensor/MarikoNode-Dovetail-fit-test-H2S.3mf)
+and [foot-only test](sensor/MarikoNode-Upright-fit-test-H2S.3mf) use this same fit.
+The [marked comparison feet](sensor/dovetail-fit/) remain available as a reference.
+The coupon result does not establish full two-foot seating or load capacity.
 
 **Closer brim trial** · All enabled brims in the **H2S, A1 and A1 mini sensor
 projects** now use a **0.05 mm gap** to improve attachment after reported

@@ -14,24 +14,18 @@ Open the sensor project for your printer in Bambu Studio. The **printed slide-in
 [Current fit rebuild record](../parts/current/sensor/tree-solar/upright-fit-rebuild-validation.json).
 The [earlier full-rebuild record](../parts/current/sensor/print/rebuild-validation.json) covers the unchanged separate RAK/bracket projects.
 
-**Easier upright fit, 30 December** · The feet now have 0.25 mm relief per
-upper/lower mating face and 0.15 mm off the broad back face facing into the
-socket, after a tight print split a case during insertion. The back gap is
-now 0.35 mm nominal.
-Try the [socket and matching foot together on one H2S ASA plate](MarikoNode-Dovetail-fit-test-H2S.3mf)
-before printing a full pair: about **1 h 8 min and 14.6 g ASA**.
-Both parts keep their production print orientations.
-Remove the socket's thin mouth membrane before sliding the parts together.
-For an existing case, use the [foot-only plate](MarikoNode-Upright-fit-test-H2S.3mf).
-Separate STLs: [socket](MarikoNode-Socket-roof-test.stl) and [foot](MarikoNode-Upright-fit-test.stl).
-Existing undamaged dovetail cases are compatible. Remove the socket webs and brim
-remnants; slide in by hand and stop if it binds. Replace a split case before
-loading the panel. Full-assembly fit and load testing remain outstanding.
+**Selected upright fit · number 2** · The full upright projects now use the
+**two-bar foot 2** dimensions after the user reported it fitted easiest:
+0.15 mm clearance per upper/lower face, 0.05 mm back relief and a 0.25 mm
+nominal back gap. Existing undamaged dovetail cases are compatible.
 
-**Tighter fit comparison** · The combined coupon was reported a little loose.
-The [new H2S plate](dovetail-fit/) prints two marked feet to try in that same
-socket: **1 bar** first, then the tighter **2 bars**. These are comparison
-parts; the full upright projects have not been changed again.
+The [socket and foot together](MarikoNode-Dovetail-fit-test-H2S.3mf) and
+[foot-only H2S plate](MarikoNode-Upright-fit-test-H2S.3mf) use the selected fit.
+Both parts keep their production print orientations. Remove the socket's
+thin mouth membrane and trim the brims before assembly. Separate STLs:
+[socket](MarikoNode-Socket-roof-test.stl) and [foot](MarikoNode-Upright-fit-test.stl).
+The [marked comparison feet](dovetail-fit/) are retained for reference.
+Full two-foot seating, retention and load testing remain outstanding.
 
 **Home timber mount** · [One-piece slide-on mount](home-mount/) with a flat
 back and four 5 mm holes for 4 mm wood screws. Fix it to upright timber about
@@ -49,7 +43,7 @@ seat. Keep the existing uprights and pins. [Fit checks and assembly](../parts/cu
 
 **Battery holder repairs** require the matching base and top. The [solid legs](../parts/current/battery-holder/#solid-legs-and-recessed-catches) clip into recesses in the new base. For just the holder on the H2S, open the [B12/B14 two-cell](../parts/current/sensor/print/h2s/plates/B14-two-cell-holder.3mf) or [B16 three-cell](../parts/current/sensor/print/h2s/plates/B16-three-cell-holder.3mf) project.
 
-The new feet do not fit earlier spring-catch sockets. Each upright can slide out until the cradle and both upper pins or bolts are fitted. Leave **Solid foot**, **Solid socket**, **Socket roof** and **Track reinforcement** enabled. Fit and wind strength remain untested. [Assembly sequence](../parts/current/sensor/tree-solar/#assemble-away-from-the-bridge).
+The new feet do not fit earlier spring-catch sockets. Each upright can slide out until the cradle and both upper pins or bolts are fitted. Leave **Solid foot**, **Solid socket**, **Socket roof** and **Track reinforcement** enabled. Full-assembly fit and wind strength remain untested. [Assembly sequence](../parts/current/sensor/tree-solar/#assemble-away-from-the-bridge).
 
 **Closer brim trial** · All enabled brims in the **H2S, A1 and A1 mini**
 projects now use a **0.05 mm gap**, following reported bed lifting on H2S ASA.

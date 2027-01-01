@@ -7,10 +7,10 @@ HERE=Path(__file__).resolve().parent
 CENTRES=(-44,46.3)
 ENGAGEMENT=14
 TAPER=.04
-# Hand-fit trial after an ASA upright required hammering and split a case.
+# Comparison foot 2 selected after the user reported it fitted easiest.
 # Relieve only the male bearing faces; existing case sockets are unchanged.
-FIT_CLEARANCE=.25
-BACK_RELIEF=.15
+FIT_CLEARANCE=.15
+BACK_RELIEF=.05
 Z=42
 HEAD=13
 NECK=9.5

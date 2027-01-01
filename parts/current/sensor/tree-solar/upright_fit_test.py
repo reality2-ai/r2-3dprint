@@ -37,7 +37,7 @@ def build(work):
     models=[(raw,placed)]
     a.h2s.export_project(work,profiles,NAME,a.PROFILE,models,presets=presets)
     project=work/(NAME+'.3mf')
-    a.hp.prepare(project,{'Upright foot - 0.25 mm faces + 0.15 mm back':models},
+    a.hp.prepare(project,{f'Upright foot - {d.FIT_CLEARANCE:.2f} mm faces + {d.BACK_RELIEF:.2f} mm back':models},
                  columns=1,settings_for=lambda f:{},bed=a.BEDS['h2s'])
     a.h2s.verify_models(project,profiles,a.PROFILE,models,presets=presets)
     subprocess.run(a.h2s.studio_command(work)+['--slice','1',str(project)],cwd=work,check=True)
@@ -56,7 +56,7 @@ def build(work):
         checks=['watertight single body','same mating surfaces and print face as upright',
                 'full insertion clears existing socket','slice without warnings or generated supports'],
         instructions='Cool and trim the brim. Remove the socket web and trim its remnants flush. Slide into an undamaged existing dovetail case by hand. Stop if it binds; do not hammer. Test all four sockets before printing a full pair.',
-        physical_trial='Pending; earlier zero-relief foot required hammering and split a case',
+        physical_trial='Same fit as comparison foot 2, selected after the user reported it fitted easiest. Full two-foot assembly and load tests pending.',
         artifacts={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [stl,OUT/project.name]})
     (d.HERE/'upright-fit-test-validation.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2),flush=True)

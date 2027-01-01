@@ -10,11 +10,11 @@ def verify():
     # including a small vertical print/alignment allowance at the final seat.
     socket,tail=d.socket(),d.tail()
     for dx in s.np.linspace(0,d.TRAVEL,45):
-        for dz in (-.2,0,.2):
+        for dz in (-.1,0,.1):
             s.b.clear(socket,s.move(tail,dx,0,dz),'hand-fit insertion')
-        # The broad back face can sit 0.30 mm closer to the cavity floor
+        # The broad back face can sit 0.20 mm closer to the cavity floor
         # throughout insertion, leaving 0.05 mm nominal reserve.
-        s.b.clear(socket,s.move(tail,dx,-.3,0),'back-face insertion allowance')
+        s.b.clear(socket,s.move(tail,dx,-.2,0),'back-face insertion allowance')
     assert abs(tail.bounds[0,1]-82-d.BACK_RELIEF)<.00001
     assert tail.is_volume and tail.body_count==1
     records=[]
@@ -95,10 +95,10 @@ def verify():
                     s.b.blocked(s.move(holder,side,0,0),frame,'linked release')
             records.append(dict(board=board,angle=angle,heading=heading))
         print(board,'protected geometry and capture passed',flush=True)
-    report=dict(status='Relieved foot CAD capture verified; previous tight print split a case; revised physical fit pending',
+    report=dict(status='Comparison foot 2 selected after user fit feedback; full assembly load tests pending',
         engagement_mm=d.ENGAGEMENT,previous_engagement_mm=7.82,centres_mm=d.CENTRES,
         taper_mm_per_mm=d.TAPER,assembly_travel_mm=d.TRAVEL,
-        male_face_relief_mm=d.FIT_CLEARANCE,checked_vertical_insertion_offset_mm=.2,
+        male_face_relief_mm=d.FIT_CLEARANCE,checked_vertical_insertion_offset_mm=.1,
         male_back_relief_mm=d.BACK_RELIEF,back_gap_mm=.2+d.BACK_RELIEF,
         case_width_mm=177,compatible_with_existing_dovetail_cases=True,
         incompatible_with_earlier_spring_catch_cases=True,
